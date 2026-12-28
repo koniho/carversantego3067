@@ -1,0 +1,325 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Santego 3067 • 1988</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;overflow:hidden;background:linear-gradient(#c8d6de,#eef3f4 62%,#cedce1);font:14px system-ui;color:#132d40;--width:302px}
+canvas{display:block;position:fixed;right:0;top:0}
+aside{position:fixed;inset:0 auto 0 0;z-index:2;width:min(var(--width),92vw);display:flex;flex-direction:column;background:#f8fbfc;box-shadow:2px 0 18px #18364812;border-right:1px solid #becfd6}
+header{padding:22px 18px 14px;border-bottom:1px solid #dbe6e9}
+b,summary{font:600 11px monospace;letter-spacing:1.7px;text-transform:uppercase;color:#386172}
+h1{font:normal 31px Georgia;margin:4px 0 16px}
+input[type=search]{width:100%;border:1px solid #b9ccd3;border-radius:9px;background:white;padding:10px 12px;color:inherit;font:14px system-ui}
+#scroll{overflow:auto;overscroll-behavior:contain;flex:1;padding:0 14px 18px}
+summary,button,label{cursor:pointer}
+summary{padding:15px 4px;position:sticky;top:0;background:#f8fbfc;z-index:1}
+summary span{float:right;color:#607e8a;letter-spacing:0}
+details{border-bottom:1px solid #dbe6e9;padding-bottom:6px}
+nav,#parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#actions{margin-top:12px}#walk{width:100%;text-align:center}
+button{border:1px solid #dae6ea;border-radius:8px;background:white;color:inherit;padding:8px;font:500 13px system-ui;text-align:left;overflow-wrap:anywhere}
+button:hover,label:hover{background:#e2eff2}button.active{background:#145e64;color:white;border-color:#145e64}
+#toggle{position:absolute;right:14px;top:19px;text-align:center;font-size:18px;padding:4px 10px}
+body.collapsed aside{transform:translateX(-100%);visibility:hidden}
+body.collapsed #toggle{visibility:visible;right:-54px;top:12px}
+label{display:flex;align-items:center;gap:7px;padding:6px 2px;font-size:13px;border-radius:6px}
+input{accent-color:#145e64}#close{width:100%;margin:6px 0}
+footer{border-top:1px solid #dbe6e9;padding:12px 18px;background:#eaf2f4;max-height:23vh;overflow:auto}
+p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height:1.45}
+#empty{margin:18px 4px}
+@media(max-height:540px){footer{display:none}header{padding-top:10px}h1{font-size:22px;margin-bottom:7px}#toggle{top:9px}}
+</style>
+<aside aria-label="Boat controls">
+<button id="toggle" aria-label="Collapse controls" aria-expanded="true">‹</button>
+<header><b>Carver / 1988</b><h1>Santego 3067</h1><input type="search" id="filter" placeholder="Search views, controls and layers" aria-label="Filter boat controls"></header>
+<div id="scroll">
+<div id="actions"><button id="walk">Walk · WASD</button></div>
+<details open><summary>Views <span></span></summary><nav></nav></details>
+<details><summary>Access <span></span></summary><label><input id="mark" type="checkbox">Highlight moving parts</label><div id="parts"></div><button id="close">Close doors and lower blinds</button></details>
+<details><summary>Layers <span></span></summary><div id="layers"></div></details>
+<p id="empty" role="status" hidden>No matches. Try “water” or “door”.</p>
+</div>
+<footer><p id="info">Loading model…</p><small>Click doors or hatches · Drag to orbit · Scroll to zoom · WASD to walk</small></footer>
+</aside>
+<!--modules-->
+<script type=module>
+import * as T from 'three'
+import {boat,pivot,ladderClip,openings} from 'boat'
+import {OrbitControls} from 'orbit'
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.009,110),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+document.body.append(renderer.domElement)
+let controls=new OrbitControls(camera,renderer.domElement)
+scene.add(boat,camera,new T.HemisphereLight(0xf6fbff,0xffeddd,1.68))
+let sun=new T.DirectionalLight(0xfff7e9,2.11);sun.position.set(5,9,-4);scene.add(sun)
+let fill=new T.DirectionalLight(0xc1dfff,.85);fill.position.set(-4,3,4);scene.add(fill)
+let lamp=new T.PointLight(0xfff5de,0,5,1.4);camera.add(lamp)
+const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
+'Exterior':[[9.55,5.89,-11.45],[4.48,1.53,0],[],'30 ft nominal hull · 11 ft beam · Photo reconstruction with estimated hull sections.'],
+'Profile':[[4.47,1.59,-13.6],[4.47,1.59,0],[],'Port side · The bow pulpit and swim platform extend beyond the nominal hull.'],
+'Helm':[[3.308,3.085,.353],[4.114,2.501,.351],[],'Starboard helm · Instrument positions are illustrative.',85],
+'Layout':[[4.42,13.6,-.01],[4.42,.4,0],cabin,'Roof removed · Bow to the left, port dinette below, starboard settee above.'],
+'Salon':[[2.054,1.337,0],[4.99,.907,.017],[],'Looking forward from the companionway.',83],
+'Head':[[5.299,1.185,-.268],[5.405,.804,-1.16],[],'Port head · Click the curved doors, angled drawer or forward cabinet.',89],
+'Berth':[[6.19,1.205,-.28],[7.482,.764,.111],[],'Forward double with port seat and return grille.',86],
+'Engine room':[[1.95,3.73,.012],[.89,.106,0],[1,...cabin,7,8,9,17,29,30],'Looking aft · Starboard at left, Onan MCCK between the two MerCruiser 350s. Hatch frame hidden.',53],
+'Drives':[[-3.49,-.61,-.95],[-.28,-.176,0],[],'Twin Alpha One Gen I stern drives · Approximate propellers and trim tabs.',56],
+'Bilge':[[4.42,11.35,-2.06],[4.42,-.21,0],open,'Soles removed · Stringers, tank shapes and concealed plumbing are estimates.'],
+'Sump':[[4.466,.936,-.219],[4.49,-.337,0],open,'Midship compartment · Pump and valve orientation estimated from the hatch photo.',54],
+'Water tank':[[2.747,1.239,.473],[3.439,-.124,0],open,'Centerline · 45 US gal · 33 × 22.5 × 15.5 in · Long side assumed fore and aft.',53],
+'Holding tank':[[5.511,1.394,-.187],[5.511,-.205,-.17],open,'30 US gal · 37.5 × 18.5 × 11 in · Center bay ahead of sump. Toilet hose routing estimated.',55],
+'Cockpit':[[-2.071,2.32,-.38],[1.343,1.249,-.062],[26],'Port ladder alongside fixed glass · Starboard boarding steps · Shade hidden.',65],
+'Flybridge':[[1.338,3.804,-1.178],[3.46,2.455,.11],[6,26],'Two pedestal chairs and a forward-facing bench · Canvas hidden.',69],
+'Galley':[[3.936,1.434,-.252],[5.449,.954,.864],[],'Starboard galley · Two-burner stove, round sink and wood-trimmed peninsula.',69],
+'Sanitation':[[4.442,.611,-1.824],[5.667,-.012,-.44],[...open.filter(i=>i!==28),0,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Toilet and holding tank · Isolated schematic connection. Concealed fittings and route are estimates.',51],
+'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
+'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Five treads follow the rake of the fixed glass.',62],
+'Swim ladder':[[-3.345,1.259,1.168],[-.695,.353,0],[],'Centerline hinge · Click the ladder to fold or deploy it. Travel is approximate.',48],
+'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
+'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
+'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
+'Dusk':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Red to port, green to starboard and white at the stern.'],
+'Aft hatches':[[.641,1.452,.521],[1.048,1.11,-1.345],[26],'Click either locker lid. The opposite side has a matching pair.',62],
+'Service':[[.857,3.931,.02],[.884,.59,0],[4,5,6,26,27],'Click the deck panels for engine and tank access.',55],
+'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,32,33].includes(i)),'Both hoses run along port. The starboard fill crosses above the tanks. Fitting order estimated.',56],
+'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
+'Salon seating':[[3.61,5.11,0],[3.51,.39,0],cabin,'Port dinette and angled starboard settee beside the galley peninsula.',54],
+'Aft bench':[[1.658,1.987,.486],[.296,1.2,-.372],[26,4,5,6],'Click the seat base to lift or close it. The back and sides stay fixed.',72],
+'Helm bench':[[3.291,3.516,-.394],[2.292,2.581,.253],[26,6],'Matching flybridge bench · Canvas hidden.',77],
+'Looking aft':[[4.732,1.348,.041],[1.824,.839,.214],[],'Companionway and salon looking aft toward the cockpit.',86],
+'Port cabinet':[[3.173,1.561,.205],[4.253,.831,-.694],[],'Angled port cabinet and wood trim behind the dinette.',71],
+'Overheads':[[2.72,1.413,.26],[3.778,1.734,1.222],[],'Click a locker front or its finger hole to lift the door. Click again to close.',66],
+'Cabin doors':[[4.546,1.258,-.093],[5.778,.849,-.204],[],'Click the head door to swing it outward or the berth door to fold it toward port.',81],
+'Blinds':[[3.371,1.21,-.24],[3.45,1.476,1.414],[],'Click the slats or rail to raise and lower each blind.',76],
+'Forward hatch':[[7.55,.948,0],[7.327,1.437,0],[],'Click the single bow hatch to open or close it.',85],
+'Water fill':[[2.05,2.92,-3.67],[2.18,.29,-.35],boat.children.map((_,i)=>i).filter(i=>![15,16,19,21,23,34].includes(i)),'Port deck cap → engine room → aft port inlet on the 45 gal centerline tank · Blue hose route estimated.',43],
+'Trim tabs':[[-.96,.029,-.969],[-.077,-.198,-1.061],[1,2,30],'Port trim tab · The hinge follows the hull bottom. Platform hidden for inspection.',39],
+'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Full-width slatted shelf on side cleats. Choose Locker floor to see the trays and batteries.',54],
+'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
+'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
+'Helm seats':[[3.975,3.343,-.049],[3.226,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72]}
+let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
+function draw(){renderer.render(scene,camera)}
+// Isolated toilet components retain their world-space positions.
+let current
+let dest=0,raf=0
+function toggleSwimLadder(){
+ if(!['Stern','Swim ladder','Cockpit','Drives'].includes(current))show('Swim ladder')
+ checks[30].checked=pivot.visible=true
+ dest=dest?0:Math.PI
+ cancelAnimationFrame(raf)
+ const start=performance.now(),angle=pivot.rotation.z
+ function move(now){
+  let u=Math.max(0,Math.min(1,(now-start)/1250))
+  pivot.rotation.z=angle+(dest-angle)*u*u*(3-2*u)
+  draw()
+  if(u<1)raf=requestAnimationFrame(move)
+ }
+ raf=requestAnimationFrame(move)
+}
+const canvas=renderer.domElement, ray=new T.Raycaster(), parts=new Map(), list=document.querySelector('#parts')
+for(const a of openings){
+ a.obj=a.axis.length===2?a.g.rotation:a.g.position
+ a.key=a.axis.at(-1);a.base=a.obj[a.key];a.t=0;a.target=0
+ a.button=document.createElement('button')
+ a.button.textContent=a.g.name==='AftBench'?'Aft bench base':a.g.name.replace(/([a-z])([A-Z])/g,'$1 $2')
+ a.button.onclick=()=>toggle(a);list.append(a.button)
+ parts.set(a.g,a)
+ a.g.traverse(m=>{if(m.isMesh)m.material=m.material.clone()})
+}
+function toggle(a,end=1-a.target){
+ cancelAnimationFrame(a.frame||0)
+ a.target=end;a.button.classList.toggle('active',!!end)
+ const t0=performance.now(),start=a.t
+ function animate(now){
+  let f=Math.min(1,Math.max(0,(now-t0)/650))
+  a.t=start+(end-start)*f*f*(3-2*f)
+  if(a.pose)a.pose(a.t)
+  else a.obj[a.key]=a.base+a.amount*a.t
+  draw()
+  if(f<1)a.frame=requestAnimationFrame(animate)
+ }
+ a.frame=requestAnimationFrame(animate)
+}
+document.querySelector('#mark').onchange=e=>{
+ for(let a of openings)a.g.traverse(m=>{if(m.isMesh)m.material.emissive.setHex(e.target.checked?0x087f88:0)})
+ draw()
+}
+document.querySelector('#close').onclick=()=>openings.forEach(a=>toggle(a,0))
+function pick(e){
+ let r=canvas.getBoundingClientRect(),meshes=[]
+ boat.updateMatrixWorld(true);camera.updateMatrixWorld()
+ ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
+ boat.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
+ let m=ray.intersectObjects(meshes,false)[0]?.object
+ for(const a of openings){
+  if(!a.blind||!a.g.parent.visible)continue
+  const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-a.g.position.z),new T.Vector3())
+  if(p&&Math.abs(p.x-3.464)<1.111&&p.y<=1.651&&p.y>=1.635+a.g.children[13].position.y&&(!m||ray.ray.origin.distanceTo(p)<ray.intersectObject(m,false)[0].distance+.023))return a.g
+ }
+ // A ray through the actual hole would otherwise hit the back of the locker.
+ for(const a of openings){
+  if(!a.g.name.includes('Locker')||!a.g.parent.visible)continue
+  let panel=a.g.children[0],point=new T.Vector3(0,-.145,0).applyMatrix4(panel.matrixWorld)
+  if(ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<ray.intersectObject(m,false)[0].distance+.018))return a.g
+ }
+ while(m){if(m===pivot||parts.has(m))return m;m=m.parent}
+}
+let down
+canvas.addEventListener('pointerdown',e=>{down=!e.button&&e.isPrimary?[e.clientX,e.clientY]:null})
+canvas.addEventListener('pointercancel',()=>down=null)
+canvas.addEventListener('pointerup',e=>{
+ if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){
+  const g=pick(e)
+  if(g===pivot)toggleSwimLadder()
+  else if(g)toggle(parts.get(g))
+ }
+ down=null
+})
+canvas.addEventListener('pointermove',e=>{if(!e.buttons)canvas.style.cursor=pick(e)?'pointer':'grab'})
+const sky=scene.children.find(m=>m.isHemisphereLight)
+const lights=[]
+boat.traverse(m=>{
+ if(!['Salon glazing','Port red','Starboard green','Stern white'].includes(m.name))return
+ m.material=m.material.clone()
+ lights.push(m)
+})
+function dusk(on){
+ scene.background=on?new T.Color(0x394965):null
+ sky.intensity=on?.68:1.68;sun.intensity=on?.45:2.11;fill.intensity=on?.28:.85
+ for(let m of lights)m.material.emissive.setHex(on?({'Salon glazing':0xffca78,'Port red':0xff0320,'Starboard green':0x00ff61,'Stern white':0xfff6dd})[m.name]:0)
+}
+const walkButton=document.querySelector('#walk'),keys=new Set()
+let walking=false,look=null,last=0,loop=0
+function stopMoving(){keys.clear();cancelAnimationFrame(loop);loop=0;last=0;look=null}
+function walk(on){
+ stopMoving();walking=on;controls.enabled=!on
+ walkButton.textContent=on?'Orbit · Esc':'Walk · WASD'
+ walkButton.classList.toggle('active',on)
+ document.querySelector('small').textContent=on?'W/S follow view · A/D turn · Shift+A/D strafe · Shift+W/S fast · Q/E down/up · Drag to look · Esc orbit':'Click doors, blinds or hatches · Drag to orbit · Scroll to zoom · WASD to walk'
+}
+function advance(dt){
+ const d=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
+ const shift=keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const lateral=d('KeyD','KeyA'),stride=d('KeyW','KeyS')
+ if(lateral&&!shift){
+  const yaw=-lateral*dt*Math.PI/2
+  const distance=camera.position.distanceTo(controls.target)
+  camera.rotateOnWorldAxis(camera.up,yaw)
+  if(look)look.angle.y+=yaw
+  controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()),distance)
+ }
+ const forward=camera.getWorldDirection(new T.Vector3())
+ const right=new T.Vector3(1,0,0).applyQuaternion(camera.quaternion)
+ const step=forward.multiplyScalar(stride).addScaledVector(right,shift?lateral:0)
+ step.y+=d('KeyE','KeyQ')
+ const walkSpeed = .92 * 1.75
+ const speed = shift && !lateral ? 3.5 : (stride || (shift && lateral)) ? walkSpeed : .92
+ step.normalize().multiplyScalar(dt*speed)
+ camera.position.add(step);controls.target.add(step);draw()
+}
+function travel(now){
+ advance(Math.min(.06,(now-last)/1000));last=now
+ loop=requestAnimationFrame(travel)
+}
+walkButton.onclick=()=>walk(!walking)
+window.addEventListener('keydown',e=>{
+ if(e.code==='Escape'){walk(false);return}
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.code.startsWith('Shift')){keys.add(e.code);return}
+ if(!/^Key[WASDQE]$/.test(e.code))return
+ e.preventDefault()
+ if(!walking){
+  const held=[...keys].filter(k=>k.startsWith('Shift'))
+  walk(true)
+  for(const code of held)keys.add(code)
+ }
+ if(e.shiftKey&&!keys.has('ShiftRight'))keys.add('ShiftLeft')
+ keys.add(e.code)
+ if(!loop){last=performance.now();loop=requestAnimationFrame(travel)}
+})
+window.addEventListener('keyup',e=>{
+ keys.delete(e.code)
+ if(![...keys].some(k=>k.startsWith('Key'))){cancelAnimationFrame(loop);loop=0}
+})
+window.addEventListener('blur',stopMoving)
+canvas.addEventListener('pointerdown',e=>{
+ if(!walking||e.button||!e.isPrimary)return
+ canvas.setPointerCapture(e.pointerId)
+ look={x:e.clientX,y:e.clientY,angle:new T.Euler().setFromQuaternion(camera.quaternion,'YXZ'),dist:camera.position.distanceTo(controls.target)}
+})
+canvas.addEventListener('pointermove',e=>{
+ if(!walking||!look||!e.buttons)return
+ const x=e.clientX-look.x,y=e.clientY-look.y
+ if(Math.hypot(x,y)<5&&down)return
+ down=null
+ camera.rotation.set(T.MathUtils.clamp(look.angle.x-y*.004,-1.565,1.565),look.angle.y-x*.004,0,'YXZ')
+ controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()),look.dist)
+ draw()
+})
+for(let evt of ['pointerup','pointercancel'])canvas.addEventListener(evt,()=>look=null)
+
+function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
+function show(k){
+ stopMoving()
+ if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
+ if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
+ if(k==='Head'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),1)
+ current=k;dusk(k==='Dusk');let [p,t,hide,note,fov=38]=views[k];camera.position.set(...p);controls.target.set(...t);frameView(fov);lamp.intensity=fov>70?.57:0;boat.children.forEach((o,i)=>checks[i].checked=o.visible=!hide.includes(i)&&!(i===35&&hide.includes(1)));document.querySelector('#info').textContent=note;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent==k));controls.update();draw()}
+for(let k in views){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{show(k);if(innerWidth<=760)panel(true)};document.querySelector('nav').append(b)}
+controls.addEventListener('change',draw)
+const aside=document.querySelector('aside'),query=document.querySelector('#filter'),togglePanel=document.querySelector('#toggle')
+const groups=[...document.querySelectorAll('aside details')]
+let expanded=null
+function filterControls(){
+ const words=query.value.toLowerCase().trim().split(/\s+/).filter(Boolean)
+ if(words.length&&!expanded)expanded=groups.map(g=>g.open)
+ let count=0
+ for(const item of document.querySelectorAll('#scroll button,#scroll label')){
+  const s=(item.textContent+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
+  item.hidden=!words.every(w=>s.includes(w))
+  if(!item.hidden)count++
+ }
+ groups.forEach((g,i)=>{
+  const n=g.querySelectorAll('button:not([hidden]),label:not([hidden])').length
+  g.querySelector('span').textContent=n
+  g.hidden=!n
+  if(words.length)g.open=!!n
+  else if(expanded)g.open=expanded[i]
+ })
+ if(!words.length)expanded=null
+ document.querySelector('#actions').hidden=!document.querySelector('#actions button:not([hidden])')
+ document.querySelector('#empty').hidden=!!count
+ document.querySelector('#scroll').scrollTop=0
+}
+query.oninput=filterControls
+query.onfocus=stopMoving
+query.onkeydown=e=>{
+ e.stopPropagation()
+ if(e.key==='Escape'){e.preventDefault();query.value='';filterControls();query.blur()}
+ if(e.key==='Enter'&&query.value.trim()){
+  const first=document.querySelector('#scroll button:not([hidden]),#scroll label:not([hidden]) input')
+  if(first){query.blur();first.click()}
+ }
+}
+function panel(closed){
+ document.body.classList.toggle('collapsed',closed)
+ togglePanel.textContent=closed?'☰':'‹'
+ togglePanel.setAttribute('aria-label',closed?'Open controls':'Collapse controls')
+ togglePanel.setAttribute('aria-expanded',String(!closed))
+ window.onresize()
+}
+togglePanel.onclick=()=>panel(!document.body.classList.contains('collapsed'))
+window.addEventListener('keydown',e=>{
+ if(e.key==='/'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();panel(false);query.select();query.focus()}
+})
+function viewport(){
+ const width=innerWidth-(innerWidth>760&&!document.body.classList.contains('collapsed')?aside.offsetWidth:0)
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+ renderer.setSize(width,innerHeight)
+ camera.aspect=width/innerHeight
+ if(!current)return show(Object.keys(views)[+location.hash.slice(1)]||'Exterior')
+ frameView(views[current][4]??38)
+ draw()
+}
+window.onresize=viewport
+filterControls()
+panel(innerWidth<=760)
+</script>

@@ -1,0 +1,1343 @@
+import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+export const boat=new T.Group();boat.name='1988 Carver 3067'
+const V=(...a)=>new T.Vector3(...a),P=Math.PI,S=[-1,1],W='f8f5e9',N='111e41',B='18202a',K='303944',C='bacad0',L='85aed3',G='22374c',A='759ab6',D='905631',H='bebcb1',R='ae3831',F='565965',Y='edb646',glass='355268',M={}
+let root
+function group(name){root=new T.Group();root.name=name;boat.add(root)}
+function add(g,c,x=0,y=0,z=0,name=''){let m=new T.Mesh(g,M[c]??=new T.MeshStandardMaterial({color:'#'+c,metalness:c==C?.57:.035,roughness:c==C?.24:c==W?.34:.57,side:T.DoubleSide,transparent:c==glass,opacity:c==glass?.51:1}));m.position.set(x,y,z);m.name=name;root.add(m);return m}
+function box(x,y,z,l,h,w,c=W,r=0,n){return add(r?new RoundedBoxGeometry(l,h,w,2,r):new T.BoxGeometry(l,h,w),c,x,y,z,n)}
+function rod(a,b,r=.013,c=C,r2=r){let d=V(...b).sub(V(...a)),m=add(new T.CylinderGeometry(r2,r,d.length(),20),c,...V(...a).addScaledVector(d,.5).toArray());m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m}
+function pipe(a,r=.013,c=C){return add(new T.TubeGeometry(new T.CatmullRomCurve3(a.map(p=>V(...p))),Math.max(16,a.length*3),r,10),c)}
+function grid(rows,c){let g=new T.BufferGeometry(),idx=[],w=rows[0].length;g.setAttribute('position',new T.Float32BufferAttribute(rows.flat(2),3));for(let i=0;i<rows.length-1;i++)for(let j=0;j<w-1;j++){let k=i*w+j;idx.push(k,k+w,k+1,k+1,k+w,k+w+1)}g.setIndex(idx);g.computeVertexNormals();return add(g,c)}
+const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n)),mix=(a,b,t)=>a+(b-a)*t
+function face(ps,c){let a=ps.map(p=>V(...p)),g=new T.BufferGeometry().setFromPoints(a);g.setIndex(a.slice(2).flatMap((_,i)=>[0,i+1,i+2]));g.computeVertexNormals();return add(g,c)}
+// x from transom toward bow, y above water, positive z starboard
+const stations=[[0,1.49,-.61,.91],[1,1.57,-.62,.93],[3,1.655,-.64,.97],[4.6,1.676,-.64,1],[5.6,1.65,-.61,1.02],[6.55,1.53,-.55,1.045],[7.25,1.32,-.42,1.07],[7.85,1.04,-.22,1.09],[8.32,.732,.13,1.11],[8.8,.34,.66,1.13],[9.144,0,1.14,1.14]]
+const curve=new T.CatmullRomCurve3(stations.map(([x,w,k])=>V(x,w,k))),xs=seq(108,t=>curve.getPoint(t).x)
+function hull(x){let lo=0,hi=1;for(let i=0;i<20;i++){let u=(lo+hi)/2;if(curve.getPoint(u).x<x)lo=u;else hi=u}let {y:w,z:k}=curve.getPoint(hi),h=.91+.23*x/9.144,ch=Math.min(k+w*.265,k+(h-k)*.57);return [[x,k,0],[x,ch,w*.922],[x,Math.max(ch,.045),w*.947],[x,Math.max(.045,h-(.241+.047*Math.sin(P*x/9.144)),ch+(h-ch)*.38),w*.987],[x,h,w]]}
+group('Hull • V bottom and transom')
+for(let s of S){
+let rows=xs.map(x=>hull(x).map(([x,y,z])=>[x,y,z*s]))
+for(let i=0;i<4;i++){let col=[B,B,W,N][i];grid(rows.map(a=>a.slice(i,i+2)),col);let [a,b]=rows[0].slice(i,i+2);if(s==1&&i==3){
+ for(let [j,k,h] of [[0,.686,.91],[1.246,1.482,.91]])face([[0,.669,j],[0,.669,k],[0,h,k],[0,h,j]],N)
+}else face([a,b,[0,b[1],0],[0,a[1],0]],col)}
+for(let t of [.42,.72])pipe(rows.filter(a=>a[0][0]<7.95).map(([a,b])=>[a[0],mix(a[1],b[1],t),b[2]*t]),.021,B)
+pipe(rows.map(a=>a[4]),.024,B);pipe(rows.map(a=>a[4].map((v,i)=>i==2?v+s*.019:v)),.009,C)
+for(let x of [.42,.59,3.3,6.35]){let z=hull(x)[2][2]*s;rod([x,.19,z],[x,.19,z+.05*s],.033,C);rod([x,.19,z+.05*s],[x,.19,z+.054*s],.019,B)}
+}
+group('Cockpit • removable sole and aft bench')
+export const openings=[]
+function movable(name,p,axis,amount,build){
+ const i=root.children.length
+ build()
+ const g=new T.Group()
+ g.name=name;g.position.set(...p)
+ for(const m of root.children.slice(i)){m.position.sub(g.position);g.add(m)}
+ root.add(g)
+ openings.push({g,axis,amount})
+}
+function slot(x,y,l,h){
+ let a=seq(20,t=>[x+(l-h)/2+h*.5*Math.cos((t-.5)*P),y+h*.5*Math.sin((t-.5)*P)])
+ return [...a,...a.map(([u,v])=>[2*x-u,2*y-v])]
+}
+// Hard chine mouldings. A station is an X,Y outline swept across a beam interval.
+function mould(outline,z0,z1,c=W){
+ let a=new T.Shape(outline.map(([x,y])=>new T.Vector2(x,y)))
+ return add(new T.ExtrudeGeometry(a,{depth:z1-z0,bevelEnabled:false}),c,0,0,z0)
+}
+// Sole returns around the dropped locker tub.
+for(const [a,b] of [[-1.462,-1.106],[.681,1.462]])box(.297,.615,(a+b)/2,.594,.068,b-a)
+box(.5815,.615,-.2125,.025,.068,1.787)
+for(let s of S){
+ let z=s*.685
+ box(1.195,.609,1.41*s,1.203,.061,.091)
+ for(let [x,l,label] of [[.898,.606,'Engine'],[1.499,.584,'Fuel']]){
+  const side=s<0?'Port':'Starboard'
+  // The ladder feet occupy the outboard part of the port service strip.
+  let width=label==='Fuel'&&s<0?.736:1.362,mid=s*(.004+width/2)
+  if(width<1)box(x,.62,-1.054,l,.062,.621,F)
+  movable(side+label,[x-l/2,.652,mid],'rz',1.45,()=>{
+   box(x,.615,mid,l-.004,.06,width,K)
+   box(x,.647,mid,l-.01,.01,width-.01,F)
+   rod([x+.204,.652,mid],[x+.204,.656,mid],.035,C)
+   box(x+.204,.657,mid,.012,.003,.041,K)
+  })
+ }
+}
+// Bench locker. Preserve the port fill chase and the outboard boarding passage.
+mould([[0,.613],[.034,.912],[.06,1.059],[.086,1.059],[.086,.969],[.122,.969],[.122,.613]],-1.398,.681)
+const floorY=.649-2*.0254, rimY=1.058
+const wallY=(floorY+rimY)/2, wallH=rimY-floorY
+box(.56,wallY,-.347,.038,wallH,2.056,W,.006)
+box(.111,wallY,-.2125,.022,wallH,1.787,W)
+for(let z of [-1.364,.67,-1.095])box(.332,wallY,z,.419,wallH,.022,W,.004)
+box(.335,floorY-.008,-.2125,.468,.016,1.787,'777e81',0,'LockerFloor')
+box(.332,floorY+.153,-.017,.418,.306,.021,W)
+const contentStart=root.children.length
+for(let z of [-.813,-.285]){
+ const h=6*.0254
+ box(.333,.67,z,.397,.01,.514,W,.004)
+ for(let s of S){
+  box(.333+.1935*s,.665+h/2,z,.010,h,.514,W,.004)
+  box(.333,.665+h/2,z+.252*s,.379,h,.01,W,.004)
+ }
+}
+// Two cases with separate lids, terminal boots, restraint straps and recessed handles.
+for(let z of [.163,.489]){
+ box(.331,.759,z,.191,.187,.294,'202830',.011,'BatteryCase'+(z<.3?'A':'B'))
+ box(.331,.853,z,.201,.034,.304,'333c43',.008)
+ for(let s of S){
+  const v=z+s*.108,c=s<0?'b63d33':B
+  rod([.277,.866,v],[.277,.886,v],.017,C)
+  box(.278,.889,v,.052,.029,.041,c,.006)
+  box(.278,.904,v,.023,.0015,.003,W)
+  if(s<0)box(.278,.904,v,.003,.0015,.023,W)
+  box(.394,.872,v,.026,.009,.056,K,.003)
+  for(let x of [.234,.428])box(x,.768,z+s*.057,.008,.206,.023,B)
+  box(.331,.875,z+s*.057,.201,.008,.023,B)
+ }
+ box(.334,.874,z,.102,.005,.071,'b5c7cc',.002)
+ box(.308,.877,z,.034,.002,.067,'386075')
+ for(let j=0;j<4;j++)box(.336+j*.01,.877,z,.003,.002,.05,K)
+}
+for(const part of root.children.slice(contentStart))part.position.y+=floorY-.665
+// Full-span shelf rests on cleats at the port chase and starboard wall.
+for(let z of [-1.069,.644]){
+ box(.331,.876,z,.405,.029,.03,D,.002)
+ for(let x of [.171,.486])rod([x,.875,z],[x,.875,z+(z<0?.017:-.017)],.004,C)
+}
+for(let z of [-1.105,-.32,.505])rod([.584,rimY+.01,z-.064],[.584,rimY+.01,z+.064],.009,C)
+
+mould([[0,.634],[0,.914],[.161,.927],[.218,.661]],1.28,1.45)
+// Common marine upholstery. Derive the welting and pleat surfaces from
+// the same local cushion coordinates so the trim follows the rounded edges.
+function bench(x,y,z,w,folding=false,single=false){
+ const thread='d4cfc1',pad='f1eee5',tilt=.145,cs=Math.cos(tilt),sn=Math.sin(tilt)
+ const depth=folding?.398:.49,cx=x+(folding?.049:0),bx=x-(single?.218:.26)
+ const backPoint=(v,h,d)=>[bx+cs*d-sn*h,y+.291+cs*h+sn*d,v]
+ const basePoint=(v,h,d)=>[cx+h,y+d,v]
+ const centers=single?[z]:S.map(s=>z+s*w*.261)
+ const width=single?.269:w*.298
+ function welt(points,r=.003,closed=false){
+  // Piecewise linear centerline through dense samples avoids overshooting corners.
+  const path=new T.CurvePath()
+  const vertices=points.map(a=>V(...a))
+  if(closed)vertices.push(vertices[0])
+  for(let i=1;i<vertices.length;i++)if(vertices[i].distanceTo(vertices[i-1])>1e-6)
+   path.add(new T.LineCurve3(vertices[i-1],vertices[i]))
+  add(new T.TubeGeometry(path,Math.max(48,Math.ceil(path.getLength()/.006)),r,8,closed),thread)
+ }
+ function insert(center,back){
+  const point=back?backPoint:basePoint,n=single?2:5
+  const a=width/2,lo=back?-.089:-depth/2+.071,hi=back?.043:depth/2-.112,r=.043
+  const surface=(u,t,lift=0)=>{
+   const k=Math.max(0,Math.abs(u)-a+r)
+   const top=hi-r+Math.sqrt(Math.max(0,r*r-k*k))
+   const h=mix(lo,top,t)
+   const puff=Math.pow(Math.abs(Math.sin((u+a)*P*n/width)),.42)
+   const height=(back?.083:.074)+.001+.005*puff*Math.sin(P*t)**.36
+   return point(center+u,h,height+lift)
+  }
+  grid(seq(n*16,i=>seq(16,t=>surface((i*2-1)*a,t))),pad)
+  const outline=[...seq(12,t=>surface(-a,t,.001)),...seq(96,t=>surface((2*t-1)*a,1,.001)),...seq(12,t=>surface(a,1-t,.001))]
+  // Roll both ends of the piping under the cushion.
+  const radius=back?.077:.068,thick=back?.083:.074
+  const turn=sign=>seq(16,t=>point(center+sign*a,lo-radius*Math.sin(t*P/2),thick-radius+(radius+.001)*Math.cos(t*P/2)))
+  welt([...turn(-1).reverse(),...outline,...turn(1)],.0035)
+  for(let i=1;i<n;i++)welt(seq(18,t=>surface(-a+width*i/n,t)),.00095)
+ }
+ function seat(){
+  if(folding)box(.386,rimY+.01,z,.397,.02,w-.13,W,.008,'SeatBoard')
+  add(new RoundedBoxGeometry(depth,.148,w-.125,5,.068),W,cx,y,z)
+  for(const center of centers)insert(center,false)
+  // Front bolster seams continue around the nose from the inset.
+  for(const v of single?[z]:centers){
+   const end=depth/2-.068
+   welt([[cx+end-.045,y+.074,v],...seq(24,t=>basePoint(v,end+.068*Math.sin(P*t),.006+.068*Math.cos(P*t)))],.0018)
+  }
+ }
+ if(folding)movable('AftBench',[.584,rimY+.01,z],'rz',-1.89,seat)
+ else seat()
+ add(new RoundedBoxGeometry(.166,.332,w-.085,5,.077),W,bx,y+.291,z,folding?'FixedAftBack':single?'PedestalBack':'HelmBack').rotation.z=tilt
+ for(const center of centers)insert(center,true)
+ if(!single)for(const v of centers)welt([backPoint(v,.043,.083),...seq(32,t=>backPoint(v,.089+.077*Math.sin(P*t),.006+.077*Math.cos(P*t))),backPoint(v,.04,-.083)],.0022)
+ for(const sign of S){
+  // Rounded triangular side panel with a short relieved foot.
+  const shape=new T.Shape()
+  shape.moveTo(-.263,.33)
+  shape.quadraticCurveTo(-.262,.401,-.194,.361)
+  shape.lineTo(.126,.069)
+  shape.quadraticCurveTo(.164,.035,.154,-.023)
+  shape.quadraticCurveTo(.15,-.065,.115,-.065)
+  shape.lineTo(.081,-.065)
+  if(!single){shape.lineTo(.067,-.051);shape.lineTo(.044,-.079)}
+  shape.lineTo(-.133,-.079)
+  shape.quadraticCurveTo(-.171,-.079,-.183,-.032)
+  shape.lineTo(-.263,.33)
+  const edge=z+sign*(w/2-.026),dx=x+(single?.02:0)
+  const geom=new T.ExtrudeGeometry(shape,{depth:.032,bevelSize:.015,bevelThickness:.015,bevelSegments:6,curveSegments:16})
+  add(geom,W,dx,y,edge-.016,(folding?'BenchSupport':single?'ChairSide':'HelmSide')+(sign<0?'Port':'Starboard'))
+  for(const side of S)welt(shape.getPoints(16).map(p=>[dx+p.x,y+p.y,edge+side*.031]),.0027,true)
+ }
+}
+box(.331,1.048,-1.294,.478,.02,.109,W,.005)
+for(const z of [-1.196,.623])box(.333,1.048,z,.422,.02,.109,W,.004)
+box(.136,1.048,-.287,.102,.02,1.79,W)
+box(.332,1.046,-1.109,.42,.023,.051,W)
+bench(.337,rimY+.094,-.287,1.892,true)
+// Aft-facing stern lamp, fixed to the centerline below the cushion.
+rod([.068,1.001,0],[.035,1.001,0],.046,W)
+rod([.035,1.001,0],[.028,1.001,0],.038,C)
+rod([.028,1.001,0],[.026,1.001,0],.028,K)
+add(new T.SphereGeometry(.025,32,16),'fff5d9',.026,1.001,0,'Stern white').scale.x=.61
+for(let s of S)rod([.028,1.001,.033*s],[.026,1.001,.033*s],.0025,F)
+for(let s of S){
+ let u=s*1.43
+ // Close the outboard side of the locker cavity below the cabin return.
+ const outer=[[.04,.925],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.92,1.96],[1.74,.954]]
+ mould(outer,s*1.483-.007,s*1.483+.007)
+ grid(outer.slice(0,5).map(([x,y])=>[[x,y,s*1.416],[x,y,s*1.49]]),W)
+ const wall=new T.Shape([[0,.912],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.996,1.96],[1.824,1.16],[1.789,.653],[.184,.648]].map(a=>new T.Vector2(...a)))
+ for(let [x,y,l,h,label] of [[.899,.863,.738,.204,'Lower'],[1.394,1.401,.347,.137,'Upper']]){
+  let cut=slot(x,y,l,h)
+  wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
+  let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,1.346*s])
+  pipe([...outline,outline[0]],.009,W)
+  mould(slot(x,y,l+.035,h+.035),1.466*s-.009,1.466*s+.009,B)
+  for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(1.425+j*.012)]),.006,j===0?'446992':A)
+  let hinge=y-h/2
+  movable((s<0?'Port':'Starboard')+label,[x,hinge,1.339*s],'rx',-s*1.53,()=>{
+   mould(slot(x,y,l-.004,h-.004),1.341*s-.005,1.341*s+.005,G)
+   rod([x,y+.021,s*1.337],[x,y+.021,s*1.321],.016,C)
+   rod([x,y+.021,s*1.321],[x,y+.021,s*1.319],.01,B)
+  })
+  for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,1.338*s],[x+a*l*.26+.023,hinge,1.338*s],.01,C)
+ }
+ add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?1.35:-1.416)
+ mould([[1.431,1.957],[1.866,2.352],[2.375,2.441],[1.863,1.957]],u-.048,u+.048)
+ rod([1.431,1.957,u],[1.891,1.957,u],.02,B)
+
+}
+rod([1.586,1.935,1.344],[1.586,1.831,1.344],.022,'88704a',.063)
+// The sloped aft wings are continuous with the bridge side returns.
+group('Swim platform • stepped transom')
+// Rounded stern corners and a continuous bumper swept around the landing.
+const cornerPath=s=>seq(16,t=>[-.784-.112*Math.cos(t*P/2),s*(1.369+.112*Math.sin(t*P/2))])
+const perimeter=[[.005,-1.481],...cornerPath(-1).reverse(),...cornerPath(1),[.005,1.481]]
+const landing=new T.Shape(perimeter.map(([x,z])=>new T.Vector2(x,z)))
+slab(landing,.203,.106,W,.006)
+const band=perimeter.map(([x,z],i)=>{
+ const a=perimeter[Math.max(0,i-1)],b=perimeter[Math.min(i+1,perimeter.length-1)]
+ const n=V(a[1]-b[1],0,b[0]-a[0]).normalize()
+ const h=.149+.031*Math.max(0,x+.784)
+ return [[-.003,.025],[.012,.025],[.022,.016],[.023,.007],[.023,-.007],[.022,-.016],[.012,-.025],[-.003,-.025]].map(([r,dy])=>[x+n.x*r,h+dy,z+n.z*r])
+})
+for(let i=0;i<7;i++)grid(band.map(row=>row.slice(i,i+2)),i===3?C:B)
+// Two boarding steps with a recessed center channel and a sloping upper transom.
+for(let s of S){
+ const span=(a,b)=>s<0?[-b,-a]:[a,b]
+ mould([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502],[-.033,.903],[.01,.903],[.01,.207]],...span(.247,1.436))
+ mould([[-.806,.203],[-.793,.218],[-.013,.909],[.042,.909],[.042,.192]],...span(1.424,1.481))
+ const edge=s*1.482
+ face([[.009,.907,edge],[-.274,.668,edge],[.089,.668,edge+s*.009],[.091,.905,edge+s*.009]],N)
+ rod([-.793,.216,edge-s*.025],[-.013,.909,edge-s*.025],.012,W)
+ rod([-.54,.493,s*.248],[-.54,.493,s*1.423],.009,W)
+}
+mould([[-.427,.207],[-.416,.502],[-.296,.502],[-.033,.903],[.006,.903],[.006,.207]],-.247,.247)
+box(-.422,.354,0,.022,.29,.476,W,.009).rotation.z=-.037
+for(let s of S){
+ box(-.437,.355,s*.239,.038,.292,.019,W,.009)
+ rod([-.435,.371,.141*s],[-.49,.371,.141*s],.009,C)
+ rod([-.435,.371,.141*s],[-.444,.371,.141*s],.022,C)
+}
+rod([-.49,.371,-.141],[-.49,.371,.141],.011,C)
+// Scalloped aft face with a setback over the ladder recess.
+const rack=new T.Shape()
+rack.moveTo(-.116,-.584)
+rack.lineTo(-.436,-.584)
+rack.quadraticCurveTo(-.509,-.584,-.509,-.515)
+for(let [x,z] of [[-.535,-.259],[-.48,-.241],[-.48,.241],[-.535,.259],[-.509,.515]])rack.lineTo(x,z)
+rack.quadraticCurveTo(-.509,.584,-.436,.584)
+rack.lineTo(-.116,.584)
+rack.closePath()
+for(let z of [-.417,-.139,.139,.417]){
+ const x=-.339,hole=new T.Path()
+ hole.absarc(x,z,.113,0,2*P,true)
+ rack.holes.push(hole)
+ const lip=[[.111,.728],[.111,.78],[.114,.789],[.121,.793],[.129,.79],[.134,.781],[.135,.772]]
+ add(new T.LatheGeometry(lip.map(v=>new T.Vector2(...v)),48),W,x,0,z)
+ add(new T.CylinderGeometry(.112,.112,.158,48,1,true),K,x,.65,z)
+ rod([x,.566,z],[x,.572,z],.112,B)
+ for(let t of [0,2*P/3,4*P/3])rod([x+.111*Math.cos(t),.756,z+.111*Math.sin(t)],[x+.108*Math.cos(t),.756,z+.108*Math.sin(t)],.005,C)
+}
+slab(rack,.773,.269,W,.005)
+rod([-.48,.584,0],[-.496,.584,0],.018,C)
+box(-.497,.563,0,.012,.056,.014,C,.005)
+for(let z of [-.206,.206]){
+box(-.849,.218,z,.16,.018,.082,C,.007)
+rod([-.91,.245,z-.035],[-.91,.245,z+.035],.017,C)
+for(let j of [-1,1])box(-.898,.231,z+.03*j,.046,.053,.008,C,.004)
+}
+mould([[0,.63],[0,.915],[.086,1.059],[.198,1.059],[.198,.649]],.68,.804)
+rod([.142,1.056,.744],[.142,1.066,.744],.04,C)
+rod([-.49,.501,.744],[-.49,.519,.744],.046,C)
+pipe([[-.494,.511,.744],[-.484,.942,.744],[-.189,1.278,.744],[-.093,1.277,.744],[.142,1.063,.744]],.019)
+for(let z of [-1.481,1.481])for(let y of [.664,.764])rod([-.117,y,z],[-.087,y,z],.014,C)
+rod([0,.909,-1.484],[0,.909,1.484],.023,B)
+rod([-.018,.918,-1.484],[-.018,.918,1.484],.01,C)
+
+// Angled lettering on the flat port riser. Local horizontal follows starboard.
+const letters={
+ R:[[[0,0],[0,1],[.43,1],[.55,.92],[.55,.68],[.4,.55],[0,.55]],[[.277,.55],[.58,0]]],
+ u:[[[0,.692],[0,.115],[.083,.029],[.24,.029],[.393,.18]],[[.393,.692],[.393,0]]],
+ m:[[[0,0],[0,.692]],[[0,.539],[.154,.68],[.277,.68],[.354,.588],[.354,0]],[[.354,.539],[.514,.68],[.629,.68],[.706,.588],[.706,0]]],
+ r:[[[0,0],[0,.692]],[[0,.427],[.123,.622],[.282,.692]]],
+ n:[[[0,0],[0,.692]],[[0,.511],[.171,.69],[.314,.69],[.409,.581],[.409,0]]],
+ e:[[[0,.341],[.401,.341],[.401,.55],[.293,.69],[.116,.69],[0,.526],[0,.128],[.121,.022],[.284,.022],[.39,.114]]],
+ I:[[[0,0],[0,1]]]}
+let cursor=-1.381
+for(let ch of 'Rumrunner II'){
+ if(ch===' '){cursor+=.049;continue}
+ let strokes=letters[ch]
+ for(let line of strokes){
+ let points=line.map(([u,v])=>[-.572+.014*v,.268+.19*v,cursor+.109*u+.023*v])
+ for(let i=1;i<points.length;i++)rod(points[i-1],points[i],.009,N)
+ }
+ cursor+=Math.max(...strokes.flat().map(a=>a[0]))*.109+.026
+}
+group('Deck • trunk and window surrounds')
+// The side bands and brow share stations. Rounded corners flatten across the nose.
+const corner=v=>Math.sign(v)*Math.abs(v)**.57
+function brow(t,h){
+ let a=(t-.5)*P
+ return [4.42+(.973+h)*corner(Math.cos(a)),1.96-h,(1.49+.113*h)*corner(Math.sin(a))]
+}
+const rim=seq(80,t=>brow(t,0)),stripe=seq(80,t=>brow(t,.147)),toe=seq(80,t=>brow(t,.303))
+const headLinerSurfaces=[]
+headLinerSurfaces.push(grid(rim.map((p,i)=>[p,stripe[i]]),L))
+headLinerSurfaces.push(grid(stripe.map((p,i)=>[p,toe[i]]),W))
+for(let s of S){
+ let rail=xs.map(x=>{let [,y,w]=hull(x)[4];return [[x,y,s*w],[x,y+.27*w/1.68,s*(w-.045*w/1.68)],[x,y+.27*w/1.68,s*Math.max(0,w-.232)]]})
+ grid(rail.map(a=>a.slice(0,2)),W);grid(rail.map(a=>a.slice(1)),W)
+ let f=(x,y)=>[x,y,s*(1.49+.113*(1.96-y))]
+ // Raked three-light surround with a clipped aft corner and slim lower sill.
+ const outline=[[2.575,1.37],[2.343,1.535],[2.405,1.591],[4.976,1.591],[5.255,1.37]]
+ const panels=[
+  [[1.115,1.115],[1.334,1.34],[5.3,1.34],[5.38,1.181]],
+  [[1.334,1.34],[1.364,1.37],[5.297,1.37],[5.3,1.34]],
+  [[1.364,1.37],[1.529,1.535],outline[1],outline[0]],
+  [[1.529,1.535],[1.585,1.591],outline[2],outline[1]],
+  [[1.585,1.591],[1.651,1.657],[5.266,1.657],[5.273,1.591]],
+  [outline[3],[5.273,1.591],[5.297,1.37],outline[4]],
+  [[1.651,1.657],[1.807,1.813],[4.42,1.813],[4.42,1.657]],
+  [[1.807,1.813],[1.954,1.96],[4.42,1.96],[4.42,1.813]]]
+ panels.forEach((a,i)=>face(a.map(p=>f(...p)),i===panels.length-1?L:W))
+ const pts=outline.map(p=>f(...p))
+ face(pts,G).name='Salon glazing'
+ pts.forEach((p,i)=>rod(p,pts[(i+1)%pts.length],.018,C))
+ for(let x of [3.394,4.31,4.402])rod(f(x,1.37),f(x,1.591),.013)
+ for(let [v,y] of [[1.115,1.115],[1.334,1.34],[1.651,1.657],[1.807,1.813],[1.954,1.96]]){
+  if(v===1.954)break
+  let h=Math.min(1.96,y+(y<1.2?.225:y<1.4?.317:y<1.7?.156:.147))
+  face([f(v,y),f(v+h-y,h),[v+h-y,h,1.393*s],[v,y,1.393*s]],W)
+ }
+}
+let fore=[[5.38,1.657,1.493],[5.768,1.64,1.475],[6.36,1.567,1.396],[6.932,1.497,1.267],[7.445,1.431,1.099],[7.967,1.365,.866],[8.41,1.304,.599],[8.706,1.248,.369],[9.14,1.14,.003]]
+let sections=fore.map(([x,y,w],i)=>seq(80,t=>{
+ let u=corner(Math.sin((t-.5)*P))
+ return [x+(i===0?.477:i===1?.214:0)*corner(Math.cos((t-.5)*P)),y-(i===0?0:.039)*u*u,w*u]
+}))
+// Split foredeck about a clear opening under the hinged skylight.
+headLinerSurfaces.push(grid([toe,...sections.slice(0,4)],W))
+grid(sections.slice(5),W)
+let rows=[]
+for(let x of [6.932,7.16,7.445,7.68,7.967]){
+ let j=x<=7.445?3:4,t=(x-fore[j][0])/(fore[j+1][0]-fore[j][0])
+ let row=sections[j].map((p,i)=>p.map((v,k)=>mix(v,sections[j+1][i][k],t)))
+ for(let sign of S){
+  let z=.26*sign,w=row[80][2]
+  row.push([x,row[40][1]-.039*(z/w)**2,z])
+ }
+ rows.push(row.sort((a,b)=>a[2]-b[2]))
+}
+grid(rows.slice(0,2),W);grid(rows.slice(3),W)
+for(let s of S)grid(rows.slice(1,4).map(a=>[a.find(p=>p[2]===.26*s),...a.filter(p=>p[2]*s>.26).sort((p,q)=>(p[2]-q[2])*s).slice(-35)]),W)
+
+for(let s of S){
+ let edge=sections.map(r=>r[s===1?80:0])
+ let line=edge.map(([x,y,w])=>{let [,h,b]=hull(x)[4];return [x,h+.258*b/1.68,s*Math.max(.001,b-.119)]})
+ grid(edge.map((a,i)=>[a,line[i]]),W)
+ face([[4.42,1.657,1.52424*s],[5.266,1.657,1.52424*s],edge[0]],W)
+ face([edge[0],line[0],[5.38,1.181,1.578*s],[5.3,1.34,1.56006*s],[5.266,1.657,1.52424*s]],W)
+}
+for(let s of S){
+ let z=.391*s
+ rod([5.916,1.713,z],[6.909,1.579,z],.016)
+ for(let x of [5.984,6.384,6.853]){
+  let y=1.713-(x-5.916)*.135
+  rod([x,y-.069,z],[x,y,z],.012)
+  rod([x,y-.061,z],[x,y-.053,z],.026,C)
+ }
+}
+for(let s of S){
+ box(7.421,1.433,s*.286,.626,.035,.055,C,.01).rotation.z=-.127
+ box(7.421+s*.286,1.433-s*.0365,0,.055,.035,.52,C,.01).rotation.z=-.127
+}
+movable('BowHatch',[7.121,1.49,0],'rz',1.35,()=>{
+for(let [dy,l,c] of [[.016,.583,B],[.024,.542,G]])box(7.421,1.433+dy,0,l,.026,l,c,.012).rotation.z=-.127
+})
+for(let z of [-.198,.198])box(7.121,1.49,z,.046,.023,.098,K,.009)
+// Molded tapered pulpit and bow roller
+let nose=[[8.22,1.316,.63],[8.574,1.313,.492],[9.035,1.298,.322],[9.565,1.285,.208],[9.739,1.269,.179]]
+grid(nose.map(([x,y,w])=>[[x,y-.095,-w*.96],[x,y,-w],[x,y,w],[x,y-.095,w*.96],[x,y-.095,-w*.96]]),W)
+face([[9.739,1.269,-.179],[9.739,1.269,.179],[9.739,1.174,.172],[9.739,1.174,-.172]],W)
+for(let s of S){
+ pipe(nose.map(([x,y,w])=>[x,y-.08,s*w]),.012,B)
+ rod([8.607,1.223,.331*s],[9.535,1.088,.108*s],.017)
+ rod([9.535,1.088,.108*s],[9.625,1.234,.08*s],.017)
+ box(9.738,1.307,.065*s,.475,.088,.014,C,.006).rotation.z=.185
+ face([[9.974,1.319,0],[9.452,1.066,s*.214],[9.599,1.086,0]],C)
+}
+rod([9.894,1.33,-.094],[9.894,1.33,.094],.041,K)
+rod([9.903,1.322,0],[9.524,1.082,0],.018,C)
+for(let [r,y,h,c] of [[.118,1.317,.017,C],[.082,1.334,.061,K],[.095,1.395,.021,C]])rod([8.65,y,0],[8.65,y+h,0],r,c)
+for(let j=0;j<24;j++){
+ let link=add(new T.TorusGeometry(.016,.004,6,12),C,8.76+j*.031,1.337-j*.0009,0)
+ link.scale.x=1.394;link.rotation.x=j%2*P/2
+}
+for(let s of S){
+ let a=[[3.99,1.272,1.582],[4.22,1.878,1.6],[4.995,1.892,1.607],[5.68,1.908,1.594],[6.45,1.925,1.47],[7.589,1.938,1.088],[8.583,1.948,.565],[9.154,1.959,.234],[9.382,2.111,.209],[9.564,2.11,0]].map(([x,y,z])=>[x,y,z*s])
+ // A straight return and short tangent bend avoid spline overshoot.
+ let foot=V(...a[0]),elbow=V(...a[1]),next=V(...a[2]),start=elbow.clone().lerp(foot,.068),end=elbow.clone().lerp(next,.058)
+ rod(a[0],start.toArray());pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
+ rod(end.toArray(),a[2]);pipe(a.slice(2))
+ for(let [x,y,z] of a.slice(2,8)){
+  let u=x-.247,[,h,b]=hull(u)[4],base=u>8.78?1.301:h+.27*b/1.68,w=s*(u>8.78?.2:b-.088)
+  rod([u,base,w],[x,y,z]);rod([u,base-.01,w],[u,base+.012,w],.034)
+ }
+ pipe(a.slice(2,8).map(([x,y,z])=>[x-.103,y-.25,z]),.004,C)
+ for(let x of [1.42,4.57,7.83]){let [,h,b]=hull(x)[4],z=s*(b-.097),y=h+.27*b/1.68;rod([x,y-.012,z],[x,y+.04,z],.021);rod([x-.106,y+.04,z],[x+.106,y+.04,z],.016)}
+
+for(let i=0;i<2;i++){let x=.473+i*.447,z=s*(hull(x)[4][2]+.006)
+ const yaw=-s*.074
+ box(x,1.064,z,.375,.079,.021,W,.006).rotation.y=yaw
+ for(let j=-1;j<=1;j++)box(x,1.064+j*.017,z+s*.012,.347,.011,.009,K).rotation.y=yaw
+ for(let j=-2;j<=2;j++)box(x+j*.058,1.064,z+s*(.017+j*.0043),.009,.059,.006,W)}
+}
+group('Bridge • coaming and ladder')
+box(3.165,1.968,0,2.51,.091,2.932,W,.022)
+headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[4.416,2.013,z*.976],[4.42+.914*(x-4.42),2.013,z*.976],[x,y,z],[x-.011,1.924,z*.987],[4.416,1.924,z*.987]]),W))
+// Project the coaming beyond the cabin stripe with one continuous return.
+// Profile distances in metres, estimated from the underside in the stern photo.
+const overhang=.094
+const bridgeEdge=rim.map(([x,y,z])=>[x+overhang*(x-4.42)/.973,2.018,z*(1+overhang/1.49)])
+const sideStations=[[1.485,2.019,1.47],[2.02,2.352,1.411],[2.75,2.61,1.39],[3.45,2.68,1.39],[4.42,2.68,1.36]]
+function sideLip(s){
+ const w=1.49+overhang
+ const end=seq(10,t=>[1.43+.055*(1-Math.cos(t*P/2)),2.018,s*(w-.055+.055*Math.sin(t*P/2))])
+ return [[1.43,2.018,s*1.322],...end,...sideStations.slice(1,-1).map(([x])=>[x,2.018,s*w])]
+}
+const lip=[...sideLip(-1),...bridgeEdge,...sideLip(1).reverse()]
+const profile=lip.map(([x,y,z],i)=>{
+ const a=lip[Math.max(0,i-1)],b=lip[Math.min(i+1,lip.length-1)]
+ const n=V(b[2]-a[2],0,a[0]-b[0]).normalize()
+ return [[0,2.018],[.004,2.008],[.004,1.979],[.001,1.965],[-.008,1.96]].map(([d,h])=>[x+d*n.x,h,z+d*n.z])
+})
+grid(profile.map(r=>r.slice(0,3)),W).name='Flybridge rolled edge'
+grid(profile.map(r=>r.slice(2,4)),B).name='Continuous bridge trim'
+grid(profile.map(r=>r.slice(3)),W)
+const innerLip=[...sideLip(-1).map(([x,y,z])=>[Math.max(x,1.49),1.96,-1.322]),...rim,...sideLip(1).reverse().map(([x,y,z])=>[Math.max(x,1.49),1.96,1.322])]
+grid(profile.map((r,i)=>[r.at(-1),innerLip[i]]),W).name='Bridge ledge underside'
+grid(bridgeEdge.map(([x,y,z],i)=>[[x,y,z],rim[i]]),W)
+for(const s of S){
+ const path=sideLip(s).concat([[4.42,2.018,s*1.584]])
+ grid(path.map(([x,y,z])=>[[x,y,z],[Math.max(1.49,x),2.018,1.322*s]]),W)
+ grid([[1.49,1.322],[4.42,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
+ face([[1.43,1.96,s*1.322],[1.43,2.018,s*1.322],[1.49,2.018,s*1.322],[1.49,1.96,s*1.322]],W)
+}
+for(let s of S){
+ const row=sideStations.map(([x,y,w])=>[[x,2.018,s*(1.49+overhang)],[x,y,w*s]])
+ grid(row,W);pipe(row.map(a=>a[1]),.014)
+ rod([2.28,2.225,1.578*s],[4.24,2.225,1.578*s],.017)
+ for(let x of [2.3,3.25,4.22])rod([x,2.225,s*1.578],[x,2.225,s*1.47],.011)
+}
+let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[4.42+.38*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[4.42+.53*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
+grid(arc.map(a=>a.slice(0,2)),W)
+grid(arc.map(([b,p,q])=>[p,p.map((x,j)=>mix(x,q[j],.875))]),glass)
+pipe(arc.map(a=>a[2]))
+pipe(arc.map(([a,b])=>a.map((x,j)=>mix(x,b[j],.53))),.005,K)
+for(let i=0;i<=80;i+=10)rod(arc[i][1],arc[i][2])
+for(let i=1;i<80;i+=2){let [x,y,z]=arc[i][1];rod([x,2.617,z],[x+.06*corner(Math.cos((i/80-.5)*P)),2.617,z*1.012],.006,C)}
+
+for(let s of S){let a=[[2.6,2.58,s*1.39],[3.22,2.68,s*1.39],[4.42,2.68,s*1.36],[4.42,2.932,s*1.407],[3.62,2.86,s*1.417]];face(a,glass);pipe([a[0],a[4],a[3]])}
+// Fixed glass runs from x=1.735 to 1.966. Keep a narrow gap along its full rake.
+for(let z of [-1.264,-.801]){
+ rod([1.569,.64,z],[1.798,1.953,z],.018)
+ pipe([[1.798,1.953,z],[1.854,2.224,z],[1.993,2.323,z],[2.129,2.226,z],[2.15,2.025,z]],.019)
+ for(let t of [0,.94]){
+  let x=1.569+.229*t,y=.64+1.313*t
+  rod([x,y,z],[x+.159,y,z],.013)
+  rod([x+.147,y,z],[x+.159,y,z],.032)
+ }
+}
+for(let i=1;i<=5;i++){
+ let x=1.569+.229*i/5,y=.64+1.313*i/5
+ box(x,y,-1.0325,.136,.027,.476,D,.009)
+ for(let j=-1;j<=1;j++)box(x+j*.034,y+.014,-1.0325,.007,.002,.419,H)
+ for(let z of [-1.264,-.801])rod([x,y-.023,z],[x,y+.023,z],.024)
+}
+
+group('Helm • starboard console and lounges')
+// Two pedestal seats, cockpit-style arm bolsters, aft bench facing the bow.
+for(let z of [-.663,.59]){
+ let x=3.316
+ rod([x,2.02,z],[x,2.045,z],.139,C)
+ rod([x,2.045,z],[x,2.427,z],.049,C)
+ rod([x,2.385,z],[x,2.43,z],.109,K)
+ for(let i=0;i<6;i++)rod([x+.108*Math.cos(i*P/3),2.045,z+.108*Math.sin(i*P/3)],[x+.108*Math.cos(i*P/3),2.051,z+.108*Math.sin(i*P/3)],.007,K)
+ box(x,2.427,z,.413,.033,.46,K,.015)
+ bench(x,2.516,z,.63,false,true)
+}
+box(2.338,2.18,.303,.49,.332,1.81,W,.033)
+bench(2.338,2.411,.303,1.827)
+grid(arc.map(([b,p])=>[[4.371,2.64,p[2]],p]),W)
+box(4.246,2.343,0,.341,.6,2.607,W,.022)
+
+function gauge(x,y,z,r,angle){
+ rod([x,y,z],[x-.019,y,z],r,K)
+ rod([x-.019,y,z],[x-.023,y,z],.915*r,C)
+ rod([x-.023,y,z],[x-.025,y,z],.835*r,G)
+ for(let j=0;j<=10;j++){
+ let a=j*.453-.68
+ rod([x-.026,y+Math.sin(a)*r*.731,z+Math.cos(a)*r*.731],[x-.026,y+Math.sin(a)*r*.612,z+Math.cos(a)*r*.612],.0012,W)
+ }
+ rod([x-.028,y,z],[x-.028,y+r*.688*Math.sin(angle),z+r*.688*Math.cos(angle)],.00165,W)
+}
+// One continuous three-facet dashboard, including the lower switch and wheel panels.
+let shapeX=(z,y)=>4.058-.68*Math.max(0,Math.abs(z-.59)-.186)+.414*(y-2.61)
+const ptD=(z,y,offset=0)=>[shapeX(z,y)+offset,y,z]
+let cuts=[.084,.404,.776,1.096]
+for(let i=0;i<3;i++){
+ let a=cuts[i],b=cuts[i+1],z=(a+b)/2
+ let panel=(l,h,m,d,c)=>face([ptD(a+m,l,d),ptD(b-m,l,d),ptD(b-m,h,d),ptD(a+m,h,d)],c)
+ panel(2.264,2.723,0,0,W);panel(2.498,2.71,.006,-.005,B);panel(2.282,2.437,.012,-.006,'22242b')
+ face([ptD(a,2.723),ptD(b,2.723),[4.397,2.647,b],[4.397,2.647,a]],W)
+ face([ptD(a,2.264),ptD(b,2.264),[4.397,2.264,b],[4.397,2.264,a]],W)
+ rod(ptD(a,2.723,-.012),ptD(b,2.723,-.012),.008,K)
+ for(let u of [a+.018,b-.018])for(let y of [2.296,2.422,2.516,2.696])rod(ptD(u,y,-.005),ptD(u,y,-.011),.004,C)
+ let slope=[.68,0,-.68][i]
+ let normal=V(1,-.414,-slope).normalize(),lateral=V(slope,0,1).normalize(),vertical=lateral.clone().cross(normal)
+ let q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(normal,vertical,lateral))
+ let start=root.children.length
+ if(i===1){
+  for(let d of [-.107,.107])gauge(0,.02,d,.062,1.826+d)
+  gauge(0,.049,0,.034,1.44)
+ }else{
+  for(let j=0;j<5;j++)gauge(0,j<3?.046:-.049,j<3?(j-1)*.111:(j-3.5)*.121,.039,1.02+j*.433)
+ }
+ for(let m of root.children.slice(start)){m.position.applyQuaternion(q).add(V(...ptD(z,2.602,-.009)));m.quaternion.premultiply(q)}
+}
+for(let j=0;j<6;j++){
+ let z=.131+j*.043
+ rod(ptD(z,2.332,-.006),ptD(z,2.332,-.021),.012,K)
+ rod(ptD(z,2.332,-.018),ptD(z,2.348,-.051),.004,C)
+ rod(ptD(z,2.385,-.006),ptD(z,2.385,-.015),.006,j<3?'428d72':C)
+}
+for(let z of [.864,.926,.991])rod(ptD(z,2.36,-.008),ptD(z,2.36,-.041),.016,C)
+for(let s of S){
+ let z=.59+s*.506,u=z+s*(s<0?.135:.221)
+ face([ptD(z,2.264),ptD(z,2.723),[4.397,2.647,z],[4.397,2.264,z]],W)
+ face([ptD(z,2.723),ptD(z,2.264),[3.529,2.264,u],[3.882,2.695,u]],W)
+}
+mould([[3.605,2.249],[3.716,2.492],[3.875,2.713],[4.417,2.636],[4.417,2.248]],-.057,.096,W)
+mould([[3.591,2.259],[3.7,2.5],[3.866,2.717],[3.885,2.705],[3.621,2.257]],-.044,.083,K)
+for(let z of [-.013,.05]){
+ rod([3.643,2.353,z],[3.603,2.353,z],.019,C)
+ rod([3.648,2.419,z],[3.636,2.419,z],.011,C)
+ pipe([[3.598,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
+ box(3.563,2.234,z,.019,.102,.032,z<0?W:'1762b9',.009)
+}
+mould([[3.173,2.143],[3.173,2.41],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
+mould([[3.188,2.404],[3.647,2.452],[3.878,2.708],[3.901,2.718],[3.658,2.481],[3.19,2.424]],1.095,1.315,B)
+for(let z of [1.167,1.226])for(let j=0;j<5;j++){
+ let x=3.704+.03*j,y=2.533+.031*j
+ rod([x,y,z],[x-.013,y+.012,z],.012,K)
+}
+box(3.571,2.499,1.213,.141,.105,.126,K,.024)
+for(let s of S){
+ let z=1.213+s*.078
+ rod([3.569,2.506,z],[3.474,2.623,z],.014,K)
+ rod([3.474,2.623,z],[3.474,2.623,z+s*.078],.026,K)
+ rod([3.326,2.425,z],[3.326,2.453,z],.035,B)
+}
+let nw=root.children.length
+rod([0,0,0],[.265,0,0],.047,K)
+add(new T.TorusGeometry(.186,.016,12,64),B).rotation.y=P/2
+for(let i=0;i<3;i++){
+ let a=i*2*P/3-P/2
+ box(0,.106*Math.sin(a),.106*Math.cos(a),.013,.039,.151,K,.006).rotation.x=-a
+ box(-.008,.111*Math.sin(a),.111*Math.cos(a),.004,.009,.09,C,.002).rotation.x=-a
+}
+rod([.021,0,0],[-.022,0,0],.052,B)
+for(let i=0;i<8;i++)rod([-.022,.042*Math.sin(i*P/4),.042*Math.cos(i*P/4)],[-.026,.042*Math.sin(i*P/4),.042*Math.cos(i*P/4)],.004,C)
+for(let m of root.children.slice(nw)){let q=new T.Quaternion().setFromAxisAngle(V(0,0,1),-.424);m.position.applyQuaternion(q).add(V(3.733,2.498,.59));m.quaternion.premultiply(q)}
+box(4.144,2.723,.957,.053,.084,.154,W,.011)
+box(4.113,2.73,.943,.011,.053,.107,B)
+for(let y of [2.71,2.735,2.76])box(4.11,y,1.019,.014,.012,.019,K)
+box(4.229,2.683,.59,.247,.072,.231,W,.025)
+rod([4.229,2.696,.59],[4.229,2.725,.59],.095,K)
+add(new T.SphereGeometry(.069),glass,4.229,2.731,.59)
+add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.229,2.725,.59).rotation.y=P/2
+box(3.892,2.385,-.638,.245,.529,1.159,W,.027)
+box(3.975,2.486,-.638,.482,.345,1.194,W,.018)
+box(3.717,2.505,-.679,.048,.249,.856,K,.017).rotation.z=-.173
+for(let z of [-.998,-.354])box(3.736,2.631,z,.068,.019,.044,C)
+rod([3.826,2.648,-.149],[3.826,2.667,-.149],.062,C)
+rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
+
+rod([5.152,2.22,0],[5.181,2.405,0],.048,W)
+box(5.209,2.434,0,.23,.133,.181,W,.044)
+box(5.324,2.434,0,.019,.114,.158,C,.009)
+box(5.336,2.434,0,.008,.092,.14,'91b4c8')
+rod([4.998,2.37,0],[5.024,2.57,0],.017,C)
+rod([5.024,2.54,0],[5.024,2.581,0],.047,W)
+
+group('Canvas • navy bimini')
+let canopy=seq(40,t=>seq(24,u=>[2.075+t*2.155,3.718+.144*Math.sin(u*P)+.084*Math.sin(t*P)-.036*Math.abs(Math.sin(3*P*t)),(u-.5)*2.84]))
+grid(canopy,'10172c')
+for(let i of [0,13,27,40])pipe(canopy[i],.014)
+for(let s of S){let edge=canopy.map(a=>a[s==1?24:0]);grid(edge.map(([x,y,z])=>[[x,y,z],[x,y-.068,z]]),N);pipe(edge,.009,N);for(let [x,i] of [[2.02,0],[2.02,27],[3.68,13],[3.68,40]])rod([x,x<3?2.352:2.68,s*(x<3?1.411:1.383)],edge[i])}
+group('Salon • carpet and companionway')
+for(let s of S)box(4.054,.058,s*.8975,4.126,.026,1.155,F)
+box(2.437,.058,0,.892,.026,.64,F)
+box(6.069,.058,0,.096,.026,.64,F)
+for(let [a,b,name] of [[2.883,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
+ let x=(a+b)/2
+ movable(name+'Cover',[x,.068,-.316],'rx',-1.42,()=>{
+  box(x,.057,0,b-a-.005,.023,.635,F)
+  rod([x,.068,.241],[x,.071,.241],.028,C)
+  box(x,.071,.241,.032,.002,.009,K)
+ })
+}
+box(1.869,.058,0,.25,.026,2.88,F);box(1.766,.333,0,.04,.576,2.87,W);box(6.61,.046,0,1.03,.05,2.36,F)
+// The open glass panel is to starboard. Use common stair edges for both returns.
+const stairPort=0,stairStar=.73,stairAft=1.906
+for(let i=0;i<3;i++)box(2.335-i*.221,.16+i*.092,(stairPort+stairStar)/2,.222,.184+i*.184,stairStar-stairPort,F,.012)
+for(let y of [.631,1.929])box(y<1?1.739:1.965,y,0,.069,.046,2.84,C)
+box(1.832,1.262,-.072,.037,.257,.032,K).rotation.z=-.173
+for(let z of [-1.36,-.819,-.036,.761,1.36])box(1.85,1.28,z,.042,1.334,.049,C).rotation.z=-.173
+for(let [a,b] of [[-1.36,-.819],[-.819,-.036],[.761,1.36]])face([[1.735,.621,a],[1.735,.621,b],[1.966,1.94,b],[1.966,1.94,a]],glass)
+
+for(let s of S){
+box(3.375,.711,s*1.454,3.19,1.28,.052,W)
+box(3.385,1.177,s*1.417,3.03,.06,.068,A,.02)
+// Raked overhead locker fronts. Local -Y runs from hinge to lower rail.
+const hingeY=1.882,hingeZ=1.092,tilt=.4,length=.211,pitch=.571
+const sillZ=hingeZ+length*Math.sin(tilt),sillY=hingeY-length*Math.cos(tilt)
+box(3.417,1.902,1.245*s,2.855,.033,.334,W,.007)
+box(3.417,sillY-.014,1.293*s,2.855,.026,.235,W,.009)
+box(3.417,1.785,1.403*s,2.855,.202,.014,'574937')
+for(let i=0;i<=5;i++){
+ let x=1.9895+i*pitch
+ let divider=new T.Shape([[hingeY,hingeZ+.015],[hingeY,1.409],[sillY,1.409],[sillY,sillZ+.015]].map(([y,z])=>new T.Vector2(-z*s,y)))
+ add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,x-.006,0,0).rotation.y=P/2
+ if(i===5)break
+ x+=pitch/2
+ box(x,sillY-.03,1.289*s,.328,.013,.14,C,.005)
+ box(x,sillY-.038,1.289*s,.305,.007,.122,'fff4cf',.003)
+ rod([x-.279,hingeY,s*hingeZ],[x+.279,hingeY,s*hingeZ],.004,C)
+ movable((s<0?'Port':'Starboard')+'Locker'+(i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
+  const b=.2835,holeY=-.145
+  let shape=new T.Shape()
+  shape.moveTo(-b,-.004);shape.lineTo(b,-.004);shape.lineTo(b,-length+.003);shape.lineTo(-b,-length+.003);shape.closePath()
+  let hole=new T.Path()
+  hole.absarc(0,holeY,.016,0,2*P,false);shape.holes.push(hole)
+  let panel=new T.ExtrudeGeometry(shape,{depth:.012,curveSegments:32,bevelSegments:2,bevelThickness:.0009,bevelSize:.0009})
+  panel.translate(0,0,-.006)
+  add(panel,W,x,hingeY,s*hingeZ,'Locker front').rotation.x=-s*tilt
+  for(let side of [-1,1]){
+   let ring=new T.TorusGeometry(.016,.0022,10,48)
+   ring.translate(0,holeY,side*.006)
+   add(ring,D,x,hingeY,s*hingeZ,'Finger pull').rotation.x=-s*tilt
+  }
+ })
+}
+
+const side=s<0?'Port':'Starboard'
+movable(side+'Blind',[3.464,1.641,s*1.412],'y',0,()=>{
+ for(let i=1;i<=12;i++)box(3.464,1.641-.023*i,s*1.412,2.222,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
+ box(3.464,1.641,s*1.412,2.24,.019,.034,C,.004,side+'Rail')
+ box(3.464,1.351,s*1.412,2.222,.012,.03,H,.003,side+'Hem')
+})
+const blind=openings.at(-1)
+blind.blind=true
+blind.pose=t=>{
+ const pitch=mix(.023,.0048,t)
+ for(let i=0;i<12;i++)blind.g.children[i].position.y=-.012-(i+1)*pitch
+ blind.g.children[13].position.y=-.023-12*pitch
+}
+blind.pose(0)
+}
+group('Dinette • port')
+// Sweep radiused upholstery around the plan curves. End seams follow the local normal.
+function cushion(path,y,h,depth,c,round){
+ let shape=seq(32,t=>{
+  const u=2*P*t,f=v=>Math.sign(v)*Math.abs(v)**round
+  return [depth*(1+f(Math.cos(u)))/2,h*f(Math.sin(u))/2]
+ })
+ const rows=path.map(([x,z,n,m])=>shape.map(([d,v])=>[x+d*n,y+v,z+d*m]))
+ grid(rows,c)
+ for(let row of [rows[0],rows.at(-1)])face(row.slice(0,-1),c)
+}
+function arcRun(cx,cz,r,start,end){
+ return seq(24,t=>{let a=mix(start,end,t);return [cx+r*Math.cos(a),cz+r*Math.sin(a),-Math.cos(a),-Math.sin(a)]})
+}
+function lounge(paths,blue){
+ for(let line of paths){
+  cushion(line,.242,.34,.48,W,.13)
+  cushion(line,.412,.071,.541,A,.22)
+  cushion(line,.495,.142,.535,blue?A:W,.33)
+  for(let y of blue?[.646,.844]:[.745]){
+   cushion(line,y,blue?.21:.409,.158,blue?A:W,.42)
+  }
+  pipe(line.map(([x,z,n,m])=>[x+.53*n,.492,z+.53*m]),.004,blue?'577e9d':'dcdbd0')
+ }
+}
+const dinette=[
+ [[stairAft,stairPort,1,0],[stairAft,-.839,1,0]],
+ arcRun(stairAft+.58,-.839,.58,P,1.5*P),
+ [[2.486,-1.419,0,1],[2.984,-1.419,0,1]],
+ [[2.984,-1.419,0,1],[3.482,-1.419,0,1]],
+ arcRun(3.482,-.839,.58,1.5*P,2*P),
+ // Keep the appliance face clear, then rake the forward return toward midships.
+ [[4.062,-.839,-1,0],[4.062,-.645,-1,0],[4.092,-.498,-1,.08],[4.232,-.155,-1,.205]]
+]
+lounge(dinette,true)
+function slab(sh,y,h,c,r=.004){
+ let m=add(new T.ExtrudeGeometry(sh,{depth:h,curveSegments:24,bevelSize:r,bevelThickness:r,bevelSegments:3}),c,0,y,0)
+ m.rotation.x=P/2
+}
+function counterTop(sh,y){slab(sh,y-.009,.029,D);slab(sh,y,.007,W,.003)}
+const tableAxis=-.49
+for(let x of [2.697,3.283])rod([x,.07,tableAxis],[x,.787,tableAxis],.034)
+let dining=new T.Shape()
+dining.moveTo(2.455,-.177);dining.bezierCurveTo(2.281,-.203,2.468,-.708,2.754,-.792)
+dining.quadraticCurveTo(2.99,-.849,3.226,-.792);dining.bezierCurveTo(3.512,-.708,3.699,-.203,3.525,-.177)
+dining.quadraticCurveTo(2.99,-.134,2.455,-.177);counterTop(dining,.803)
+// Port cabinet fills the wedge behind the dinette. The aft edge
+// tracks the backrest, then turns into the aisle-facing appliance panel.
+function portCabinet(e){
+ const sh=new T.Shape()
+ sh.moveTo(3.573-e,-1.414)
+ sh.lineTo(4.747,-1.414);sh.lineTo(4.747,-.562+e)
+ sh.quadraticCurveTo(4.747,-.517+e,4.707,-.496+e)
+ sh.lineTo(4.245,-.291+e)
+ sh.quadraticCurveTo(4.21-e,-.275+e,4.191-e,-.318+e)
+ sh.lineTo(4.110-e,-.518)
+ sh.lineTo(4.075-e,-.661)
+ sh.lineTo(4.075-e,-.839)
+ sh.bezierCurveTo(4.075-e,-1.106,3.876-e,-1.381,3.573-e,-1.414)
+ return sh
+}
+slab(portCabinet(0),.959,.884,W)
+counterTop(portCabinet(.025),.995)
+box(4.156,1.027,-1.4,1.16,.062,.021,D,.005)
+box(4.481,.503,-.383,.451,.791,.028,K,.013).rotation.y=.418
+box(4.49,.537,-.364,.417,.571,.022,W,.009).rotation.y=.418
+box(4.498,.802,-.347,.398,.026,.028,C).rotation.y=.418
+for(let j=0;j<6;j++)box(4.49,.137+j*.016,-.364,.409,.006,.019,F).rotation.y=.418
+box(4.428,1.13,-1.189,.402,.264,.269,K,.017)
+box(4.428,1.127,-1.047,.348,.193,.022,G)
+for(let x of [4.276,4.553])rod([x,1.057,-1.029],[x,1.057,-1.015],.014,C)
+box(4.756,1.288,-.997,.016,.714,.832,C)
+for(let z of [-1.419,-.576])box(4.746,1.288,z,.019,.747,.019,D)
+group('Settee • starboard distribution panel')
+// The last cushion meets the angled peninsula along a common perpendicular.
+const rake=.39, sn=Math.sin(rake),cs=Math.cos(rake)
+const jointX=4.918,jointZ=1.089
+const counterX=z=>jointX+(z-jointZ)*sn/cs
+const bendX=jointX-(1.423-jointZ)*cs/sn
+let aftX=stairAft+1.423-stairStar
+const joint=[jointX-.006,jointZ,-sn,-cs]
+const bend=[bendX,1.423,-Math.tan(rake/2),-1]
+const middle=[mix(bendX,joint[0],.43),mix(1.423,jointZ,.43),-sn,-cs]
+lounge([arcRun(aftX,stairStar,1.423-stairStar,P,.5*P),
+ [[aftX,1.423,0,-1],[3.31,1.423,0,-1]],
+ [[3.31,1.423,0,-1],bend],
+ [bend,middle],[middle,joint]],false)
+box(3.13,1.077,1.417,1.663,.18,.046,B)
+for(let x of [2.432,3.825]){rod([x,1.076,1.397],[x,1.076,1.37],.082,C);rod([x,1.076,1.37],[x,1.076,1.363],.07,B);for(let i=0;i<4;i++)rod([x+.065*Math.cos(i*.785),1.076+.065*Math.sin(i*.785),1.359],[x-.065*Math.cos(i*.785),1.076-.065*Math.sin(i*.785),1.359],.004)}
+for(let i=0;i<10;i++)for(let j=0;j<4;j++)box(2.64+i*.108,1.015+.036*j,1.385,.041,.011,.022,C)
+const shelf=new T.Shape()
+shelf.moveTo(bendX,1.423);shelf.lineTo(4.892,1.067);shelf.lineTo(5.024,1.423);shelf.closePath()
+slab(shelf,1.173,.171,W);slab(shelf,1.2,.023,D)
+box(4.485,1.088,1.216,.647,.116,.028,B,.012).rotation.y=rake
+group('Galley • wraparound counter')
+function peninsula(e){
+ let a=new T.Shape()
+ const u=counterX(.358)-e/cs, v=u+(.473+2*e)*cs,w=.358-(.473+2*e)*sn
+ a.moveTo(counterX(1.393)-e/cs,1.393);a.lineTo(u,.358)
+ const d=.319+1.33*e
+ a.bezierCurveTo(u-d*sn,.358-d*cs,v-d*sn,w-d*cs,v,w)
+ const end=v+(.541-w)*sn/cs
+ a.lineTo(end,.541);a.quadraticCurveTo(end+(.202-e)*sn/cs,.743-e,5.514,.743-e)
+ a.lineTo(6.02,.743-e);a.quadraticCurveTo(6.062+e,.743-e,6.062+e,.812)
+ a.lineTo(6.062+e,1.393);a.closePath();return a
+}
+slab(peninsula(0),.873,.798,W)
+counterTop(peninsula(.031),.914)
+for(let i=0;i<24;i++){
+ let t=i/24
+ let p=peninsula(0).curves[1].getPoint(t*.49)
+ rod([p.x,.151,p.y],[p.x,.803,p.y],.009,D)
+}
+function sink(x,y,z,c){rod([x,y,z],[x,y+.014,z],.157,c);rod([x,y+.014,z],[x,y+.016,z],.135,F);rod([x,y+.016,z],[x,y+.018,z],.032,C);pipe([[x+.18,y,z],[x+.18,y+.16,z],[x+.09,y+.161,z],[x+.083,y+.12,z]],.012)}
+sink(5.245,.922,1.014,C);box(5.819,.926,1.04,.415,.02,.51,K);for(let z of [.919,1.16])rod([5.824,.935,z],[5.824,.945,z],.094,B)
+for(let j=0;j<3;j++){
+ let y=.236+j*.253
+ for(let x of [5.595,5.916]){
+  box(x,y,.733,.313,.238,.041,W,.009)
+  box(x,y+.097,.703,.312,.029,.027,D,.006)
+ }
+}
+for(let i=0;i<22;i++)rod([5.656+i*.015,.952,.799],[5.656+i*.015,.952,1.283],.0028,F)
+for(let z of [.851,.914,1.152,1.215])rod([5.642,.929,z],[5.621,.945,z],.019,C)
+box(5.478,1.291,1.349,.963,.118,.028,G,.014)
+
+box(counterX(.469)-.009,.761,.469,.025,.102,.136,B).rotation.y=rake
+for(let i=-1;i<=1;i++){
+ const z=.469+.034*i
+ box(counterX(z)-.026,.762,z,.009,.024,.024,i===0?R:W).rotation.y=rake
+}
+
+group('Head • port vanity and shower')
+box(5.417,.084,-.918,1.264,.04,.991,W);box(4.836,1.298,-.943,.025,.79,.873,C)
+box(5.43,.967,-1.392,1.206,.584,.041,W);box(5.38,1.416,-1.367,.895,.164,.046,G,.023)
+// Port vanity, viewed facing outboard. The forward return recedes above the toilet.
+{
+ const outline=pts=>new T.Shape(pts.map(p=>new T.Vector2(...p)))
+ const top=outline([[4.83,-1.37],[6.036,-1.37],[6.036,-1.195],[5.569,-1.195],[5.332,-1.08],[4.83,-1.08]])
+ counterTop(top,.862)
+ const shelf=outline([[5.483,-1.37],[6.035,-1.37],[6.035,-1.189],[5.816,-1.276],[5.483,-1.276]])
+ counterTop(shelf,1.034)
+ rod([5.951,1.037,-1.283],[5.951,1.044,-1.283],.043,C)
+ rod([5.951,1.044,-1.283],[5.951,1.045,-1.283],.034,F)
+ box(5.429,.47,-1.35,1.195,.709,.025,H)
+ for(let [x,z] of [[4.841,-1.09],[4.974,-1.093],[5.356,-1.102],[5.585,-1.204],[6.016,-1.209]])
+  box(x,.466,(-1.35+z)/2,.018,.724,1.35+z,W)
+ for(let [x,b,z,d] of [[4.85,4.97,-1.098,-1.098],[5.36,5.58,-1.108,-1.215]]){
+  const sh=outline([[x,-1.345],[b,-1.345],[b,d],[x,z]])
+  counterTop(sh,.342);slab(sh,.672,.016,W)
+ }
+ box(4.912,.748,-1.103,.134,.149,.019,W)
+ box(5.623,.485,-1.215,.081,.682,.026,W)
+ box(5.623,.714,-1.199,.041,.115,.008,W)
+ rod([5.623,.74,-1.194],[5.623,.74,-1.178],.01,C)
+ box(5.623,.69,-1.193,.016,.023,.008,B)
+ box(5.838,.515,-1.281,.355,.019,.15,W)
+ movable('VanityForward',[5.833,.518,-1.2],'rx',1.14,()=>{
+  box(5.833,.665,-1.199,.335,.293,.018,'eee9db',.005)
+  box(5.833,.795,-1.18,.339,.031,.027,D,.006)
+ })
+ movable('VanityDrawer',[5.46,.748,-1.14],'z',.115,()=>{
+  for(let [y,h,z,w,c] of [[.746,.15,-1.14,.016,'eee9db'],[.796,.035,-1.124,.019,D],[.712,.086,-1.208,.124,H]])
+   box(5.463,y,z,.233,h,w,c,.004).rotation.y=.451
+ })
+ const x=5.164,z=-1.108
+ rod([x,.106,z],[x,.151,z],.179,W)
+ rod([x,.612,z],[x,.869,z],.197,W)
+ rod([x,.15,z],[x,.612,z],.167,H)
+ for(let s of S){
+  movable(s<0?'VanityAftDoor':'VanityBowDoor',[x+s*.19,.15,z],'ry',s*1.24,()=>{
+   const edge=seq(32,t=>[x+s*.19*Math.sin(t*1.56+.011),z+.19*Math.cos(t*1.56+.011)])
+   grid(edge.map(([u,v])=>[[u,.153,v],[u,.607,v]]),W)
+   for(let y of [.155,.605])pipe(edge.map(([u,v])=>[u,y,v]),.004,W)
+   rod([x+s*.04,.507,z+.177],[x+s*.04,.507,z+.191],.016,D)
+   rod([x+s*.04,.507,z+.191],[x+s*.04,.507,z+.192],.012,B)
+  })
+ }
+ const bowl=add(new T.LatheGeometry([[0,.874],[.124,.874],[.145,.896],[.165,.899],[.185,.888],[.195,.863]].map(p=>new T.Vector2(...p)),64),W,x,0,z)
+ bowl.scale.z=.97
+ rod([x,.874,z],[x,.876,z],.022,C)
+ pipe([[x,.866,-1.288],[x,.96,-1.288],[x,.97,-1.191],[x,.946,-1.184]],.012,C)
+ for(let s of S)rod([x,.898,-1.288],[x+s*.056,.918,-1.288],.017,C)
+}
+pipe([[4.956,.719,-1.074],[4.97,.489,-1.009],[4.971,.56,-.933],[4.969,1.62,-.95]],.009)
+rod([4.97,1.536,-.946],[4.977,1.727,-.874],.022,W);rod([4.977,1.727,-.874],[4.977,1.704,-.85],.069,C)
+const porcelainStart=root.children.length
+box(5.834,.155,-.734,.358,.101,.441,W,.028);rod([5.781,.191,-.743],[5.781,.25,-.743],.113,W);rod([5.778,.244,-.747],[5.778,.484,-.747],.114,W,.184);rod([5.778,.49,-.747],[5.778,.531,-.747],.19,W).scale.x=1.16
+const porcelain=root.children.slice(porcelainStart)
+// Sweep the partitions up to the underside of the bridge and foredeck.
+{
+ const shell=headLinerSurfaces
+ shell.forEach(m=>m.updateMatrixWorld(true))
+ const up=new T.Raycaster(V(0,0,0),V(0,1,0),0,.57)
+ function ceiling(x,z){
+  up.ray.origin.set(x,1.4,z)
+  const hit=up.intersectObjects(shell,true)[0]
+  if(!hit)throw Error('Headliner missing at '+x+' '+z)
+  return Math.min(1.924,hit.point.y)
+ }
+ function partition(x,z,u,v,dx,dz,base){
+  const sections=seq(Math.ceil(Math.hypot(u-x,v-z)/.004),t=>{
+   const a=mix(x,u,t),b=mix(z,v,t)
+   return [[a,base,b],[a,ceiling(a,b),b],[a+dx,ceiling(a+dx,b+dz),b+dz],[a+dx,base,b+dz],[a,base,b]]
+  })
+  for(let i=0;i<4;i++)grid(sections.map(row=>row.slice(i,i+2)),W)
+  for(const row of [sections[0],sections.at(-1)])face(row.slice(0,4),W)
+ }
+ partition(4.771,-1.439,4.771,-.409,.052,0,.072)
+ partition(4.823,-.441,5.486,-.441,0,.042,1.586)
+ partition(5.486,-.441,6.078,-.441,0,.042,.08)
+ partition(6.074,-1.408,6.074,-.438,.054,0,.064)
+ partition(4.824,-1.414,6.074,-1.414,0,.042,1.253)
+}
+
+rod([5.719,1.086,-.451],[5.973,1.086,-.451],.009,C)
+box(5.861,.953,-.475,.168,.291,.021,W,.009)
+box(5.945,.419,-.949,.049,.278,.081,W)
+box(5.338,1.14,-1.324,1.008,.133,.023,H,.011)
+
+box(5.045,.931,-1.309,.052,.139,.052,Y,.012)
+box(5.045,1.014,-1.309,.027,.03,.027,W)
+box(4.866,.725,-1.073,.138,.069,.053,W)
+// Bow-side hinge. Aft jamb keeps the swinging edge clear of the peninsula.
+box(4.843,.842,-.42,.071,1.482,.042,W)
+box(4.875,.842,-.389,.013,1.482,.019,D)
+for(let y of [.225,.84,1.454])rod([5.485,y,-.381],[5.485,y+.067,-.381],.009,C)
+movable('HeadDoor',[5.485,.842,-.381],'ry',P/2,()=>{
+ box(5.181,.842,-.391,.600,1.482,.026,W,.006)
+ rod([4.929,.874,-.43],[4.929,.874,-.341],.012,C)
+ for(let z of [-.427,-.344])rod([4.922,.874,z],[4.984,.874,z],.009,C)
+})
+group('Berth • offset double')
+for(let [z,w] of [[.911,.866]])box(6.101,.815,z,.054,1.501,w,W)
+let bed=[[6.16,.021,1.136],[6.24,-.096,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
+for(let [y,h,c] of [[.066,.474,W],[.54,.09,A],[.63,.146,'d4d5d2']]){grid(bed.map(([x,a,b])=>[[x,x>8&&y<.1?.237:y,a],[x,y+h,a],[x,y+h,b],[x,x>8&&y<.1?.237:y,b]]),c);for(let [x,a,b] of [bed[0],bed.at(-1)])face([[x,x>8&&y<.1?.237:y,a],[x,x>8&&y<.1?.237:y,b],[x,y+h,b],[x,y+h,a]],c)}
+for(let i=0;i<24;i++){let x=6.212+i*.074;let edge=Math.max(-.397,.015-(x-6.21)*.76);pipe(seq(15,t=>[x+.027*Math.sin(14*t+i*.5),.779,mix(edge,.664,t)]),.004,'818990')}
+for(let z of [-.262,.342])box(7.732,.843,z,.366,.134,.589,W,.064)
+for(let y of [.91,1.088])box(8.152,y,0,.092,.17,1.089,A,.042)
+box(6.671,.32,-.936,.831,.478,.437,W,.045);box(6.671,.61,-.936,.825,.123,.441,A,.054);box(6.146,.313,.243,.024,.291,.329,C)
+box(6.132,.313,.243,.009,.264,.3,K)
+box(6.839,.181,-.63,.254,.217,.312,W,.012)
+box(6.833,.296,-.63,.264,.022,.32,D,.007)
+for(let y of [.121,.192,.544,.599])rod([6.151,y,.024],[6.151,y,.48],y<.3?.009:.023,y<.3?W:A)
+for(let i=0;i<16;i++)box(6.125,.192+i*.016,.243,.009,.006,.295,C)
+for(let s of S){
+let flank=[[6.12,1.352],[6.79,1.272],[7.49,1.051],[8.15,.735]]
+grid(flank.map(([x,w])=>[[x,.393,w*s],[x,1.137,w*s],[x,1.421-.12*(x-6.12),w*.916*s]]),H)
+pipe(flank.map(([x,w])=>[x,1.053,(w-.015)*s]),.023,A)
+}
+
+box(6.687,.809,-1.134,.818,.39,.106,A,.052)
+box(7.196,.503,-.929,.236,.819,.408,W,.028)
+for(let z of [-1.021,-.951,-.881])rod([7.078,.803,z],[7.062,.803,z],.019,B)
+box(7.469,1.043,-.966,.716,.167,.049,D,.021).rotation.y=-.319
+box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
+box(8.169,1.233,0,.024,.226,.958,C)
+for(let z of [-.457,.479])box(6.072,.817,z,.071,1.502,.028,D)
+box(6.074,1.571,.011,.071,.049,.968,D)
+for(let i=0;i<2;i++)pipe(bed.map(([x,a])=>[x,.538+i*.058,a-.009]),.024,A)
+// Accordion leaves alternate about vertical folds. Negative Z is port.
+const folds=16,leafWidth=.902/folds,anchor=[6.041,.815,-.45]
+box(6.041,1.556,.011,.039,.021,.941,C)
+box(6.041,.816,-.453,.033,1.481,.014,D)
+movable('BerthDoor',anchor,'z',0,()=>{
+ for(let i=0;i<folds;i++){
+  box(...anchor,.005,1.457,leafWidth,i%2?'e1dac7':'d2cab6',.002,'Pleat'+i)
+ }
+ box(...anchor,.024,1.461,.022,D,.004,'LeadingEdge')
+ box(...anchor,.034,.119,.018,C,.006,'BerthPull')
+})
+const accordion=openings.at(-1)
+accordion.pose=t=>{
+ const angle=mix(.07,1.413,t),dz=leafWidth*Math.cos(angle),dx=-leafWidth*Math.sin(angle)
+ accordion.g.children.forEach((m,i)=>{
+  if(i<folds){
+   m.position.set(dx/2,0,(i+.5)*dz)
+   m.rotation.y=i%2?angle:-angle
+  }else m.position.set(i===folds?0:-.025,i===folds?0:.068,folds*dz)
+ })
+}
+accordion.pose(0)
+function accordionClip(){
+ let times=seq(32,t=>t*.75),tracks=[]
+ const nodes=accordion.g.children
+ const frames=times.map(time=>{
+  accordion.pose(time/.75)
+  return nodes.map(m=>[m.position.toArray(),m.quaternion.toArray()])
+ })
+ accordion.pose(0)
+ nodes.forEach((m,i)=>{
+  tracks.push(new T.VectorKeyframeTrack(m.name+'.position',times,frames.flatMap(f=>f[i][0])))
+  if(i<folds)tracks.push(new T.QuaternionKeyframeTrack(m.name+'.quaternion',times,frames.flatMap(f=>f[i][1])))
+ })
+ return new T.AnimationClip('Open BerthDoor',.75,tracks)
+}
+group('Bilge • estimated stringers')
+for(let s of S){
+for(let z of [.397,1.017])box(1.026,-.285+z*.235,s*z,1.966,.276,.081,K)
+for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)
+}
+for(let x of [2.06,2.887,3.967,5.003,6.036])for(let s of S)face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K)
+group('Midships • sump and pumps')
+box(4.49,-.433,0,.927,.039,.569,K)
+let olive='acac88',brass='b18a42'
+box(4.58,-.399,.031,.239,.019,.327,olive)
+for(let s of S){box(4.58+s*.119,-.34,.031,.009,.132,.333,olive);box(4.58,-.34,.031+.162*s,.245,.132,.009,olive)}
+box(4.58,-.266,.088,.256,.009,.013,B);box(4.584,-.357,.051,.077,.061,.116,brass)
+rod([4.819,-.326,-.065],[4.819,-.326,.149],.062,B);rod([4.819,-.326,-.122],[4.819,-.326,-.063],.057,W)
+rod([4.227,-.317,.061],[4.227,-.317,.193],.046,B);rod([4.227,-.317,.095],[4.227,-.317,.153],.047,brass)
+rod([4.057,-.332,-.211],[4.819,-.332,-.211],.019,B)
+rod([4.511,-.332,-.211],[4.623,-.332,-.211],.038,W)
+for(let x of [4.466,4.483,4.642,4.66,4.76,4.777])rod([x,-.332,-.211],[x+.009,-.332,-.211],.022,C)
+for(let z of [-.212,.171]){rod([4.058,-.473,z],[4.058,-.295,z],.027,brass);rod([4.058,-.281,z],[3.961,-.281,z+.046],.011,Y)}
+pipe([[4.819,-.313,-.122],[4.818,-.292,-.213],[4.717,-.218,-.064],[4.86,-.186,.315]],.014,'e4d6b4')
+pipe([[4.227,-.31,.163],[4.395,-.31,.165],[4.484,-.31,.199]],.014,H)
+pipe([[4.056,-.306,.165],[4.044,-.244,.268],[4.737,-.236,.262],[4.988,-.233,.283]],.013,L)
+pipe([[4.573,-.32,.19],[4.612,-.311,.299],[4.917,-.19,.389]],.018,W)
+group('Fresh water • 45 US gal')
+const inch=.0254,tl=33*inch,tw=22.5*inch,th=15.5*inch
+box(3.44,-.174,-.602,tl,th,tw,'eee5ca',.018,'Freshwater 33 x 22.5 x 15.5 in')
+for(let x of [3.21,3.68]){box(x,.026,-.602,.022,.006,tw,B);for(let s of S)box(x,-.173,-.602+s*tw/2,.022,th,.005,B)}
+rod([3.479,.022,-.602],[3.479,.033,-.602],.081,B);rod([3.479,.033,-.602],[3.479,.036,-.602],.072,C)
+for(let y of [-.053,-.313]){pipe([[3.851,y,-.697],[3.95,y,-.697],[3.973,y,-.476],[3.953,y,-.303]],y<-.2?.024:.014,W);rod([3.86,y,-.697],[3.899,y,-.697],.024,C)}
+// Owner correction: tank center lies on vessel centerline.
+root.position.z=.602
+group('Fuel • forward of motors')
+for(let s of S){
+box(1.542,.122,.663*s,.624,.658,1.293,C,.042)
+for(let z of [.25,1.046])box(1.542,.456,z*s,.63,.014,.057,K)
+for(let x of [1.377,1.656]){rod([x,.446,s*.853],[x,.499,s*.853],.022,brass);pipe([[x,.49,s*.853],[x,.523,s*.787],[x,.523,s*.19],[1.194,.341,s*.154]],.012,R)}
+}
+group('Hatches • cockpit frame')
+for(let x of [1.198,1.792])box(x,.559,0,.042,.067,2.81,C)
+for(let z of [-1.391,0,1.391])box(.97,.544,z,1.65,.07,.043,C)
+box(.147,.544,0,.042,.067,2.81,C)
+group('Fire bottle and loom')
+rod([.113,.36,-.078],[.113,.36,.393],.072,R)
+for(let z of [.009,.285])rod([.113,.36,z],[.113,.36,z+.03],.074,C)
+rod([.113,.36,-.079],[.113,.36,-.139],.07,R,.017)
+for(let i=0;i<4;i++)pipe([[1.35,.27,1.298-i*.03],[.168,.27,1.303-i*.03],[.103,.205,-1.233+i*.03],[1.36,.252,-1.266+i*.03]],.013,[B,H,R,K][i])
+for(let s of S){
+let z=.713*s
+group((s<0?'Port':'Starboard')+' • MerCruiser 350 V8')
+box(.618,.005,z,.719,.391,.402,B,.042)
+rod([.128,.024,z],[.336,.024,z],.179,K)
+for(let t of S){
+let u=z+t*.171,v=z+t*.316
+box(.615,.134,u,.639,.213,.174,K,.02).rotation.x=t*.6
+box(.612,.265,u,.559,.091,.142,B,.03)
+for(let j=-2;j<=2;j++)rod([.376,.31,u+.018*j],[.842,.31,u+.018*j],.0055,F)
+box(.605,.124,v,.587,.142,.124,B,.03)
+pipe([[.736,.17,v],[.611,.247,v],[.472,.338,v],[.288,.338,v],[.196,.181,v],[.19,.012,z+t*.117]],.061,K)
+for(let x of [.315,.349,.471])rod([x,.338,v],[x+.014,.338,v],.063,C)
+pipe([[.65,.255,v],[.909,.233,v],[.994,.227,u],[.963,.24,z]],.021,B)
+for(let j=0;j<4;j++){let x=.401+.128*j;pipe([[.308,.317,z+j*.012*t],[.36,.355+j*.008,u],[x,.305,u+t*.085],[x,.144,u+t*.092]],.006,'484954');rod([x,.315,u-.052*t],[x,.327,u-.052*t],.009,C)}
+for(let x of [.386,.839])box(x,-.12,z+.289*t,.113,.135,.138,K,.012)
+}
+rod([.312,.211,z],[.312,.335,z],.07,B)
+rod([.619,.164,z],[.619,.366,z],.124,K)
+box(.607,.374,z,.282,.056,.255,B,.023);box(.607,.404,z,.265,.006,.237,C);box(.607,.409,z,.253,.005,.228,K)
+for(let [x,l,w,c] of [[.532,.011,.16,R],[.562,.017,.179,W],[.625,.05,.196,Y],[.685,.009,.182,C],[.704,.005,.194,R]])box(x,.413,z,l,.003,w,c)
+for(let [y,d,r] of [[-.06,0,.084],[.102,-.182,.064],[.083,.177,.074],[.104,0,.065]]){rod([.929,y,z+d],[1.056,y,z+d],r,K);rod([1.056,y,z+d],[1.081,y,z+d],r*.69,B);rod([1.081,y,z+d],[1.089,y,z+d],.018,C)}
+pipe([[1.05,-.133,z],[1.05,.071,z-.241],[1.05,.158,z-.183],[1.05,.154,z+.17],[1.05,.076,z+.241],[1.05,-.133,z]],.012,B)
+group((s<0?'Port':'Starboard')+' • Alpha One Gen I')
+// Alpha One Gen I. X points forward. Profiles are visual estimates based on the Gen I side and three-quarter photos.
+let enamel='11161c', iron='242a31',steel='879298',mid=-.645
+function plate(y,stations,c){
+ let rim=stations.map(([x,r])=>[x,y,z+r]).concat(stations.slice().reverse().map(([x,r])=>[x,y,z-r]))
+ face(rim,c);face(rim.map(([x,y,u])=>[x,y-.012,u]),c)
+ grid([...rim,rim[0]].map(([x,y,u])=>[[x,y,u],[x,y-.012,u]]),c)
+}
+function casting(st,c){
+ grid(st.map(([y,fore,aft,w])=>seq(32,t=>{
+ let a=2*P*t,k=Math.cos(a),b=Math.sin(a)
+ return [(fore+aft)/2+(fore-aft)*Math.sign(k)*Math.pow(Math.abs(k),.66)/2,y,z+w*Math.sign(b)*Math.pow(Math.abs(b),.76)]
+ })),c)
+}
+// Transom shield, pivot and bellows
+box(-.033,-.132,z,.082,.393,.285,iron,.039)
+box(-.078,-.086,z,.086,.294,.246,enamel,.036)
+rod([-.205,-.068,z],[-.086,-.068,z],.078,enamel)
+for(let j=0;j<7;j++){
+ let x=-.102-.015*j
+ rod([x,-.068,z],[x-.009,-.068,z],.086,iron)
+ rod([x,-.231,z],[x-.009,-.231,z],.051,iron)
+}
+rod([-.22,-.231,z],[-.085,-.231,z],.045,enamel)
+for(let t of S){
+ let side=z+t*.109
+ box(-.149,-.099,side,.144,.209,.038,enamel,.018)
+ rod([-.151,-.079,side],[-.151,-.079,side+t*.023],.05,K)
+ rod([-.151,-.079,side+t*.023],[-.151,-.079,side+t*.028],.03,enamel)
+ for(let y of [-.251,-.121,.011])rod([-.077,y,z+.124*t],[-.091,y,z+.124*t],.011,steel)
+}
+// Raised upper cap, flared tower and swept trim pin housing
+casting([[.039,-.248,-.36,.057],[.026,-.229,-.383,.074],[-.077,-.226,-.394,.079],[-.119,-.221,-.403,.086],[-.169,-.213,-.405,.087],[-.235,-.178,-.414,.081],[-.264,-.174,-.434,.079],[-.282,-.173,-.475,.076],[-.318,-.168,-.701,.058],[-.364,-.164,-.727,.072],[-.392,-.168,-.73,.084]],enamel)
+box(-.309,.036,z,.137,.026,.139,iron,.012)
+for(let x of [-.362,-.257])for(let t of S)rod([x,.047,z+.052*t],[x,.055,z+.052*t],.009,steel)
+for(let t of S){
+ let u=z+t*.085
+ box(-.313,-.123,u,.158,.053,.005,K)
+ box(-.312,-.102,u+.003*t,.151,.004,.004,R)
+ box(-.316,-.14,u+.003*t,.145,.003,.004,C)
+ for(let j=0;j<10;j++)box(-.375+.013*j,-.122,u+.004*t,.009,.012+(j%3)*.002,.003,W).rotation.z=.34
+ rod([-.292,-.04,u-.015*t],[-.292,-.04,u+.001*t],.011,steel)
+ for(let y of [-.172,-.31])rod([-.229,y,u-.019*t],[-.229,y,u+.015*t],.012,steel)
+}
+plate(-.36,[[-.735,.043],[-.667,.079],[-.441,.101],[-.208,.116],[-.127,.055]],iron)
+plate(-.411,[[-.761,.055],[-.74,.091],[-.53,.11],[-.198,.102],[-.164,.065]],enamel)
+casting([[-.387,-.174,-.714,.056],[-.419,-.175,-.727,.056],[-.422,-.18,-.541,.066],[-.471,-.178,-.484,.048],[-.537,-.177,-.48,.044],[-.584,-.177,-.492,.052],[-.631,-.18,-.497,.061]],iron)
+// Hydrodynamic nose and skeg
+grid([[-.168,.003],[-.179,.028],[-.204,.046],[-.25,.057],[-.36,.062],[-.499,.067]].map(([x,r])=>seq(32,t=>[x,mid+r*Math.sin(2*P*t),z+r*Math.cos(2*P*t)])),enamel)
+mould([[-.173,-.653],[-.226,-.703],[-.426,-.879],[-.499,-.878],[-.471,-.702],[-.467,-.665]],z-.011,z+.011,enamel)
+rod([-.622,-.417,z],[-.622,-.435,z],.058,steel)
+mould([[-.57,-.434],[-.662,-.434],[-.673,-.494]],z-.008,z+.008,steel)
+for(let t of S){
+ for(let j=0;j<8;j++){
+ let y=-.468-j*.012
+ rod([-.358,y,z+.04*t],[-.358,y,z+.057*t],.0053,B)
+ rod([-.358,y,z+.057*t],[-.358,y,z+.058*t],.0034,'06080b')
+ }
+ let a=z+t*.134
+ rod([-.081,-.295,a],[-.429,-.321,a],.029,enamel)
+ rod([-.428,-.321,a],[-.679,-.339,a],.014,steel)
+ for(let j of [.096,.117,.397,.42])rod([-j,-.289-j*.075,a],[-j-.009,-.29-j*.075,a],.031,iron)
+ for(let [x,y] of [[-.087,-.295],[-.672,-.338]]){
+ rod([x,y,z],[x,y,a+t*.019],.032,iron)
+ rod([x,y,a+t*.019],[x,y,a+t*.029],.019,steel)
+ rod([x,y,a+t*.029],[x,y,a+t*.033],.01,B)
+ }
+ pipe([[-.13,-.279,a],[-.195,-.23,a+.025*t],[-.109,-.202,a+.026*t],[-.063,-.245,a]],.005,C)
+}
+// Cupped three-blade wheel, open hub, washer and nut
+rod([-.502,mid,z],[-.663,mid,z],.058,steel,.064)
+rod([-.664,mid,z],[-.669,mid,z],.053,B)
+rod([-.669,mid,z],[-.685,mid,z],.026,C)
+let nut=add(new T.CylinderGeometry(.017,.017,.024,6),brass,-.693,mid,z);nut.rotation.z=P/2
+for(let i=0;i<3;i++){
+ let a=2*P*i/3+.28
+ grid(seq(21,t=>seq(15,u=>{
+ let bend=Math.sqrt(Math.max(0,1-t*t)),r=.052+.135*t,width=(.62+.65*Math.sin(P*t))*bend
+ let q=a+.604*t+(u-.5)*width
+ return [-.563-.043*t+(.5-u)*(.114-.017*t)*bend+.017*(u-.5)**2,mid+r*Math.sin(q),z+r*Math.cos(q)]
+ })),C)
+}
+// The hinge follows the actual bottom panel, rising outboard on each side.
+{
+ const [,keel]=hull(0)[0], [,chine,beam]=hull(0)[1]
+ const slope=(chine-keel)/beam,center=1.119,base=keel+slope*center+.008
+ const metal='a6aaab',edge='7c858d',start=root.children.length
+ const plate=new T.Shape()
+ plate.moveTo(-.012,-.216);plate.lineTo(-.212,-.216)
+ plate.quadraticCurveTo(-.249,-.216,-.249,-.179)
+ plate.lineTo(-.249,.179);plate.quadraticCurveTo(-.249,.216,-.212,.216)
+ plate.lineTo(-.012,.216);plate.closePath()
+ slab(plate,.001,.003,metal,.0008)
+ box(-.004,.029,0,.007,.057,.432,metal,.002)
+ rod([-.011,.004,-.215],[-.011,.004,.215],.0055,edge)
+ for(let j=-3;j<=3;j++){
+  let v=.066*j
+  rod([-.007,.021,v],[-.012,.021,v],.006,C)
+  box(-.012,.021,v,.001,.002,.007,K)
+ }
+ // Rolled-up trailing flange, low at each end and high at the ram.
+ const lip=new T.Shape()
+ lip.moveTo(-.18,0);lip.lineTo(-.111,.039);lip.quadraticCurveTo(-.092,.049,-.073,.049)
+ lip.lineTo(.073,.049);lip.quadraticCurveTo(.092,.049,.111,.039);lip.lineTo(.18,0);lip.closePath()
+ add(new T.ExtrudeGeometry(lip,{depth:.003,bevelEnabled:false}),metal,-.249,0,0).rotation.y=P/2
+ for(let v of [-.021,.021]){
+  rod([-.248,.015,v],[-.253,.015,v],.006,C)
+  for(let a of [-1,1])box(-.253,.015,v,.001,.008,.0015,B).rotation.x=a*.785
+ }
+ box(-.205,.006,0,.076,.01,.068,edge,.003)
+ for(let v of [-.017,.017])box(-.211,.021,v,.033,.035,.006,K,.003)
+ rod([-.21,.028,-.03],[-.21,.028,.03],.007,C)
+ const tab=new T.Group()
+ tab.name=(s<0?'Port':'Starboard')+'TrimPlane'
+ tab.add(...root.children.slice(start))
+ tab.rotation.x=-s*Math.atan(slope)
+ tab.position.set(0,base,s*center)
+ root.add(tab)
+ const top=V(-.028,-.031,s*center),foot=tab.localToWorld(V(-.21,.028,0))
+ const along=t=>top.clone().lerp(foot,t).toArray()
+ rod([0,top.y,top.z],[-.014,top.y,top.z],.048,B)
+ for(let k=0;k<3;k++){
+  let a=k*2*P/3,b=top.y+.037*Math.cos(a),v=top.z+.037*Math.sin(a)
+  rod([-.014,b,v],[-.02,b,v],.0045,C)
+ }
+ rod([-.008,top.y,top.z],along(.08),.026,K)
+ rod(along(.05),along(.83),.029,'252b31')
+ rod(along(.08),along(.15),.033,K)
+ rod(along(.75),along(.82),.031,K)
+ rod(along(.82),along(.86),.026,edge,.022)
+ rod(along(.85),along(1),.012,'535a5b')
+ if(s<0){
+  const disk=(u,v,r,x,c)=>rod([0,-.126+u,-1.031+v],[x,-.126+u,-1.031+v],r,c)
+  disk(0,0,.041,-.008,H);disk(0,0,.03,-.011,C)
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(i*i+j*j<=5)disk(i*.009,j*.009,.0017,-.012,B)
+  for(let v of [-.035,.035])disk(0,v,.003,-.01,K)
+ }
+}
+
+}
+group('Onan • MCCK generator')
+box(.627,-.124,0,1,.068,.441,K,.021)
+rod([.157,.091,0],[1.093,.091,0],.171,'dddcd2')
+box(.494,.157,0,.48,.293,.374,'dcd8c8',.038)
+box(.812,.267,.068,.284,.142,.233,W,.012);box(.823,.34,.148,.205,.006,.053,K)
+for(let s of S){box(.509,.152,.196*s,.266,.178,.109,H,.021);for(let j=0;j<8;j++)box(.415+j*.026,.162,s*.244,.012,.15,.021,C)}
+pipe([[.478,.242,-.17],[.216,.337,-.17],[.216,.337,.17],[.478,.242,.17]],.032,W)
+rod([.463,.311,0],[.463,.412,0],.084,F);rod([.463,.412,0],[.463,.423,0],.089,C)
+rod([.539,.216,-.192],[.539,.355,-.192],.063,W);rod([.539,.355,-.192],[.539,.376,-.192],.039,R)
+pipe([[.54,.323,-.174],[.41,.382,-.115],[.174,.442,-.122],[.053,.301,-.089]],.012,R)
+box(.182,.425,-.153,.112,.124,.151,W,.019)
+group('Holding tank • 30 US gal')
+const wasteX=5.52, wasteY=-.219, top=wasteY+5.5*inch
+box(wasteX,wasteY,0,37.5*inch,11*inch,18.5*inch,'e6d7b5',.015,'Holding tank 37.5 x 18.5 x 11 in')
+for(let x of [5.225,5.824]){
+ box(x,top+.003,0,.032,.006,.482,K)
+ for(let s of S)box(x,wasteY,s*.238,.032,.281,.007,K)
+}
+rod([5.538,top,0],[5.538,top+.012,0],.069,H)
+rod([5.538,top+.012,0],[5.538,top+.018,0],.058,W)
+for(let i=0;i<6;i++){
+ let x=5.538+.061*Math.cos(i*P/3),z=.061*Math.sin(i*P/3)
+ rod([x,top+.012,z],[x,top+.017,z],.0035,K)
+}
+group('Sanitation • estimated toilet hose')
+rod([5.737,top,-.151],[5.737,-.043,-.151],.034,H)
+pipe([[5.737,-.052,-.151],[5.737,-.017,-.181],[5.737,-.016,-.393],[5.83,-.026,-.668],[5.923,.018,-.799],[5.923,.268,-.799],[5.843,.296,-.799]],.024,'f1e9cb')
+for(let z of [-.221,-.238])rod([5.737,-.017,z],[5.737,-.017,z-.011],.026,C)
+for(let y of [.161,.18])rod([5.923,y,-.799],[5.923,y+.011,-.799],.026,C)
+group('Cockpit shade • removable')
+grid(seq(12,t=>seq(20,u=>[.69+1.246*t,2.104+.073*Math.sin(u*P)-.079*t,(u-.5)*2+.337])),N)
+for(let x of [.69,1.26,1.936])pipe(seq(20,u=>[x,2.092+.073*Math.sin(u*P)-.07*(x-.69),(u-.5)*2+.337]),.012)
+for(let z of [-.663,1.337]){
+ rod([.69,2.102,z],[1.936,2.022,z],.015,N)
+ rod([.706,2.094,z],[1.804,1.524,z],.013)
+}
+group('Starboard • horn pair')
+for(let i=0;i<2;i++){
+ let x=3.496+.062*i,y=2.504+i*.115
+ let pt=d=>[x+d,y-.151*d,1.508]
+ rod(pt(-.059),pt(.006),.052,C,.058)
+ rod(pt(0),pt(.352),.013,C)
+ rod(pt(.323),pt(.41),.014,C,.027)
+ rod(pt(.41),pt(.47),.027,C,.054)
+ rod(pt(.47),pt(.473),.048,B)
+ for(let d of [0,.262])rod(pt(d),[x+d,y-.151*d,1.355],.017,C)
+}
+box(3.708,2.531,1.504,.049,.144,.012,C).rotation.z=-.145
+group('Toilet • electric marine head')
+root.add(...porcelain)
+rod([5.899,.281,-.799],[5.817,.286,-.799],.032,H)
+box(5.843,.218,-.528,.177,.132,.123,W,.029)
+rod([5.879,.294,-.53],[5.879,.342,-.53],.027,K)
+
+group('Sliding glass door')
+movable('SalonDoor',[1.85,1.28,.36],'z',-.783,()=>{
+face([[1.719,.621,-.036],[1.719,.621,.761],[1.95,1.94,.761],[1.95,1.94,-.036]],glass)
+box(1.829,1.25,.021,.033,.211,.024,B).rotation.z=-.173
+for(let z of [-.016,.741])box(1.835,1.28,z,.023,1.314,.022,C).rotation.z=-.173
+})
+// Centered swim ladder, local origin at its two hinge pins.
+group('SwimPivot')
+export const pivot=root
+pivot.position.set(-.91,.245,0)
+for(let z of [-.206,.206]){
+ pipe([[0,0,z],[.217,.019,z],[.282,.079,z],[.282,.492,z],[.308,.546,z],[.363,.546,z]],.016,C)
+ rod([0,0,z-.023],[0,0,z+.023],.025,'89959e')
+ for(let y of [.076,.306,.541])rod([.282,y-.018,z],[.282,y+.018,z],.02,K)
+}
+
+for(let y of [.076,.306,.541]){
+ box(.282,y,0,.078,.025,.433,D,.009)
+ for(let j=-1;j<=1;j++)box(.282+j*.019,y+.012,0,.005,.002,.38,H)
+}
+export const ladderClip=new T.AnimationClip('Deploy swim ladder',1.4,[
+ new T.QuaternionKeyframeTrack('SwimPivot.quaternion',[0,.35,.7,1.05,1.4],[0,.146,.5,.854,1].flatMap(t=>new T.Quaternion().setFromAxisAngle(V(0,0,1),P*t).toArray()))
+])
+
+group('Navigation • mirrored sidelights')
+for(let s of S){
+ let x=8.027,[,h,b]=hull(x)[4],y=h+b*.27/1.68,z=s*(b-.09)
+ rod([x,y-.004,z],[x,y+.013,z],.05,C)
+ let lens=rod([x,y+.013,z],[x,y+.056,z],.041,s<0?'dc122a':'028450',.034)
+ lens.name=s<0?'Port red':'Starboard green'
+ rod([x,y+.056,z],[x,y+.064,z],.037,C)
+}
+export {hull}
+
+export const clips=openings.map(({g,axis,amount})=>{
+ if(g===accordion.g)return accordionClip()
+ const blind=openings.find(a=>a.g===g&&a.blind)
+ if(blind){
+  const initial=g.children.map(m=>m.position.toArray())
+  blind.pose(1)
+  const tracks=g.children.map((m,i)=>new T.VectorKeyframeTrack(m.name+'.position',[0,.75],[...initial[i],...m.position.toArray()]))
+  blind.pose(0)
+  return new T.AnimationClip('Retract '+g.name,.75,tracks)
+ }
+ const rotate=axis.startsWith('r'),k=axis.at(-1)
+ const track=rotate?new T.QuaternionKeyframeTrack(g.name+'.quaternion',[0,.75],[0,0,0,1,...new T.Quaternion().setFromAxisAngle(V(0,0,0).setComponent('xyz'.indexOf(k),1),amount).toArray()]):new T.VectorKeyframeTrack(g.name+'.position',[0,.75],[...g.position.toArray(),...g.position.clone().setComponent('xyz'.indexOf(k),g.position[k]+amount).toArray()])
+ return new T.AnimationClip('Open '+g.name,.75,[track])
+})
+// Owner identified the pair. Assignment and hidden paths are estimates.
+for(let s of S){
+ const port=s<0,z=port?-1.277:-1.16
+ group((port?'Port':'Starboard')+' • fuel fill (estimated)')
+ rod([.095,1.001,z],[.046,1.001,z],.043,C)
+ rod([.046,1.001,z],[.041,1.001,z],.03,B)
+ rod([.041,1.001,z],[.039,1.001,z],.023,K)
+ box(.038,1.001,z,.003,.006,.029,C)
+ // Paired port-side run. Only the starboard fill crosses, above the tanks.
+ const route=[[.081,1.001,z],[.103,.939,z],[.218,.863,z],
+   [.315,.704,port?-1.287:-1.213],[.437,.548,port?-1.316:-1.253],
+   [.633,.522,port?-1.341:-1.278],[1.12,.513,port?-1.341:-1.278],
+   ...(port?[[1.34,.506,-1.328],[1.434,.501,-1.155]]:
+            [[1.252,.51,-1.244],[1.294,.506,-1.112],[1.294,.504,-.6],
+             [1.294,.502,0],[1.294,.5,.129],[1.331,.496,.265],[1.434,.491,.31]]),
+   ...(port?[[1.434,.494,-.536],[1.434,.488,-.376]]:[]),
+   [1.434,.448,s*.31]]
+ pipe(route,.024,'343c43').name=port?'Port fill hose':'Starboard crossover fill hose'
+ rod([1.434,.448,s*.31],[1.434,.475,s*.31],.038,brass)
+ for(let t of [.101,.124])rod([t,.997-(t-.101)*.22,z],[t+.008,.995-(t-.101)*.22,z],.027,C)
+ for(let t of [.425,.459]){
+  if(port)rod([1.434,.492,-t],[1.434,.492,-t-.009],.027,C)
+  else rod([1.294,.503,-t],[1.294,.503,-t-.009],.027,C)
+ }
+}
+// Owner marked the port coaming. The tank inlet and concealed bends are inferred.
+group('Fresh water fill • estimated')
+{
+ const x=.93,y=1.374+.031*(x-.169)/.869,z=-1.422
+ const cap=new T.Group()
+ cap.name='Water deck fill'
+ cap.position.set(x,y,z)
+ cap.rotation.z=Math.atan2(.031,.869)
+ const start=root.children.length
+ rod([0,-.065,0],[0,.003,0],.024,C)
+ rod([0,-.002,0],[0,.006,0],.049,C)
+ rod([0,.006,0],[0,.011,0],.037,'155783')
+ box(0,.012,0,.045,.003,.006,C,.001)
+ for(let s of S)rod([s*.042,.006,0],[s*.042,.007,0],.003,K)
+ for(let m of root.children.slice(start))cap.add(m)
+ root.add(cap)
+ const line=[[x+.002,y-.046,z],[.944,1.166,-1.393],[.945,1.04,-1.386],
+ [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
+ [1.748,.232,-1.397],[1.913,.144,-1.31],[2.034,.002,-1.144],
+ [2.247,-.017,-.651],[2.551,-.026,-.419],[2.798,-.035,-.229],
+ [2.922,-.041,-.197],[3.028,-.041,-.197]]
+ pipe(line,.021,'469bc2').name='Freshwater supply from deck'
+ rod([2.969,-.041,-.197],[3.029,-.041,-.197],.026,W)
+ for(let u of [2.96,2.978])rod([u,-.041,-.197],[u+.007,-.041,-.197],.027,C)
+}
+
+group('Slatted shelf • full locker width')
+for(let j=0;j<7;j++){
+ let x=.163+j*.056
+ box(x,.90,-.2125,.046,.019,1.735,j%2?'aa7147':'99613d',.003)
+ for(let z of [-1.069,.644])rod([x,.9095,z],[x,.911,z],.003,C)
+}

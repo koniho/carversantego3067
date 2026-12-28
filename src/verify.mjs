@@ -1,0 +1,143 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {Box3,Vector3} from 'three'
+import fs from 'node:fs'
+let loaded=(await new GLTFLoader().parseAsync(new Uint8Array(fs.readFileSync('../outputs/Santego3067.glb')).buffer,''))
+let scene=loaded.scene
+scene.updateMatrixWorld(true)
+let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
+console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
+import assert from 'node:assert/strict'
+const groups=scene.children[0].children
+assert.equal(groups.length,36)
+for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
+ const bounds=new Box3().setFromObject(groups[i].children[0])
+ const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
+ assert(size.distanceTo(new Vector3(...dims))<.0001)
+ assert(Math.abs(bounds.getCenter(new Vector3()).z)<1e-6)
+ console.log(groups[i].name,size.toArray(),bounds.min.x,bounds.max.x)
+}
+let count=0
+scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
+console.log(count,'valid meshes')
+import {AnimationMixer,LoopOnce} from 'three'
+assert.equal(loaded.animations.length,33)
+let hinge=scene.getObjectByName('SwimPivot')
+let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
+action.clampWhenFinished=true
+action.setLoop(LoopOnce,1).play()
+for(let j=0;j<=40;j++){
+ if(j)mixer.update(1.4/40)
+ let b=new Box3().setFromObject(hinge,true)
+ assert(Math.abs(b.min.z+b.max.z)<1e-5)
+ if(j===0)assert(b.min.y>.209)
+ if(j===40)assert(b.min.y<-.28&&b.max.x<-.875)
+ for(let m of hinge.children){
+  let a=m.geometry.attributes.position
+  for(let i=0;i<a.count;i++){
+   let q=new Vector3().fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld)
+   assert(q.y>.209||q.x<-.896)
+  }
+ }
+}
+console.log('center hinge and deployment checked')
+import {openings,boat} from './boat.mjs'
+for(let a of openings){
+ let node=scene.getObjectByName(a.g.name),clip=loaded.animations.find(c=>c.name===(a.blind?'Retract ':'Open ')+a.g.name)
+ assert(node&&clip)
+ let action=mixer.clipAction(clip)
+ action.clampWhenFinished=true
+ action.setLoop(LoopOnce,1).play()
+ mixer.update(.76)
+ let k=a.axis.at(-1)
+ if(a.blind){assert(node.children[13].position.y>-.09)}else if(a.pose){
+  assert(node.getObjectByName('LeadingEdge').position.z<.15)
+  assert(node.getObjectByName('Pleat0').position.z<.005)
+  assert(node.getObjectByName('Pleat0').rotation.y*node.getObjectByName('Pleat1').rotation.y<0)
+ }else if(a.axis.length===2){
+  const q=node.quaternion.clone().normalize()
+  assert(Math.abs(q[k]-Math.sin(a.amount/2))<1e-5&&Math.abs(q.w-Math.cos(a.amount/2))<1e-5)
+ }else assert(Math.abs(node.position[k]-a.g.position[k]-a.amount)<1e-5)
+ action.stop()
+}
+for(let i of [32,33]){
+ let m=boat.children[i].children.find(m=>m.name.includes('hose'))
+ let p=m.geometry.parameters.path
+ let start=p.getPoint(0),end=p.getPoint(1)
+ assert(start.z<-1.15&&start.x<.1)
+ assert(new Box3().setFromObject(boat.children[16].children[i===32?0:7]).containsPoint(end))
+}
+console.log('32 access animations and both tank connections checked')
+for(let i of [32,33]){
+ let path=boat.children[i].children.find(m=>m.name.includes('hose')).geometry.parameters.path
+ let samples=path.getSpacedPoints(500)
+ assert(samples.every(p=>p.x>=1.22||p.z< -1.12))
+ if(i===33){
+  let crossing=samples.find(p=>p.z>=0)
+  assert(crossing.x>1.23&&crossing.x<1.85&&crossing.y-.024>.463)
+  console.log('Crossover',crossing.toArray())
+ }
+}
+// First cushion of each aft return ends on the companionway edge.
+const steps=groups[7].children.filter(m=>m.isMesh&&Math.abs(m.position.z-.365)<1e-5&&m.position.x<2.45)
+assert.equal(steps.length,3)
+for(const step of steps){
+ const limits=new Box3().setFromObject(step,true)
+ for(const [group,seatEdge,stepEdge] of [[8,'max','min'],[9,'min','max']]){
+  const seat=new Box3().setFromObject(groups[group].children[6],true)
+  assert(Math.abs(seat[seatEdge].z-limits[stepEdge].z)<.001)
+ }
+}
+console.log('Salon stair edges meet both aft seat returns')
+const fill=groups[34].children[1],pts=fill.geometry.attributes.position
+for(const [index,target] of [[0,new Vector3(.932,1.355,-1.422)],[pts.count-11,new Vector3(box.min.x,-.041,-.197)]]){
+ const p=new Vector3()
+ for(let j=0;j<10;j++)p.add(new Vector3().fromBufferAttribute(pts,index+j))
+ assert(p.multiplyScalar(.1).distanceTo(target)<.008)
+}
+console.log('Freshwater hose endpoints verified')
+const edge=groups[4].getObjectByName('Continuous_bridge_trim')
+const bounds=new Box3().setFromObject(edge)
+assert(Math.abs(bounds.max.z+bounds.min.z)<1e-5)
+assert(bounds.max.z>1.58 && bounds.max.x>5.48 && Math.abs(bounds.min.x-1.43)<.01)
+console.log('Continuous port, bow and starboard trim checked')
+for(const side of [-1,1]){
+ const plane=scene.getObjectByName(side<0?'PortTrimPlane':'StarboardTrimPlane')
+ const ends=[-.216,.216].map(z=>plane.localToWorld(new Vector3(-.011,0,z*side)))
+ assert(ends[1].y>ends[0].y)
+ for(const p of ends)assert(Math.abs(p.y+.61-.265/.922*Math.abs(p.z)-.008)<.001)
+}
+console.log('Both hinges follow the V bottom')
+const seat=new Box3().setFromObject(scene.getObjectByName('AftBench'),true)
+assert(seat.min.z>-1.35 && seat.max.z<.70)
+for(const key of ['BatteryCaseA','BatteryCaseB']) {
+ const battery=new Box3().setFromObject(scene.getObjectByName(key))
+ assert(battery.min.z>0 && battery.max.y<new Box3().setFromObject(groups[35]).min.y)
+}
+assert.equal(scene.getObjectByName('Stern_white').getWorldPosition(new Vector3()).z,0)
+console.log('Bench port gap in mm',Math.round((seat.min.z+1.35)*1000))
+const base=scene.getObjectByName('AftBench')
+for(const name of ['FixedAftBack','BenchSupportPort','BenchSupportStarboard']){
+ const part=scene.getObjectByName(name)
+ assert(part.parent===base.parent)
+}
+const bottom=new Box3().setFromObject(scene.getObjectByName('LockerFloor'))
+const board=new Box3().setFromObject(scene.getObjectByName('SeatBoard'))
+assert(Math.abs(.649-bottom.max.y-2*.0254)<1e-5)
+assert(Math.abs(board.min.y-bottom.max.y-.4598)<1e-5)
+const shelf=new Box3().setFromObject(groups[35])
+assert(shelf.min.z < -1.068 && shelf.max.z > .644)
+const tub=new Box3(new Vector3(.1,bottom.min.y,-1.106),new Vector3(.569,.65,.681))
+for(const g of groups.slice(17,24))g.traverse(m=>{
+ if(m.isMesh)assert(!new Box3().setFromObject(m,true).intersectsBox(tub),g.name)
+})
+console.log('Fixed back and sides, 2 inches below sole, full shelf and engine-room clearance checked')
+for(const [prefix,total] of [['BenchSupport',2],['HelmSide',2],['ChairSide',4]]){
+ let found=0
+ scene.traverse(m=>{if(m.name.startsWith(prefix)){
+  found++
+  const size=new Box3().setFromObject(m,true).getSize(new Vector3())
+  assert(size.x>.41 && size.y>.45 && size.z<.07)
+ }})
+ assert.equal(found,total)
+}
+console.log('Eight upholstered triangular sides checked')

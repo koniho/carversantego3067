@@ -1,0 +1,74 @@
+# Carver Santego 3067 · 1988
+Photo-based visual model. The boat is built in metres with x forward from transom, y up from approximate waterline, z starboard from centerline. Each group in boat.mjs becomes a separate node. The view presets in ui.html refer to group order.
+
+## Rebuild
+Extract into an empty working folder. Use Node 22 or newer and Python 3. From the folder containing this README run
+
+    mkdir -p ../outputs
+    npm install --no-save three@0.187.0
+    node export.mjs
+    node verify.mjs
+    python3 build.py
+
+Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. View buttons restore default layer visibility. Import the GLB into Blender or Three.js for mesh editing.
+
+## Basis
+Owner photos and descriptions. Nominal hull length 30 ft, nominal beam 11 ft excluding trim. Freshwater tank centered under salon, 45 US gal nominal, 33 by 22.5 by 15.5 inches. Long side assumed fore and aft. Tank station, fittings and hose routing estimated. The two 350s flank the Onan. Motors, Alpha drives, trim tabs, generator, aft tanks and sump are schematic exterior representations. Concealed structures, cabin clearances and all unseen details are approximations. No complete wiring, plumbing or internal engine parts. Some surfaces overlap or remain open. Unsuitable for fabrication, hydrostatics or service decisions.
+
+## Walkthrough revision
+- 00:42–01:31. Boarding steps, stern ladder, coaming lockers and glass door. Owner photographs override the listing boat for the stern moulding, blue canvas and teak treads.
+- 01:42–02:30. Forward-facing rear lounge, two swivel chairs and three instrument faces. Dial readings are decorative.
+- 02:43–04:00. Counter aft of the port head, mirror, undercounter appliance, galley drawers, cooktop and sink. The listing microwave is omitted per owner direction.
+- 04:09–04:54. Forward seat, shelf and berth trim, vanity, shower and head. The owner's electric toilet takes precedence over the listing's manual fixture.
+- The walkthrough does not verify the machinery or hose runs. Owner-supplied outer dimensions for the 30 US gal holding tank are 37.5 by 18.5 by 11 inches. Its long axis is assumed to run fore and aft. Its center lies 5.52 m forward of the transom in the bay indicated by the owner. Port and starboard stringers and the adjacent frame location are illustrative. The sanitation view isolates the assumed toilet-to-tank run. No vent, pump-out or other waste plumbing is implied.
+- The four stern recesses, boarding step depths, rail positions and ladder-to-glass clearance are estimated. The door can be hidden to show the opening.
+
+## Stern drives and ladder
+The swim ladder is a separate node named SwimPivot. Select Swim ladder and click the ladder itself to deploy or fold it. The GLB includes a deployment clip. Reverse it to stow. The estimated pivot follows the center of the swim platform. The stationary five-tread bridge ladder is at the port glass. The twin stern drives share a Gen I shape. Gear ratio, propeller pitch, rotation, exact mounting height and hydraulic routing are unverified. The mirrored installations are intended for visualization.
+
+Drive shape references
+- https://marinepetrolparts.com.au/pages/mercruiser-alpha-one-gen-1-drive-aftermarket-parts
+- https://www.dougrussell.com/mercruiser-alpha-one-gen-i.html
+- https://midwestboatrecyclers.com/products/1990-mercruiser-3-0-alpha-one-gen-i-outdrive-assy-1-98r
+
+## Interactive access
+Click or tap a lid or door to reverse its motion. Layers & access lists all 32 movable parts, including paired cockpit lockers, four engine and fuel panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
+
+## Fuel fills
+Both fittings are on the port end of the transom per the owner. In Fuel fills, turn either fill layer off to trace the other one. The outboard fitting is provisionally assigned to port and the inboard fill follows the same port side run before crossing above the tanks to starboard. The hose paths, connectors and assignments have not been verified aboard. The model does not represent a fuel installation plan.
+
+## Interior curves and benches
+Salon seating shows the swept dinette and settee, asymmetric table, port worktop and rounded peninsula. The dining area and galley follow the walkthrough around 02:43 and 02:57, with upholstery colors from the owner photos. Both exterior benches use the same bench function, with different mounting positions and widths. Cushion radii, rib spacing and end support angles are estimated.
+
+## Salon fit
+The stair edges run from the centerline to 730 mm starboard. Both aft seat returns meet these edges. The port forward return angles toward the center aisle. The two table posts sit 490 mm to port. These offsets are estimated from the owner's aft-facing salon photo. Use Looking aft and Salon seating for comparison.
+
+The starboard settee turns inward about 22 degrees toward the galley. The peninsula, trim, cabinet and end of the settee share the same angle. The rake is estimated from the companionway view. The shelf behind the angled cushions follows their back edge.
+The port cabinet base and wood-edged top follow the outer dinette curve and taper toward the head. Depth and aisle clearance are photo estimates.
+The Overheads view shows five lockers per side. Each has an actual cutout with trim, its own top hinge and a hollow bay. Count, 23 degree slope, 30 mm clear hole and hinge travel are estimates.
+Cabin doors shows the head door swinging outward on the forward jamb and the accordion partition stacking to port. The 600 mm leaf, 90 degree swing, berth opening width, 16 folds and footboard dimensions are estimated.
+
+## Interior controls
+W/S follow the viewing direction, including pitch, at 1.61 m/s. A/D turn left and right at 90 degrees per second. Shift+A/D strafe at walking speed. Shift+W/S retain fast travel. Drag to look, Q/E descend and ascend, and Escape returns to orbit. Movement can pass through geometry.
+Click each salon blind to stack its thin slats or lower it. The single hinged bow hatch is accessible from Forward hatch and Bow. The Head view opens the entry door. Click the two curved vanity doors, angled drawer or forward cabinet. The additional shelf and counter follow the owner photo. Cabinet depth, drawer and hinge motion are estimates. Close the head door to see through to the berth.
+
+## Water fill
+The blue-capped deck fitting sits on the port cockpit coaming above the vents. Water fill isolates the inferred blue hose, engine room machinery and tanks. The route runs outboard of the port fuel tank and turns toward the centerline tank. The owner identified the inlet at the aft port side of the tank. Its height and exact offset, bends, clearances and hose size are estimates. The forward fittings remain separate. Head partitions follow the underside of the bridge and foredeck.
+
+## Flybridge moulding
+The upper tier projects beyond the salon stripe on both sides and across the curved brow. The 94 mm projection and 58 mm edge height are estimates from the owner photographs.
+
+## Controls panel
+Search the left panel across views, actions, moving parts and layer names. Press / to focus search, Enter to select the first result, or Escape to clear. Use the top chevron to collapse the panel. On narrow screens it starts collapsed.
+
+## Transom update
+The landing has a curved rub rail, a recessed center panel, sloping returns and flat steps. Use Swim ladder and click the ladder itself. Trim tabs shows the port blade with the platform hidden. Both hinge strips follow the local hull slope. Tab width, chord, ram position and platform dimensions are photo estimates.
+
+## Aft bench and transom
+Click the base to fold it forward. Both side supports and the back remain fixed. Bench locker shows the full-width shelf on wooden cleats. Locker floor and Batteries hide the shelf. The inside floor sits 2 inches below the cockpit sole, giving about 18 inches of clear depth. The aft framing drops 15 mm to clear the tub. Seat height and framing are estimated. Both trays have 6-inch walls. The hinge travel, battery sizes, slat spacing, port clearance and four fender well dimensions are estimates. Dusk illuminates the white centerline stern lamp between the bench and rub rail.
+
+## Port profile
+The night broadside photo guides the tapered navy band, higher cockpit sides, twin vents, angled window ends and shorter canopy. Perspective, trim and waterline are approximate. Nominal hull length and beam remain unchanged.
+
+## Exterior upholstery
+Aft bench, Helm bench and Helm seats show the shared triangular side profile. Piping wraps the beveled side panels and follows the ribbed seat and back inserts. The pedestal chairs each have one divided insert per cushion. Each bench has two five-channel inserts. Only the cockpit seat base pivots.
