@@ -141,3 +141,13 @@ for(const [prefix,total] of [['BenchSupport',2],['HelmSide',2],['ChairSide',4]])
  assert.equal(found,total)
 }
 console.log('Eight upholstered triangular sides checked')
+const bowl=new Box3().setFromObject(scene.getObjectByName('GalleyBasin'),true)
+assert(Math.abs(bowl.max.y-bowl.min.y-12*.0254)<1e-5)
+let dialCount=0
+scene.traverse(m=>{
+ if(m.name.startsWith('GalleyDial')){
+  assert(new Vector3(0,1,0).applyQuaternion(m.quaternion).z<0)
+  dialCount++
+ }
+})
+assert.equal(dialCount,4)

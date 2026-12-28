@@ -10,7 +10,7 @@ Extract into an empty working folder. Use Node 22 or newer and Python 3. From th
     node verify.mjs
     python3 build.py
 
-Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. View buttons restore default layer visibility. Import the GLB into Blender or Three.js for mesh editing.
+Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. Effects controls dusk lighting, the camera light and highlighting independently. Enable Camera only to preserve layers and access when changing views. Otherwise view buttons restore preset cutaways and access. Import the GLB into Blender or Three.js for mesh editing.
 
 ## Basis
 Owner photos and descriptions. Nominal hull length 30 ft, nominal beam 11 ft excluding trim. Freshwater tank centered under salon, 45 US gal nominal, 33 by 22.5 by 15.5 inches. Long side assumed fore and aft. Tank station, fittings and hose routing estimated. The two 350s flank the Onan. Motors, Alpha drives, trim tabs, generator, aft tanks and sump are schematic exterior representations. Concealed structures, cabin clearances and all unseen details are approximations. No complete wiring, plumbing or internal engine parts. Some surfaces overlap or remain open. Unsuitable for fabrication, hydrostatics or service decisions.
@@ -72,3 +72,5 @@ The night broadside photo guides the tapered navy band, higher cockpit sides, tw
 
 ## Exterior upholstery
 Aft bench, Helm bench and Helm seats show the shared triangular side profile. Piping wraps the beveled side panels and follows the ribbed seat and back inserts. The pedestal chairs each have one divided insert per cushion. Each bench has two five-channel inserts. Only the cockpit seat base pivots.
+
+In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.

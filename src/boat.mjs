@@ -773,6 +773,7 @@ shelf.moveTo(bendX,1.423);shelf.lineTo(4.892,1.067);shelf.lineTo(5.024,1.423);sh
 slab(shelf,1.173,.171,W);slab(shelf,1.2,.023,D)
 box(4.485,1.088,1.216,.647,.116,.028,B,.012).rotation.y=rake
 group('Galley • wraparound counter')
+const basinX=5.245,basinZ=1.014,basinDepth=12*.0254
 function peninsula(e){
  let a=new T.Shape()
  const u=counterX(.358)-e/cs, v=u+(.473+2*e)*cs,w=.358-(.473+2*e)*sn
@@ -782,7 +783,11 @@ function peninsula(e){
  const end=v+(.541-w)*sn/cs
  a.lineTo(end,.541);a.quadraticCurveTo(end+(.202-e)*sn/cs,.743-e,5.514,.743-e)
  a.lineTo(6.02,.743-e);a.quadraticCurveTo(6.062+e,.743-e,6.062+e,.812)
- a.lineTo(6.062+e,1.393);a.closePath();return a
+ a.lineTo(6.062+e,1.393);a.closePath()
+ const cut=new T.Path()
+ cut.absarc(basinX,basinZ,.175,0,2*P,true)
+ a.holes.push(cut)
+ return a
 }
 slab(peninsula(0),.873,.798,W)
 counterTop(peninsula(.031),.914)
@@ -791,8 +796,29 @@ for(let i=0;i<24;i++){
  let p=peninsula(0).curves[1].getPoint(t*.49)
  rod([p.x,.151,p.y],[p.x,.803,p.y],.009,D)
 }
-function sink(x,y,z,c){rod([x,y,z],[x,y+.014,z],.157,c);rod([x,y+.014,z],[x,y+.016,z],.135,F);rod([x,y+.016,z],[x,y+.018,z],.032,C);pipe([[x+.18,y,z],[x+.18,y+.16,z],[x+.09,y+.161,z],[x+.083,y+.12,z]],.012)}
-sink(5.245,.922,1.014,C);box(5.819,.926,1.04,.415,.02,.51,K);for(let z of [.919,1.16])rod([5.824,.935,z],[5.824,.945,z],.094,B)
+// Rolled stainless rim, tapered walls and radiused bottom around the drain.
+{
+ const d=basinDepth
+ const profile=[[.185,-.006],[.185,-.002],[.182,0],[.172,0],[.167,-.002],[.163,-.008],
+  [.162,-.017],[.15,-d+.036],[.147,-d+.023],[.139,-d+.012],[.125,-d+.005],[.04,-d],[.032,-d]]
+ add(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),80),C,basinX,.923,basinZ,'GalleyBasin')
+ const bottom=.923-d
+ rod([basinX,bottom-.004,basinZ],[basinX,bottom+.002,basinZ],.034,C)
+ for(let i=0;i<10;i++){
+  const x=basinX+.021*Math.cos(i*P/5),z=basinZ+.021*Math.sin(i*P/5)
+  rod([x,bottom+.002,z],[x,bottom+.003,z],.004,B)
+ }
+ pipe([[5.245,.92,1.24],[5.245,1.055,1.24],[5.245,1.095,1.215],[5.245,1.098,1.084],[5.245,1.061,1.07]],.012)
+ for(let s of S)rod([5.245,.958,1.24],[5.245+s*.052,.986,1.24],.017,C,.023)
+}
+// Controls along the inboard (-Z) edge.
+box(5.819,.926,1.04,.415,.02,.51,K,.005)
+for(let z of [.956,1.17])rod([5.819,.935,z],[5.819,.945,z],.094,B)
+box(5.819,.94,.822,.408,.012,.069,C,.004)
+for(let x of [5.669,5.73,5.908,5.969]){
+ rod([x,.945,.825],[x,.965,.811],.021,B).name='GalleyDial'
+ rod([x,.966,.812],[x,.974,.824],.002,W)
+}
 for(let j=0;j<3;j++){
  let y=.236+j*.253
  for(let x of [5.595,5.916]){
@@ -800,8 +826,7 @@ for(let j=0;j<3;j++){
   box(x,y+.097,.703,.312,.029,.027,D,.006)
  }
 }
-for(let i=0;i<22;i++)rod([5.656+i*.015,.952,.799],[5.656+i*.015,.952,1.283],.0028,F)
-for(let z of [.851,.914,1.152,1.215])rod([5.642,.929,z],[5.621,.945,z],.019,C)
+for(let i=0;i<23;i++)rod([5.632+i*.017,.952,.861],[5.632+i*.017,.952,1.283],.0028,F)
 box(5.478,1.291,1.349,.963,.118,.028,G,.014)
 
 box(counterX(.469)-.009,.761,.469,.025,.102,.136,B).rotation.y=rake

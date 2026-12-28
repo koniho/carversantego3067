@@ -32,8 +32,15 @@ p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height
 <header><b>Carver / 1988</b><h1>Santego 3067</h1><input type="search" id="filter" placeholder="Search views, controls and layers" aria-label="Filter boat controls"></header>
 <div id="scroll">
 <div id="actions"><button id="walk">Walk · WASD</button></div>
-<details open><summary>Views <span></span></summary><nav></nav></details>
-<details><summary>Access <span></span></summary><label><input id="mark" type="checkbox">Highlight moving parts</label><div id="parts"></div><button id="close">Close doors and lower blinds</button></details>
+<details open id="effects"><summary>Effects <span></span></summary>
+<label><input id="dusk" type="checkbox">Dusk &amp; navigation lights</label>
+<label><input id="lamp" type="checkbox">Camera light</label>
+<label><input id="mark" type="checkbox">Highlight moving parts</label>
+</details>
+<details open><summary>Views <span></span></summary>
+<label title="Keep layers, doors and hatches unchanged when switching views"><input id="cameraOnly" type="checkbox">Camera only · keep layers &amp; access</label>
+<nav></nav></details>
+<details><summary>Access <span></span></summary><div id="parts"></div><button id="close">Close doors and lower blinds</button></details>
 <details><summary>Layers <span></span></summary><div id="layers"></div></details>
 <p id="empty" role="status" hidden>No matches. Try “water” or “door”.</p>
 </div>
@@ -75,7 +82,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
-'Dusk':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Red to port, green to starboard and white at the stern.'],
+'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
 'Aft hatches':[[.641,1.452,.521],[1.048,1.11,-1.345],[26],'Click either locker lid. The opposite side has a matching pair.',62],
 'Service':[[.857,3.931,.02],[.884,.59,0],[4,5,6,26,27],'Click the deck panels for engine and tank access.',55],
 'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,32,33].includes(i)),'Both hoses run along port. The starboard fill crosses above the tanks. Fitting order estimated.',56],
@@ -91,7 +98,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Forward hatch':[[7.55,.948,0],[7.327,1.437,0],[],'Click the single bow hatch to open or close it.',85],
 'Water fill':[[2.05,2.92,-3.67],[2.18,.29,-.35],boat.children.map((_,i)=>i).filter(i=>![15,16,19,21,23,34].includes(i)),'Port deck cap → engine room → aft port inlet on the 45 gal centerline tank · Blue hose route estimated.',43],
 'Trim tabs':[[-.96,.029,-.969],[-.077,-.198,-1.061],[1,2,30],'Port trim tab · The hinge follows the hull bottom. Platform hidden for inspection.',39],
-'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Full-width slatted shelf on side cleats. Choose Locker floor to see the trays and batteries.',54],
+'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Click the slats to fade the shelf to 5%. Click again to restore it.',54],
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
 'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
 'Helm seats':[[3.975,3.343,-.049],[3.226,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72]}
@@ -101,7 +108,6 @@ function draw(){renderer.render(scene,camera)}
 let current
 let dest=0,raf=0
 function toggleSwimLadder(){
- if(!['Stern','Swim ladder','Cockpit','Drives'].includes(current))show('Swim ladder')
  checks[30].checked=pivot.visible=true
  dest=dest?0:Math.PI
  cancelAnimationFrame(raf)
@@ -115,11 +121,26 @@ function toggleSwimLadder(){
  raf=requestAnimationFrame(move)
 }
 const canvas=renderer.domElement, ray=new T.Raycaster(), parts=new Map(), list=document.querySelector('#parts')
-for(const a of openings){
+const slats=boat.children[35]
+const shelfFade={g:slats,t:0,target:0,pose(t){
+ for(const m of slats.children){
+  const mat=m.material
+  mat.opacity=1-t+t*.05
+  if(mat.transparent!==(t>0)){
+   mat.transparent=t>0
+   mat.depthWrite=!mat.transparent
+   mat.side=mat.transparent?T.FrontSide:T.DoubleSide
+   mat.needsUpdate=true
+  }
+ }
+}}
+for(const a of [...openings,shelfFade]){
+ if(a!==shelfFade){
  a.obj=a.axis.length===2?a.g.rotation:a.g.position
  a.key=a.axis.at(-1);a.base=a.obj[a.key];a.t=0;a.target=0
+ }
  a.button=document.createElement('button')
- a.button.textContent=a.g.name==='AftBench'?'Aft bench base':a.g.name.replace(/([a-z])([A-Z])/g,'$1 $2')
+ a.button.textContent=a===shelfFade?'Fade shelf':a.g.name==='AftBench'?'Aft bench base':a.g.name.replace(/([a-z])([A-Z])/g,'$1 $2')
  a.button.onclick=()=>toggle(a);list.append(a.button)
  parts.set(a.g,a)
  a.g.traverse(m=>{if(m.isMesh)m.material=m.material.clone()})
@@ -139,7 +160,7 @@ function toggle(a,end=1-a.target){
  a.frame=requestAnimationFrame(animate)
 }
 document.querySelector('#mark').onchange=e=>{
- for(let a of openings)a.g.traverse(m=>{if(m.isMesh)m.material.emissive.setHex(e.target.checked?0x087f88:0)})
+ for(let a of parts.values())a.g.traverse(m=>{if(m.isMesh)m.material.emissive.setHex(e.target.checked?0x087f88:0)})
  draw()
 }
 document.querySelector('#close').onclick=()=>openings.forEach(a=>toggle(a,0))
@@ -181,10 +202,16 @@ boat.traverse(m=>{
  m.material=m.material.clone()
  lights.push(m)
 })
-function dusk(on){
+const duskControl=document.querySelector('#dusk')
+const cameraLight=document.querySelector('#lamp')
+const cameraOnly=document.querySelector('#cameraOnly')
+cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked?.57:0;draw()}
+duskControl.onchange=()=>{
+ const on=duskControl.checked
  scene.background=on?new T.Color(0x394965):null
  sky.intensity=on?.68:1.68;sun.intensity=on?.45:2.11;fill.intensity=on?.28:.85
  for(let m of lights)m.material.emissive.setHex(on?({'Salon glazing':0xffca78,'Port red':0xff0320,'Starboard green':0x00ff61,'Stern white':0xfff6dd})[m.name]:0)
+ draw()
 }
 const walkButton=document.querySelector('#walk'),keys=new Set()
 let walking=false,look=null,last=0,loop=0
@@ -257,12 +284,25 @@ canvas.addEventListener('pointermove',e=>{
 for(let evt of ['pointerup','pointercancel'])canvas.addEventListener(evt,()=>look=null)
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
-function show(k){
- stopMoving()
+function applyCutaway(k,hide){
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
  if(k==='Head'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),1)
- current=k;dusk(k==='Dusk');let [p,t,hide,note,fov=38]=views[k];camera.position.set(...p);controls.target.set(...t);frameView(fov);lamp.intensity=fov>70?.57:0;boat.children.forEach((o,i)=>checks[i].checked=o.visible=!hide.includes(i)&&!(i===35&&hide.includes(1)));document.querySelector('#info').textContent=note;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent==k));controls.update();draw()}
+ boat.children.forEach((o,i)=>checks[i].checked=o.visible=!hide.includes(i)&&!(i===35&&hide.includes(1)))
+}
+function show(k){
+ stopMoving()
+ const [p,t,hide,note,fov=38]=views[k]
+ if(!cameraOnly.checked)applyCutaway(k,hide)
+ current=k
+ camera.position.set(...p)
+ controls.target.set(...t)
+ frameView(fov)
+ document.querySelector('#info').textContent=cameraOnly.checked?k+' · Current layers and access preserved.':note
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent===k))
+ controls.update()
+ draw()
+}
 for(let k in views){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{show(k);if(innerWidth<=760)panel(true)};document.querySelector('nav').append(b)}
 controls.addEventListener('change',draw)
 const aside=document.querySelector('aside'),query=document.querySelector('#filter'),togglePanel=document.querySelector('#toggle')
@@ -273,7 +313,7 @@ function filterControls(){
  if(words.length&&!expanded)expanded=groups.map(g=>g.open)
  let count=0
  for(const item of document.querySelectorAll('#scroll button,#scroll label')){
-  const s=(item.textContent+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
+  const s=((item.closest('#effects')?'effects lighting ':'')+item.textContent+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
   item.hidden=!words.every(w=>s.includes(w))
   if(!item.hidden)count++
  }
