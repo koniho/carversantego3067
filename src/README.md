@@ -91,4 +91,4 @@ The flat center section slopes toward the pulpit. The 626 mm gap between the gra
 
 Salon views #63 and #64 show the curved corner shelves and separate upholstered sections. The port ledge continues to the cabinet. Shelf depths and cushion divisions are estimated from photographs.
 
-Both fuel tank aft faces moved 8 inches toward the bow. Flat forward ends stop 18 mm before the salon bulkhead. Capacity is unverified.
+Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The nominal rectangular envelope ignores corner radii and wall thickness. Retaining the estimated outer span gives 47.56 inches across and 16.19 inches fore and aft. Forward faces stop 18 mm before the salon wall.

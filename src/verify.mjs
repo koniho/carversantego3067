@@ -278,9 +278,12 @@ for(const [side,index,seats,backs] of [['Port',8,6,22],['Starboard',9,5,7]]){
  assert(shelf && new Box3().setFromObject(shelf).getSize(new Vector3()).x>.6)
 }
 console.log('Salon corner shelves and individual seat and back cushions verified')
-for(const i of [0,7]){
- const fuelBounds=new Box3().setFromObject(groups[16].children[i],true)
- assert(Math.abs(fuelBounds.min.x-(1.230+8*.0254))<.00001)
- assert(Math.abs(fuelBounds.max.x-1.728)<.00001 && fuelBounds.max.x<1.746)
+const tanks=['PortFuelTank','StarboardFuelTank'].map(name=>new Box3().setFromObject(scene.getObjectByName(name),true))
+assert(Math.abs(tanks[1].min.z-tanks[0].max.z-8*.0254)<.00001)
+for(const tank of tanks){
+ const size=tank.getSize(new Vector3()).divideScalar(.0254)
+ assert(Math.abs(size.y-24)<.001)
+ assert(Math.abs(size.x*size.y*size.z/231-80)<.001)
+ assert(Math.abs(tank.max.x-1.728)<.00001 && tank.max.x<1.746)
+ console.log('Nominal 80 US gal, dimensions in inches',size.toArray())
 }
-console.log('Fuel tank aft faces shifted forward 8 inches, flat ends clear salon wall')

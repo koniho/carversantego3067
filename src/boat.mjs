@@ -1632,15 +1632,22 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  }
 }
 group('Fuel • forward of motors')
-const fuelShift=8*.0254, fuelAft=1.23+fuelShift, fuelFore=1.728, fillX=1.434+fuelShift, crossoverX=1.294+fuelShift
+// Nominal rectangular capacity, ignoring wall thickness and small corner radii.
+const fuelGap=8*.0254, fuelWidth=1.3095-fuelGap/2, fuelHeight=24*.0254
+const fuelLength=80*231*.0254**3/(fuelWidth*fuelHeight)
+const fuelFore=1.728, fuelAft=fuelFore-fuelLength
+const fillX=fuelFore-.091, crossoverX=fuelAft+.078
 for(let s of S){
- // Hold the forward face 18 mm aft of the salon bulkhead.
- const xCenter=(fuelAft+fuelFore)/2,length=fuelFore-fuelAft
- box(xCenter,.122,.663*s,length,.658,1.293,C,.022,s<0?'PortFuelTank':'StarboardFuelTank')
+ const xCenter=(fuelAft+fuelFore)/2,length=fuelLength
+ box(xCenter,.451-fuelHeight/2,s*(fuelGap+fuelWidth)/2,length,fuelHeight,fuelWidth,C,.016,s<0?'PortFuelTank':'StarboardFuelTank')
  for(let z of [.25,1.046])box(xCenter,.456,z*s,length,.014,.057,K)
  for(let x of [xCenter,fuelFore-.044]){
   rod([x,.446,s*.853],[x,.499,s*.853],.022,brass)
-  pipe([[x,.49,s*.853],[x,.517,s*.787],[x,.517,s*.61],[fuelAft+.008,.514,s*.49],[fuelAft+.008,.514,s*.19],[fuelAft-.036,.485,s*.154],[1.194,.341,s*.154]],.012,R)
+  const offset=x===xCenter?0:.035
+  pipe([[x,.49,s*.853],[x,.514,s*.787],[x,.514,s*(.71-offset)],
+    [crossoverX+.054,.471,s*(.66-offset)],[crossoverX,.468,s*(.66-offset)],
+    [fuelAft-.01+offset,.474,s*(.61-offset)],[fuelAft-.049+offset,.454,s*.292],
+    [1.194,.341,s*(.154+offset)]],.012,R)
  }
 }
 group('Hatches • cockpit frame')
@@ -1968,9 +1975,9 @@ for(let s of S){
  const route=[[.081,1.001,z],[.103,.939,z],[.218,.863,z],
    [.315,.704,port?-1.287:-1.213],[.437,.548,port?-1.316:-1.253],
    [.633,.522,port?-1.341:-1.278],[1.12,.513,port?-1.341:-1.278],
-   ...(port?[[1.34+fuelShift,.506,-1.328],[fillX,.501,-1.155]]:
-            [[1.252+fuelShift,.51,-1.244],[crossoverX,.506,-1.112],[crossoverX,.504,-.6],
-             [crossoverX,.502,0],[crossoverX,.5,.129],[1.331+fuelShift,.496,.265],[fillX,.491,.31]]),
+   ...(port?[[fillX-.094,.506,-1.328],[fillX,.501,-1.155]]:
+            [[crossoverX-.042,.51,-1.244],[crossoverX,.506,-1.112],[crossoverX,.512,-.65],
+             [crossoverX,.502,0],[crossoverX,.5,.129],[crossoverX+.037,.496,.265],[fillX,.491,.31]]),
    ...(port?[[fillX,.494,-.536],[fillX,.488,-.376]]:[]),
    [fillX,.448,s*.31]]
  pipe(route,.024,'343c43').name=port?'Port fill hose':'Starboard crossover fill hose'
