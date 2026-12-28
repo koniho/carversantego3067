@@ -126,3 +126,5 @@ Views #88–91 show the transom profile, drive mounts, hollow swim platform and 
 View #77 positions the generator waterlift outboard of the starboard pulley end, just aft of the strainer. The wet exhaust curves around the front of the starboard engine into the side inlet, then leaves through the top. Its two hose connections and mounting height are estimated.
 
 View #93 isolates both V8s from below. The oil filters assume standard low port-side mounts on both blocks. Remote mounts have not been confirmed.
+
+View #94 looks through the berth doorway at the continuous twin-roll padding. The equipment platform clears the fascia and port wall, and the frame follows the angled hatch corner.

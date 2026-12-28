@@ -1607,8 +1607,11 @@ for(let i=0;i<bedOutline.length;i++){
    box(6.16,(y0+y1)/2,(lo+hi)/2,.006,y1-y0,hi-lo,W)
  }else if(i<bed.length-1)grid([side(a),side(b)],W)
 }
-for(const z of [-.222,.582])box(7.125,.499,z,1.56,.03,.045,H)
-for(const x of [6.35,7.9])box(x,.499,.18,.045,.03,.785,H)
+// Follow the clipped hatch corner so the support stays behind the port wall.
+const berthRim=new T.Shape([[6.334,-.134],[6.513,-.236],[7.916,-.236],[7.916,.596],[6.334,.596]].map(p=>new T.Vector2(...p)))
+berthRim.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
+slab(berthRim,.513,.029,H,.0005)
+root.children.at(-1).name='BerthHatchSupport'
 movable('BerthHatch',[7.125,.54,.57],'rx',1.46,()=>{
  slab(new T.Shape(hatchOutline.map(([x,z])=>new T.Vector2(mix(x,7.125,.009),mix(z,.18,.016)))),.538,.025,W,.002)
  for(const x of [6.65,7.6]){
@@ -1636,7 +1639,7 @@ box(6.671,.32,-.936,.831,.478,.437,W,.045);box(6.671,.61,-.936,.825,.123,.441,A,
 
 box(6.839,.181,-.63,.254,.217,.312,W,.012)
 box(6.833,.296,-.63,.264,.022,.32,D,.007)
-for(let y of [.121,.192,.544,.599])rod([6.151,y,.024],[6.151,y,.48],y<.3?.009:.023,y<.3?W:A)
+for(let y of [.121,.192])rod([6.151,y,.024],[6.151,y,.48],.009,W)
 
 for(let s of S){
 let flank=[[6.12,1.352],[6.79,1.272],[7.49,1.051],[8.15,.735]]
@@ -1652,7 +1655,26 @@ box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
 box(8.169,1.195,0,.024,.195,.958,C)
 for(let z of [-.457,.479])box(jambX,.817,z,.062,1.502,.028,D)
 box(jambX,1.566,.011,.062,.039,.968,D)
-for(let i=0;i<2;i++)pipe(bed.map(([x,a])=>[x,.538+i*.058,a-.009]),.024,A)
+// Sweep a twin-roll upholstered edge around the fascia and port wall.
+// The shallow groove joins the rolls even when the bedding is lifted.
+{
+ const edge=[new T.Vector2(6.16,.488),...bed.map(([x,z])=>new T.Vector2(x,z))]
+ const path=[edge[0]]
+ for(let i=1;i<edge.length-1;i++){
+  const p=edge[i],toward=q=>p.clone().lerp(q,.038/p.distanceTo(q))
+  path.push(...new T.QuadraticBezierCurve(toward(edge[i-1]),p,toward(edge[i+1])).getPoints(12))
+ }
+ path.push(edge.at(-1))
+ const profile=[[-.005,.516],...seq(16,t=>[.004+.027*Math.sin(Math.PI*t),.543-.027*Math.cos(Math.PI*t)]),
+  ...seq(16,t=>[.004+.027*Math.sin(Math.PI*t),.597-.027*Math.cos(Math.PI*t)]).slice(1),[-.005,.624],[-.005,.516]]
+ const rows=path.map((p,i)=>{
+  const d=(path[i+1]||p).clone().sub(path[i-1]||p).normalize()
+  return profile.map(([r,y])=>[p.x+r*d.y,y,p.y-r*d.x])
+ })
+ grid(rows,A).name='BerthEdgePadding'
+ for(const row of [rows[0],rows.at(-1)])for(const j of [1,17])face(row.slice(j,j+17),A)
+ for(const row of [rows[0],rows.at(-1)])face([row[0],row[1],row[33],row[34]],A)
+}
 // Accordion leaves alternate about vertical folds. Negative Z is port.
 const folds=16,leafWidth=.902/folds,anchor=[jambX,.815,-.45]
 box(jambX,1.556,.011,.039,.021,.941,C)
@@ -2613,12 +2635,15 @@ group('Berth equipment • water heater and AC')
   const [a,b]=bed[i-1],[u,v]=bed[i]
   return mix(b,v,(x-a)/(u-a))
  }
- const stations=[...new Set([...bed.map(p=>p[0]),...seq(150,t=>mix(6.16,tip,t))])].sort((a,b)=>a-b)
+ // Clear the 6 mm fascia and keep the plywood and grain inside the
+ // angled port wall. The starboard edge continues to the hull.
+ const aft=bed[0][0]+.006,inside=x=>portAt(x)+.006
+ const stations=[...new Set([...bed.slice(1).map(p=>p[0]),...seq(150,t=>mix(aft,tip,t))])].sort((a,b)=>a-b)
  const pad=[],lower=new Map()
  for(const x of stations){
   const u=x<7.85?x:mix(7.85,foot,(x-7.85)/(tip-7.85))
   const w=edge(x,top),v=edge(u,top-thick)
-  pad.push([x,w]);pad.unshift([x,Math.max(-w,portAt(x))])
+  pad.push([x,w]);pad.unshift([x,Math.max(-w,inside(x))])
   lower.set(x.toFixed(5),[u,v])
  }
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
@@ -2637,7 +2662,7 @@ group('Berth equipment • water heater and AC')
   const match=lower.get(pos.getX(i).toFixed(5))
   if(match){
    const [u,v]=match
-   pos.setXY(i,u,pos.getY(i)>0?v:Math.max(-v,portAt(u)))
+   pos.setXY(i,u,pos.getY(i)>0?v:Math.max(-v,inside(u)))
   }
  }
  geo.computeVertexNormals()

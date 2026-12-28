@@ -477,3 +477,18 @@ for(const [side,z] of [['Port',-.713],['Starboard',.713]]){
  assert(filter.max.z<z && filter.max.y<-.19 && filter.max.x<.45)
  assert(filter.min.y>-.62+.265/.922*Math.max(Math.abs(filter.min.z),Math.abs(filter.max.z)))
 }
+const portWall=[[6.16,.021],[6.24,-.096],[6.85,-.558],[7.44,-.66],[7.952,-.597],[8.16,-.472]]
+for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
+ const mesh=scene.getObjectByName(part),positions=mesh.geometry.attributes.position
+ for(let i=0;i<positions.count;i++){
+  const {x,z}=new Vector3().fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld)
+  assert(x>6.163)
+  const j=portWall.findIndex(([u])=>u>=x)
+  if(j<1)continue
+  const [a,b]=portWall[j-1],[c,d]=portWall[j]
+  assert(z>b+(d-b)*(x-a)/(c-a)+.002,part+' at '+[x,z])
+ }
+}
+const trim=berthBox('BerthEdgePadding')
+assert(trim.min.x<6.14 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
+console.log('Berth plywood and hatch support clear the walls, padding wraps the corner')
