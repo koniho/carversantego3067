@@ -501,7 +501,7 @@ for(let i=0;i<37;i++)assert(new Vector3().fromBufferAttribute(lip,lip.count-37+i
 for(let i=0;i<lip.count;i++)assert(Math.max(Math.abs(lip.getX(i)-7.421),Math.abs(lip.getZ(i)))>.30)
 console.log('Bow hatch recess meets frame around the entire seat')
 const shoes=boat.getObjectsByProperty('name','GrabRailFoot')
-assert.equal(shoes.length,4)
+assert.equal(shoes.length,6)
 for(const foot of shoes){
  const p=foot.geometry.attributes.position
  for(let j=0;j<p.count;j++){
@@ -721,4 +721,28 @@ console.log('Both flybridge returns project past the flush cockpit walls')
  const angle=Math.atan2(pane.max.x-pane.min.x,pane.max.y-pane.min.y)*180/Math.PI
  assert(Math.abs(angle-14)<.01 && Math.abs(pane.min.x-1.719)<.001)
  console.log('Sliding door rake from vertical (degrees)',angle)
+}
+
+// Review the generated deck independently of the rail hardware.
+{
+ const deck=boat.children[3].children
+ const skin=deck.slice(0,deck.findIndex(m=>m.name==='PortGrabRail'))
+ const sheer=new Box3().setFromObject(boat.children[0],true)
+ console.log('Hull group width including trim',sheer.max.z-sheer.min.z)
+ assert(Math.abs(sheer.min.z+sheer.max.z)<.002)
+ assert(sheer.max.z>1.675&&sheer.max.z<1.72)
+ for(const side of ['Port','Starboard']){
+  const s=side==='Port'?-1:1
+  const rail=railBounds(side+'GrabRail')
+  assert(rail.max.x-rail.min.x>.68&&rail.max.x<7.105)
+  let clearance=Infinity
+  const cable=boat.getObjectByName(side+'BowMidRail').geometry.parameters.path
+  for(const v of cable.getPoints(450)){
+   if(v.x>7.6)continue
+   const hit=new Raycaster(new Vector3(v.x,v.y,s*2),new Vector3(0,0,-s)).intersectObjects(skin)[0]
+   if(hit)clearance=Math.min(clearance,s*(v.z-hit.point.z)-.005)
+  }
+  assert(Number.isFinite(clearance)&&clearance>.035)
+  console.log(side,'minimum sampled midrail clearance (mm)',clearance*1000)
+ }
 }

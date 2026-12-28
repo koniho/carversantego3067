@@ -14,8 +14,14 @@ const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n)),mix=(a,b,t)=>a+(b-a)*t
 function face(ps,c){let a=ps.map(p=>V(...p)),g=new T.BufferGeometry().setFromPoints(a);g.setIndex(a.slice(2).flatMap((_,i)=>[0,i+1,i+2]));g.computeVertexNormals();return add(g,c)}
 // x from transom toward bow, y above water, positive z starboard
 const stations=[[0,1.49,-.61,.91],[1,1.57,-.626,.93],[3,1.655,-.658,.97],[4.6,1.676,-.64,1],[5.6,1.65,-.593,1.02],[6.55,1.53,-.532,1.045],[7.25,1.32,-.410,1.07],[7.85,1.04,-.220,1.09],[8.32,.732,.13,1.11],[8.8,.34,.66,1.13],[9.144,0,1.14,1.14]]
-const curve=new T.CatmullRomCurve3(stations.map(([x,w,k])=>V(x,w,k))),xs=seq(108,t=>curve.getPoint(t).x)
-function hull(x){let lo=0,hi=1;for(let i=0;i<20;i++){let u=(lo+hi)/2;if(curve.getPoint(u).x<x)lo=u;else hi=u}let {y:w,z:k}=curve.getPoint(hi),h=.91+.23*x/9.144,ch=Math.min(k+w*.265,k+(h-k)*.57);return [[x,k,0],[x,ch,w*.922],[x,Math.max(ch,.045),w*.947],[x,Math.max(.045,h-(.225+.119*Math.sin(1.83*x/9.144)),ch+(h-ch)*.38),w*.987],[x,h,w]]}
+const curve=new T.CatmullRomCurve3(stations.map(([x,w,k])=>V(x,w,k))),xs=[...seq(108,t=>curve.getPoint(t).x),6.164,8.98,9.04,9.08,9.11,9.13,9.14,9.143].sort((a,b)=>a-b)
+// Fuller topsides fair into a rounded stem. Preserve the measured layout
+// below the chine and keep the original beam, keel and waterline stations.
+function topsides(x,w){
+ const t=Math.max(0,Math.min(1,(x-5.6)/3.544))
+ return w+.029*Math.exp(-(((x-6.07)/.42)**2))+.104*Math.sin(Math.PI*t)**2+.255*t**4*Math.sqrt(1-t)
+}
+function hull(x){let lo=0,hi=1;for(let i=0;i<20;i++){let u=(lo+hi)/2;if(curve.getPoint(u).x<x)lo=u;else hi=u}let {y:w,z:k}=curve.getPoint(hi),h=.91+.23*x/9.144,ch=Math.min(k+w*.265,k+(h-k)*.57);const beam=topsides(x,w);return [[x,k,0],[x,ch,w*.922],[x,Math.max(ch,.045),w*.947],[x,Math.max(.045,h-(.225+.119*Math.sin(1.83*x/9.144)),ch+(h-ch)*.38),beam*.987],[x,h,beam]]}
 group('Hull • V bottom and transom')
 // The transom falls forward below the blue stripe. Blend the aft sections
 // into the original lines before the first pair of through-hulls.
@@ -547,7 +553,7 @@ for(const m of root.children){
 }
 group('Deck • trunk and window surrounds')
 // The side bands and brow share stations. Rounded corners flatten across the nose.
-const corner=v=>Math.sign(v)*Math.abs(v)**.57
+const corner=v=>Math.sign(v)*Math.abs(v)**.79
 const windowAft=2.59,headWall=4.771,berthWall=6.074
 const browStart=berthWall+.018, crown=.105
 function brow(t,h){
@@ -559,6 +565,11 @@ const headLinerSurfaces=[]
 headLinerSurfaces.push(grid(rim.map((p,i)=>[p,stripe[i]]),L))
 grid(rim.map(([x,y,z],i)=>[[x-.014,1.924,z*.986],[stripe[i][0]-.012,1.813,stripe[i][2]*.985],[toe[i][0]-.01,1.657,toe[i][2]*.985]]),W)
 headLinerSurfaces.push(grid(stripe.map((p,i)=>[p,toe[i]]),W))
+function deckFoot(x,s){
+ const [,h,b]=hull(x)[4]
+ const inset=.119+.051*Math.max(0,Math.min(1,(x-6.164)/.296,(8.41-x)/.19))
+ return [x,h+.27*b/1.68,s*Math.max(.001,b-inset)]
+}
 for(let s of S){
  // End the side deck at the raked stern and fold its outer skin up
  // to the cockpit cap. Keep the walking surface outside the locker liner.
@@ -601,23 +612,26 @@ for(let s of S){
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
   return [x===1.038?edge:base,f(mix(1.038,browStart,(x-1.038)/(6.164-1.038)),1.34)]
  })
- grid([...sill,[f(6.164,1.181),f(browStart,1.34)]],W)
+ grid([...sill,[deckFoot(6.164,s),f(browStart,1.34)]],W)
 
 }
 // Raised center flat with a rolled shoulder and a short ramp to the pulpit.
 const foreY=x=>1.316+(8.22-x)*.143
 const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/.399)
 const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.626
-const fore=[[6.164,1.657,1.493],[6.46,1.595,1.38],[6.72,1.545,1.319],[6.932,1.497,1.267],
- [7.021,1.484,1.238],[7.445,1.431,1.099],[7.821,1.382,.931],[7.967,1.365,.866],
+const fore=[[6.164,1.657,1.493],[6.46,1.595,1.406],[6.72,1.545,1.33],[6.932,1.497,1.261],
+ [7.021,1.484,1.229],[7.445,1.431,1.066],[7.821,1.382,.877],[7.967,1.365,.793],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
 const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
- const u=corner(Math.sin((t-.5)*P)),z=w*u
- if(i===0)return [x+.339*corner(Math.cos((t-.5)*P)),y,z]
+ const u=i===0?corner(Math.sin((t-.5)*P)):Math.sign(t-.5)*Math.abs(Math.sin((t-.5)*P))**.57,z=w*u
+ if(i===0){
+  const X=x+.204*corner(Math.cos((t-.5)*P))
+  return [X,mix(deckY(X),y,Math.min(1,Math.max(0,(Math.abs(z)-.4)/.25))),z]
+ }
  if(x>8.22)return [x,y-.039*u*u,z]
  const j=Math.round(Math.abs(t-.5)*80)
  const d=j<=6?.4*j/6:j<=10?[.412,.426,.449,.466][j-7]:.466+(w-.466)*(j-10)/30
- const X=x+(i===1?.135*Math.sqrt(Math.max(0,1-(d/w)**2)):0)
+ const X=x+(i===1?.058*Math.sqrt(Math.max(0,1-(d/w)**2)):0)
  const rise=j<=6?1:j<=10?[.96,.76,.16,0][j-7]:0
  const drop=x===8.22?0:foreY(x)-y+.039
  return [X,foreY(X)+(deckY(X)-foreY(X))*rise-drop*(Math.max(0,d-.4)/(w-.4))**1.45,Math.sign(u)*d]
@@ -656,15 +670,21 @@ const hatchSeat=hatchLoop(hatchWidth/2,.031,-.052)
 grid([...[ [.4,0,0],[.381,.061,0],[.368,.058,-.005],[.34,.043,-.046],[.328,.035,-.052]].map(a=>hatchLoop(...a)),hatchSeat],W).name='BowHatchRecess'
 for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
- let line=edge.map(([x,y,w])=>{let [,h,b]=hull(x)[4];return [x,h+.258*b/1.68,s*Math.max(.001,b-.119)]})
- grid(edge.map((a,i)=>[a,line[i]]),W)
- face([edge[0],line[0],[6.164,1.181,1.578*s],[browStart,1.34,1.56006*s],[browStart,1.657,1.52424*s]],W)
+ const line=edge.map(([x])=>deckFoot(x,s))
+ // A molded shoulder and narrow crease turn down to the side deck.
+ const folds=edge.map(([a,b,c],i)=>{
+  const base=line[i],run=s*(base[2]-c),rise=b-base[1]
+  const at=(u,v)=>[a,b-rise*v,c+s*run*u]
+  return [[a,b,c],at(.08,.025),at(.49,.55),at(.58,.58),at(.64,.62),base]
+ })
+ for(let j=0;j<5;j++)grid(folds.map(r=>r.slice(j,j+2)),W)
+ face([edge[0],line[0],[browStart,1.34,1.56006*s],[browStart,1.657,1.52424*s]],W)
 }
 // Clear space between the tubes matches the outside of the hatch frame.
 for(const s of S){
  const radius=.016,z=(hatchWidth/2+radius)*s
- rod([6.61,deckY(6.61)+.063,z],[6.921,deckY(6.921)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
- for(const x of [6.657,6.853]){
+ rod([6.406,deckY(6.406)+.063,z],[7.095,deckY(7.095)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
+ for(const x of [6.466,6.744,6.974]){
   const y=deckY(x)
   // Match the raked deck without projecting any hardware into the berth.
   const shoe=new T.CylinderGeometry(.02,.025,.01,32,1,true)
@@ -791,16 +811,18 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
  }
 }
 for(let s of S){
- let a=[[3.99,1.272,1.582],[4.22,1.812,1.6],[4.995,1.849,1.607],[5.68,1.883,1.594],[6.45,1.922,1.47],[7.589,1.991,1.088],[8.583,1.991,.565],[9.154,1.991,.279],[9.36,1.991,.222],[9.477,1.991,.18],[9.54,1.991,.113],[9.563,1.991,.049],[9.565,1.991,0]].map(([x,y,z])=>[x,y,z*s])
+ let a=[[3.72,deckFoot(3.72,s)[1],1.606],[3.98,1.85,1.615],[4.995,1.887,1.625],[5.68,1.919,1.622],[6.45,1.954,1.61],[7.589,1.991,1.238],[8.583,1.991,.678],[9.154,1.991,.279],[9.36,1.991,.222],[9.477,1.991,.18],[9.54,1.991,.113],[9.563,1.991,.049],[9.565,1.991,0]].map(([x,y,z])=>[x,y,z*s])
  // A straight return and short tangent bend avoid spline overshoot.
  let foot=V(...a[0]),elbow=V(...a[1]),next=V(...a[2]),start=elbow.clone().lerp(foot,.068),end=elbow.clone().lerp(next,.058)
  rod(a[0],start.toArray());pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
  rod(end.toArray(),a[2]);pipe(a.slice(2)).name=s<0?'PortBowRail':'StarboardBowRail'
+ const middle=[foot.clone().lerp(elbow,.52).toArray()]
  for(let [x,y,z] of a.slice(2,8)){
   let u=x-.247,[,h,b]=hull(u)[4],base=u>8.78?1.301:h+.27*b/1.68,w=s*(u>8.78?.2:b-.088)
+  middle.push(V(u,base,w).lerp(V(x,y,z),.52).toArray())
   rod([u,base,w],[x,y,z]);rod([u,base-.01,w],[u,base+.012,w],.034)
  }
- pipe(a.slice(2,8).map(([x,y,z])=>[x-.103,y-.25,z]),.004,C)
+ pipe([...middle,[9.325,1.66,s*.219],[9.468,1.66,s*.153],[9.535,1.66,s*.081],[9.55,1.66,0]],.005,C).name=(s<0?'Port':'Starboard')+'BowMidRail' 
  // Follow the changing sheer and bow tangent, clear of the rail shoes.
  for(const [station,x,inset] of [['AftWindow',2.67,.059],['Spring',4.51,.079],['Bow',7.97,.096]]){
   const deckPoint=t=>{
@@ -899,7 +921,10 @@ let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[screenStart+.18*corn
 // Ease the forebody into the glass and feather the curvature out at the sides.
 function bridgeFace(i,t){
  const [a,b]=arc[i],p=V(...a).lerp(V(...b),t)
- p.x+=.105*Math.sin(P*t)*Math.cos(P*(i/80-.5))**2
+ // Broad crown across the face, with tangent returns into both sides.
+ const u=Math.sin(P*(i/80-.5))
+ p.x+=Math.sin(P*t)*(1-u*u)*(.105-.31*u*u)
+ p.z*=1-.067*Math.sin(P*t)*(1-u*u)
  return p
 }
 grid(arc.map((_,i)=>seq(32,t=>bridgeFace(i,t).toArray())),W).name='BridgeForebody' 

@@ -164,3 +164,12 @@ The starboard four-inch locker ledge meets the upper swim-platform stair in a le
 
 Views 119 and 120 show the aft flybridge wings, wraparound rub strip and faceted cockpit shoulders. The projection and moulding dimensions are estimated from the stern photos.
 The salon glazing and bridge ladder share an estimated 14° forward rake from vertical. The upper and lower cockpit hatches sit flush with the door jamb wall on each side.
+
+## Layout review following pre-geometry-review
+
+Views 122 and 123 show the bow in perspective and plan. Dimensions describe the model. The photos give proportions only.
+
+- The two foredeck grab rails ran just 311 mm along x. Each now runs 689 mm (about 697 mm on the slope) on three feet. The clear span remains 626 mm with the hatch centered at x = 7.421 m.
+- The perimeter rail remains level forward at y = 1.991 m. Its lower wire now follows the stanchions from the aft return around the pulpit. The previous straight run crossed the cabin shoulder.
+- The topsides widen progressively toward the bow with a rounded stem and a molded shoulder below the foredeck. The maximum beam station, chine, bottom and waterline reference remain fixed. The forward window sill now ends at deck height. The side ledge is still narrow beside the glass. Its true width needs a measurement.
+- The bridge nose and blue band turn more gradually into the sides. The helm, windshield, 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.
