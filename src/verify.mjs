@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,43)
+assert.equal(groups.length,44)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -250,7 +250,7 @@ assert(scene.getObjectByName('BowEye'))
 console.log('Port inlet, pump-out endpoints and bow eye checked')
 const railBounds=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
 const spacing=railBounds('StarboardGrabRail').min.z-railBounds('PortGrabRail').max.z
-assert(Math.abs(spacing-.626)<.0001)
+assert(Math.abs(spacing-.556)<.0001)
 for(const side of ['Port','Starboard']){
  const path=boat.getObjectByName(side+'BowRail').geometry.parameters.path
  for(const v of path.getPoints(250))if(v.x>8.59)assert(Math.abs(v.y-1.991)<.0001)
@@ -498,7 +498,27 @@ console.log('Berth plywood and hatch support clear the walls, padding wraps the 
 const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
 const bowFrame=boat.getObjectByName('BowHatchFrame').geometry.attributes.position
 for(let i=0;i<37;i++)assert(new Vector3().fromBufferAttribute(lip,lip.count-37+i).equals(new Vector3().fromBufferAttribute(bowFrame,i)))
-for(let i=0;i<lip.count;i++)assert(Math.max(Math.abs(lip.getX(i)-7.421),Math.abs(lip.getZ(i)))>.30)
+const hatchSpan=row=>{
+ const pts=Array.from({length:37},(_,i)=>new Vector3().fromBufferAttribute(bowFrame,row*37+i))
+ const size=new Box3().setFromPoints(pts).getSize(new Vector3())
+ return [Math.hypot(size.x,size.y),size.z]
+}
+for(const [row,width] of [[0,.501],[1,.556],[4,.489]])
+ for(const span of hatchSpan(row))assert(Math.abs(span-width)<1e-5)
+{
+ const {g,amount}=openings.find(o=>o.g.name==='BowHatch')
+ g.children[0].geometry.computeBoundingBox()
+ const dims=g.children[0].geometry.boundingBox.getSize(new Vector3())
+ assert(Math.abs(dims.x-.567)<1e-5&&Math.abs(dims.z-.560)<1e-5)
+ const rails=['Port','Starboard'].map(side=>railBounds(side+'GrabRail'))
+ for(let i=0;i<=40;i++){
+  g.rotation.z=amount*i/40
+  const bounds=new Box3().setFromObject(g,true)
+  assert(rails.every(r=>!bounds.intersectsBox(r)))
+ }
+ g.rotation.z=0
+ g.updateMatrixWorld(true)
+}
 console.log('Bow hatch recess meets frame around the entire seat')
 const shoes=boat.getObjectsByProperty('name','GrabRailFoot')
 assert.equal(shoes.length,6)
@@ -763,4 +783,27 @@ console.log('Both flybridge returns project past the flush cockpit walls')
   if(j<=16)assert(at(1,j).sub(at(0,j)).normalize().x>.99)
  }
  console.log('Bridge corners and centreline verified')
+}
+// The port V8 also turns to its own starboard, never mirror this loop.
+{
+ const controls=boat.children[43]
+ assert.equal(controls.children.filter(m=>m.name.includes('Remote')).length,4)
+ for(const [side,z] of [['Port',-.713],['Starboard',.713]]){
+  function route(type){
+   assert(groups[43].getObjectByName(side+type))
+   return controls.getObjectByName(side+type).geometry.parameters.path.points
+  }
+  for(const type of ['RemoteShift','RemoteThrottle']){
+   const pts=route(type)
+   assert(pts.some(p=>p.x===1.766&&p.z>1.435&&p.z<1.594&&Math.abs(p.y-.392)<.02))
+   assert(Math.abs(pts.at(-1).z-z-(type==='RemoteShift'?.348:-.163))<1e-6)
+  }
+  const loop=route('DriveShift')
+  assert(loop[0].x<0&&loop[0].z>z)
+  const under=loop.findIndex(p=>Math.abs(p.x-.386)<.05&&p.y<-.195&&p.z-z>.22&&p.z-z<.358)
+  assert(under>0)
+  assert(loop.slice(under).some(p=>p.x<.11&&p.y>.23&&p.z>z))
+  assert(Math.abs(loop.at(-1).z-z-.284)<1e-6&&loop.at(-1).x===.343)
+ }
+ console.log('Four helm runs and two starboard-side Alpha loops verified')
 }

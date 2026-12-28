@@ -622,7 +622,9 @@ for(let s of S){
 // Raised center flat with a rolled shoulder and a short ramp to the pulpit.
 const foreY=x=>1.316+(8.22-x)*.143
 const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/.399)
-const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.626
+const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.556
+// Estimated Bomar 995 fit. Measure the parts on the sloping deck.
+const hatchCut=.501,hatchClear=.489,lidLength=.567,lidWidth=.560
 const fore=[[6.164,1.657,1.493-taper(browStart)],[6.46,1.595,1.373],[6.72,1.545,1.316],[6.932,1.497,1.261],
  [7.021,1.484,1.229],[7.445,1.431,1.066],[7.821,1.382,.877],[7.967,1.365,.793],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
@@ -657,21 +659,21 @@ for(const side of S){
 }
 // Concentric profiles form a rounded molded lip, sloping reveal and a
 // recessed seat. The innermost loop is open through to the berth.
-function hatchLoop(half,r,dy){
+function hatchLoop(half,r,dy,scale=Math.cos(deckRake)){
  const loop=[]
  for(let i=0;i<4;i++){
   const a=i*P/2,cx=Math.sign(Math.cos(a+P/4))*(half-r),cz=Math.sign(Math.sin(a+P/4))*(half-r)
   for(let j=0;j<=8;j++){
-   const angle=a+j*P/16,x=hatchX+cx+r*Math.cos(angle)
+   const angle=a+j*P/16,x=hatchX+scale*(cx+r*Math.cos(angle))
    loop.push([x,deckY(x)+dy,cz+r*Math.sin(angle)])
   }
  }
  return [...loop,loop[0]]
 }
-// Fiberglass stops at the frame perimeter. Only the metal extrusion
-// lines the aperture, including the underside return visible from below.
-const hatchSeat=hatchLoop(hatchWidth/2,.031,-.052)
-grid([...[ [.4,0,0],[.381,.061,0],[.368,.058,-.005],[.34,.043,-.046],[.328,.035,-.052]].map(a=>hatchLoop(...a)),hatchSeat],W).name='BowHatchRecess'
+// The outer patch meets the existing foredeck. The seat supports the
+// flange out to its edge and stops at the rounded deck cutout.
+const hatchSeat=hatchLoop(hatchCut/2,.043,-.052)
+grid([hatchLoop(.4,0,0,1),...[ [.348,.072,0],[.335,.068,-.005],[.307,.061,-.046],[.295,.055,-.052]].map(a=>hatchLoop(...a)),hatchSeat],W).name='BowHatchRecess'
 for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
  const line=edge.map(([x])=>deckFoot(x,s))
@@ -703,14 +705,15 @@ for(const s of S){
   rod([x,y+.008,z],[x,y+.063,z],.011,C,.009)
  }
 }
-grid([hatchSeat,...[[hatchWidth/2,.031,-.035],[.306,.026,-.03],
- [.264,.016,-.03],[.26,.012,-.034],[.26,.012,-.073],
- [.265,.017,-.076],[hatchWidth/2,.031,-.076]].map(a=>hatchLoop(...a)),hatchSeat],C).name='BowHatchFrame'
-const hingeX=hatchX-.298,hingeY=deckY(hingeX)-.014
+grid([hatchSeat,...[[hatchWidth/2,.057,-.052],[hatchWidth/2,.057,-.035],[.271,.052,-.03],
+ [hatchClear/2,.037,-.03],[hatchClear/2,.037,-.076],
+ [hatchCut/2,.043,-.076]].map(a=>hatchLoop(...a)),hatchSeat],C).name='BowHatchFrame'
+const hingeX=hatchX-(lidLength/2+.006)*Math.cos(deckRake),hingeY=deckY(hingeX)-.014
 movable('BowHatch',[hingeX,hingeY,0],'rz',1.35,()=>{
- for(const [dy,l,c] of [[-.018,.582,B],[-.01,.548,G]])box(hatchX,deckY(hatchX)+dy,0,l,.016,l,c,.007).rotation.z=deckRake
+ for(const [dy,inset,c] of [[-.018,0,B],[-.01,.017,G]])
+  box(hatchX,deckY(hatchX)+dy,0,lidLength-2*inset,.016,lidWidth-2*inset,c,.007).rotation.z=deckRake
 })
-for(const z of [-.198,.198]){
+for(const z of [-.18,.18]){
  box(hingeX,hingeY-.01,z,.041,.017,.098,K,.005).rotation.z=deckRake
  rod([hingeX,hingeY,z-.051],[hingeX,hingeY,z+.051],.009,C)
 }
@@ -2759,6 +2762,15 @@ box(.607,.374,z,.282,.056,.255,B,.023);box(.607,.404,z,.265,.006,.237,C);box(.60
 for(let [x,l,w,c] of [[.532,.011,.16,R],[.562,.017,.179,W],[.625,.05,.196,Y],[.685,.009,.182,C],[.704,.005,.194,R]])box(x,.413,z,l,.003,w,c)
 for(let [y,d,r] of [[-.06,0,.084],[.102,-.182,.064],[.083,.177,.074],[.104,0,.065]]){rod([.929,y,z+d],[1.056,y,z+d],r,K);rod([1.056,y,z+d],[1.081,y,z+d],r*.69,B);rod([1.081,y,z+d],[1.089,y,z+d],.018,C)}
 pipe([[1.05,-.133,z],[1.05,.071,z-.241],[1.05,.158,z-.183],[1.05,.154,z+.17],[1.05,.076,z+.241],[1.05,-.133,z]],.012,B)
+// Steering arm on each transom shield, shared assist shown on starboard.
+rod([.065,.162,z],[.065,.238,z],.021,K)
+rod([.065,.232,z],[.147,.232,z],.015,B)
+if(s>0){
+ rod([.147,.238,z-.22],[.147,.238,z-.025],.028,K)
+ rod([.147,.238,z-.025],[.147,.238,z+.174],.012,C)
+ box(.147,.248,z+.194,.061,.061,.099,B,.009,'SteeringValve')
+ for(const d of [.169,.219])rod([.147,.273,z+d],[.147,.294,z+d],.009,C)
+}
 group((s<0?'Port':'Starboard')+' • Alpha One Gen I')
 // Alpha One Gen I. X points forward. Profiles are visual estimates based on the Gen I side and three-quarter photos.
 let enamel='11161c', iron='242a31',steel='879298',mid=-.645
@@ -3650,4 +3662,98 @@ group('Onan • starboard fuel supply')
    [1.093,.317,.223],[.98,.182,.216],[.922,.166,.216],[.878,.166,.216]],.008,'ab4936')
  fuel.name='MCCKFuelFeed'
  for(const x of [.894,.908])rod([x,.166,.216],[x+.007,.166,.216],.01,C)
+}
+
+// Four independent control runs. The shift interrupter and the lower
+// cable belong to each engine, downstream of its remote shift cable.
+group('Controls • twin shift and throttle')
+{
+ const red='c84532',ink='202732',bronze='d1a25a',metal='89939b'
+ function cable(name,points,color,r=.005){
+  const path=new T.CatmullRomCurve3(points.map(p=>V(...p)))
+  const m=add(new T.TubeGeometry(path,Math.ceil(path.getLength()*65),r,10),color,0,0,0,name)
+  return path
+ }
+ function band(path,d,r,c){
+  const p=u=>path.getPointAt(u/path.getLength()).toArray()
+  rod(p(d),p(d+.014),r,c)
+ }
+ // Use the gap outboard of the companionway bulkhead (z > 1.435).
+ const passX=1.766,passY=.392,passZ=1.50
+ for(const x of [passX-.018,passX+.018])
+  add(new T.TorusGeometry(.027,.005,10,36),B,x,passY,passZ,'ControlGrommet').rotation.y=P/2
+ add(new T.CylinderGeometry(.028,.028,.036,32,1,true),K,passX,passY,passZ).rotation.z=P/2
+ box(passX,passY,1.453,.032,.046,.04,C,.003)
+ for(const s of S){
+  const side=s<0?'Port':'Starboard',z=.713*s
+  const p=(x,y,d)=>[x,y,z+d]
+  const pin=(x,d,y,r,c=C)=>rod(p(x,y,d),p(x,y+.009,d),r,c)
+  // Angle feet fasten the stamped bracket over the starboard riser.
+  for(const x of [.38,.475]){
+   box(...p(x,.401,.316),.028,.031,.062,metal,.003)
+   for(const d of [.292,.34])pin(x,d,.421,.006)
+  }
+  box(...p(.456,.419,.316),.252,.008,.121,ink,.004,side+'ShiftPlate')
+  for(const d of [.257,.375])box(...p(.456,.429,d),.249,.015,.004,metal,.001)
+  // Rocker, pivot, clevis studs, barrel retainers and threaded ends.
+  box(...p(.545,.435,.316),.024,.008,.101,metal,.003,side+'ShiftLever')
+  pin(.545,.316,.439,.012,bronze)
+  pin(.545,.316,.448,.007)
+  for(const d of [.284,.348]){
+   box(...p(.393,.435,d),.026,.025,.029,metal,.003)
+   rod(p(.343,.447,d),p(.405,.447,d),.0075,ink)
+   rod(p(.405,.447,d),p(.54,.447,d),.0035,C)
+   rod(p(.482,.447,d),p(.545,.447,d),.0065,metal)
+   pin(.393,d,.444,.01,bronze)
+   pin(.393,d,.453,.006)
+   pin(.545,d,.439,.009,bronze)
+   pin(.545,d,.448,.007)
+   rod(p(.535,.457,d),p(.557,.457,d),.0014,C)
+  }
+  box(...p(.455,.434,.315),.046,.019,.019,B,.002,side+'InterruptSwitch')
+  rod(p(.44,.445,.314),p(.505,.445,.323),.003,C)
+  pin(.505,.323,.441,.007,K)
+  for(const t of S)rod(p(.505,.436,.323),p(.538,.436,.323+t*.02),.0045,metal)
+  const spring=seq(125,t=>p(.351+t*.069,.437+.005*Math.sin(t*24*P),.317+.005*Math.cos(t*24*P)))
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(spring.map(a=>V(...a))),144,.0013,7),C)
+  for(const x of [.351,.42])pin(x,.317,.425,.005)
+  // Carburetor throttle linkage on the port side of each flame arrestor.
+  box(...p(.65,.342,-.143),.153,.026,.053,metal,.004,side+'ThrottleBracket')
+  rod(p(.607,.33,-.108),p(.607,.33,-.17),.012,K)
+  rod(p(.607,.33,-.163),p(.594,.379,-.163),.007,metal)
+  box(...p(.713,.361,-.163),.021,.038,.018,K,.002)
+  rod(p(.594,.379,-.163),p(.766,.379,-.163),.0035,C)
+  for(const x of [.594,.713])rod(p(x,.379,-.175),p(x,.379,-.151),.008,bronze)
+  for(const t of S){
+   const shift=t===1,col=shift?ink:red,dy=s*.008,dz=t*.008
+   const x=3.742+dz,h=passY-dz,w=passZ+dy
+   const start=[3.941+dz*2,2.465,1.213+s*.031]
+   rod(start,[start[0],2.505,start[2]],.011,C)
+   const trunk=[start,[start[0],2.33,start[2]],[3.91+dz*1.6,2.21+dy,1.27+dy*1.6],
+    [3.80+dz*1.6,2.072+dy,1.417+dy*1.6],[x,1.918,1.462+dy],[x,1.684,1.46+dy],
+    [x,1.385,1.495+dy],[x,1.19,1.51+dy],[x,.789,1.51+dy],
+    [3.708+dz,.591-dz,1.51+dy],[3.581,.446-dz,1.505+dy],
+    [3.369,h,w],[2.42,h,w],[1.9,h,w],[passX,h,w],[1.66,h,w]]
+   const cross=1.323-dy*2
+   const route=[...trunk,[1.486-dy,.463-dz,1.449+dy],[cross+.033,.485-dz,1.335]]
+   if(s<0)for(const lateral of [1.18,.85,.48,.14])route.push([cross,.498-dz,lateral])
+   if(shift)route.push(p(cross,.49-dz,.59),p(1.26,.476,.497),p(1.098,.452,.47),p(.491,.45,.47),
+    p(.272,.452,.461),p(.202,.457,.401),p(.245,.451,.35),p(.343,.447,.348))
+   else route.push(p(cross,.498-dz,.48),p(cross,.498-dz,.18),p(cross-.03,.497,-.048),p(1.185,.47,-.157),p(.985,.416,-.163),p(.855,.38,-.163),p(.766,.379,-.163))
+   const run=cable(side+(shift?'RemoteShift':'RemoteThrottle'),route,col)
+   for(const gap of [.04,run.getLength()-.045])band(run,gap,.007,s<0?'4b94c1':'e3ab44')
+   band(run,run.getLength()-.016,.0065,C)
+  }
+  // MerCruiser 90-860172011 p.97, V6/V8 fig. 74901. Both engines
+  // turn to their own starboard side. Coordinates are visual estimates.
+  const lower=cable(side+'DriveShift',[
+    p(-.21,-.113,.078),p(-.111,-.102,.091),p(.036,-.068,.103),
+    p(.113,-.101,.152),p(.22,-.119,.183),p(.301,-.173,.212),
+    p(.385,-.213,.229),p(.433,-.239,.229),p(.399,-.288,.244),
+    p(.297,-.249,.247),p(.178,-.146,.247),p(.114,.038,.241),
+    p(.081,.174,.25),p(.073,.265,.205),p(.102,.372,.212),
+    p(.176,.428,.267),p(.263,.446,.284),p(.343,.447,.284)],'3a4857',.0055)
+  band(lower,lower.getLength()-.029,.0075,C)
+  for(let j=0;j<8;j++)band(lower,.017+j*.012,.0105+(j%2)*.0025,K)
+ }
 }
