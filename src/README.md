@@ -137,7 +137,7 @@ View #99 shows the angled blue headboard, shelf and mirrored anchor locker. The 
 
 View #100 looks at the port salon mirror. Live reflections and the angle-dependent silver sheen are viewer effects. The GLB uses a polished silver material for environment reflections.
 
-View 101 shows the port microwave worktop and one sliding pantry beside the mirror. Travel and shelf spacing are estimated from the video. The viewer adds grain over the solid wood tone of the GLB.
+View 101 shows the port microwave worktop and one sliding pantry beside the mirror. The estimated 390 mm opening has a 420 mm overlay front and 370 mm shelves. Travel and shelf spacing are estimated from the video. The viewer adds grain over the solid wood tone of the GLB.
 
 Night is available under Effects or with ?night=1 before any view hash. The scene uses direct and diffuse moonlight, red and green sidelights, a white stern light and the adjustable RGBWW interior fixtures. Night temporarily disables the camera lamp and moving-part highlight. The window glow approximates salon light through tinted glass. Lighting effects are viewer-only.
 

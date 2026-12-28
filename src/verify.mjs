@@ -537,8 +537,14 @@ assert(berthBox('Headrest0').max.x<berthBox('Headrest1').max.x)
 console.log('Anchor hatch clears head shelf over full swing')
 const pantry=scene.getObjectByName('PortPullout')
 const pantryBounds=new Box3().setFromObject(pantry,true)
-assert(pantryBounds.min.x>4.1525&&pantryBounds.max.x<4.7025)
-assert(pantryBounds.min.y>.115&&pantryBounds.max.y<.831)
+const frontBounds=new Box3().setFromObject(pantry.getObjectByName('PortPulloutFace'),true)
+for(const over of [4.2325-frontBounds.min.x,frontBounds.max.x-4.6225,.115-frontBounds.min.y,frontBounds.max.y-.831])
+ assert(Math.abs(over-.015)<.0001)
+assert(frontBounds.min.z>-.5291)
+for(const piece of pantry.children){
+ const b=new Box3().setFromObject(piece,true)
+ if(b.min.z<-.5291)assert(b.min.x>4.2325&&b.max.x<4.6225&&b.min.y>.115&&b.max.y<.831)
+}
 assert(pantryBounds.min.z>-1.2345&&pantryBounds.max.z+.465<0)
 assert.equal(openings.filter(a=>a.g.name.endsWith('Pullout')).length,1)
 for(const side of ['Port','Starboard']){

@@ -1265,6 +1265,9 @@ for(const mesh of root.children.slice(tableStart)){
 }
 // Port cabinet fills the wedge behind the dinette. The aft edge
 // tracks the backrest, then turns into the aisle-facing appliance panel.
+// Clear width between finished jambs. The overlay stays aisle-side of both jambs.
+const pantryX=4.4275,openingWidth=.39,overlay=.015,slideWidth=openingWidth-.02
+const jamb=openingWidth/2+.0015
 function portCabinet(e,recess=false){
  const sh=new T.Shape()
  sh.moveTo(3.573-e,-1.414)
@@ -1272,8 +1275,8 @@ function portCabinet(e,recess=false){
  sh.lineTo(4.747,-1.414);sh.lineTo(4.747,edge-.043)
  sh.quadraticCurveTo(4.747,edge,4.704,edge)
  if(recess){
-  sh.lineTo(4.704,edge);sh.lineTo(4.704,-1.236)
-  sh.lineTo(4.151,-1.236);sh.lineTo(4.151,edge)
+  sh.lineTo(pantryX+jamb,edge);sh.lineTo(pantryX+jamb,-1.236)
+  sh.lineTo(pantryX-jamb,-1.236);sh.lineTo(pantryX-jamb,edge)
  }
  sh.lineTo(4.145-e,edge)
  sh.quadraticCurveTo(4.104-e,edge,4.097-e,edge-.042)
@@ -1284,8 +1287,8 @@ function portCabinet(e,recess=false){
 }
 // Carcass and fixed header surround a clear bay for the sliding pantry.
 slab(portCabinet(0,true),.954,.879,W,.0015)
-box(4.4275,.893,-.884,.554,.124,.707,W,.002)
-box(4.4275,.095,-.903,.554,.04,.668,F)
+box(pantryX,.893,-.884,2*jamb,.124,.707,W,.002)
+box(pantryX,.095,-.884,2*jamb,.04,.707,W,.002)
 slab(portCabinet(.025),.993,.032,'b77542',.004)
 const worktop=root.children.at(-1)
 worktop.name='PortShelfTop'
@@ -1315,11 +1318,12 @@ if(typeof document!=='undefined'&&document.createElement('canvas').getContext){
 }
 box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
 {
- const x=4.4275,name='PortPullout'
- const front=portEdge-.016
+ const x=pantryX,name='PortPullout'
+ const front=portEdge-.009
  movable(name,[x,.47,front],'z',.465,()=>{
   const panel=new T.Shape()
-  panel.moveTo(-.271,.12);panel.lineTo(.271,.12);panel.lineTo(.271,.824);panel.lineTo(-.271,.824);panel.closePath()
+  const half=openingWidth/2+overlay-.001,low=.115-overlay+.001,high=.831+overlay-.001
+  panel.moveTo(-half,low);panel.lineTo(half,low);panel.lineTo(half,high);panel.lineTo(-half,high);panel.closePath()
   const pull=new T.Path()
   pull.absarc(0,.767,.016,0,2*P,true);panel.holes.push(pull)
   add(new T.ExtrudeGeometry(panel,{depth:.015,bevelSize:.001,bevelThickness:.001,bevelSegments:2}),W,x,0,front-.015,name+'Face')
@@ -1328,12 +1332,12 @@ box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
   const z=front-.323
   box(x,.467,z,.013,.667,.616,W,.002)
   box(x,.804,z,.016,.012,.616,D,.002)
-  box(x,.465,z-.314,.53,.666,.012,W)
+  box(x,.465,z-.314,slideWidth,.666,.012,W)
   for(const y of [.146,.368,.59]){
-   box(x,y,z,.53,.014,.616,W,.002)
-   for(const sign of S)box(x+sign*.26,y+.028,z,.01,.057,.616,'ac6e43',.003)
+   box(x,y,z,slideWidth,.014,.616,W,.002)
+   for(const sign of S)box(x+sign*(slideWidth/2-.005),y+.028,z,.01,.057,.616,'ac6e43',.003)
   }
-  for(const sign of S)box(x+sign*.2,.127,z,.027,.022,.612,C,.002)
+  for(const sign of S)box(x+sign*(slideWidth/2-.045),.127,z,.027,.022,.612,C,.002)
  })
 }
 box(4.428,1.13,-1.189,.402,.264,.269,K,.017)
