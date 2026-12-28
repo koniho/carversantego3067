@@ -160,6 +160,7 @@ const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
 assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
 assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
 for(const [side,count,end] of [['Port',5,4.771],['Starboard',6,6.074]]){
+ for(let i=1;i<=count;i++)assert.equal(scene.getObjectByName(side+"Locker"+i).children.filter(m=>m.name.startsWith("TeakBand")).length,1)
  const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
  const last=new Box3().setFromObject(scene.getObjectByName(side+'Locker'+count),true)
  assert(Math.abs(first.min.x-2.343)<.003 && Math.abs(last.max.x-end)<.003)

@@ -1049,10 +1049,18 @@ function lockerRun(start,finish,count,hingeY,length,back,offset){
    let panel=new T.ExtrudeGeometry(shape,{depth:.012,curveSegments:32,bevelSegments:2,bevelThickness:.0009,bevelSize:.0009})
    panel.translate(0,0,-.006)
    add(panel,W,x,hingeY,s*hingeZ,'Locker front').rotation.x=-s*tilt
+   // Thin teak facing on the cabin side, pierced by the same pull.
+   const band=new T.Shape()
+   band.moveTo(-b,holeY-.026);band.lineTo(b,holeY-.026)
+   band.lineTo(b,holeY+.026);band.lineTo(-b,holeY+.026);band.closePath()
+   band.holes.push(hole)
+   const strip=new T.ExtrudeGeometry(band,{depth:.002,curveSegments:32,bevelEnabled:false})
+   strip.translate(0,0,-s*.0078-.001)
+   add(strip,D,x,hingeY,s*hingeZ,'TeakBand').rotation.x=-s*tilt
    for(let side of [-1,1]){
     let ring=new T.TorusGeometry(.016,.0022,10,48)
-    ring.translate(0,holeY,side*.006)
-    add(ring,D,x,hingeY,s*hingeZ,'Finger pull').rotation.x=-s*tilt
+    ring.translate(0,holeY,side*(side===s?.006:.0088))
+    add(ring,'63351f',x,hingeY,s*hingeZ,'Finger pull').rotation.x=-s*tilt
    }
   })
  }
