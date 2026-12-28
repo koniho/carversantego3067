@@ -199,3 +199,14 @@ for(let i=0;i<2;i++){
  assert(passed)
 }
 console.log('Both selector feeds clear the locker opening and reach separate positive boots')
+const cover=scene.getObjectByName('WaterCover')
+const hatchBounds=new Box3().setFromObject(cover.children[0],true)
+for(const end of ['Aft','Forward']){
+ const foot=scene.getObjectByName('TableFoot'+end)
+ const bb=new Box3().setFromObject(foot,true)
+ assert(foot.parent===cover && Math.abs(bb.min.y-hatchBounds.max.y)<.001)
+ for(const axis of ['x','z'])assert(bb.min[axis]>hatchBounds.min[axis] && bb.max[axis]<hatchBounds.max[axis])
+}
+const motorBounds=new Box3().setFromObject(scene.getObjectByName('ShurfloMotor'),true)
+assert(box.min.x>hatchBounds.min.x && box.max.x<motorBounds.min.x && motorBounds.max.x<hatchBounds.max.x)
+console.log('Water hatch contains both feet and spans the tank and forward pump')

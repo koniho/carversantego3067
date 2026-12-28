@@ -70,7 +70,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Drives':[[-3.49,-.61,-.95],[-.28,-.176,0],[],'Twin Alpha One Gen I stern drives · Approximate propellers and trim tabs.',56],
 'Bilge':[[4.42,11.35,-2.06],[4.42,-.21,0],open,'Soles removed · Stringers, tank shapes and concealed plumbing are estimates.'],
 'Sump':[[4.466,.936,-.219],[4.49,-.337,0],open,'Midship compartment · Pump and valve orientation estimated from the hatch photo.',54],
-'Water tank':[[2.747,1.239,.473],[3.439,-.124,0],open,'Centerline · 45 US gal · 33 × 22.5 × 15.5 in · Long side assumed fore and aft.',53],
+'Water tank':[[3.839,1.323,.472],[3.32,-.124,0],open,'Centerline · 45 US gal · 33 × 22.5 × 15.5 in · Pressure pump forward of tank.',53],
 'Holding tank':[[5.511,1.394,-.187],[5.511,-.205,-.17],open,'30 US gal · 37.5 × 18.5 × 11 in · Center bay ahead of sump. Toilet hose routing estimated.',55],
 'Cockpit':[[-2.071,2.32,-.38],[1.343,1.249,-.062],[26],'Port ladder alongside fixed glass · Starboard boarding steps · Shade hidden.',65],
 'Flybridge':[[1.338,3.804,-1.178],[3.46,2.455,.11],[6,26],'Two pedestal chairs and a forward-facing bench · Canvas hidden.',69],
@@ -111,7 +111,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Shore power':[[-.396,1.259,1.6],[.064,1.101,1.417],[],'Starboard transom · Click the inlet cover to open or close it.',53],
 'Starboard coaming':[[-.87,1.79,.66],[.74,1.165,1.369],[],'Aft starboard side · Open the lower hatch to see the battery selector.',39],
 'Bimini hinges':[[2.226,3.12,2.93],[2.174,3.12,1.366],[],'Aft support · Curved stay, fork joints and pivot pins.',53],
-'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:36},(_,i)=>i),'Estimated route · Two selector leads pass through the starboard locker wall to the battery pair.',48]}
+'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:36},(_,i)=>i),'Estimated route · Two selector leads pass through the starboard locker wall to the battery pair.',48],
+'Water pump':[[3.922,.224,.079],[3.727,-.316,0],open,'Fresh water · SHURflo diaphragm pump and tank outlet. Estimated placement.',54],
+'Table mounts':[[3.11,.566,.694],[3.065,.12,-.135],[],'Both pedestals mount to the water hatch. Click to lift the assembly.',63]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.

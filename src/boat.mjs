@@ -2,6 +2,7 @@ import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const boat=new T.Group();boat.name='1988 Carver 3067'
 const V=(...a)=>new T.Vector3(...a),P=Math.PI,S=[-1,1],W='f8f5e9',N='111e41',B='18202a',K='303944',C='bacad0',L='85aed3',G='22374c',A='759ab6',D='905631',H='bebcb1',R='ae3831',F='565965',Y='edb646',glass='355268',M={}
+const glyph={A:'c315e 68',B:'0cdB7520 67',C:'2139de',D:'0cdB520',E:'20ce 68',F:'20c 68',G:'2139deb87',H:'0c 2e 68',I:'02 1d ce',J:'2bd9',K:'0c 26e',L:'0ce',M:'c072e',N:'c0e2',O:'139db51',P:'c02576',Q:'139db51 7e',R:'c02576 7e',S:'2137bdc',T:'02 1d',U:'09db2',V:'0d2',W:'0c7e2',X:'0e 2c',Y:'072 7d',Z:'02ce',0:'139db51',1:'31d ce',2:'3158ce',3:'0157bdc',4:'068 2e',5:'2067bdc',6:'1369db76',7:'02d',8:'137bd973 751',9:'b51378bd','/':'c2','.':'ad','-':'68'}
 let root
 function group(name){root=new T.Group();root.name=name;boat.add(root)}
 function add(g,c,x=0,y=0,z=0,name=''){let m=new T.Mesh(g,M[c]??=new T.MeshStandardMaterial({color:'#'+c,metalness:c==C?.57:.035,roughness:c==C?.24:c==W?.34:.57,side:T.DoubleSide,transparent:c==glass,opacity:c==glass?.51:1}));m.position.set(x,y,z);m.name=name;root.add(m);return m}
@@ -821,11 +822,11 @@ group('Canvas • navy bimini')
 }
 group('Salon • carpet and companionway')
 for(let s of S)box(4.054,.058,s*.8975,4.126,.026,1.155,F)
-box(2.437,.058,0,.892,.026,.64,F)
+box(2.2305,.058,0,.479,.026,.64,F)
 box(6.069,.058,0,.096,.026,.64,F)
-for(let [a,b,name] of [[2.883,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
+for(let [a,b,name] of [[2.47,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
  let x=(a+b)/2
- movable(name+'Cover',[x,.068,-.316],'rx',-1.42,()=>{
+ movable(name+'Cover',[x,.068,-.316],name==='Water'?'y':'rx',name==='Water'?.91:-1.42,()=>{
   box(x,.057,0,b-a-.005,.023,.635,F)
   rod([x,.068,.241],[x,.071,.241],.028,C)
   box(x,.071,.241,.032,.002,.009,K)
@@ -950,12 +951,31 @@ function slab(sh,y,h,c,r=.004){
  m.rotation.x=P/2
 }
 function counterTop(sh,y){slab(sh,y-.009,.029,D);slab(sh,y,.007,W,.003)}
-const tableAxis=-.49
-for(let x of [2.697,3.283])rod([x,.07,tableAxis],[x,.787,tableAxis],.034)
+const tableAxis=-.201,tableStart=root.children.length
+for(const x of [2.697,3.283]){
+ rod([x,.068,tableAxis],[x,.078,tableAxis],.073,C).name=x<3?'TableFootAft':'TableFootForward'
+ rod([x,.078,tableAxis],[x,.096,tableAxis],.047,C,.037)
+ rod([x,.096,tableAxis],[x,.783,tableAxis],.034,C)
+ rod([x,.753,tableAxis],[x,.783,tableAxis],.037,C,.071)
+ for(let i=0;i<6;i++){
+  const a=x+.059*Math.cos(i*P/3),b=tableAxis+.059*Math.sin(i*P/3)
+  rod([a,.078,b],[a,.08,b],.003,K)
+ }
+}
 let dining=new T.Shape()
 dining.moveTo(2.455,-.177);dining.bezierCurveTo(2.281,-.203,2.468,-.708,2.754,-.792)
 dining.quadraticCurveTo(2.99,-.849,3.226,-.792);dining.bezierCurveTo(3.512,-.708,3.699,-.203,3.525,-.177)
-dining.quadraticCurveTo(2.99,-.134,2.455,-.177);counterTop(dining,.803)
+dining.quadraticCurveTo(2.99,-.134,2.455,-.177);counterTop(dining,.812)
+for(const mesh of root.children.slice(-2)){
+ mesh.position.z=tableAxis+.49
+ mesh.scale.x=.9
+ mesh.position.x=.299
+}
+const tableHatch=boat.getObjectByName('WaterCover')
+for(const mesh of root.children.slice(tableStart)){
+ mesh.position.sub(tableHatch.position)
+ tableHatch.add(mesh)
+}
 // Port cabinet fills the wedge behind the dinette. The aft edge
 // tracks the backrest, then turns into the aisle-facing appliance panel.
 function portCabinet(e){
@@ -1019,7 +1039,7 @@ function distribution(dc){
   const p=[[x+dx,y+dy],[a+dx,b+dy],[a-dx,b-dy],[x-dx,y-dy]]
   for(const i of [0,1,2,0,2,3])inks[+dark].push(X(p[i][0]),Y(p[i][1]),Z(d))
  }
- const glyph={A:'c315e 68',B:'0cdB7520 67',C:'2139de',D:'0cdB520',E:'20ce 68',F:'20c 68',G:'2139deb87',H:'0c 2e 68',I:'02 1d ce',J:'2bd9',K:'0c 26e',L:'0ce',M:'c072e',N:'c0e2',O:'139db51',P:'c02576',Q:'139db51 7e',R:'c02576 7e',S:'2137bdc',T:'02 1d',U:'09db2',V:'0d2',W:'0c7e2',X:'0e 2c',Y:'072 7d',Z:'02ce',0:'139db51',1:'31d ce',2:'3158ce',3:'0157bdc',4:'068 2e',5:'2067bdc',6:'1369db76',7:'02d',8:'137bd973 751',9:'b51378bd','/':'c2','.':'ad','-':'68'}
+
  function label(x,y,str,h=6,d=7,dark=false,center=false){
   const step=h*.87
   if(center)x-=step*(str.length-.4)/2
@@ -1391,7 +1411,7 @@ for(let s of S){
 for(let z of [.397,1.017])box(1.026,-.285+z*.235,s*z,1.966,.276,.081,K)
 for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)
 }
-for(let x of [2.06,2.887,3.967,5.003,6.036])for(let s of S)face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K)
+for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S)face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K)
 group('Midships • sump and pumps')
 box(4.49,-.433,0,.927,.039,.569,K)
 let olive='acac88',brass='b18a42'
@@ -1410,12 +1430,68 @@ pipe([[4.056,-.306,.165],[4.044,-.244,.268],[4.737,-.236,.262],[4.988,-.233,.283
 pipe([[4.573,-.32,.19],[4.612,-.311,.299],[4.917,-.19,.389]],.018,W)
 group('Fresh water • 45 US gal')
 const inch=.0254,tl=33*inch,tw=22.5*inch,th=15.5*inch
-box(3.44,-.174,-.602,tl,th,tw,'eee5ca',.018,'Freshwater 33 x 22.5 x 15.5 in')
-for(let x of [3.21,3.68]){box(x,.026,-.602,.022,.006,tw,B);for(let s of S)box(x,-.173,-.602+s*tw/2,.022,th,.005,B)}
-rod([3.479,.022,-.602],[3.479,.033,-.602],.081,B);rod([3.479,.033,-.602],[3.479,.036,-.602],.072,C)
-for(let y of [-.053,-.313]){pipe([[3.851,y,-.697],[3.95,y,-.697],[3.973,y,-.476],[3.953,y,-.303]],y<-.2?.024:.014,W);rod([3.86,y,-.697],[3.899,y,-.697],.024,C)}
-// Owner correction: tank center lies on vessel centerline.
-root.position.z=.602
+const tankX=3.13,tankAft=tankX-tl/2,tankFore=tankX+tl/2
+box(tankX,-.174,0,tl,th,tw,'eee5ca',.018,'Freshwater 33 x 22.5 x 15.5 in')
+for(let x of [tankX-.23,tankX+.24]){
+ box(x,.026,0,.022,.006,tw,B)
+ for(let s of S)box(x,-.173,s*tw/2,.022,th,.005,B)
+}
+rod([tankX+.039,.022,0],[tankX+.039,.033,0],.081,B)
+rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
+// Forward service bay, transverse diaphragm pump on a plywood pad.
+{
+ const x=3.79,y=-.302,blue='214689'
+ box(3.752,-.384,0,.402,.021,.569,'896044',.003,'WaterPumpPad')
+ for(const s of S)for(const z of [-.075,.059]){
+  const u=x+s*.052
+  box(u,-.36,z,.04,.026,.035,B,.006)
+  rod([u,-.35,z],[u,-.342,z],.008,C)
+ }
+ box(x,-.346,0,.107,.016,.178,K,.005)
+ const motor=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
+ motor(-.146,-.133,.027,K)
+ motor(-.134,.009,.044,B).name='ShurfloMotor'
+ motor(-.111,-.018,.0448,blue)
+ motor(-.098,-.024,.0453,'e1d9bd')
+ for(const z of [-.086,-.079,-.042,-.038])motor(z,z+.001,.0456,blue)
+ // Wrap the pump wordmark around the motor barrel.
+ for(const [i,ch] of [...'SHURFLO'].entries())for(const stroke of glyph[ch].split(' ')){
+  let prev
+  for(const digit of stroke){
+   const n=parseInt(digit,16),angle=((i-3)*.009+(n%3-1)*.003)/.0455
+   const point=[x+.0455*Math.sin(angle),y+.0455*Math.cos(angle),-.061+(Math.floor(n/3)-2)*.003]
+   if(prev)rod(prev,point,.00075,blue)
+   prev=point
+  }
+ }
+ motor(.008,.027,.048,K)
+ motor(.026,.076,.047,B)
+ for(const s of S)for(const t of S){
+  const u=x+s*.031,v=y+t*.029
+  rod([u,v,.017],[u,v,.069],.015,B)
+  rod([u,v,.069],[u,v,.073],.005,C)
+ }
+ box(x,y,.086,.078,.064,.03,K,.008)
+ for(const s of S){
+  rod([x+s*.035,y,.048],[x+s*.073,y,.048],.018,K)
+  rod([x+s*.071,y,.048],[x+s*.094,y,.048],.015,H)
+ }
+ rod([tankFore-.005,y,.048],[tankFore+.03,y,.048],.022,W)
+ rod([tankFore+.022,y,.048],[x-.088,y,.048],.012,B).name='PumpSuction'
+ for(const u of [tankFore+.039,x-.105]){
+  rod([u,y,.048],[u+.01,y,.048],.014,C)
+  box(u+.005,y+.014,.048,.008,.005,.015,C)
+ }
+ rod([x+.094,y,.048],[x+.126,y,.048],.013,brass)
+ pipe([[x+.124,y,.048],[3.939,y,.047],[3.944,-.29,.112],[3.937,-.216,.254],[3.927,-.113,.433]],.011,H)
+ for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
+ for(const v of [-.05,-.311]){
+  const r=v<-.2?.023:.014
+  pipe([[tankFore-.005,v,-.115],[tankFore+.055,v,-.115],[tankFore+.078,v,-.173],[tankFore+.091,v,-.254],[tankFore+.13,v,-.315]],r,W)
+  rod([tankFore,v,-.115],[tankFore+.025,v,-.115],r+.005,H)
+  for(const d of [.028,.041])rod([tankFore+d,v,-.115],[tankFore+d+.007,v,-.115],r+.002,C)
+ }
+}
 group('Fuel • forward of motors')
 for(let s of S){
 box(1.542,.122,.663*s,.624,.658,1.293,C,.042)
@@ -1751,11 +1827,11 @@ group('Fresh water fill • estimated')
  const line=[[x+.002,y-.046,z],[.944,1.166,-1.393],[.945,1.04,-1.386],
  [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
  [1.748,.232,-1.397],[1.913,.144,-1.31],[2.034,.002,-1.144],
- [2.247,-.017,-.651],[2.551,-.026,-.419],[2.798,-.035,-.229],
- [2.922,-.041,-.197],[3.028,-.041,-.197]]
+ [2.247,-.017,-.651],[2.41,-.026,-.419],[2.54,-.035,-.229],
+ [tankAft-.1,-.041,-.197],[tankAft+.006,-.041,-.197]]
  pipe(line,.021,'469bc2').name='Freshwater supply from deck'
- rod([2.969,-.041,-.197],[3.029,-.041,-.197],.026,W)
- for(let u of [2.96,2.978])rod([u,-.041,-.197],[u+.007,-.041,-.197],.027,C)
+ rod([tankAft-.055,-.041,-.197],[tankAft+.007,-.041,-.197],.026,W)
+ for(let u of [tankAft-.064,tankAft-.046])rod([u,-.041,-.197],[u+.007,-.041,-.197],.027,C)
 }
 
 group('Slatted shelf • full locker width')
