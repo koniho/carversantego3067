@@ -143,7 +143,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'AC discharge':[[7.371,.873,1.528],[6.68,.258,1.023],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Upper coil to starboard through-hull · Outlet position estimated. Condensate returns separately to the sump.',47],
 'Onan MCCK':[[.044,1.201,.799],[.611,.127,0],boat.children.map((_,i)=>i).filter(i=>![23,37,42].includes(i)),'Onan MCCK between the engines · Generator end, controls, opposed heads and air cleaner.',48],
 'Generator discharge':[[.684,2.245,.737],[.595,.174,.641],boat.children.map((_,i)=>i).filter(i=>![21,23,37].includes(i)),'Wet exhaust runs behind the starboard engine, through the waterlift and up to the larger outlet.',54],
-'Water muffler':[[.017,.887,1.577],[.343,.063,1.276],boat.children.map((_,i)=>i).filter(i=>![23,37].includes(i)),'Aft starboard waterlift · Combined exhaust and cooling water rise to the forward outlet of the pair.',53],
+'Water muffler':[[1.385,1.203,1.555],[.845,.117,1.071],boat.children.map((_,i)=>i).filter(i=>![16,21,23,37,41].includes(i)),'Waterlift beside the starboard pulleys · Combined exhaust and cooling water rise to the forward outlet of the pair.',53],
 'Helm profile':[[3.485,2.66,6.137],[3.485,2.632,1.358],[],'Lower aft rail and increased forward rake on both sides.',32],
 'Helm ladder':[[.832,2.199,.365],[1.864,1.995,-1.033],[26],'Paired stainless rails and separate landing sockets on each side.',39],
 'Cockpit shade':[[-.79,1.862,-.37],[1.48,1.927,.24],[],'Port stays clamp to the ladder. Starboard stays mount to the upper hull.',51],
@@ -153,7 +153,11 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Fuel lines':[[2.68,1.57,.101],[1.36,.355,.101],boat.children.map((_,i)=>i).filter(i=>i!==41),'Four pickups → two selectors → one filter per engine. Hidden bends estimated.',53],
 'MCCK drive':[[-.434,.408,-.439],[.345,.161,-.012],boat.children.map((_,i)=>i).filter(i=>![23,37,42].includes(i)),'Exposed flywheel and belt · The line from the center pump enters the upper seawater pump fitting.',39],
 'Generator fuel':[[1.525,.658,1.027],[1.086,.292,.242],boat.children.map((_,i)=>i).filter(i=>![16,23,42].includes(i)),'Starboard pickup to electric fuel pump below the control box. Pump variant and bends estimated.',48],
-'Tank fittings':[[1.82,2.58,0],[1.441,.451,0],boat.children.map((_,i)=>i).filter(i=>![16,32,33,41,42].includes(i)),'Aft row of tank fittings clear of both straps. Separate generator supply on starboard.',49]}
+'Tank fittings':[[1.82,2.58,0],[1.441,.451,0],boat.children.map((_,i)=>i).filter(i=>![16,32,33,41,42].includes(i)),'Aft row of tank fittings clear of both straps. Separate generator supply on starboard.',49],
+'Transom profile':[[.01,.14,4.12],[-.09,.115,0],[],'The angled platform joint follows the transom down toward the keel. Rake estimated.',46],
+'Drive mounts':[[-2.13,-.73,1.79],[.02,-.117,.552],[1,3,4,5,6,26],'Raked shields, bottom hinges and swim platform underside.',45],
+'Platform underside':[[-.41,-2.604,0],[-.426,.135,0],boat.children.map((_,i)=>i).filter(i=>![2,30].includes(i)),'Tapered swim platform with recessed underside and a wider flange beneath the ladder mounts. Dimensions estimated.',44],
+'Platform joint':[[-1.714,1.006,2.798],[-.245,.441,1.153],[],'The platform is inset on both sides and tapers aft. The bumper ends inside the hull edge.',42]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [

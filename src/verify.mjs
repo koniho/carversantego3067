@@ -440,3 +440,25 @@ for(const p of genFuel.getSpacedPoints(300)){
  assert(fuelSamples.every(row=>row.every(v=>v.distanceTo(p)>.017)))
 }
 console.log('Aft fittings clear straps and starboard supply reaches MCCK pump')
+import {Raycaster} from 'three'
+const underside=(x,z)=>new Raycaster(new Vector3(x,-.5,z),new Vector3(0,1,0)).intersectObject(groups[2])[0].point.y
+assert(Math.abs(underside(-.5,0)-underside(-.865,0)-.083)<.001)
+assert(underside(-.78,.2)<underside(-.78,.6))
+const platformVertices=scene.getObjectByName('RakedLanding')
+const rimPoints=Array.from({length:platformVertices.geometry.attributes.position.count},(_,i)=>
+ new Vector3().fromBufferAttribute(platformVertices.geometry.attributes.position,i).applyMatrix4(platformVertices.matrixWorld))
+for(const p of rimPoints.filter(p=>p.x>0))assert(Math.abs(p.x-.205*(.37-p.y))<.002)
+const halfWidth=pts=>Math.max(...pts.map(p=>Math.abs(p.z)))
+const joinWidth=halfWidth(rimPoints.filter(p=>p.x>0))
+assert(joinWidth<1.46&&joinWidth>1.44&&halfWidth(rimPoints.filter(p=>p.x<-.775))<joinWidth-.055)
+for(const s of [-1,1])for(const y of [-.24,-.125,.02]){
+ const shield=scene.getObjectByName((s<0?'Port':'Starboard')+'Shield')
+ const x=new Raycaster(new Vector3(1,y,s*.713),new Vector3(-1,0,0)).intersectObject(shield)[0].point.x
+ assert(Math.abs(x-.205*(.37-y)-.008)<.001)
+}
+console.log('Verified transom rake, both drive shields, platform joint, taper and recessed bottom')
+const lift=berthBox('OnanWaterlift')
+assert(lift.max.x<basket.min.x && lift.min.x>.8 && lift.min.z>1.13)
+assert(!lift.intersectsBox(berthBox('StarboardFuelFilter')))
+for(const p of run)assert(basket.distanceToPoint(p)>.026&&berthBox('StarboardFuelFilter').distanceToPoint(p)>.026)
+console.log('Waterlift beside starboard engine, aft of strainer and clear of filter')

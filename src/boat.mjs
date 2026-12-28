@@ -17,12 +17,30 @@ const stations=[[0,1.49,-.61,.91],[1,1.57,-.62,.93],[3,1.655,-.64,.97],[4.6,1.67
 const curve=new T.CatmullRomCurve3(stations.map(([x,w,k])=>V(x,w,k))),xs=seq(108,t=>curve.getPoint(t).x)
 function hull(x){let lo=0,hi=1;for(let i=0;i<20;i++){let u=(lo+hi)/2;if(curve.getPoint(u).x<x)lo=u;else hi=u}let {y:w,z:k}=curve.getPoint(hi),h=.91+.23*x/9.144,ch=Math.min(k+w*.265,k+(h-k)*.57);return [[x,k,0],[x,ch,w*.922],[x,Math.max(ch,.045),w*.947],[x,Math.max(.045,h-(.241+.047*Math.sin(P*x/9.144)),ch+(h-ch)*.38),w*.987],[x,h,w]]}
 group('Hull • V bottom and transom')
+// The transom falls forward below the blue stripe. Blend the aft sections
+// into the original lines before the first pair of through-hulls.
+const sternRake=.205
+const sternX=y=>sternRake*(.37-y)
+const aftPoint=(y,z)=>[sternX(y),y,z]
 for(let s of S){
-let rows=xs.map(x=>hull(x).map(([x,y,z])=>[x,y,z*s]))
-for(let i=0;i<4;i++){let col=[B,B,W,N][i];grid(rows.map(a=>a.slice(i,i+2)),col);let [a,b]=rows[0].slice(i,i+2);if(s==1&&i==3){
- for(let [j,k,h] of [[0,.686,.91],[1.246,1.482,.91]])face([[0,.669,j],[0,.669,k],[0,h,k],[0,h,j]],N)
-}else face([a,b,[0,b[1],0],[0,a[1],0]],col)}
-for(let t of [.42,.72])pipe(rows.filter(a=>a[0][0]<7.95).map(([a,b])=>[a[0],mix(a[1],b[1],t),b[2]*t]),.021,B)
+ const rows=xs.map(x=>hull(x).map(([x,y,z],i)=>{
+  const f=Math.max(0,1-x/.4)
+  const width=i===2||i===3?mix(z,1.481,f):z
+  return [x+(i===4?0:sternX(y)*f),y,width*s]
+ }))
+ for(let i=0;i<4;i++){
+  const col=[B,B,W,N][i]
+  grid(rows.map(a=>a.slice(i,i+2)),col)
+  const [a,b]=rows[0].slice(i,i+2)
+  if(s===1&&i===3){
+   for(const [j,k] of [[0,.686],[1.246,1.481]])face([aftPoint(.669,j),aftPoint(.669,k),[0,.91,k],[0,.91,j]],N)
+  }else{
+   const rim=[a,b,[b[0],b[1],0]]
+   if(i)rim.push([a[0],a[1],0])
+   face(rim,col).name=(s<0?'Port':'Starboard')+'Transom'+i
+  }
+ }
+ for(let t of [.42,.72])pipe(rows.filter(a=>a[0][0]<7.95).map(([a,b])=>[mix(a[0],b[0],t),mix(a[1],b[1],t),b[2]*t]),.021,B)
 pipe(rows.map(a=>a[4]),.024,B);pipe(rows.map(a=>a[4].map((v,i)=>i==2?v+s*.019:v)),.009,C)
 for(let x of [.42,.59,3.3]){if(s>0&&x===.59)continue;let z=hull(x)[2][2]*s;rod([x,.19,z],[x,.19,z+.05*s],.033,C);rod([x,.19,z+.05*s],[x,.19,z+.054*s],.019,B)}
 }
@@ -304,9 +322,36 @@ rod([1.586,1.935,1.344],[1.586,1.831,1.344],.022,'88704a',.063)
 group('Swim platform • stepped transom')
 // Rounded stern corners and a continuous bumper swept around the landing.
 const cornerPath=s=>seq(16,t=>[-.784-.112*Math.cos(t*P/2),s*(1.369+.112*Math.sin(t*P/2))])
-const perimeter=[[.005,-1.481],...cornerPath(-1).reverse(),...cornerPath(1),[.005,1.481]]
+const perimeter=[[sternX(.173),-1.481],...cornerPath(-1).reverse(),...cornerPath(1),[sternX(.173),1.481]]
 const landing=new T.Shape(perimeter.map(([x,z])=>new T.Vector2(x,z)))
-slab(landing,.203,.106,W,.006)
+// One continuous molded skirt around an open underside. Leave a broader
+// flange under the ladder feet, with a radiused transition into the recess.
+const recess=new T.Path()
+recess.moveTo(-.041,-1.327)
+recess.quadraticCurveTo(-.041,-1.402,-.116,-1.402)
+recess.lineTo(-.711,-1.402)
+recess.quadraticCurveTo(-.818,-1.402,-.818,-1.295)
+recess.lineTo(-.818,-.416)
+recess.bezierCurveTo(-.818,-.324,-.733,-.34,-.733,-.258)
+recess.lineTo(-.733,.258)
+recess.bezierCurveTo(-.733,.34,-.818,.324,-.818,.416)
+recess.lineTo(-.818,1.295)
+recess.quadraticCurveTo(-.818,1.402,-.711,1.402)
+recess.lineTo(-.116,1.402)
+recess.quadraticCurveTo(-.041,1.402,-.041,1.327)
+recess.closePath()
+landing.holes.push(recess)
+slab(landing,.203,.112,W,.006)
+const landingMesh=root.children.at(-1)
+landingMesh.name='RakedLanding'
+const lp=landingMesh.geometry.attributes.position
+for(let i=0;i<lp.count;i++)if(lp.getX(i)>0)
+ lp.setX(i,sternX(.203-lp.getZ(i))+.001)
+landingMesh.geometry.computeVertexNormals()
+slab(new T.Shape(recess.getPoints(24)),.203,.029,W,.006)
+root.children.at(-1).name='PlatformUnderside'
+const inner=recess.getPoints(24)
+grid(inner.map(p=>[[p.x,.145,p.y],[p.x*.994-.002,.158,p.y*.996],[p.x*.987-.004,.165,p.y*.991],[p.x*.976-.006,.168,p.y*.983]]),'d5d1c6').name='PlatformInnerRadius'
 const band=perimeter.map(([x,z],i)=>{
  const a=perimeter[Math.max(0,i-1)],b=perimeter[Math.min(i+1,perimeter.length-1)]
  const n=V(a[1]-b[1],0,b[0]-a[0]).normalize()
@@ -317,14 +362,17 @@ for(let i=0;i<7;i++)grid(band.map(row=>row.slice(i,i+2)),i===3?C:B)
 // Two boarding steps with a recessed center channel and a sloping upper transom.
 for(let s of S){
  const span=(a,b)=>s<0?[-b,-a]:[a,b]
- mould([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502],[-.033,.903],[.01,.903],[.01,.207]],...span(.247,1.436))
- mould([[-.806,.203],[-.793,.218],[-.013,.909],[.042,.909],[.042,.192]],...span(1.424,1.481))
- const edge=s*1.482
- face([[.009,.907,edge],[-.274,.668,edge],[.089,.668,edge+s*.009],[.091,.905,edge+s*.009]],N)
- rod([-.793,.216,edge-s*.025],[-.013,.909,edge-s*.025],.012,W)
+ mould([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502],[-.033,.903],[.002,.903],[sternX(.669)+.002,.669],[sternX(.207)+.002,.207]],...span(.247,1.436))
+ mould([[-.806,.203],[-.793,.218],[-.284,.669],[sternX(.669),.669],[sternX(.192),.192]],...span(1.424,1.481))
+ mould([[-.284,.669],[-.013,.909],[0,.909],[sternX(.669),.669]],...span(1.424,1.481),N)
+ const edge=s*1.484
+
+ rod(aftPoint(.098,edge),aftPoint(.669,edge),.006,K).name=(s<0?'Port':'Starboard')+'PlatformJoint' 
+ rod([-.793,.216,edge-s*.025],[-.284,.669,edge-s*.025],.012,W)
+ rod([-.284,.669,edge-s*.025],[-.013,.909,edge-s*.025],.012,W)
  rod([-.54,.493,s*.248],[-.54,.493,s*1.423],.009,W)
 }
-mould([[-.427,.207],[-.416,.502],[-.296,.502],[-.033,.903],[.006,.903],[.006,.207]],-.247,.247)
+mould([[-.427,.207],[-.416,.502],[-.296,.502],[-.033,.903],[.002,.903],[sternX(.669)+.002,.669],[sternX(.207)+.002,.207]],-.247,.247)
 box(-.422,.354,0,.022,.29,.476,W,.009).rotation.z=-.037
 for(let s of S){
  box(-.437,.355,s*.239,.038,.292,.019,W,.009)
@@ -385,6 +433,23 @@ for(let ch of 'Rumrunner II'){
  for(let i=1;i<points.length;i++)rod(points[i-1],points[i],.009,N)
  }
  cursor+=Math.max(...strokes.flat().map(a=>a[0]))*.109+.026
+}
+// Narrow the outer shoulders without moving the center ladder or its hinge pins.
+for(const m of root.children){
+ m.updateMatrix()
+ const inv=m.matrix.clone().invert(),pos=m.geometry.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const p=V().fromBufferAttribute(pos,i).applyMatrix4(m.matrix)
+  const aft=Math.max(0,-p.x-.065)
+  if(Math.abs(p.z)<.52)continue
+  // Leave a small transom reveal outside the molded wing and bumper.
+  // Fade it out at the full-width upper rub rail.
+  const inset=.035*Math.min(1,Math.max(0,(.91-p.y)/.235))
+  p.z-=Math.sign(p.z)*(inset+aft*.096)*Math.min(1,(Math.abs(p.z)-.52)/.84)
+  p.applyMatrix4(inv)
+  pos.setXYZ(i,p.x,p.y,p.z)
+ }
+ m.geometry.computeVertexNormals()
 }
 group('Deck • trunk and window surrounds')
 // The side bands and brow share stations. Rounded corners flatten across the nose.
@@ -1947,6 +2012,22 @@ for(let i=0;i<3;i++){
  return [-.563-.043*t+(.5-u)*(.114-.017*t)*bend+.017*(u-.5)**2,mid+r*Math.sin(q),z+r*Math.cos(q)]
  })),C)
 }
+// Keep the legs vertical and seat only the shield and its fasteners on the rake.
+for(const part of root.children){
+ part.position.x+=sternX(-.132)
+}
+function rakeMount(m){
+ m.updateMatrix()
+ const shear=new T.Matrix4().makeShear(0,0,-sternRake,0,0,0)
+ const local=m.matrix.clone().invert().multiply(shear).multiply(m.matrix)
+ m.geometry.applyMatrix4(local)
+}
+for(const m of root.children.slice(0,2)){
+ m.position.x-=sternX(-.132)
+ m.position.x+=sternX(0)
+ rakeMount(m)
+}
+root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
 // The hinge follows the actual bottom panel, rising outboard on each side.
 {
  const [,keel]=hull(0)[0], [,chine,beam]=hull(0)[1]
@@ -2001,6 +2082,19 @@ for(let i=0;i<3;i++){
   disk(0,0,.041,-.008,H);disk(0,0,.03,-.011,C)
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(i*i+j*j<=5)disk(i*.009,j*.009,.0017,-.012,B)
   for(let v of [-.035,.035])disk(0,v,.003,-.01,K)
+ }
+ // Shear the mounting hardware in world space so the hinges also follow deadrise.
+ tab.position.x=sternX(base)
+ tab.updateMatrix()
+ for(const m of tab.children){
+  m.updateMatrix()
+  const world=tab.matrix.clone().multiply(m.matrix)
+  const shear=new T.Matrix4().makeShear(0,0,-sternRake,0,0,0).setPosition(sternRake*base,0,0)
+  m.geometry.applyMatrix4(world.clone().invert().multiply(shear).multiply(world))
+ }
+ for(const m of root.children.slice(start+1)){
+  m.position.x+=sternX(0)
+  rakeMount(m)
  }
 }
 
@@ -2436,7 +2530,7 @@ group('Generator cooling • sea strainer and pump')
  waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.19,.165,-.043],[1.147,.112,-.17],[1.092,.104,-.211],[.964,.104,-.215],
   [.772,.107,-.274],[.551,.142,-.288],[.33,.226,-.289],[.265,.263,-.277],[.265,.268,-.244]],hose)
  // Wet exhaust drops into a waterlift beside the starboard engine.
- const outlet=hull(.59)[2][2],mx=.217,mz=1.299
+ const outlet=hull(.59)[2][2],mx=.929,mz=1.295
  const drum=(a,b,r,c)=>rod([mx,a,mz],[mx,b,mz],r,c)
  box(mx,-.157,mz,.289,.028,.261,K,.009)
  for(const s of S)for(const t of S){
@@ -2448,13 +2542,17 @@ group('Generator cooling • sea strainer and pump')
  drum(-.117,.084,.111,'31373a').name='OnanWaterlift'
  drum(.084,.099,.116,'53585b')
  for(const h of [-.092,.059])drum(h,h+.012,.113,C)
- rod([.16,.09,1.267],[.16,.144,1.267],.03,K).name='WaterliftInlet'
- rod([.271,.09,1.332],[.271,.147,1.332],.03,K).name='WaterliftOutlet'
+ // Both connections face aft, with the discharge on the hull side.
+ const inlet=h=>[mx-.023,h,mz-.055],exit=h=>[mx-.023,h,mz+.055]
+ rod(inlet(.09),inlet(.144),.03,K).name='WaterliftInlet'
+ rod(exit(.09),exit(.147),.03,K).name='WaterliftOutlet'
  waterLine('OnanWetExhaust',[[.278,.315,.296],[.242,.294,.296],[.207,.255,.29],[.162,.244,.29],
-  [.093,.242,.321],[.059,.22,.42],[.059,.202,.721],[.059,.186,1.048],
-  [.078,.177,1.19],[.142,.168,1.262],[.16,.133,1.267]],'282d30',.026)
- waterLine('OnanDischarge',[[.271,.136,1.332],[.271,.16,1.332],[.309,.18,1.348],
-  [.434,.186,1.356],[.54,.188,1.359],[.576,.189,1.364],[.59,.19,outlet-.081]],'282d30',.026)
+  [.093,.242,.321],[.077,.22,.42],[.077,.202,.721],[.077,.198,1.048],
+  [.129,.197,1.166],[.263,.196,1.214],[.625,.194,1.219],[.847,.191,1.225],
+  [mx-.041,.176,mz-.055],inlet(.136)],'282d30',.026)
+ waterLine('OnanDischarge',[exit(.136),exit(.152),[mx-.051,.177,mz+.055],
+  [.796,.182,1.335],[.674,.185,1.336],[.616,.187,1.346],[.59,.19,outlet-.081]],'282d30',.026)
+
 }
 
 group('Berth equipment • water heater and AC')
