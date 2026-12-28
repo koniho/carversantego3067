@@ -43,6 +43,7 @@ p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height
 <div id="actions"><button id="walk">Walk · WASD</button></div>
 <details open id="effects"><summary>Effects <span></span></summary>
 <label><input id="dusk" type="checkbox">Dusk &amp; navigation lights</label>
+<label title="Moonlight, navigation lights and interior fixtures only"><input id="night" type="checkbox">Night · moonlight &amp; nav lights</label>
 <label>Salon RGBWW<select id="salonMode"><option value="warm">Warm white</option><option value="cool">Cool white</option><option value="rgb">RGB color</option><option value="off">Off</option></select></label>
 <label>Salon color<input id="salonColor" type="color" value="#478dff"></label>
 <label>Salon brightness<input id="salonLevel" type="range" min="0" max="100" value="70"></label>
@@ -383,6 +384,61 @@ boat.traverse(m=>{
  m.material=m.material.clone()
  lights.push(m)
 })
+const nightControl=document.querySelector('#night')
+const moon=new T.DirectionalLight(0xaacaff,0)
+moon.position.set(-.54,.72,-.48)
+scene.add(moon)
+// Sky at infinity, with a cool horizon and sparsely scattered stars.
+const nightSky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,
+ vertexShader:`varying vec3 dir;
+ void main(){
+  dir=position;
+  vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+  gl_Position=p.xyww;
+ }`,
+ fragmentShader:`varying vec3 dir;
+ void main(){
+  vec3 d=normalize(dir);
+  float haze=exp(-abs(d.y)*5.);
+  vec3 c=mix(vec3(.001,.0025,.009),vec3(.016,.033,.073),haze);
+  vec3 cell=d*180.;
+  float seed=fract(sin(dot(floor(cell),vec3(17.31,73.97,24.13)))*4532.);
+  float star=1.-smoothstep(.01,.16,length(fract(cell)-.5));
+  c+=vec3(.44,.61,.81)*star*smoothstep(.974,1.,seed)*smoothstep(.015,.17,d.y);
+  float r=distance(d,normalize(vec3(-.54,.72,-.48)));
+  c+=vec3(.69,.82,1.)*(1.-smoothstep(.018,.019,r)+.24*exp(-r*19.));
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+ }`
+}))
+nightSky.frustumCulled=false
+nightSky.raycast=()=>{}
+nightSky.visible=false
+scene.add(nightSky)
+const navColors={'Port red':0xff0320,'Starboard green':0x00ff61,'Stern white':0xfff6dd}
+const haloPixels=new Uint8Array(64*64*4)
+for(let i=0;i<4096;i++){
+ const r=Math.hypot(i%64-31.5,Math.floor(i/64)-31.5)/32
+ haloPixels.set([255,255,255,Math.round(255*Math.max(0,1-r)**4)],4*i)
+}
+const haloMap=new T.DataTexture(haloPixels,64,64)
+haloMap.magFilter=T.LinearFilter;haloMap.needsUpdate=true
+for(const lens of lights){
+ if(!navColors[lens.name])continue
+ const color=navColors[lens.name]
+ const glow=new T.Sprite(new T.SpriteMaterial({map:haloMap,color,depthWrite:false,blending:T.AdditiveBlending}))
+ glow.scale.setScalar(.47)
+ glow.position.copy(lens.position)
+ if(lens.name==='Stern white')glow.position.x-=.025
+ else glow.position.z+=Math.sign(lens.position.z)*.045
+ glow.raycast=()=>{}
+ const spill=new T.PointLight(color,0,.48,1.5)
+ spill.position.copy(glow.position)
+ spill.position.y+=.025
+ lens.parent.add(glow,spill)
+ lens.userData.nav={glow,spill}
+}
 const salonMode=document.querySelector('#salonMode'),salonColor=document.querySelector('#salonColor'),salonLevel=document.querySelector('#salonLevel')
 const salonLights=[boat.getObjectByName("BerthRGBWW")]
 boat.traverse(m=>{if(/^(Port|Starboard)RGBWW[123]$/.test(m.name))salonLights.push(m)})
@@ -406,6 +462,12 @@ function updateSalon(){
   const beam=lens.userData.beam
   beam.color.copy(color)
   beam.intensity=level*1.2
+  if(lens.name==='PortRGBWW1'){
+   for(const pane of lights)if(pane.name==='Salon glazing'){
+    if(nightControl.checked)pane.material.emissive.copy(color).multiplyScalar(.46*level)
+    else pane.material.emissive.setHex(document.querySelector('#dusk').checked?0xffca78:0)
+   }
+  }
   lens.material.emissive.copy(color).multiplyScalar(level*1.65)
   lens.material.color.set(0xf5f3eb).lerp(color,level)
  }
@@ -429,18 +491,38 @@ function useHue(key){
  if(+salonLevel.value===0)salonLevel.value=70
  updateSalon()
 }
-updateSalon()
 const duskControl=document.querySelector('#dusk')
 const cameraLight=document.querySelector('#lamp')
 const cameraOnly=document.querySelector('#cameraOnly')
-cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked?.57:0;draw()}
-duskControl.onchange=()=>{
- const on=duskControl.checked
- scene.background=on?new T.Color(0x394965):null
- sky.intensity=on?.68:1.68;sun.intensity=on?.45:2.11;fill.intensity=on?.28:.85
- for(let m of lights)m.material.emissive.setHex(on?({'Salon glazing':0xffca78,'Port red':0xff0320,'Starboard green':0x00ff61,'Stern white':0xfff6dd})[m.name]:0)
- draw()
+const markControl=document.querySelector('#mark')
+cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked&&!nightControl.checked?.57:0;draw()}
+function setLighting(){
+ const night=nightControl.checked,dusk=duskControl.checked
+ scene.background=dusk?new T.Color(0x394965):null
+ nightSky.visible=!!night
+ moon.intensity=night?.64:0
+ // Cool diffuse moonlight on surfaces facing away from the moon.
+ sky.color.setHex(night?0x86a7e6:0xf6fbff)
+ sky.groundColor.setHex(night?0x40577d:0xffeddd)
+ sky.intensity=night?.24:dusk?.68:1.68
+ sun.intensity=night?0:dusk?.45:2.11
+ fill.intensity=night?0:dusk?.28:.85
+ lamp.intensity=!night&&cameraLight.checked?.57:0
+ cameraLight.disabled=markControl.disabled=!!night
+ if(markControl.checked)markControl.onchange({target:{checked:!night}})
+ for(const lens of lights){
+  if(!lens.userData.nav)continue
+  const {glow,spill}=lens.userData.nav
+  lens.material.emissive.setHex(night||dusk?navColors[lens.name]:0)
+  glow.visible=!!night
+  spill.intensity=night?.042:0
+ }
+ updateSalon()
 }
+nightControl.onchange=()=>{if(nightControl.checked)duskControl.checked=false;setLighting()}
+duskControl.onchange=()=>{if(duskControl.checked)nightControl.checked=false;setLighting()}
+nightControl.checked=new URLSearchParams(location.search).get('night')==='1'
+setLighting()
 const walkButton=document.querySelector('#walk'),keys=new Set()
 let walking=false,look=null,last=0,loop=0
 function stopMoving(){keys.clear();cancelAnimationFrame(loop);loop=0;last=0;look=null}
