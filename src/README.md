@@ -83,4 +83,8 @@ Service shows two forward panels and one continuous aft cover. The port cover li
 
 The Bimini and Bimini hinges views show the bent aft supports and fixed representations of the pivot joints. The Starboard coaming view shows the continuous cockpit return and shore power inlet.
 
-Battery cables isolates the two positive feeds, grommet, batteries and selector. The under-sole path, opening position and terminal assignments are illustrative. This is not a wiring diagram.
+Battery cables isolates the two positive feeds, grommet, batteries and selector. Both leads run through the engine room and rise in the gap between the boarding wall and the bench tub. They enter through the starboard locker opening. Exact offsets and terminal assignments are illustrative. This is not a wiring diagram.
+
+### Foredeck details
+
+The flat center section slopes toward the pulpit. The 626 mm gap between the grab rails matches the outside width of the hatch frame. The single opening has a molded recess and a hinged smoked lid. The bow rail returns horizontally across the pulpit. Dimensions of the recess, stem eye and spotlight are photo estimates.

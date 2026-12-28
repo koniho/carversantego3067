@@ -244,3 +244,29 @@ assert(new Box3().setFromObject(scene.getObjectByName('WastePickup'),true).conta
 assert(hose.getPoint(1).distanceTo(scene.getObjectByName('WasteDeckFitting').position)<.055)
 assert(scene.getObjectByName('BowEye'))
 console.log('Port inlet, pump-out endpoints and bow eye checked')
+const railBounds=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
+const spacing=railBounds('StarboardGrabRail').min.z-railBounds('PortGrabRail').max.z
+assert(Math.abs(spacing-.626)<.0001)
+for(const side of ['Port','Starboard']){
+ const path=boat.getObjectByName(side+'BowRail').geometry.parameters.path
+ for(const v of path.getPoints(250))if(v.x>8.59)assert(Math.abs(v.y-1.948)<.0001)
+}
+const recessBounds=railBounds('BowHatchRecess')
+assert(recessBounds.max.y-recessBounds.min.y>.12)
+assert(scene.getObjectByName('SearchlightHousing'))
+console.log('Level bow return, inset and clear rail spacing checked',spacing)
+// Sample the outside of each cable through the full sole thickness.
+for (const name of ['SelectorFeed1','SelectorFeed2']){
+ const vertices=scene.getObjectByName(name).geometry.attributes.position
+ let gapSamples=0
+ for(let i=0;i<vertices.count;i++){
+  const {x,y,z}=new Vector3().fromBufferAttribute(vertices,i)
+  if(y>=.581&&y<=.649&&z<1.462){
+   assert(x<.21&&x>.012&&z>.681&&z<.792)
+   gapSamples++
+  }
+  if(x>.22&&z<1.462&&z>.681)assert(y<.581)
+ }
+ assert(gapSamples>0)
+}
+console.log('Both cable jackets pass inside the wall gap, clear of the aft deck')

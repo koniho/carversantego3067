@@ -61,11 +61,13 @@ function mould(outline,z0,z1,c=W){
 }
 // Sole returns around the dropped locker tub.
 box(.297,.615,-1.284,.594,.068,.356)
-const landingSole=new T.Shape([ [0,.681],[.594,.681],[.594,1.462],[0,1.462] ].map(p=>new T.Vector2(...p)))
-const chase=new T.Path()
-chase.absarc(.18,.75,.034,0,2*P,true)
-landingSole.holes.push(chase)
+// Sole ends at the deck wall. The space behind it is open below to
+// the engine room and enclosed above by the starboard handrail plinth.
+const landingSole=new T.Shape([[0,.804],[.22,.804],[.22,.681],[.594,.681],[.594,1.462],[0,1.462]].map(p=>new T.Vector2(...p)))
 slab(landingSole,.649,.068,W,0)
+root.children.at(-1).name='BoardingSole'
+mould([[.012,.581],[.012,.91],[.092,1.047],[.21,1.047],[.21,.581]],.792,.804).name='BoardingWall'
+box(.215,.615,.7365,.01,.068,.111,W)
 box(.5815,.615,-.2125,.025,.068,1.787)
 for(const s of S)box(1.195,.609,1.41*s,1.203,.061,.091)
 function servicePanel(name,a,b,z,width,pulls){
@@ -440,27 +442,42 @@ for(let s of S){
  grid([...sill,[f(5.38,1.181),f(5.3,1.34)]],W)
 
 }
-let fore=[[5.38,1.657,1.493],[5.768,1.64,1.475],[6.36,1.567,1.396],[6.932,1.497,1.267],[7.445,1.431,1.099],[7.967,1.365,.866],[8.41,1.304,.599],[8.706,1.248,.369],[9.14,1.14,.003]]
-let sections=fore.map(([x,y,w],i)=>seq(80,t=>{
- let u=corner(Math.sin((t-.5)*P))
- return [x+(i===0?.477:i===1?.214:0)*corner(Math.cos((t-.5)*P)),y-(i===0?0:.039)*u*u,w*u]
+// One raked plane carries both rails, the hatch recess and the pulpit root.
+const deckY=x=>1.316+(8.22-x)*.143
+const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.626
+const fore=[[5.38,1.657,1.493],[5.768,1.64,1.475],[6.36,1.567,1.396],[6.932,1.497,1.267],
+ [7.021,1.484,1.238],[7.445,1.431,1.099],[7.821,1.382,.931],[7.967,1.365,.866],
+ [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
+const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
+ const u=corner(Math.sin((t-.5)*P)),z=w*u
+ const X=x+(i===0?.477:i===1?.214:0)*corner(Math.cos((t-.5)*P))
+ if(i===0||x>8.22)return [X,y-(i===0?0:.039)*u*u,z]
+ const shoulder=Math.max(0,(Math.abs(z)-.4)/(w-.4))
+ const drop=x===8.22?0:deckY(x)-y+.039
+ return [X,deckY(X)-drop*shoulder**1.45,z]
 }))
-// Split foredeck about a clear opening under the hinged skylight.
-headLinerSurfaces.push(grid([toe,...sections.slice(0,4)],W))
-grid(sections.slice(5),W)
-let rows=[]
-for(let x of [6.932,7.16,7.445,7.68,7.967]){
- let j=x<=7.445?3:4,t=(x-fore[j][0])/(fore[j+1][0]-fore[j][0])
- let row=sections[j].map((p,i)=>p.map((v,k)=>mix(v,sections[j+1][i][k],t)))
- for(let sign of S){
-  let z=.26*sign,w=row[80][2]
-  row.push([x,row[40][1]-.039*(z/w)**2,z])
- }
- rows.push(row.sort((a,b)=>a[2]-b[2]))
+headLinerSurfaces.push(grid([toe,...sections.slice(0,5)],W))
+grid(sections.slice(6),W)
+for(const side of S){
+ grid(sections.slice(4,7).map(row=>{
+  const x=row[40][0],outer=row.filter(p=>side*p[2]>.4).sort((a,b)=>side*(a[2]-b[2]))
+  return [[x,deckY(x),side*.4],...outer.slice(-34)]
+ }),W)
 }
-grid(rows.slice(0,2),W);grid(rows.slice(3),W)
-for(let s of S)grid(rows.slice(1,4).map(a=>[a.find(p=>p[2]===.26*s),...a.filter(p=>p[2]*s>.26).sort((p,q)=>(p[2]-q[2])*s).slice(-35)]),W)
-
+// Concentric profiles form a rounded molded lip, sloping reveal and a
+// recessed seat. The innermost loop is open through to the berth.
+function hatchLoop(half,r,dy){
+ const loop=[]
+ for(let i=0;i<4;i++){
+  const a=i*P/2,cx=Math.sign(Math.cos(a+P/4))*(half-r),cz=Math.sign(Math.sin(a+P/4))*(half-r)
+  for(let j=0;j<=8;j++){
+   const angle=a+j*P/16,x=hatchX+cx+r*Math.cos(angle)
+   loop.push([x,deckY(x)+dy,cz+r*Math.sin(angle)])
+  }
+ }
+ return [...loop,loop[0]]
+}
+grid([[.4,0,0],[.381,.061,0],[.368,.058,-.005],[.34,.043,-.046],[.328,.035,-.052],[.26,.012,-.052],[.26,.012,-.073]].map(a=>hatchLoop(...a)),W).name='BowHatchRecess'
 for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
  let line=edge.map(([x,y,w])=>{let [,h,b]=hull(x)[4];return [x,h+.258*b/1.68,s*Math.max(.001,b-.119)]})
@@ -468,23 +485,25 @@ for(let s of S){
  face([[4.42,1.657,1.52424*s],[5.266,1.657,1.52424*s],edge[0]],W)
  face([edge[0],line[0],[5.38,1.181,1.578*s],[5.3,1.34,1.56006*s],[5.266,1.657,1.52424*s]],W)
 }
-for(let s of S){
- let z=.391*s
- rod([5.916,1.713,z],[6.909,1.579,z],.016)
- for(let x of [5.984,6.384,6.853]){
-  let y=1.713-(x-5.916)*.135
-  rod([x,y-.069,z],[x,y,z],.012)
-  rod([x,y-.061,z],[x,y-.053,z],.026,C)
+// Clear space between the tubes matches the outside of the hatch frame.
+for(const s of S){
+ const radius=.016,z=(hatchWidth/2+radius)*s
+ rod([5.933,deckY(5.933)+.063,z],[6.921,deckY(6.921)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
+ for(const x of [5.984,6.384,6.853]){
+  const y=deckY(x)
+  rod([x,y-.005,z],[x,y+.063,z],.011,C,.009)
+  rod([x,y-.005,z],[x,y+.01,z],.025,K,.02)
  }
 }
-for(let s of S){
- box(7.421,1.433,s*.286,.626,.035,.055,C,.01).rotation.z=-.127
- box(7.421+s*.286,1.433-s*.0365,0,.055,.035,.52,C,.01).rotation.z=-.127
-}
-movable('BowHatch',[7.121,1.49,0],'rz',1.35,()=>{
-for(let [dy,l,c] of [[.016,.583,B],[.024,.542,G]])box(7.421,1.433+dy,0,l,.026,l,c,.012).rotation.z=-.127
+grid([[hatchWidth/2,.031,-.054],[hatchWidth/2,.031,-.035],[.306,.026,-.03],[.26,.012,-.03],[.26,.012,-.073]].map(a=>hatchLoop(...a)),C)
+const hingeX=hatchX-.298,hingeY=deckY(hingeX)-.014
+movable('BowHatch',[hingeX,hingeY,0],'rz',1.35,()=>{
+ for(const [dy,l,c] of [[-.018,.582,B],[-.01,.548,G]])box(hatchX,deckY(hatchX)+dy,0,l,.016,l,c,.007).rotation.z=deckRake
 })
-for(let z of [-.198,.198])box(7.121,1.49,z,.046,.023,.098,K,.009)
+for(const z of [-.198,.198]){
+ box(hingeX,hingeY-.01,z,.041,.017,.098,K,.005).rotation.z=deckRake
+ rod([hingeX,hingeY,z-.051],[hingeX,hingeY,z+.051],.009,C)
+}
 // Molded tapered pulpit and bow roller
 let nose=[[8.22,1.316,.63],[8.574,1.313,.492],[9.035,1.298,.322],[9.565,1.285,.208],[9.739,1.269,.179]]
 grid(nose.map(([x,y,w])=>[[x,y-.095,-w*.96],[x,y,-w],[x,y,w],[x,y-.095,w*.96],[x,y-.095,-w*.96]]),W)
@@ -498,17 +517,17 @@ for(let s of S){
 }
 rod([9.894,1.33,-.094],[9.894,1.33,.094],.041,K)
 rod([9.903,1.322,0],[9.524,1.082,0],.018,C)
-for(let [r,y,h,c] of [[.118,1.317,.017,C],[.082,1.334,.061,K],[.095,1.395,.021,C]])rod([8.65,y,0],[8.65,y+h,0],r,c)
+for(let [r,y,h,c] of [[.118,1.317,.017,C],[.082,1.334,.061,K],[.095,1.395,.021,C]])rod([8.65,y-.007,0],[8.65,y+h-.007,0],r,c)
 for(let j=0;j<24;j++){
  let link=add(new T.TorusGeometry(.016,.004,6,12),C,8.76+j*.031,1.337-j*.0009,0)
  link.scale.x=1.394;link.rotation.x=j%2*P/2
 }
 for(let s of S){
- let a=[[3.99,1.272,1.582],[4.22,1.878,1.6],[4.995,1.892,1.607],[5.68,1.908,1.594],[6.45,1.925,1.47],[7.589,1.938,1.088],[8.583,1.948,.565],[9.154,1.959,.234],[9.382,2.111,.209],[9.564,2.11,0]].map(([x,y,z])=>[x,y,z*s])
+ let a=[[3.99,1.272,1.582],[4.22,1.878,1.6],[4.995,1.892,1.607],[5.68,1.908,1.594],[6.45,1.925,1.47],[7.589,1.948,1.088],[8.583,1.948,.565],[9.154,1.948,.279],[9.36,1.948,.222],[9.477,1.948,.18],[9.54,1.948,.113],[9.563,1.948,.049],[9.565,1.948,0]].map(([x,y,z])=>[x,y,z*s])
  // A straight return and short tangent bend avoid spline overshoot.
  let foot=V(...a[0]),elbow=V(...a[1]),next=V(...a[2]),start=elbow.clone().lerp(foot,.068),end=elbow.clone().lerp(next,.058)
  rod(a[0],start.toArray());pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
- rod(end.toArray(),a[2]);pipe(a.slice(2))
+ rod(end.toArray(),a[2]);pipe(a.slice(2)).name=s<0?'PortBowRail':'StarboardBowRail'
  for(let [x,y,z] of a.slice(2,8)){
   let u=x-.247,[,h,b]=hull(u)[4],base=u>8.78?1.301:h+.27*b/1.68,w=s*(u>8.78?.2:b-.088)
   rod([u,base,w],[x,y,z]);rod([u,base-.01,w],[u,base+.012,w],.034)
@@ -725,12 +744,35 @@ for(let z of [-.998,-.354])box(3.736,2.631,z,.068,.019,.044,C)
 rod([3.826,2.648,-.149],[3.826,2.667,-.149],.062,C)
 rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
 
-rod([5.152,2.22,0],[5.181,2.405,0],.048,W)
-box(5.209,2.434,0,.23,.133,.181,W,.044)
-box(5.324,2.434,0,.019,.114,.158,C,.009)
-box(5.336,2.434,0,.008,.092,.14,'91b4c8')
-rod([4.998,2.37,0],[5.024,2.57,0],.017,C)
-rod([5.024,2.54,0],[5.024,2.581,0],.047,W)
+// Searchlight shoe aligned with the raked bridge face.
+{
+ const mount=V(5.231,2.018+(5.487-5.231)*.662/.687,0)
+ const n=V(.662,.687,0).normalize()
+ const axis=d=>mount.clone().addScaledVector(n,d).toArray()
+ for(const [a,b,r,t,c] of [[-.004,.002,.077,.077,K],[.002,.014,.077,.073,W],[.014,.028,.059,.057,W],[.028,.034,.056,.056,H],[.034,.087,.056,.049,W]])
+  rod(axis(a),axis(b),r,c,t)
+ for(let i=0;i<4;i++){
+  const f=d=>V(...axis(d)).addScaledVector(V(-n.y,n.x,0),.066*Math.cos(i*P/2)).setZ(.066*Math.sin(i*P/2)).toArray()
+  rod(f(.013),f(.016),.0038,C)
+ }
+ rod(axis(.08),[5.303,2.433,0],.049,W,.043)
+ const section=(x,w,h)=>seq(48,t=>[x,2.455+h*corner(Math.sin(2*P*t)),w*corner(Math.cos(2*P*t))])
+ const loft=(a,c)=>grid(a.map(v=>section(...v)),c)
+ loft([[5.193,.001,.001],[5.196,.06,.036],[5.207,.082,.055],[5.235,.094,.062],[5.36,.105,.066],[5.422,.112,.068],[5.426,.109,.065],[5.426,.099,.055]],W).name='SearchlightHousing'
+ loft([[5.426,.099,.055],[5.4,.089,.049],[5.396,.086,.046]],H)
+ loft([[5.396,.087,.047],[5.395,.08,.041]],B)
+ loft([[5.395,.08,.041],[5.373,.071,.036],[5.354,.046,.024],[5.348,.012,.01]],C)
+ rod([5.342,2.455,0],[5.376,2.455,0],.013,W)
+ const lens=loft([[5.396,.081,.042],[5.402,.063,.032],[5.405,0,0]],'b7dded')
+ lens.material=lens.material.clone()
+ Object.assign(lens.material,{transparent:true,opacity:.32,depthWrite:false,roughness:.11})
+ for(const s of S)box(5.311,2.52,s*.028,.124,.006,.009,W,.003)
+ // Antenna socket and rounded puck just aft of the lamp.
+ rod([5.033,2.438,0],[5.063,2.469,0],.041,C,.029)
+ rod([5.063,2.464,0],[5.063,2.594,0],.014,C)
+ rod([5.063,2.578,0],[5.063,2.604,0],.015,W,.043)
+ box(5.063,2.609,0,.092,.035,.092,W,.017)
+}
 
 group('Canvas • navy bimini')
 // Four crowned bows sit under the canvas. Auxiliary legs pivot off the
@@ -1330,7 +1372,8 @@ let berthPartition
   up.ray.origin.set(x,1.4,z)
   const hit=up.intersectObjects(shell,true)[0]
   if(!hit)throw Error('Headliner missing at '+x+' '+z)
-  return Math.min(1.924,hit.point.y)
+  // Keep the partition cap inside the exterior skin to avoid coplanar faces.
+  return Math.min(1.924,hit.point.y-.0015)
  }
  function partition(x,z,u,v,dx,dz,base){
   const sections=seq(Math.ceil(Math.hypot(u-x,v-z)/.004),t=>{
@@ -1393,7 +1436,7 @@ box(7.196,.503,-.929,.236,.819,.408,W,.028)
 for(let z of [-1.021,-.951,-.881])rod([7.078,.803,z],[7.062,.803,z],.019,B)
 box(7.469,1.043,-.966,.716,.167,.049,D,.021).rotation.y=-.319
 box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
-box(8.169,1.233,0,.024,.226,.958,C)
+box(8.169,1.195,0,.024,.195,.958,C)
 for(let z of [-.457,.479])box(jambX,.817,z,.062,1.502,.028,D)
 box(jambX,1.566,.011,.062,.039,.968,D)
 for(let i=0;i<2;i++)pipe(bed.map(([x,a])=>[x,.538+i*.058,a-.009]),.024,A)
@@ -1911,11 +1954,12 @@ for(const [i,s] of S.entries()){
  const red=i?'bd302b':'dc4937'
  rod([lug,.862,1.46],[lug,.862,1.488],.014,K)
  rod([lug,.862,1.487],[lug,.862,1.495],.009,'bc9558')
- // Behind the panel, under the boarding passage, then up inside the step.
+ // Drop into the engine room before turning aft below the sole.
+ // Rise in the open gap between the tub and the boarding wall.
  const path=[[lug,.862,1.485],[lug,.83,1.487],[lug,.748,1.481],[lug,.614,1.478],
-  [lug-.012,.567,1.455],[lug-.075,.548,1.401],[.71+s*.014,.54,1.24],
-  [.46+s*.014,.54,1.044],[x+.064,.54,.865],[x+.012,.55,.812],
-  [x,.599,.756],[x,.712,.746],[x,.777,.733],[x,.798,.704],
+  [lug-.012,.535,1.456],[lug-.072,.49,1.39],[.735+s*.014,.473,1.24],
+  [.452+s*.014,.472,1.031],[x+.08,.472,.824],[x+.019,.502,.761],
+  [x,.555,.741],[x,.62,.739],[x,.712,.739],[x,.776,.732],[x,.798,.704],
   [x,.798,.67],[x,.798,.632],[x,.798,post+.07],[x+.014,.808,post+.025],
   [.223,.822,post],[.262,.822,post]]
  add(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(p=>V(...p))),240,.0085,10),red).name='SelectorFeed'+(i+1)
