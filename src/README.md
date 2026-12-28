@@ -134,3 +134,5 @@ View #96 shows the five salon RGBWW fixtures. Effects controls all five together
 View #97 shows the two teak cubbies, AC keypad and wall-mounted Hue remote. Click its four zones to toggle the salon lights, increase or decrease brightness, or cycle through warm white, cool white and the selected RGB color. View #98 shows the separate berth RGBWW light just aft of the hatch. These controls simulate the lights in the viewer.
 
 View #99 shows the angled blue headboard, shelf and mirrored anchor locker. The viewer renders a live reflection from inside the cabin with the hatch shut. The GLB uses silver surfaces. Hatch swing and shelf depth are estimated.
+
+View #100 looks at the port salon mirror. Live reflections and the angle-dependent silver sheen are viewer effects. The GLB uses a polished silver material for environment reflections.

@@ -1631,6 +1631,10 @@ let berthPartition
  profile.closePath()
  const mirror=add(new T.ExtrudeGeometry(profile,{depth:headWall-mirrorX,bevelEnabled:false}),C,headWall,0,0,'PortWallMirror')
  mirror.rotation.y=-P/2
+ mirror.material=mirror.material.clone()
+ mirror.material.color.setHex(0xdce5ea)
+ mirror.material.metalness=.9
+ mirror.material.roughness=.095
  partition(4.823,headFace-.042,5.486,headFace-.042,0,.042,1.586)
  partition(5.486,headFace-.042,6.078,headFace-.042,0,.042,.08)
  

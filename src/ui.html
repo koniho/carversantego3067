@@ -174,7 +174,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Salon lights':[[1.974,1.178,0],[4.25,1.352,0],[],'RGBWW · Two port lights and three starboard lights. Choose white or color and brightness in Effects.',104],
 'Settee cubbies':[[3.973,1.244,.259],[4.508,.985,1.067],[],'Click the Hue remote for power, brightness or scenes. The AC keypad sits on the galley face beside the couch.',49],
 'Berth light':[[6.203,1.018,0],[7.231,1.415,0],[],'RGBWW fixture just aft of the bow hatch. Adjust it separately in Effects.',60],
-'Anchor locker':[[6.912,1.112,.035],[8.1,1.02,0],[],'Mirrored access hatch above the headboard shelf · Click to open or close. Hinge position estimated.',52]}
+'Anchor locker':[[6.912,1.112,.035],[8.1,1.02,0],[],'Mirrored access hatch above the headboard shelf · Click to open or close. Hinge position estimated.',52],
+'Salon mirror':[[3.425,1.345,-.467],[4.749,1.321,-.951],[],'Port salon mirror · Orbit to see the reflection and silver sheen change.',49]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -278,7 +279,44 @@ if(typeof Reflector!=='undefined'){
  mirror.position.x-=.0007
  mirror.raycast=()=>{}
  wall.parent.add(mirror)
+ // Use the exact notched profile of the salon bulkhead. A soft silver
+ // highlight follows the viewing angle across the plane of the glass.
+ const port=boat.getObjectByName('PortWallMirror')
+ const {shapes,options}=port.geometry.parameters
+ const shader=Reflector.ReflectorShader
+ const varying='varying vec4 vUv; varying vec3 vEye;'
+ const silver={
+  ...shader,
+  vertexShader:shader.vertexShader.replace('varying vec4 vUv;',varying)
+   .replace('vUv = textureMatrix','vEye = cameraPosition - (modelMatrix * vec4(position,1.0)).xyz; vUv = textureMatrix'),
+  fragmentShader:shader.fragmentShader.replace('varying vec4 vUv;',varying)
+   .replace('#include <tonemapping_fragment>',`
+    vec3 eye = normalize(vEye);
+    float grazing = pow(1.0 - abs(eye.x), 3.0);
+    float band = dot(eye.yz, vec2(.42,.91)) - .39;
+    float sheen = .028 + .14 * grazing + .085 * exp(-45.0 * band * band);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.84,.93,1.), sheen);
+    #include <tonemapping_fragment>`)
+ }
+ const salonGlass=new Reflector(new T.ShapeGeometry(shapes),{
+  textureWidth:1024,textureHeight:768,color:0xbabdc0,clipBias:.001,shader:silver
+ })
+ salonGlass.position.copy(port.position)
+ salonGlass.position.x-=options.depth+.0007
+ salonGlass.rotation.copy(port.rotation)
+ salonGlass.raycast=()=>{}
+ port.parent.add(salonGlass)
+ // Do not launch another reflection pass from a virtual camera.
+ for(const [surface,other] of [[salonGlass,mirror],[mirror,salonGlass]]){
+  const reflect=surface.onBeforeRender
+  surface.onBeforeRender=function(...args){
+   const visible=other.visible
+   other.visible=false
+   try{reflect.apply(this,args)}finally{other.visible=visible}
+  }
+ }
  syncMirror=()=>{
+  salonGlass.visible=camera.position.x>1.7&&camera.position.x<salonGlass.position.x&&camera.position.y<2.1
   mirror.visible=camera.position.x>1.7&&camera.position.x<8.146&&camera.position.y<2.1
   mirror.geometry=panel.rotation.z>.001?wall.geometry:closed
  }
