@@ -351,3 +351,20 @@ const discharge=boat.getObjectByName('ACCoolingDischarge').geometry.parameters.p
 assert(discharge.every((p,i)=>!i||p.y<=discharge[i-1].y))
 assert(discharge.at(-1).z>1.3 && berthBox('ACCoolingOutlet').distanceToPoint(discharge.at(-1))<.08)
 console.log('Full platform, pumps, unused sump valve and separate AC discharge verified')
+const onanHose=boat.getObjectByName('OnanDischarge').geometry.parameters.path
+const endPort=berthBox('OnanDischargePort')
+assert(endPort.containsPoint(onanHose.getPoint(1)))
+assert(Math.abs(endPort.getCenter(new Vector3()).x-.59)<.001 && endPort.min.z>1.3)
+const run=onanHose.getSpacedPoints(500)
+assert(run.filter(p=>p.z>.43&&p.z<1.06).every(p=>p.x>.022&&p.x<.105))
+for(const index of [21,18]){
+ for(const obj of boat.children[index].children){
+  const params=obj.geometry.parameters, bounds=new Box3().setFromObject(obj,true)
+  const samples=params.path?.getSpacedPoints(200)
+  for(const p of run){
+   if(bounds.distanceToPoint(p)>.019)continue
+   assert(samples && samples.every(v=>v.distanceTo(p)>.019+params.radius),'MCCK outlet hose interference')
+  }
+ }
+}
+console.log('Generator discharge clears starboard engine and loom and meets forward stern fitting')

@@ -110,3 +110,5 @@ In the sump compartment, the port intake feeds the AC pump. The starboard throug
 Views #72 and #73 show the Little Giant 3-MD-SC (581503) AC pump and PAR 37202 sump pump. Motor labels follow the photographs. Brackets, fittings and hidden bends are approximate.
 
 View #74 shows the upper coil discharge to a dedicated starboard hull fitting. Its position near the berth is estimated. The pan drains independently to the sump.
+
+Views #75 and #76 isolate the Onan MCCK and its discharge. The outlet is the forward of the two low starboard stern fittings. The generator details and hose bends around the starboard engine are illustrative.

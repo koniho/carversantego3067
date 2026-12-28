@@ -24,7 +24,7 @@ for(let i=0;i<4;i++){let col=[B,B,W,N][i];grid(rows.map(a=>a.slice(i,i+2)),col);
 }else face([a,b,[0,b[1],0],[0,a[1],0]],col)}
 for(let t of [.42,.72])pipe(rows.filter(a=>a[0][0]<7.95).map(([a,b])=>[a[0],mix(a[1],b[1],t),b[2]*t]),.021,B)
 pipe(rows.map(a=>a[4]),.024,B);pipe(rows.map(a=>a[4].map((v,i)=>i==2?v+s*.019:v)),.009,C)
-for(let x of [.42,.59,3.3]){let z=hull(x)[2][2]*s;rod([x,.19,z],[x,.19,z+.05*s],.033,C);rod([x,.19,z+.05*s],[x,.19,z+.054*s],.019,B)}
+for(let x of [.42,.59,3.3]){if(s>0&&x===.59)continue;let z=hull(x)[2][2]*s;rod([x,.19,z],[x,.19,z+.05*s],.033,C);rod([x,.19,z+.05*s],[x,.19,z+.054*s],.019,B)}
 }
 // Swept U-bolt normal to the raked stem, with two bedding washers.
 {
@@ -1990,16 +1990,91 @@ for(let i=0;i<3;i++){
 
 }
 group('Onan • MCCK generator')
-box(.627,-.124,0,1,.068,.441,K,.021)
-rod([.157,.091,0],[1.093,.091,0],.171,'dddcd2')
-box(.494,.157,0,.48,.293,.374,'dcd8c8',.038)
-box(.812,.267,.068,.284,.142,.233,W,.012);box(.823,.34,.148,.205,.006,.053,K)
-for(let s of S){box(.509,.152,.196*s,.266,.178,.109,H,.021);for(let j=0;j<8;j++)box(.415+j*.026,.162,s*.244,.012,.15,.021,C)}
-pipe([[.478,.242,-.17],[.216,.337,-.17],[.216,.337,.17],[.478,.242,.17]],.032,W)
-rod([.463,.311,0],[.463,.412,0],.084,F);rod([.463,.412,0],[.463,.423,0],.089,C)
-rod([.539,.216,-.192],[.539,.355,-.192],.063,W);rod([.539,.355,-.192],[.539,.376,-.192],.039,R)
-pipe([[.54,.323,-.174],[.41,.382,-.115],[.174,.442,-.122],[.053,.301,-.089]],.012,R)
-box(.182,.425,-.153,.112,.124,.151,W,.019)
+{
+ const paint='e3dfcf',trim='c9c6b9',iron='414140',rubber='252c30'
+ const shaft=(a,b,y,z,r,c)=>rod([a,y,z],[b,y,z],r,c)
+ // Isolation feet and skid channels.
+ for(const s of S){
+  box(.625,-.13,s*.174,.959,.035,.064,K,.009)
+  for(const x of [.296,.945]){
+   rod([x,-.116,s*.174],[x,-.073,s*.174],.036,rubber)
+   box(x,-.069,0,.079,.015,.418,trim,.005)
+   rod([x,-.064,s*.186],[x,-.049,s*.186],.012,C)
+  }
+ }
+ // Ventilated generator end and control cabinet.
+ shaft(.622,1.081,.098,0,.156,paint).name='MCCKAlternator'
+ for(const x of [.667,.717,.986,1.038])shaft(x,x+.012,.098,0,.16,trim)
+ shaft(1.081,1.095,.098,0,.128,paint)
+ for(let i=0;i<32;i++){
+  const a=i*P/16
+  box(1.012,.098+.156*Math.cos(a),.156*Math.sin(a),.034,.003,.013,iron,.001).rotation.x=a
+ }
+ box(.825,.248,.042,.266,.184,.253,paint,.015,'MCCKControls')
+ box(.825,.339,.042,.272,.012,.26,trim,.005)
+ box(.825,.347,.042,.261,.007,.249,W,.003)
+ box(.825,.352,.052,.197,.004,.091,rubber)
+ box(.82,.355,.074,.147,.002,.009,'bd993e')
+ function badge(word,x,y,z,size,color){
+  for(const [i,ch] of [...word].entries())for(const stroke of glyph[ch].split(' ')){
+   let last
+   for(const digit of stroke){
+    const n=parseInt(digit,16)
+    const p=[x+(i-(word.length-1)/2)*3.6*size+(n%3-1)*size,y,z+(Math.floor(n/3)-2)*size]
+    if(last)rod(last,p,size*.28,color)
+    last=p
+   }
+  }
+ }
+ badge('ONAN',.826,.353,-.048,.009,R)
+ badge('MCCK',.826,.355,.036,.006,W)
+ for(const s of S){
+  box(.825,.231,.042+s*.128,.227,.074,.008,K,.003)
+  for(let j=0;j<5;j++){
+   const x=.741+j*.042
+   rod([x,.231,.042+s*.128],[x,.231,.042+s*.143],.013,j===0?R:C)
+   rod([x,.231,.042+s*.143],[x,.231,.042+s*.152],.008,j===0?R:B)
+  }
+ }
+ // Opposed cylinder heads, water jackets and spark leads.
+ box(.469,.096,0,.387,.31,.288,paint,.04)
+ for(const s of S){
+  box(.477,.141,s*.173,.247,.222,.116,trim,.02)
+  box(.477,.141,s*.234,.25,.228,.04,paint,.015)
+  for(const x of [.38,.477,.574])for(const y of [.055,.227])
+   rod([x,y,s*.25],[x,y,s*.262],.009,C)
+  for(let j=0;j<5;j++)box(.414+.031*j,.14,s*.255,.009,.106,.009,trim,.004)
+  rod([.472,.239,s*.182],[.472,.287,s*.182],.015,W)
+  pipe([[.472,.278,s*.182],[.477,.304,s*.182],[.596,.31,s*.15],[.646,.241,s*.095]],.006,rubber)
+ }
+ // Rounded flywheel shroud, service cap and water-jacketed crossover.
+ shaft(.177,.315,.114,0,.184,paint).name='MCCKFlywheel'
+ shaft(.172,.186,.114,0,.168,trim)
+ shaft(.165,.173,.114,0,.135,W)
+ shaft(.157,.165,.114,0,.044,trim)
+ for(let j=0;j<8;j++){
+  const a=j*P/4
+  shaft(.161,.177,.114+.151*Math.cos(a),.151*Math.sin(a),.009,C)
+ }
+ pipe([[.377,.215,-.179],[.372,.299,-.179],[.319,.33,-.162],[.304,.33,0],[.319,.33,.162],[.372,.299,.179],[.377,.215,.179]],.039,paint)
+ for(const s of S)rod([.314,.33,s*.127],[.316,.33,s*.139],.041,trim)
+ rod([.462,.243,0],[.462,.332,0],.042,trim)
+ rod([.462,.327,0],[.462,.399,0],.093,iron)
+ for(const y of [.328,.392])rod([.462,y,0],[.462,y+.008,0],.097,rubber)
+ rod([.462,.4,0],[.462,.408,0],.094,C)
+ rod([.462,.408,0],[.462,.421,0],.009,brass)
+ box(.462,.421,0,.009,.008,.044,C,.003)
+ rod([.587,.235,-.185],[.587,.347,-.185],.052,paint)
+ rod([.587,.347,-.185],[.587,.362,-.185],.036,C)
+ pipe([[.587,.34,-.15],[.56,.383,-.131],[.391,.381,-.128],[.311,.353,-.112]],.012,rubber)
+ // The existing forward fitting in the aft starboard pair.
+ const z=hull(.59)[2][2]
+ rod([.59,.19,z-.093],[.59,.19,z+.05],.033,C).name='OnanDischargePort'
+ rod([.59,.19,z+.05],[.59,.19,z+.054],.019,B)
+ add(new T.TorusGeometry(.025,.003,8,32),C,.59,.19,z+.05)
+ rod([.32,.329,.16],[.32,.329,.251],.024,trim)
+ rod([.32,.329,.246],[.32,.329,.283],.022,brass)
+}
 group('Holding tank • 30 US gal')
 const wasteX=5.52, wasteY=-.219, top=wasteY+5.5*inch
 box(wasteX,wasteY,0,37.5*inch,11*inch,18.5*inch,'e6d7b5',.015,'Holding tank 37.5 x 18.5 x 11 in')
@@ -2265,16 +2340,22 @@ group('Generator cooling • sea strainer and pump')
  rod([px,py,.045],[px,py,.077],.019,bronze)
  rod([px+.01,py,.074],[px-.049,py,.074],.017,bronze)
  rod([px-.076,py,0],[px-.055,py,0],.019,bronze)
- function waterLine(name,points,color){
+ function waterLine(name,points,color,r=.013){
   const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)))
-  add(new T.TubeGeometry(curve,128,.013,14),color).name=name
+  add(new T.TubeGeometry(curve,128,r,14),color).name=name
   for(const d of [.014,.032,curve.getLength()-.032,curve.getLength()-.014]){
-   rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),.015,C)
+   rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
   }
  }
  waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
  rod([1.088,.123,0],[1.142,.123,0],.022,bronze).name='OnanWaterInlet'
  waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.218,.164,0],[1.176,.123,0],[1.14,.123,0]],hose)
+ // Across the transom behind the starboard V8, then forward to the marked fitting.
+ const outlet=hull(.59)[2][2]
+ waterLine('OnanDischarge',[[.32,.329,.271],[.32,.329,.298],[.275,.297,.304],
+  [.213,.247,.299],[.102,.225,.321],[.067,.221,.416],[.066,.216,.721],
+  [.074,.211,1.094],[.144,.204,1.219],[.374,.199,1.269],
+  [.555,.194,1.288],[.59,.19,1.334],[.59,.19,outlet-.081]],'303b40',.019)
 }
 
 group('Berth equipment • water heater and AC')

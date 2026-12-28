@@ -131,7 +131,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==1&&i!==36),'From the engine room · The leads rise between the deck wall and locker.',59],
 'Corner shelves':[[3.15,1.849,.12],[1.982,.863,.004],cabin,'Shelves behind the two aft salon corners.',76],
 'Dinette cushions':[[2.485,1.452,.325],[3.302,.659,-1.026],[],'Port dinette · Rounded seat sections, split backrests and side shelf.',70],
-'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard through-hull → sea strainer → pump between tanks → Onan MCCK. Hose bends estimated.',43],
+'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard intake → strainer → pump between tanks → Onan MCCK → aft starboard outlet.',43],
 'Sea strainer':[[.492,.553,1.549],[1.224,.022,1.185],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Strainer on the aft face of the starboard tank, directly over the intake.',54],
 'Berth hatch':[[6.43,2.36,-.72],[7.118,.48,.17],boat.children.map((_,i)=>i).filter(i=>![0,12,38,39].includes(i)),'Click the raised hatch to close it, or the mattress to open it.',54],
 'Berth AC and heater':[[6.388,2.639,-.645],[7.179,.154,.376],boat.children.map((_,i)=>i).filter(i=>i!==38),'Angled starboard AC · 6 inches from the starboard grille edge to the coil. Heater forward on a raised wood platform.',46],
@@ -140,7 +140,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Sink drains':[[3.02,-.168,.12],[5.713,.493,0],boat.children.map((_,i)=>i).filter(i=>i!==40),'Head sink to port · Galley sink to starboard. Each drains to its own hull fitting.',53],
 'AC pump':[[4.611,.174,.015],[4.819,-.319,.006],boat.children.map((_,i)=>i).filter(i=>![14,39].includes(i)),'Little Giant 3-MD-SC · Cat. 581503 · 115 V, 50/60 Hz, single phase. Black inlet and tan discharge to berth AC.',38],
 'PAR sump pump':[[4.045,.109,-.076],[4.227,-.33,.061],boat.children.map((_,i)=>i).filter(i=>i!==14),'PAR 37202 · Jabsco diaphragm pump connected to the sump container.',38],
-'AC discharge':[[7.371,.873,1.528],[6.68,.258,1.023],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Upper coil to starboard through-hull · Outlet position estimated. Condensate returns separately to the sump.',47]}
+'AC discharge':[[7.371,.873,1.528],[6.68,.258,1.023],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Upper coil to starboard through-hull · Outlet position estimated. Condensate returns separately to the sump.',47],
+'Onan MCCK':[[.044,1.201,.799],[.611,.127,0],boat.children.map((_,i)=>i).filter(i=>![23,37].includes(i)),'Onan MCCK between the engines · Generator end, controls, opposed heads and air cleaner.',48],
+'Generator discharge':[[.684,2.245,.737],[.595,.174,.641],boat.children.map((_,i)=>i).filter(i=>![21,23,37].includes(i)),'Raw water runs aft of the starboard engine to the forward outlet of the stern pair. Bends estimated.',54]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
