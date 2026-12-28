@@ -994,16 +994,82 @@ function cushion(path,y,h,depth,c,round){
 function arcRun(cx,cz,r,start,end){
  return seq(24,t=>{let a=mix(start,end,t);return [cx+r*Math.cos(a),cz+r*Math.sin(a),-Math.cos(a),-Math.sin(a)]})
 }
+// Roll the ends of each pad separately. Measure the setback on each
+// depth contour so the inside of a tight corner retains its fan shape.
+function salonPad(line,y,h,depth,color,name,back,blue,flush){
+ const radius=back?.034:.027
+ const stations=seq(32,i=>{
+  const a=2*P*i,f=v=>Math.sign(v)*Math.abs(v)**(back?.48:.37)
+  const u=f(Math.cos(a)),v=f(Math.sin(a))
+  const d=depth*(1+u)/2
+  const path=line.map(([x,z,n,m])=>[x+n*d,z+m*d])
+  let length=0
+  const distances=path.map(([x,z],j)=>{
+   if(j)length+=Math.hypot(x-path[j-1][0],z-path[j-1][1])
+   return length
+  })
+  return {u,v,distances,length}
+ })
+ const rows=[]
+ function ring(t,angle,side){
+  rows.push(stations.map(({u,v,distances,length})=>{
+   const r=Math.min(radius,length*.33)
+   const start=flush?0:.002,end=.002
+   const shift=side?r*Math.sin(angle):0
+   const s=mix(start+r,length-end-r,t)+side*shift
+   let i=1
+   while(i<line.length-1 && distances[i]<s)i++
+   const f=(s-distances[i-1])/(distances[i]-distances[i-1])
+   const [x,z,n,m]=line[i-1].map((q,j)=>mix(q,line[i][j],f))
+   const roll=side?r*(1-Math.cos(angle)):0
+   const loft=Math.sin(P*s/length)
+   const gather=blue&&back?.0035*Math.sin(57*t+v*1.7+line[0][0]*8)*v*v*loft:0
+   const d=depth/2+u*(depth/2-roll)+(back?loft*(.008+gather)*(1+u)/2:0)
+   return [x+n*d,y+v*(h/2-roll+(back?0:.009*loft)),z+m*d]
+  }))
+ }
+ for(let j=5;j>0;j--)ring(0,j*P/10,-1)
+ const count=Math.max(line.length-1,blue&&back?28:12)
+ for(let j=0;j<=count;j++)ring(j/count,0,0)
+ for(let j=1;j<=5;j++)ring(1,j*P/10,1)
+ const mesh=grid(rows,color)
+ mesh.name=name
+ for(const row of [rows[0],rows.at(-1)])face(row.slice(0,-1),color)
+ if(!back)pipe(rows.map(row=>row[0]),.0028,blue?'6284a2':'e3ded4')
+}
 function lounge(paths,blue){
- for(let line of paths){
+ const side=blue?'Port':'Starboard',color=blue?A:W
+ for(const [index,line] of paths.entries()){
   cushion(line,.242,.34,.48,W,.13)
   cushion(line,.412,.071,.541,A,.22)
-  cushion(line,.495,.142,.535,blue?A:W,.33)
-  for(let y of blue?[.646,.844]:[.745]){
-   cushion(line,y,blue?.21:.409,.158,blue?A:W,.42)
+  salonPad(line,.498,.133,.535,color,side+'Seat'+index,false,blue,index===0)
+  // Leave room for the ledge along the port side and around its corners.
+  const back=line.map(([x,z,n,m])=>{
+   const offset=blue?.089*Math.max(0,m):0
+   return [x+n*offset,z+m*offset,n,m]
+  })
+  const pieces=line.length===25?3:line.length===2&&Math.abs(line[0][1]-line[1][1])>.8?2:1
+  for(let j=0;j<pieces;j++){
+   const segment=pieces===1?back:line.length===25?back.slice(j*8,j*8+9):
+    [j/2,(j+1)/2].map(t=>back[0].map((v,k)=>mix(v,back[1][k],t)))
+   for(const y of blue?[.654,.848]:[.751]){
+    salonPad(segment,y,blue?.192:.39,blue?.141:.158,color,side+'Back'+index+'_'+j+'_'+Math.round(y*1000),true,blue,index===0&&j===0)
+   }
   }
-  pipe(line.map(([x,z,n,m])=>[x+.53*n,.492,z+.53*m]),.004,blue?'577e9d':'dcdbd0')
  }
+ // Fill the aft corner between the sloping door, hull liner and curved back.
+ const sign=blue?-1:1,arc=paths[blue?1:0]
+ const edge=arc.map(([x,z,n,m])=>{
+  const d=blue?.088*m-.003:-.003
+  return [x+n*d,z+m*d]
+ })
+ if(blue)edge.push([3.569,-1.334],[3.569,-1.425])
+ const outline=new T.Shape([...edge,[1.854,sign*1.425],[1.854,edge[0][1]]].map(p=>new T.Vector2(...p)))
+ slab(outline,.925,.033,W,.002)
+ root.children.at(-1).name=side+'CornerShelf'
+ pipe(edge.map(([x,z])=>[x,.914,z]),.009,'cfc6b5')
+ const limit=blue?3.569:2.31
+ box((1.858+limit)/2,.939,1.413*sign,limit-1.858,.029,.023,W,.006)
 }
 const dinette=[
  [[stairAft,stairPort,1,0],[stairAft,-.839,1,0]],

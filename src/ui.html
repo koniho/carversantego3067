@@ -121,7 +121,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Foredeck':[[8.96,2.553,-1.13],[7.233,1.472,0],[],'Click the inset hatch. The clear rail spacing matches the hatch frame width.',58],
 'Spotlight':[[5.893,2.604,-.29],[5.286,2.441,0],[],'Bridge searchlight and antenna mount.',39],
 'Pulpit':[[9.712,2.47,-2.541],[8.476,1.558,0],[],'Level bow rail and molded pulpit transition.',51],
-'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:36},(_,i)=>i).filter(i=>i!==1),'From the engine room · The leads rise between the deck wall and locker.',59]}
+'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:36},(_,i)=>i).filter(i=>i!==1),'From the engine room · The leads rise between the deck wall and locker.',59],
+'Corner shelves':[[3.15,1.849,.12],[1.982,.863,.004],cabin,'Shelves behind the two aft salon corners.',76],
+'Dinette cushions':[[2.485,1.452,.325],[3.302,.659,-1.026],[],'Port dinette · Rounded seat sections, split backrests and side shelf.',70]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.

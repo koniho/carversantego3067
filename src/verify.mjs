@@ -270,3 +270,11 @@ for (const name of ['SelectorFeed1','SelectorFeed2']){
  assert(gapSamples>0)
 }
 console.log('Both cable jackets pass inside the wall gap, clear of the aft deck')
+for(const [side,index,seats,backs] of [['Port',8,6,22],['Starboard',9,5,7]]){
+ const parts=groups[index].children
+ assert.equal(parts.filter(p=>p.name.startsWith(side+'Seat')).length,seats)
+ assert.equal(parts.filter(p=>p.name.startsWith(side+'Back')).length,backs)
+ const shelf=groups[index].getObjectByName(side+'CornerShelf')
+ assert(shelf && new Box3().setFromObject(shelf).getSize(new Vector3()).x>.6)
+}
+console.log('Salon corner shelves and individual seat and back cushions verified')
