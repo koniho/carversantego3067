@@ -150,3 +150,6 @@ The viewer adds a woven palm print to the rounded mattress. The GLB uses a neutr
 The blinds hang inside the shelf recesses with an estimated 6 mm clearance above each shelf floor when lowered.
 View 111 shows the Princess stove. Click the glass, center latch or raised lid to toggle it. Knob depth, burner spacing and hinge travel are photo estimates.
 The window surrounds rake inward to meet the cabinet bases. The end returns follow the cabinet corners and the port run stops against the mirror. Rake and light bar widths are estimated.
+
+View 43 shows the recessed electrical panel with both speaker centers aligned to the panel. Views 112 and 113 show the salon headliner and the port glass continuing into the head. The forward helm profile, windshield and searchlight positions and shortened bow grab rails are estimates to accommodate the full salon height at the stateroom bulkhead.
+Views 114 and 115 show the three underwater fittings. The bronze rims and screens are illustrative. The starboard fitting in the sump remains disconnected.

@@ -481,14 +481,16 @@ for(const m of root.children){
 group('Deck • trunk and window surrounds')
 // The side bands and brow share stations. Rounded corners flatten across the nose.
 const corner=v=>Math.sign(v)*Math.abs(v)**.57
+const windowAft=2.343,headWall=4.771,berthWall=6.074
+const browStart=berthWall+.06, crown=.206
 function brow(t,h){
  let a=(t-.5)*P
- return [4.42+(.973+h)*corner(Math.cos(a)),1.96-h,(1.49+.113*h)*corner(Math.sin(a))]
+ return [browStart+(crown+.48*h)*corner(Math.cos(a)),1.96-h,(1.49+.113*h)*corner(Math.sin(a))]
 }
 const rim=seq(80,t=>brow(t,0)),stripe=seq(80,t=>brow(t,.147)),toe=seq(80,t=>brow(t,.303))
-const windowAft=2.343,headWall=4.771,berthWall=6.074
 const headLinerSurfaces=[]
 headLinerSurfaces.push(grid(rim.map((p,i)=>[p,stripe[i]]),L))
+grid(rim.map(([x,y,z],i)=>[[x-.014,1.924,z*.986],[stripe[i][0]-.012,1.813,stripe[i][2]*.985],[toe[i][0]-.01,1.657,toe[i][2]*.985]]),W)
 headLinerSurfaces.push(grid(stripe.map((p,i)=>[p,toe[i]]),W))
 for(let s of S){
  // End the side deck at the raked stern and fold its outer skin up
@@ -510,40 +512,41 @@ for(let s of S){
  grid(rail.slice(join).map(a=>a.slice(1)),W)
  let f=(x,y)=>[x,y,s*cabinWidth(x,y)]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
- const outline=[[2.575,1.37],[windowAft,1.535],[2.405,1.591],[4.976,1.591],[5.255,1.37]]
+ const outline=[[2.575,1.37],[windowAft,1.535],[2.405,1.591],[berthWall-.05,1.591],[berthWall,1.37]]
  const panels=[
 
-  [[1.038,1.34],[1.038,1.37],[5.297,1.37],[5.3,1.34]],
+  [[1.038,1.34],[1.038,1.37],[browStart,1.37],[browStart,1.34]],
   [[1.038,1.37],[1.038,1.405],[shoulderX(1.535),1.535],outline[1],outline[0]],
   [[shoulderX(1.535),1.535],[shoulderX(1.591),1.591],outline[2],outline[1]],
-  [[shoulderX(1.591),1.591],[shoulderX(1.657),1.657],[5.266,1.657],[5.273,1.591]],
-  [outline[3],[5.273,1.591],[5.297,1.37],outline[4]],
-  [[shoulderX(1.657),1.657],[shoulderX(1.813),1.813],[4.42,1.813],[4.42,1.657]],
-  [[shoulderX(1.813),1.813],[shoulderX(1.96),1.96],[4.42,1.96],[4.42,1.813]]]
+  [[shoulderX(1.591),1.591],[shoulderX(1.657),1.657],[browStart,1.657],[browStart,1.591]],
+  [outline[3],[browStart,1.591],[browStart,1.37],outline[4]],
+  [[shoulderX(1.657),1.657],[shoulderX(1.813),1.813],[browStart,1.813],[browStart,1.657]],
+  [[shoulderX(1.813),1.813],[shoulderX(1.96),1.96],[browStart,1.96],[browStart,1.813]]]
+
  panels.forEach((a,i)=>face(a.map(p=>f(...p)),i===panels.length-1?L:W))
  const pts=outline.map(p=>f(...p))
  face(pts,G).name='Salon glazing'
- pts.forEach((p,i)=>rod(p,pts[(i+1)%pts.length],.018,C))
- for(let x of [3.394,4.31,4.402])rod(f(x,1.37),f(x,1.591),.013)
+ pts.forEach((p,i)=>{if(s<0||i!==3)rod(p,pts[(i+1)%pts.length],.018,C)})
+ for(let x of [3.394,4.31,4.402,5.266])rod(f(x,1.37),f(x,1.591),.013)
  face([rail[join][1],f(1.038,1.34),f(1.038,1.405)],W)
- const sill=rail.slice(join).filter(row=>row[0][0]<5.38).map(([,edge])=>{
+ const sill=rail.slice(join).filter(row=>row[0][0]<6.164).map(([,edge])=>{
   const x=edge[0],base=f(x,edge[1]-.002)
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
-  return [x===1.038?edge:base,f(mix(1.038,5.3,(x-1.038)/(5.38-1.038)),1.34)]
+  return [x===1.038?edge:base,f(mix(1.038,browStart,(x-1.038)/(6.164-1.038)),1.34)]
  })
- grid([...sill,[f(5.38,1.181),f(5.3,1.34)]],W)
+ grid([...sill,[f(6.164,1.181),f(browStart,1.34)]],W)
 
 }
 // Raised center flat with a rolled shoulder and a short ramp to the pulpit.
 const foreY=x=>1.316+(8.22-x)*.143
 const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/.399)
 const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.626
-const fore=[[5.38,1.657,1.493],[5.768,1.64,1.475],[6.36,1.567,1.396],[6.932,1.497,1.267],
+const fore=[[6.164,1.657,1.493],[6.46,1.595,1.38],[6.72,1.545,1.319],[6.932,1.497,1.267],
  [7.021,1.484,1.238],[7.445,1.431,1.099],[7.821,1.382,.931],[7.967,1.365,.866],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
 const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
  const u=corner(Math.sin((t-.5)*P)),z=w*u
- if(i===0)return [x+.477*corner(Math.cos((t-.5)*P)),y,z]
+ if(i===0)return [x+.339*corner(Math.cos((t-.5)*P)),y,z]
  if(x>8.22)return [x,y-.039*u*u,z]
  const j=Math.round(Math.abs(t-.5)*80)
  const d=j<=6?.4*j/6:j<=10?[.412,.426,.449,.466][j-7]:.466+(w-.466)*(j-10)/30
@@ -588,14 +591,13 @@ for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
  let line=edge.map(([x,y,w])=>{let [,h,b]=hull(x)[4];return [x,h+.258*b/1.68,s*Math.max(.001,b-.119)]})
  grid(edge.map((a,i)=>[a,line[i]]),W)
- face([[4.42,1.657,1.52424*s],[5.266,1.657,1.52424*s],edge[0]],W)
- face([edge[0],line[0],[5.38,1.181,1.578*s],[5.3,1.34,1.56006*s],[5.266,1.657,1.52424*s]],W)
+ face([edge[0],line[0],[6.164,1.181,1.578*s],[browStart,1.34,1.56006*s],[browStart,1.657,1.52424*s]],W)
 }
 // Clear space between the tubes matches the outside of the hatch frame.
 for(const s of S){
  const radius=.016,z=(hatchWidth/2+radius)*s
- rod([5.933,deckY(5.933)+.063,z],[6.921,deckY(6.921)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
- for(const x of [5.984,6.384,6.853]){
+ rod([6.61,deckY(6.61)+.063,z],[6.921,deckY(6.921)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
+ for(const x of [6.657,6.853]){
   const y=deckY(x)
   // Match the raked deck without projecting any hardware into the berth.
   const shoe=new T.CylinderGeometry(.02,.025,.01,32,1,true)
@@ -735,14 +737,16 @@ for(let i=0;i<2;i++){let x=.473+i*.447,z=s*(hull(x)[4][2]+.006)
  for(let j=-2;j<=2;j++)box(x+j*.058,1.064,z+s*(.017+j*.0043),.009,.059,.006,W)}
 }
 group('Bridge • coaming and ladder')
-box(3.165,1.968,0,2.51,.091,2.932,W,.022)
-headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[4.416,2.013,z*.976],[4.42+.914*(x-4.42),2.013,z*.976],[x,y,z],[x-.011,1.924,z*.987],[4.416,1.924,z*.987]]),W))
+const salonCeiling=box((1.91+browStart)/2,1.968,0,browStart-1.91,.091,2.932,W,.022,'SalonCeiling')
+headLinerSurfaces.push(salonCeiling)
+headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[browStart-.004,2.013,z*.976],[browStart+.914*(x-browStart),2.013,z*.976],[x,y,z],[x-.011,1.924,z*.987],[browStart-.004,1.924,z*.987]]),W))
 // Project the coaming beyond the cabin stripe with one continuous return.
 // Profile distances in metres, estimated from the underside in the stern photo.
 const overhang=.094
-const bridgeEdge=rim.map(([x,y,z])=>[x+overhang*(x-4.42)/.973,2.018,z*(1+overhang/1.49)])
+const bridgeEdge=rim.map(([x,y,z])=>[x+overhang*(x-browStart)/crown,2.018,z*(1+overhang/1.49)])
 const sideWidth=y=>1.584-.224*(y-2.018)/.662
-const sideStations=[[1.485,2.018],[2.02,2.352],[2.75,2.68],[3.037,2.819],[3.22,2.68],[4.42,2.68]].map(([x,y])=>[x,y,sideWidth(y)])
+const helmShift=browStart+crown-5.393,screenStart=4.42+helmShift
+const sideStations=[[1.485,2.018],[2.02,2.352],[2.75,2.68],[3.037,2.819],[3.22,2.68],[screenStart,2.68]].map(([x,y])=>[x,y,sideWidth(y)])
 function sideLip(s){
  const w=1.49+overhang
  const end=seq(10,t=>[1.43+.055*(1-Math.cos(t*P/2)),2.018,s*(w-.055+.055*Math.sin(t*P/2))])
@@ -761,15 +765,18 @@ const innerLip=[...sideLip(-1).map(([x,y,z])=>[Math.max(x,1.49),1.96,-1.322]),..
 grid(profile.map((r,i)=>[r.at(-1),innerLip[i]]),W).name='Bridge ledge underside'
 grid(bridgeEdge.map(([x,y,z],i)=>[[x,y,z],rim[i]]),W)
 for(const s of S){
- const path=sideLip(s).concat([[4.42,2.018,s*1.584]])
+ const path=sideLip(s).concat([[browStart,2.018,s*1.584]])
  grid(path.map(([x,y,z])=>[[x,y,z],[Math.max(1.49,x),2.018,1.322*s]]),W)
- grid([[1.49,1.322],[4.42,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
+ grid([[1.49,1.322],[browStart,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
  face([[1.43,1.96,s*1.322],[1.43,2.018,s*1.322],[1.49,2.018,s*1.322],[1.49,1.96,s*1.322]],W)
 }
 // A single folded gunwale replaces the overlapping aft wing and rail.
 for(const s of S){
  const side=s<0?'Port':'Starboard'
- const row=sideStations.map(([x,y,w])=>[[x,2.018,s*(1.49+overhang)],[x,y,w*s],[x,y,s*(w-.065)],[x,2.018,1.322*s]])
+ const row=sideStations.map(([x,y,w])=>{
+  const foot=x===screenStart?browStart:x
+  return [[foot,2.018,s*(1.49+overhang)],[x,y,w*s],[x,y,s*(w-.065)],[foot,2.018,1.322*s]]
+ })
  for(let i=0;i<3;i++)grid(row.map(a=>a.slice(i,i+2)),W)
  face(row.at(-1),W)
  // The grab rail curves back into the moulding at both ends.
@@ -786,9 +793,9 @@ for(const s of S){
 for(const s of S){
  const h=mix(2.018,2.68,.53)
  const w=s*(sideWidth(h)+.001)
- rod([2.058,h,w],[4.42,h,w],.004,K)
+ rod([2.058,h,w],[mix(browStart,screenStart,.53),h,w],.004,K)
 }
-let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[4.42+.38*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[4.42+.609*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
+let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[screenStart+.38*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[screenStart+.609*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
 grid(arc.map(a=>a.slice(0,2)),W)
 grid(arc.map(([b,p,q])=>[p,p.map((x,j)=>mix(x,q[j],.875))]),glass)
 pipe(arc.map(a=>a[2])).name='WindscreenRail'
@@ -801,7 +808,7 @@ for(const s of S){
  // Sweep around the aft shoulder, then meet the front bow tangentially.
  const rail=[[2.036,2.358,1.458],[2.046,2.395,1.454],[2.071,2.427,1.45],
   [2.18,2.485,1.426],[2.49,2.636,1.381],[2.801,2.783,1.349],
-  [3.044,2.869,1.348],[3.28,2.923,1.39],[3.65,2.932,1.405],[4.04,2.932,1.406],[4.42,2.932,1.407]]
+  [3.044,2.869,1.348],[3.28,2.923,1.39],[3.65,2.932,1.405],[4.04,2.932,1.406],[screenStart,2.932,1.407]]
  pipe(rail.map(([x,y,z])=>[x,y,s*z]),.013).name=side+'HelmRail'
  for(const [i,x,y,z] of [[3,2.18,2.424,1.414],[5,2.801,2.703,1.331],[8,3.65,2.68,1.36],[9,4.04,2.68,1.36]]){
   const [a,b,w]=rail[i]
@@ -809,7 +816,7 @@ for(const s of S){
   rod([x,y-.004,s*z],[x,y+.009,s*z],.021)
  }
  grid([[3.22,2.68,1.36,3.061,2.845,1.348],[3.65,2.68,1.36,3.65,2.9,1.405],
-       [4.04,2.68,1.36,4.04,2.9,1.406],[4.42,2.68,1.36,4.42,2.9005,1.407]]
+       [4.04,2.68,1.36,4.04,2.9,1.406],[screenStart,2.68,1.36,screenStart,2.9005,1.407]]
        .map(([x,y,w,a,b,c])=>[[x,y,w*s],[a,b,c*s]]),glass)
 }
 // Fixed glass runs from x=1.735 to 1.966. Keep a narrow gap along its full rake.
@@ -955,6 +962,7 @@ rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
 
 // Searchlight shoe aligned with the raked bridge face.
 {
+ const lampStart=root.children.length
  const mount=V(5.231,2.018+(5.487-5.231)*.662/.687,0)
  const n=V(.662,.687,0).normalize()
  const axis=d=>mount.clone().addScaledVector(n,d).toArray()
@@ -981,6 +989,7 @@ rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
  rod([5.063,2.464,0],[5.063,2.594,0],.014,C)
  rod([5.063,2.578,0],[5.063,2.604,0],.015,W,.043)
  box(5.063,2.609,0,.092,.035,.092,W,.017)
+ for(const m of root.children.slice(lampStart))m.position.x+=helmShift
 }
 
 group('Canvas • navy bimini')
@@ -1124,7 +1133,7 @@ box(3.375,.711,s*1.454,3.19,1.28,.052,W)
 
 // Aft end panels align to the furthest aft vertex of each salon light.
 // Keep both runs level and end the port side at the head.
-const aft=windowAft, end=s<0?headWall:4.982
+const aft=windowAft, end=s<0?headWall:berthWall
 const side=s<0?'Port':'Starboard'
 function lockerRun(start,finish,count,hingeY,length,back){
  const hingeZ=1.092,tilt=.4,pitch=(finish-start)/count
@@ -1179,23 +1188,27 @@ function lockerRun(start,finish,count,hingeY,length,back){
 }
 const cabinet=lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
 // Recessed window shelf. Clear width is measured between the lining and the inside of the lip.
-const rear=1.428, lip=rear-.1016, start=aft, stop=s<0?4.7483:end
+const rear=1.428, lip=rear-.1016, start=aft, stop=s<0?4.7483:berthWall
 const mid=(start+stop)/2, span=stop-start
 box(mid,1.286,s*(rear+lip)/2,span,.016,rear-lip,W,.002,side+'WindowShelf')
 box(mid,1.285,s*(lip-.007),span,.034,.033,A,.011,side+'SillPad')
 box(mid,1.323,s*(rear+.003),span,.056,.006,'c7bba6')
-box(mid,1.354,s*1.481,span,.006,.112,W)
+box(mid,1.354,s*1.445,span,.006,.04,W)
+if(s>0)box((stop+4.97)/2,1.135,1.431,stop-4.97,.432,.009,W)
 // The reveal leans into the salon. Its end returns meet the cabinet corners
 // while the center header leaves space for the under-cabinet light bars.
 const low=1.294,high=cabinet.underside
 const rakeAt=y=>mix(lip,cabinet.front+.087,(y-low)/(high-low))
 for(const [i,x] of [start,stop-.01].entries()){
- const profile=new T.Shape([[lip,low],[1.513,low],[1.513,high],[cabinet.front,high]].map(([z,y])=>new T.Vector2(-s*z,y)))
+ const h=high,back=1.513
+ const profile=new T.Shape([[lip,low],[back,low],[back,h],[cabinet.front,h]].map(([z,y])=>new T.Vector2(-s*z,y)))
  const endWall=add(new T.ExtrudeGeometry(profile,{depth:.01,bevelEnabled:false}),W,x,0,0,side+'SillEnd'+i)
  endWall.rotation.y=P/2
 }
-if(s>0)box((stop+5.273)/2,1.493,1.455,5.273-stop,.302,.014,W)
-const surround=new T.Shape([[start+.01,low],[stop-.01,low],[stop-.01,high],[start+.01,high]].map(p=>new T.Vector2(...p)))
+const outer=[[start+.01,low],[stop-.01,low],[stop-.01,high]]
+
+outer.push([start+.01,high])
+const surround=new T.Shape(outer.map(p=>new T.Vector2(...p)))
 const cut=new T.Path()
 cut.moveTo(start+.30,1.385)
 cut.lineTo(stop-.087,1.385)
@@ -1218,8 +1231,8 @@ const rimPath=new T.CurvePath()
 piping.forEach((p,i)=>rimPath.add(new T.LineCurve3(p,piping[(i+1)%piping.length])))
 add(new T.TubeGeometry(rimPath,380,.0027,8,true),'e5dcc9',0,0,0,side+'SillTrim')
 // Suspend the slats inside the pocket, near the back lining.
-const blindZ=s*(rear-.023),width=span-.042,railY=1.65
-const loweredPitch=(railY-1.294-.012-.023)/12
+const blindZ=s*(rear-.023),railY=1.65
+const width=span-.042,loweredPitch=(railY-1.306-.023)/12
 movable(side+'Blind',[mid,railY,blindZ],'y',0,()=>{
  for(let i=1;i<=12;i++)box(mid,railY-loweredPitch*i,blindZ,width,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
  box(mid,railY,blindZ,width+.012,.019,.034,C,.004,side+'Rail')
@@ -1510,14 +1523,37 @@ lounge([arcRun(aftX,stairStar,1.423-stairStar,P,.5*P),
  [[aftX,1.423,0,-1],[3.31,1.423,0,-1]],
  [[3.31,1.423,0,-1],bend],
  [bend,middle],[middle,joint]],false)
-box(3.13,1.05,1.417,1.663,.208,.046,B)
-for(let x of [2.432,3.825]){rod([x,1.076,1.397],[x,1.076,1.37],.082,C);rod([x,1.076,1.37],[x,1.076,1.363],.07,B);for(let i=0;i<4;i++)rod([x+.065*Math.cos(i*.785),1.076+.065*Math.sin(i*.785),1.359],[x-.065*Math.cos(i*.785),1.076-.065*Math.sin(i*.785),1.359],.004)}
+// The speakers share the centerline of the AC and DC faceplates.
+const panelY=1.095, panelZ=1.415, panelX=(3.34+2.921)/2
+{
+ const surround=new T.Shape([[2.29,.945],[3.971,.945],[3.971,1.278],[2.29,1.278]].map(p=>new T.Vector2(...p)))
+ const aperture=slot(panelX,panelY,1.604,.236)
+ surround.holes.push(new T.Path(aperture.map(p=>new T.Vector2(...p))))
+ add(new T.ExtrudeGeometry(surround,{depth:.065,bevelSize:.002,bevelThickness:.002,bevelSegments:3}),W,0,0,1.35,'PanelSurround')
+ mould(aperture,1.417,1.427,'151619').name='PanelRecess'
+ const edge=new T.CatmullRomCurve3(aperture.map(([x,y])=>V(x,y,1.349)),true,'catmullrom',.04)
+ add(new T.TubeGeometry(edge,360,.002,8,true),H,0,0,0,'PanelWelting')
+ for(const s of S){
+  const x=panelX+s*.684
+  const disc=(z,r,h,c)=>rod([x,panelY,z],[x,panelY,z-h],r,c)
+  disc(1.417,.088,.014,'080a0d').name=s>0?'ForwardSpeaker':'AftSpeaker'
+  disc(1.403,.073,.003,'22242a')
+  for(const [r,t,z,c] of [[.079,.004,1.396,C],[.061,.004,1.399,B],[.023,.003,1.391,C]]){
+   add(new T.TorusGeometry(r,t,8,56),c,x,panelY,z)
+  }
+  disc(1.4,.021,.011,K);disc(1.389,.016,.003,B)
+  for(let i=0;i<8;i++)for(const k of S){
+   const point=(r,a,z)=>[x+r*Math.cos(a),panelY+r*Math.sin(a),z]
+   rod(point(.023,i*P/4+k*.134,1.391),point(.079,i*P/4+k*.052,1.396),.00185,C)
+  }
+ }
+}
 // Looking outboard at starboard, left is forward. Panel coordinates are
 // in thousandths of the face width, measured down from the top left.
 function distribution(dc){
  const battery=dc==="battery"
- const left=battery?1.109:dc?3.548:3.129, unit=battery?.00042:.000416, top=battery?.943:1.146
- const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>(battery?1.458:1.392)-d*unit
+ const left=battery?1.109:dc?3.548:3.129, unit=battery?.00042:.000416, top=battery?.943:panelY+232*unit
+ const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>(battery?1.458:panelZ)-d*unit
  const black='111317',charcoal='26272b',ivory='fffbe7',silver='c2c3bb'
  const plate=(u,v,w,h,d,t,c,r=0)=>box(X(u),Y(v),Z(d+t/2),w*unit,h*unit,t*unit,c,r*unit)
  function disc(u,v,r,d,t,c){
@@ -1850,7 +1886,7 @@ for(let j=0;j<3;j++){
  }
 }
 
-box(5.478,1.291,1.349,.963,.118,.028,G,.014)
+box(5.478,1.201,1.349,.963,.118,.028,G,.014)
 
 // AC keypad on the peninsula beside the last settee cushion.
 {
@@ -1872,7 +1908,7 @@ box(5.478,1.291,1.349,.963,.118,.028,G,.014)
 }
 group('Head • port vanity and shower')
 box(5.417,.084,-.918,1.264,.04,.991,W);box(4.836,1.298,-.943,.025,.79,.873,C)
-box(5.43,.967,-1.392,1.206,.584,.041,W);box(5.38,1.416,-1.367,.895,.164,.046,G,.023)
+box(5.43,.967,-1.392,1.206,.584,.041,W)
 // Port vanity, viewed facing outboard. The forward return recedes above the toilet.
 {
  const outline=pts=>new T.Shape(pts.map(p=>new T.Vector2(...p)))
@@ -1971,7 +2007,18 @@ let berthPartition
  partition(4.823,headFace-.042,5.486,headFace-.042,0,.042,1.586)
  partition(5.486,headFace-.042,6.078,headFace-.042,0,.042,.08)
  
- partition(4.824,-1.414,berthWall,-1.414,0,.042,1.253)
+ // The port glazing runs behind the transverse partition into the head.
+ const headLiner=new T.Shape([[4.824,1.253],[berthWall,1.253],[berthWall,1.921],[4.824,1.921]].map(p=>new T.Vector2(...p)))
+ const headCut=new T.Path()
+ headCut.moveTo(4.901,1.375);headCut.lineTo(5.991,1.375)
+ headCut.quadraticCurveTo(6.027,1.375,6.027,1.411);headCut.lineTo(5.988,1.55)
+ headCut.quadraticCurveTo(5.98,1.583,5.947,1.583);headCut.lineTo(4.901,1.583)
+ headCut.quadraticCurveTo(4.864,1.583,4.864,1.546);headCut.lineTo(4.864,1.412)
+ headCut.quadraticCurveTo(4.864,1.375,4.901,1.375)
+ headLiner.holes.push(headCut)
+ add(new T.ExtrudeGeometry(headLiner,{depth:.042,bevelSize:.002,bevelThickness:.002}),W,0,0,-1.414,'HeadWindowLiner')
+ box(5.445,1.368,-1.477,1.24,.012,.13,W,.003)
+ box(5.445,1.593,-1.468,1.24,.012,.11,W,.003)
 }
 
 rod([5.719,1.086,-.451],[5.973,1.086,-.451],.009,C)
@@ -2165,7 +2212,7 @@ const returns=[]
 for(let i=1;i<flank.length;i++)for(let j=i===1?0:1;j<=70;j++){
  const [a,b]=flank[i-1],[c,d]=flank[i],x=mix(a,c,j/70),w=mix(b,d,j/70)*s
  ceilingRay.ray.origin.set(x,1,w*.72)
- const hit=ceilingRay.intersectObjects(forwardRoof,false)[0]
+ const hit=ceilingRay.intersectObjects([...forwardRoof,...headLinerSurfaces],false)[0]
  returns.push([[x,1.421-.12*(x-6.12),w*.916],[x,hit.point.y-.0005,w*.72]])
 }
 grid(returns,H)
@@ -2367,7 +2414,33 @@ function pumpMount(x,z,w,l){
 rod([4.057,-.332,-.211],[4.742,-.332,-.211],.019,B)
 rod([4.511,-.332,-.211],[4.623,-.332,-.211],.038,W)
 for(let x of [4.466,4.483,4.642,4.66,4.712,4.729])rod([x,-.332,-.211],[x+.009,-.332,-.211],.022,C)
-for(let z of [-.212,.171]){rod([4.058,-.473,z],[4.058,-.295,z],.027,brass);rod([4.058,-.281,z],[3.961,-.281,z+.046],.011,Y)}
+// Each skin fitting is centered on the vertical valve. Tilt its seat to
+// the local bottom tangent in both axes and recess the screen inside the lip.
+function skinIntake(name,x,z){
+ const keel=u=>hull(u)[0][1], slope=.265/.922, bottom=keel(x)+Math.abs(z)*slope
+ const n=V((keel(x+.01)-keel(x-.01))/.02,-1,Math.sign(z)*slope).normalize()
+ const u=V(1,n.x,0).normalize(),v=V().crossVectors(n,u)
+ const pt=(d,a=0,b=0)=>V(x,bottom,z).addScaledVector(n,d).addScaledVector(u,a).addScaledVector(v,b).toArray()
+ const metal='b58c56'
+ rod(pt(-.006),pt(.006),.046,metal).name=name+'ThroughHull'
+ rod(pt(.006),pt(.007),.029,'090f14').name=name+'Mouth'
+ const ring=add(new T.TorusGeometry(.032,.004,8,40),metal,...pt(.007))
+ ring.quaternion.setFromUnitVectors(V(0,0,1),n)
+ for(let k=-2;k<=2;k++){
+  const b=k*.009,a=Math.sqrt(.031**2-b*b)
+  rod(pt(.008,-a,b),pt(.008,a,b),.00165,'997345')
+ }
+ for(let k=0;k<4;k++){
+  const a=.04*Math.cos(k*P/2),b=.04*Math.sin(k*P/2)
+  rod(pt(.006,a,b),pt(.007,a,b),.0026,'725332')
+ }
+ return bottom
+}
+for(let z of [-.212,.171]){
+ const bottom=skinIntake(z<0?'AC':'Unused',4.058,z)
+ rod([4.058,bottom,z],[4.058,-.295,z],.027,brass)
+ rod([4.058,-.281,z],[3.961,-.281,z+.046],.011,Y)
+}
 // Starboard sump seacock has no hose attached.
 rod([4.058,-.295,.171],[4.058,-.276,.171],.018,brass).name='UnusedStarboardSeacock'
 rod([4.058,-.276,.171],[4.058,-.275,.171],.012,B)
@@ -3045,13 +3118,8 @@ for(const [i,s] of S.entries()){
 group('Generator cooling • sea strainer and pump')
 {
  const x=fuelAft-.091,z=1.185, bronze='b0884e', shell='b8d6dc', hose='ae4a39'
- const keel=hull(x)[0][1], slope=.265/.922, bottom=keel+z*slope
+ const bottom=skinIntake('Generator',x,z)
  const axis=(h,r,c)=>rod([x,h[0],z],[x,h[1],z],r,c)
- // Intake flange follows the deadrise. The riser is vertical.
- const normal=V(0,1,-slope).normalize()
- const flange=d=>V(x,bottom,z).addScaledVector(normal,d).toArray()
- rod(flange(-.009),flange(.008),.042,bronze).name='GeneratorThroughHull'
- rod(flange(-.01),flange(-.009),.017,B)
  axis([bottom,-.088],.019,bronze)
  axis([bottom+.042,bottom+.112],.031,bronze)
  rod([x,bottom+.078,z],[x-.089,bottom+.078,z],.009,bronze)

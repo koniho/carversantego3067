@@ -159,7 +159,7 @@ assert.equal(dialCount,4)
 const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
 assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
 assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
-for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,4.982]]){
+for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,6.074]]){
  assert.equal(openings.filter(a=>a.g.name.startsWith(side+"Locker")).length,count)
  for(let i=1;i<=count;i++)assert.equal(scene.getObjectByName(side+"Locker"+i).children.filter(m=>m.name.startsWith("TeakBand")).length,1)
  const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
@@ -501,7 +501,7 @@ for(let i=0;i<37;i++)assert(new Vector3().fromBufferAttribute(lip,lip.count-37+i
 for(let i=0;i<lip.count;i++)assert(Math.max(Math.abs(lip.getX(i)-7.421),Math.abs(lip.getZ(i)))>.30)
 console.log('Bow hatch recess meets frame around the entire seat')
 const shoes=boat.getObjectsByProperty('name','GrabRailFoot')
-assert.equal(shoes.length,6)
+assert.equal(shoes.length,4)
 for(const foot of shoes){
  const p=foot.geometry.attributes.position
  for(let j=0;j<p.count;j++){
@@ -605,3 +605,21 @@ for(const side of ['Port','Starboard']){
  for(let i=1;i<=(side==='Port'?2:3);i++)assert(!wall.intersectsBox(railBounds(side+'RGBWW'+i+'Bezel')))
 }
 console.log('Window surrounds meet the cabinet ends and clear all five lights')
+for(const name of ['ForwardSpeaker','AftSpeaker','DC_panel','AC_panel']){
+ const b=railBounds(name)
+ assert(Math.abs(b.getCenter(new Vector3()).y-1.095)<1e-5)
+ assert(b.min.z>railBounds('PanelSurround').min.z)
+}
+assert(boat.getObjectsByProperty('name','Salon glazing').some(m=>Math.abs(new Box3().setFromObject(m).max.x-6.074)<1e-5))
+assert(Math.abs(railBounds('StarboardSillWall').max.x-6.064)<1e-5)
+assert(railBounds('StarboardRail').max.x>6.05)
+assert(railBounds('SalonCeiling').max.x>6.074)
+assert(boat.getObjectsByProperty('name','Salon glazing').filter(m=>Math.abs(new Box3().setFromObject(m).max.x-6.074)<1e-5).length===2)
+assert(railBounds('HeadWindowLiner').max.x>6.07)
+console.log('Recessed panel, speaker centers and starboard window extension verified')
+for(const name of ['Generator','AC','Unused']){
+ const mouth=coolingBounds(name+'Mouth'), flange=coolingBounds(name+'ThroughHull')
+ assert(mouth.max.y<0 && flange.intersectsBox(mouth))
+ assert(mouth.getCenter(new Vector3()).y<flange.getCenter(new Vector3()).y)
+}
+console.log('All three underwater intake screens face outward below the waterline')
