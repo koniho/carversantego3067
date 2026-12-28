@@ -1824,14 +1824,7 @@ for(let s of S){
  const xCenter=(fuelAft+fuelFore)/2,length=fuelLength
  box(xCenter,.451-fuelHeight/2,s*(fuelGap+fuelWidth)/2,length,fuelHeight,fuelWidth,C,.016,s<0?'PortFuelTank':'StarboardFuelTank')
  for(let z of [.25,1.046])box(xCenter,.456,z*s,length,.014,.057,K)
- for(let x of [xCenter,fuelFore-.044]){
-  rod([x,.446,s*.853],[x,.499,s*.853],.022,brass)
-  const offset=x===xCenter?0:.035
-  pipe([[x,.49,s*.853],[x,.514,s*.787],[x,.514,s*(.71-offset)],
-    [crossoverX+.054,.471,s*(.66-offset)],[crossoverX,.468,s*(.66-offset)],
-    [fuelAft-.01+offset,.474,s*(.61-offset)],[fuelAft-.049+offset,.454,s*.292],
-    [1.194,.341,s*(.154+offset)]],.012,R)
- }
+
 }
 group('Hatches • cockpit frame')
 for(let x of [1.198,1.792])box(x,.559,0,.042,.067,2.81,C)
@@ -2276,7 +2269,7 @@ for(let s of S){
    [.633,.522,port?-1.341:-1.278],[1.12,.513,port?-1.341:-1.278],
    ...(port?[[fillX-.094,.506,-1.328],[fillX,.501,-1.155]]:
             [[crossoverX-.042,.51,-1.244],[crossoverX,.506,-1.112],[crossoverX,.512,-.65],
-             [crossoverX,.502,0],[crossoverX,.5,.129],[crossoverX+.037,.496,.265],[fillX,.491,.31]]),
+             [crossoverX,.502,0],[crossoverX,.5,.129],[crossoverX+.037,.514,.265],[1.532,.515,.304],[1.585,.514,.31],[fillX,.491,.31]]),
    ...(port?[[fillX,.494,-.536],[fillX,.488,-.376]]:[]),
    [fillX,.448,s*.31]]
  pipe(route,.024,'343c43').name=port?'Port fill hose':'Starboard crossover fill hose'
@@ -2628,4 +2621,57 @@ for(const side of S){
  rod(outlet(.05),outlet(.054),.019,B)
  for(const d of [.012,.026,curve.getLength()-.015,curve.getLength()-.029])
   rod(...[-.004,.004].map(v=>curve.getPointAt((d+v)/curve.getLength()).toArray()),.0185,C)
+}
+
+group('Fuel selectors • pickups and engine filters')
+{
+ const side=s=>s<0?'Port':'Starboard'
+ const bronze='b98d4f',red='ab4936'
+ function line(name,points){
+  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)))
+  add(new T.TubeGeometry(curve,100,.009,12),red).name=name
+  const length=curve.getLength()
+  for(const d of [.017,length-.017]){
+   rod(...[-.004,.004].map(v=>curve.getPointAt((d+v)/length).toArray()),.011,C)
+  }
+ }
+ box(1.328,.404,0,.012,.148,fuelGap,C,.005,'FuelSelectorPanel')
+ for(const s of S){
+  const z=s*.049,name=side(s)
+  box(1.35,.404,s*.098,.055,.148,.008,C,.002)
+  for(const y of [.343,.464])rod([1.317,y,s*.089],[1.325,y,s*.089],.005,K)
+  box(1.318,.417,z,.009,.102,.083,B,.005)
+  box(1.357,.396,z,.05,.093,.043,bronze,.006,name+'SelectorBody')
+  rod([1.293,.418,z],[1.342,.418,z],.026,bronze)
+  rod([1.286,.418,z],[1.295,.418,z],.022,K)
+  rod([1.28,.418,z],[1.294,.418,z],.009,C)
+  box(1.283,.418,z+s*.017,.012,.011,.041,R,.004,name+'SelectorHandle')
+  for(const t of S)box(1.312,.418,z+t*.033,.003,.004,.009,W)
+  box(1.312,.45,z,.003,.009,.004,W)
+  for(const y of [.37,.427])rod([1.375,y,z],[1.403,y,z],.012,bronze)
+  // Two pickup elbows per tank. Keep the crossover feeds at different heights.
+  for(const cross of [false,true]){
+   const x=cross?(s<0?1.554:1.576):1.467
+   const pickup=name+(cross?'Cross':'Direct')
+   rod([x,.447,s*.853],[x,.489,s*.853],.016,bronze).name=pickup
+   rod([x,.484,s*.853],[x,.484,s*.814],.012,bronze).name=pickup+'Elbow'
+   const h=s<0?.407:.343
+   const bend=cross?[[x,.481,s*.11],[x,.466,s*.074],[x,h,s*.019],[x-.021,h,-s*.04],[1.479,.37,-z]]:
+    [[x,.482,s*.108],[x-.008,.455,s*.064],[1.437,.427,z]]
+   line(pickup+'Feed',[[x,.484,s*.819],[x,.484,s*.755],[x,.476,s*.31],[x,.477,s*.24],...bend,[1.395,cross?.37:.427,cross?-z:z]])
+  }
+  // Both MerCruisers carry the separator at their forward starboard corner.
+  const f=.713*s+.412
+  box(.941,.16,f-.065,.124,.057,.151,K,.004)
+  box(1.019,.193,f,.104,.039,.093,K,.009,name+'FilterHead')
+  rod([1.019,.047,f],[1.019,.176,f],.045,W).name=name+'FuelFilter'
+  for(const [y,c] of [[.05,C],[.09,'426589'],[.161,B]])rod([1.019,y,f],[1.019,y+.009,f],.046,c)
+  for(const t of S)rod([1.019,.21,f+t*.032],[1.019,.218,f+t*.032],.006,C)
+  rod([1.063,.193,f],[1.104,.193,f],.012,bronze).name=name+'FilterInlet'
+  rod([1.357,.36,z],[1.357,.323,z],.013,bronze)
+  rod([1.357,.326,z],[1.295,.326,z],.012,bronze).name=name+'SelectorOutlet'
+  line(name+'ToFilter',[[1.304,.326,z],[1.253,.326,z],[1.214,.323,s*.104],
+   [1.187,.313,s*.205],...(s>0?[[1.179,.312,.53],[1.173,.311,.94]]:[]),
+   [1.132,.274,f-.031*s],[1.124,.211,f],[1.096,.193,f]])
+ }
 }

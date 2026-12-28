@@ -116,3 +116,5 @@ Views #75 and #76 isolate the Onan MCCK and its discharge. The outlet is the for
 View #77 shows the combined exhaust and cooling water passing through an aft starboard waterlift and rising to the enlarged outlet. Dimensions and hidden routing are estimates. View #78 shows the closer rail and forward windscreen rake. View #79 shows the two rails per side at the helm ladder landing.
 
 Views #80 and #81 show the rear shade and its rise and drop to the sliding door header. The ladder clamps, starboard mounts and canvas profile are estimated from the photos.
+
+Views #82–84 show the engine fuel system, selector panel and isolated lines. One selector per engine with a pickup from each tank is inferred. Both spin-on filters are modeled on the forward starboard corner of their respective engines. The second filter position, valve layout and hidden routes are estimates. The lines end at the filter inlets.

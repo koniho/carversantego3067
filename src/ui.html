@@ -92,7 +92,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
 'Aft hatches':[[.641,1.452,.521],[1.048,1.11,-1.345],[26],'Click either locker lid. The opposite side has a matching pair.',62],
 'Service':[[.485,3.931,0],[.966,.59,0],[4,5,6,26,27],'Click the full-width aft hatch or either forward panel. The port panel slides clear of the ladder.',55],
-'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,32,33].includes(i)),'Two 80 US gal tanks · 24 in deep · 8 in center gap · Hose routes estimated.',56],
+'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,41,32,33].includes(i)),'Two 80 US gal tanks · 24 in deep · 8 in center gap · Hose routes estimated.',56],
 'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
 'Salon seating':[[3.61,5.11,0],[3.51,.39,0],cabin,'Port dinette and angled starboard settee beside the galley peninsula.',54],
 'Aft bench':[[1.658,1.987,.486],[.296,1.2,-.372],[26,4,5,6],'Click the seat base to lift or close it. The back and sides stay fixed.',72],
@@ -147,7 +147,10 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Helm profile':[[3.485,2.66,6.137],[3.485,2.632,1.358],[],'Lower aft rail and increased forward rake on both sides.',32],
 'Helm ladder':[[.832,2.199,.365],[1.864,1.995,-1.033],[26],'Paired stainless rails and separate landing sockets on each side.',39],
 'Cockpit shade':[[-.79,1.862,-.37],[1.48,1.927,.24],[],'Port stays clamp to the ladder. Starboard stays mount to the upper hull.',51],
-'Shade profile':[[1.051,2.59,-2.25],[1.31,2.112,-.51],[],'The canvas rises toward the helm and turns down into the sliding door header.',41]}
+'Shade profile':[[1.051,2.59,-2.25],[1.31,2.112,-.51],[],'The canvas rises toward the helm and turns down into the sliding door header.',41],
+'Engine fuel':[[1.59,2.62,.09],[1.19,.26,.09],boat.children.map((_,i)=>i).filter(i=>![16,19,21,23,41].includes(i)),'Each engine selector can draw from either tank. Red hoses lead to the two spin-on filters. Routing estimated.',44],
+'Fuel selectors':[[.862,.648,.122],[1.342,.398,0],boat.children.map((_,i)=>i).filter(i=>![16,41].includes(i)),'Two selectors in the center gap above the generator pump. Handle positions illustrative.',39],
+'Fuel lines':[[2.68,1.57,.101],[1.36,.355,.101],boat.children.map((_,i)=>i).filter(i=>i!==41),'Four pickups → two selectors → one filter per engine. Hidden bends estimated.',53]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -156,7 +159,7 @@ for(const [title,ids] of [
  ['Flybridge',[4,5,6,27]],
  ['Salon and berth',[7,8,9,10,11,12]],
  ['Engines and drives',[19,20,21,22]],
- ['Fuel system',[16,32,33]],
+ ['Fuel system',[16,41,32,33]],
  ['Power and safety',[23,37,36,18]],
  ['Water and sanitation',[15,34,40,28,24,25]],
  ['Bilge and climate',[14,38,39]]

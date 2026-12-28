@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,41)
+assert.equal(groups.length,42)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -69,7 +69,7 @@ for(let i of [32,33]){
  let p=m.geometry.parameters.path
  let start=p.getPoint(0),end=p.getPoint(1)
  assert(start.z<-1.15&&start.x<.1)
- assert(new Box3().setFromObject(boat.children[16].children[i===32?0:7]).containsPoint(end))
+ assert(new Box3().setFromObject(boat.getObjectByName(i===32?'PortFuelTank':'StarboardFuelTank')).containsPoint(end))
 }
 console.log(openings.length,'access animations and both tank connections checked')
 for(let i of [32,33]){
@@ -398,3 +398,29 @@ for(const [side,index] of [['Port',0],['Starboard',32]]){
  }
 }
 console.log('Shade stays, crown and header track verified')
+const feeds=[]
+for(const s of [-1,1]){
+ const side=s<0?'Port':'Starboard',other=s<0?'Starboard':'Port'
+ for(const type of ['Direct','Cross']){
+  const path=boat.getObjectByName(side+type+'Feed').geometry.parameters.path
+  assert(berthBox(side+type+'Elbow').containsPoint(path.getPoint(0)))
+  assert(berthBox((type==='Cross'?other:side)+'SelectorBody').distanceToPoint(path.getPoint(1))<.014)
+  feeds.push(path)
+ }
+ const path=boat.getObjectByName(side+'ToFilter').geometry.parameters.path
+ assert(berthBox(side+'SelectorOutlet').containsPoint(path.getPoint(0)))
+ assert(berthBox(side+'FilterInlet').containsPoint(path.getPoint(1)))
+ feeds.push(path)
+}
+const fuelSamples=feeds.map(path=>path.getSpacedPoints(300))
+for(const [i,points] of fuelSamples.entries()){
+ for(const p of points){
+  assert([...tanks,berthBox('SeaStrainer')].every(b=>b.distanceToPoint(p)>.009))
+  for(let j=0;j<i;j++)assert(fuelSamples[j].every(q=>q.distanceTo(p)>.018))
+ }
+}
+for(const id of [32,33]){
+ const fill=boat.children[id].children.find(m=>m.name.includes('hose')).geometry.parameters.path.getSpacedPoints(800)
+ for(const p of fuelSamples.flat())assert(fill.every(q=>q.distanceTo(p)>.033))
+}
+console.log('Four tank feeds and two selector-to-filter hoses checked')
