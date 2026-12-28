@@ -3687,10 +3687,13 @@ group('Controls • twin shift and throttle')
  for(const s of S){
   const side=s<0?'Port':'Starboard',z=.713*s
   const p=(x,y,d)=>[x,y,z+d]
+  // Mount the plate vertically against each engine's starboard riser.
+  // Rotate the entire flat linkage together so its studs face starboard.
+  const plateStart=root.children.length
   const pin=(x,d,y,r,c=C)=>rod(p(x,y,d),p(x,y+.009,d),r,c)
-  // Angle feet fasten the stamped bracket over the starboard riser.
+  // Angle feet fasten the stamped bracket to the riser.
   for(const x of [.38,.475]){
-   box(...p(x,.401,.316),.028,.031,.062,metal,.003)
+   box(...p(x,.398,.316),.028,.037,.062,metal,.003)
    for(const d of [.292,.34])pin(x,d,.421,.006)
   }
   box(...p(.456,.419,.316),.252,.008,.121,ink,.004,side+'ShiftPlate')
@@ -3717,15 +3720,23 @@ group('Controls • twin shift and throttle')
   const spring=seq(125,t=>p(.351+t*.069,.437+.005*Math.sin(t*24*P),.317+.005*Math.cos(t*24*P)))
   add(new T.TubeGeometry(new T.CatmullRomCurve3(spring.map(a=>V(...a))),144,.0013,7),C)
   for(const x of [.351,.42])pin(x,.317,.425,.005)
+  const mount=new T.Group()
+  mount.name=side+'ShiftAssembly'
+  mount.add(...root.children.slice(plateStart))
+  mount.rotation.x=P/2
+  mount.position.set(0,.416+z+.316,z+.18-.419)
+  root.add(mount)
+  const barrel=d=>p(.343,.416+.316-d,.208)
+  for(const x of [.38,.475])box(...p(x,.373,.219),.027,.018,.091,metal,.004)
   // Carburetor throttle linkage on the port side of each flame arrestor.
-  box(...p(.65,.342,-.143),.153,.026,.053,metal,.004,side+'ThrottleBracket')
+  box(...p(.561,.342,-.143),.153,.026,.053,metal,.004,side+'ThrottleBracket')
   rod(p(.607,.33,-.108),p(.607,.33,-.17),.012,K)
   rod(p(.607,.33,-.163),p(.594,.379,-.163),.007,metal)
-  box(...p(.713,.361,-.163),.021,.038,.018,K,.002)
-  rod(p(.594,.379,-.163),p(.766,.379,-.163),.0035,C)
-  for(const x of [.594,.713])rod(p(x,.379,-.175),p(x,.379,-.151),.008,bronze)
+  box(...p(.503,.361,-.163),.021,.038,.018,K,.002)
+  rod(p(.594,.379,-.163),p(.45,.379,-.163),.0035,C)
+  for(const x of [.594,.503])rod(p(x,.379,-.175),p(x,.379,-.151),.008,bronze)
   for(const t of S){
-   const shift=t===1,col=shift?ink:red,dy=s*.008,dz=t*.008
+   const shift=t===1,col=shift?(s>0?'3576ae':ink):red,dy=s*.008,dz=t*.008
    const x=3.742+dz,h=passY-dz,w=passZ+dy
    const start=[3.941+dz*2,2.465,1.213+s*.031]
    rod(start,[start[0],2.505,start[2]],.011,C)
@@ -3734,12 +3745,14 @@ group('Controls • twin shift and throttle')
     [x,1.385,1.495+dy],[x,1.19,1.51+dy],[x,.789,1.51+dy],
     [3.708+dz,.591-dz,1.51+dy],[3.581,.446-dz,1.505+dy],
     [3.369,h,w],[2.42,h,w],[1.9,h,w],[passX,h,w],[1.66,h,w]]
-   const cross=1.323-dy*2
-   const route=[...trunk,[1.486-dy,.463-dz,1.449+dy],[cross+.033,.485-dz,1.335]]
-   if(s<0)for(const lateral of [1.18,.85,.48,.14])route.push([cross,.498-dz,lateral])
-   if(shift)route.push(p(cross,.49-dz,.59),p(1.26,.476,.497),p(1.098,.452,.47),p(.491,.45,.47),
-    p(.272,.452,.461),p(.202,.457,.401),p(.245,.451,.35),p(.343,.447,.348))
-   else route.push(p(cross,.498-dz,.48),p(cross,.498-dz,.18),p(cross-.03,.497,-.048),p(1.185,.47,-.157),p(.985,.416,-.163),p(.855,.38,-.163),p(.766,.379,-.163))
+   // Carry the full bundle aft before peeling off at each V8.
+   const aft=.123-dy*1.5
+   const route=[...trunk,[1.45,h,1.454+dy],[1.17,h,1.436+dy],[.72,h,1.436+dy],
+    [.396,h,1.436+dy],[.208-dy,h,1.389+dy],[aft,h,1.287]]
+   if(s<0)for(const [lateral,y] of [[1.08,.355],[.84,.333],[.675,.32],[.52,.305],[.435,.258],[.22,.258],[0,.258],[-.17,.26],[-.28,.32]])route.push([aft,y-dz,lateral])
+   if(shift)route.push(p(aft+.024,.38,.349),p(.218,.389,.245),p(.283,.385,.21),barrel(.348))
+   else route.push(p(aft+.009,.4,.355),p(.181,.42,.253),p(.219,.415,.128),p(.235,.411,-.046),
+    p(.277,.416,-.143),p(.362,.402,-.163),p(.412,.379,-.163),p(.45,.379,-.163))
    const run=cable(side+(shift?'RemoteShift':'RemoteThrottle'),route,col)
    for(const gap of [.04,run.getLength()-.045])band(run,gap,.007,s<0?'4b94c1':'e3ab44')
    band(run,run.getLength()-.016,.0065,C)
@@ -3752,7 +3765,7 @@ group('Controls • twin shift and throttle')
     p(.385,-.213,.229),p(.433,-.239,.229),p(.399,-.288,.244),
     p(.297,-.249,.247),p(.178,-.146,.247),p(.114,.038,.241),
     p(.081,.174,.25),p(.073,.265,.205),p(.102,.372,.212),
-    p(.176,.428,.267),p(.263,.446,.284),p(.343,.447,.284)],'3a4857',.0055)
+    p(.157,.427,.196),p(.226,.446,.2),p(.28,.448,.208),barrel(.284)],'3a4857',.0055)
   band(lower,lower.getLength()-.029,.0075,C)
   for(let j=0;j<8;j++)band(lower,.017+j*.012,.0105+(j%2)*.0025,K)
  }
