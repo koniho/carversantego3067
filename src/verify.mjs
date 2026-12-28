@@ -796,6 +796,14 @@ console.log('Both flybridge returns project past the flush cockpit walls')
   for(const type of ['RemoteShift','RemoteThrottle']){
    const pts=route(type)
    assert(pts.some(p=>p.x===1.766&&p.z>1.435&&p.z<1.594&&Math.abs(p.y-.392)<.02))
+   const aftEdge=new Box3().setFromObject(groups[9].getObjectByName('PanelSurround'),true).min.x
+   const path=controls.getObjectByName(side+type).geometry.parameters.path
+   const samples=path.getSpacedPoints(1000)
+   const entry=samples.find(p=>p.z>=1.333)
+   assert(entry.x>3.543&&entry.x<3.62&&entry.y>2.2)
+   assert(samples.filter(p=>p.x>2.59&&p.x<3.38).every(p=>p.y>2.23&&p.z>1.39))
+   const drop=samples.filter(p=>p.y>=.83&&p.y<=1.96)
+   assert(drop.length>80&&drop.every(p=>p.x<aftEdge-.05&&p.x>aftEdge-.10&&p.z>1.42))
    const turn=pts.findIndex(p=>p.x<.15&&p.z>z+.34&&p.z<z+.6)
    assert(turn>0&&pts.slice(turn+1).every(p=>p.x>=pts[turn].x))
    assert(pts.at(-1).x>pts.at(-2).x)

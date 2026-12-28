@@ -1079,7 +1079,8 @@ for(let z of [-.013,.05]){
  pipe([[3.598,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
  box(3.563,2.234,z,.019,.102,.032,z<0?W:'1762b9',.009)
 }
-mould([[3.173,2.143],[3.173,2.41],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
+const shifterAft=3.173
+mould([[shifterAft,2.143],[shifterAft,2.41],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
 mould([[3.188,2.404],[3.647,2.452],[3.878,2.708],[3.901,2.718],[3.658,2.481],[3.19,2.424]],1.095,1.315,B)
 for(let z of [1.167,1.226])for(let j=0;j<5;j++){
  let x=3.704+.03*j,y=2.533+.031*j
@@ -1708,9 +1709,9 @@ lounge([arcRun(aftX,stairStar,1.423-stairStar,P,.5*P),
  [[3.31,1.423,0,-1],bend],
  [bend,middle],[middle,joint]],false)
 // The speakers share the centerline of the AC and DC faceplates.
-const panelY=1.095, panelZ=1.415, panelX=(3.34+2.921)/2
+const panelAft=2.29,panelY=1.095, panelZ=1.415, panelX=(3.34+2.921)/2
 {
- const surround=new T.Shape([[2.29,.945],[3.971,.945],[3.971,1.278],[2.29,1.278]].map(p=>new T.Vector2(...p)))
+ const surround=new T.Shape([[panelAft,.945],[3.971,.945],[3.971,1.278],[panelAft,1.278]].map(p=>new T.Vector2(...p)))
  const aperture=slot(panelX,panelY,1.604,.236)
  surround.holes.push(new T.Path(aperture.map(p=>new T.Vector2(...p))))
  add(new T.ExtrudeGeometry(surround,{depth:.065,bevelSize:.002,bevelThickness:.002,bevelSegments:3}),W,0,0,1.35,'PanelSurround')
@@ -3742,14 +3743,21 @@ group('Controls • twin shift and throttle')
   for(const x of [.594,.503])rod(p(x,.379,-.175),p(x,.379,-.151),.008,bronze)
   for(const t of S){
    const shift=t===1,col=shift?(s>0?'3576ae':ink):red,dy=s*.008,dz=t*.008
-   const x=3.742+dz,h=passY-dz,w=passZ+dy
-   const start=[3.941+dz*2,2.465,1.213+s*.031]
+   // Stay inside the shifter pedestal up to its aft corner. Turn
+   // outboard into the bridge wing before dropping abaft the panel.
+   const corner=shifterAft+helmAdvance,drop=panelAft-.075+dz
+   const h=passY-dz,w=passZ+dy,level=2.264-dz
+   const start=[3.571+helmAdvance+dz*2,2.465,1.213+s*.031]
    rod(start,[start[0],2.505,start[2]],.011,C)
-   const trunk=[start,[start[0],2.33,start[2]],[3.91+dz*1.6,2.21+dy,1.27+dy*1.6],
-    [3.80+dz*1.6,2.072+dy,1.417+dy*1.6],[x,1.918,1.462+dy],[x,1.684,1.46+dy],
-    [x,1.385,1.495+dy],[x,1.19,1.51+dy],[x,.789,1.51+dy],
-    [3.708+dz,.591-dz,1.51+dy],[3.581,.446-dz,1.505+dy],
-    [3.369,h,w],[2.42,h,w],[1.9,h,w],[passX,h,w],[1.66,h,w]]
+   const trunk=[start,[start[0]-.019,2.36-dz,1.213+dy*2],
+    [corner+.283,level+.02,1.213+dy],[corner+.175,level,1.228+dy],
+    [corner+.094+dy,level,1.269+dy],[corner+.047+dy,level,1.333],
+    [corner-.022+dy,level,1.396+dy],[corner-.14,level,1.424+dy],
+    [3.03,level,1.424+dy],[2.61,level,1.424+dy],
+    [drop+.18,level-.018,1.424+dy],[drop+.052,2.181-dz,1.427+dy],
+    [drop,2.045,1.433+dy],[drop,1.874,1.443+dy],[drop,1.608,1.464+dy],
+    [drop,1.36,w],[drop,1.081,w],[drop,.701,w],
+    [drop-.049,.513-dz,w],[2.047,h+.028,w],[1.91,h,w],[passX,h,w],[1.66,h,w]]
    // Carry the full bundle aft before peeling off at each V8.
    const aft=.123-dy*1.5
    const route=[...trunk,[1.45,h,1.454+dy],[1.17,h,1.436+dy],[.72,h,1.436+dy],
