@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,42)
+assert.equal(groups.length,43)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -289,7 +289,7 @@ for(const tank of tanks){
  assert(Math.abs(tank.max.x-1.728)<.00001 && tank.max.x<1.746)
  console.log('Nominal 80 US gal, dimensions in inches',size.toArray())
 }
-const coolingBounds=name=>new Box3().setFromObject(groups[37].getObjectByName(name),true)
+const coolingBounds=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
 const basket=coolingBounds('SeaStrainer'),intake=coolingBounds('GeneratorThroughHull')
 assert(basket.max.x<tanks[1].min.x && basket.min.z>1.1 && basket.max.z<tanks[1].max.z && basket.min.y>intake.max.y)
 for(const axis of ['x','z'])assert(Math.abs(basket.getCenter(new Vector3())[axis]-intake.getCenter(new Vector3())[axis])<.001)
@@ -424,3 +424,19 @@ for(const id of [32,33]){
  for(const p of fuelSamples.flat())assert(fill.every(q=>q.distanceTo(p)>.033))
 }
 console.log('Four tank feeds and two selector-to-filter hoses checked')
+for(const [i,side] of ['Port','Starboard'].entries()){
+ const tank=tanks[i]
+ for(const name of [side+'FillNeck',side+'Direct',side+'Cross',side+'Sender',...(i?['MCCKPickup']:[])]){
+  const b=berthBox(name)
+  assert(b.intersectsBox(tank) && b.max.x<tank.min.x+.11,name)
+  for(const z of [.25,1.046])assert(!b.intersectsBox(berthBox(side+'Strap'+Math.round(z*1000))),name)
+ }
+}
+const genFuel=boat.getObjectByName('MCCKFuelFeed').geometry.parameters.path
+assert(berthBox('MCCKFuelInlet').containsPoint(genFuel.getPoint(1)))
+assert(berthBox('MCCKPickup').distanceToPoint(genFuel.getPoint(0))<.02)
+for(const p of genFuel.getSpacedPoints(300)){
+ assert(tanks.every(b=>b.distanceToPoint(p)>.008))
+ assert(fuelSamples.every(row=>row.every(v=>v.distanceTo(p)>.017)))
+}
+console.log('Aft fittings clear straps and starboard supply reaches MCCK pump')

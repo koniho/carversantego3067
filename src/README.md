@@ -118,3 +118,5 @@ View #77 shows the combined exhaust and cooling water passing through an aft sta
 Views #80 and #81 show the rear shade and its rise and drop to the sliding door header. The ladder clamps, starboard mounts and canvas profile are estimated from the photos.
 
 Views #82–84 show the engine fuel system, selector panel and isolated lines. One selector per engine with a pickup from each tank is inferred. Both spin-on filters are modeled on the forward starboard corner of their respective engines. The second filter position, valve layout and hidden routes are estimates. The lines end at the filter inlets.
+
+Views #85–87 show the exposed MCCK drive, dedicated starboard fuel supply and aft tank fittings. Onan 927-0121 (Spec H, March 1983), figures 9 and 26 and supplement 927-1135 (Spec J, May 1988) informed the pump geometry. Pump variant, hidden connections and fitting centers are estimates. The owner identified the additional pump between the tanks, starboard fuel source and uncovered drive.

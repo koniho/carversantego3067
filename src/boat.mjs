@@ -1819,11 +1819,18 @@ group('Fuel • forward of motors')
 const fuelGap=8*.0254, fuelWidth=1.3095-fuelGap/2, fuelHeight=24*.0254
 const fuelLength=80*231*.0254**3/(fuelWidth*fuelHeight)
 const fuelFore=1.728, fuelAft=fuelFore-fuelLength
-const fillX=fuelFore-.091, crossoverX=fuelAft+.078
+const fillX=fuelAft+.067, crossoverX=fuelFore-.047
 for(let s of S){
  const xCenter=(fuelAft+fuelFore)/2,length=fuelLength
  box(xCenter,.451-fuelHeight/2,s*(fuelGap+fuelWidth)/2,length,fuelHeight,fuelWidth,C,.016,s<0?'PortFuelTank':'StarboardFuelTank')
- for(let z of [.25,1.046])box(xCenter,.456,z*s,length,.014,.057,K)
+ for(let z of [.25,1.046])box(xCenter,.456,z*s,length,.014,.057,K).name=(s<0?'Port':'Starboard')+'Strap'+Math.round(z*1000)
+ const sender=s*.749
+ rod([fillX,.45,sender],[fillX,.458,sender],.034,C).name=(s<0?'Port':'Starboard')+'Sender'
+ rod([fillX,.457,sender],[fillX,.476,sender],.008,brass)
+ for(let j=0;j<5;j++){
+  const x=fillX+.026*Math.cos(j*2*P/5),z=sender+.026*Math.sin(j*2*P/5)
+  rod([x,.457,z],[x,.461,z],.004,K)
+ }
 
 }
 group('Hatches • cockpit frame')
@@ -2056,15 +2063,45 @@ group('Onan • MCCK generator')
   rod([.472,.239,s*.182],[.472,.287,s*.182],.015,W)
   pipe([[.472,.278,s*.182],[.477,.304,s*.182],[.596,.31,s*.15],[.646,.241,s*.095]],.006,rubber)
  }
- // Rounded flywheel shroud, service cap and water-jacketed crossover.
- shaft(.177,.315,.114,0,.184,paint).name='MCCKFlywheel'
- shaft(.172,.186,.114,0,.168,trim)
- shaft(.165,.173,.114,0,.135,W)
- shaft(.157,.165,.114,0,.044,trim)
- for(let j=0;j<8;j++){
-  const a=j*P/4
-  shaft(.161,.177,.114+.151*Math.cos(a),.151*Math.sin(a),.009,C)
+ // Exposed ring gear, crank hub and belt drive, viewed from the transom.
+ shaft(.224,.304,.114,0,.154,paint).name='MCCKFlywheel'
+ shaft(.215,.232,.114,0,.16,iron)
+ shaft(.209,.216,.114,0,.147,trim)
+ for(let j=0;j<84;j++){
+  const a=j*P/42
+  box(.223,.114+.162*Math.cos(a),.162*Math.sin(a),.02,.009,.007,C).rotation.x=a
  }
+ for(let j=0;j<6;j++){
+  const a=j*P/3
+  shaft(.201,.215,.114+.108*Math.cos(a),.108*Math.sin(a),.009,iron)
+  box(.205,.114+.084*Math.cos(a),.084*Math.sin(a),.01,.104,.014,paint,.004).rotation.x=a
+ }
+ shaft(.171,.216,.114,0,.042,trim)
+ shaft(.161,.18,.114,0,.047,iron)
+ shaft(.149,.163,.114,0,.018,C)
+ // Raw-water pump sits alongside the flywheel. The auxiliary pump feeds its upper barb.
+ const py=.196,pz=-.204
+ shaft(.181,.32,py,pz,.044,brass).name='MCCKSeawaterPump'
+ shaft(.17,.185,py,pz,.051,paint)
+ shaft(.16,.18,py,pz,.047,iron)
+ shaft(.156,.161,py,pz,.032,trim)
+ shaft(.148,.158,py,pz,.011,brass)
+ for(let j=0;j<3;j++)shaft(.152,.158,py+.021*Math.cos(j*2*P/3),pz+.021*Math.sin(j*2*P/3),.004,K)
+ box(.311,.169,-.161,.036,.086,.104,trim,.007)
+ const angle=Math.atan2(pz,py-.114)
+ const belt=seq(24,t=>angle+P/2+t*P).map(a=>[.17,.114+.047*Math.cos(a),.047*Math.sin(a)])
+ belt.push(...seq(24,t=>angle-P/2+t*P).map(a=>[.17,py+.047*Math.cos(a),pz+.047*Math.sin(a)]))
+ for(let i=0;i<belt.length;i++)rod(belt[i],belt[(i+1)%belt.length],.005,rubber)
+ rod([.265,.228,pz],[.265,.268,pz],.016,brass)
+ rod([.265,.268,pz],[.265,.268,-.251],.014,brass).name='OnanWaterInlet'
+ pipe([[.282,.16,pz],[.285,.124,pz],[.319,.094,-.17],[.341,.1,-.123]],.013,rubber)
+ // Electric fuel pump below the control end, with a small rigid line to the carburetor.
+ box(.815,.172,.177,.146,.154,.018,trim,.006)
+ rod([.815,.069,.216],[.815,.195,.216],.037,paint).name='MCCKFuelPump'
+ for(const y of [.075,.177])rod([.815,y,.216],[.815,y+.008,.216],.039,C)
+ rod([.761,.166,.216],[.884,.166,.216],.011,brass).name='MCCKFuelInlet'
+ box(.474,.288,0,.079,.072,.099,iron,.008)
+ pipe([[.767,.166,.216],[.725,.166,.216],[.68,.219,.219],[.651,.319,.211],[.609,.323,.088],[.542,.302,.04],[.491,.299,.04]],.005,brass)
  pipe([[.377,.215,-.179],[.372,.299,-.179],[.319,.33,-.162],[.304,.33,0],[.319,.33,.162],[.372,.299,.179],[.377,.215,.179]],.039,paint)
  for(const s of S)rod([.314,.33,s*.127],[.316,.33,s*.139],.041,trim)
  rod([.462,.243,0],[.462,.332,0],.042,trim)
@@ -2267,18 +2304,17 @@ for(let s of S){
  const route=[[.081,1.001,z],[.103,.939,z],[.218,.863,z],
    [.315,.704,port?-1.287:-1.213],[.437,.548,port?-1.316:-1.253],
    [.633,.522,port?-1.341:-1.278],[1.12,.513,port?-1.341:-1.278],
-   ...(port?[[fillX-.094,.506,-1.328],[fillX,.501,-1.155]]:
-            [[crossoverX-.042,.51,-1.244],[crossoverX,.506,-1.112],[crossoverX,.512,-.65],
-             [crossoverX,.502,0],[crossoverX,.5,.129],[crossoverX+.037,.514,.265],[1.532,.515,.304],[1.585,.514,.31],[fillX,.491,.31]]),
-   ...(port?[[fillX,.494,-.536],[fillX,.488,-.376]]:[]),
-   [fillX,.448,s*.31]]
- pipe(route,.024,'343c43').name=port?'Port fill hose':'Starboard crossover fill hose'
- rod([fillX,.448,s*.31],[fillX,.475,s*.31],.038,brass)
+   ...(port?[[1.326,.512,-1.339],[fillX,.502,-1.30],[fillX,.498,-1.23]]:
+            [[1.57,.512,-1.267],[crossoverX,.511,-1.15],[crossoverX,.506,-.59],
+             [crossoverX,.493,0],[crossoverX,.509,.317],[1.62,.512,.413],[1.49,.515,.42],[1.414,.504,.42]])]
+ const w=port?-1.194:.42
+ route.push([fillX,.485,w],[fillX,.448,w])
+ const fill=pipe(route,.024,'343c43')
+ fill.name=port?'Port fill hose':'Starboard crossover fill hose'
+ rod([fillX,.448,w],[fillX,.477,w],.037,brass).name=(port?'Port':'Starboard')+'FillNeck'
  for(let t of [.101,.124])rod([t,.997-(t-.101)*.22,z],[t+.008,.995-(t-.101)*.22,z],.027,C)
- for(let t of [.425,.459]){
-  if(port)rod([fillX,.492,-t],[fillX,.492,-t-.009],.027,C)
-  else rod([crossoverX,.503,-t],[crossoverX,.503,-t-.009],.027,C)
- }
+ const path=fill.geometry.parameters.path
+ for(const d of [.068,.085])rod(...[d,d+.008].map(k=>path.getPointAt(1-k/path.getLength()).toArray()),.027,C)
 }
 // Owner marked the port coaming. The tank inlet and concealed bends are inferred.
 group('Fresh water fill • estimated')
@@ -2396,8 +2432,9 @@ group('Generator cooling • sea strainer and pump')
   }
  }
  waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
- rod([1.088,.123,0],[1.142,.123,0],.022,bronze).name='OnanWaterInlet'
- waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.218,.164,0],[1.176,.123,0],[1.14,.123,0]],hose)
+
+ waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.19,.165,-.043],[1.147,.112,-.17],[1.092,.104,-.211],[.964,.104,-.215],
+  [.772,.107,-.274],[.551,.142,-.288],[.33,.226,-.289],[.265,.263,-.277],[.265,.268,-.244]],hose)
  // Wet exhaust drops into a waterlift beside the starboard engine.
  const outlet=hull(.59)[2][2],mx=.217,mz=1.299
  const drum=(a,b,r,c)=>rod([mx,a,mz],[mx,b,mz],r,c)
@@ -2653,12 +2690,13 @@ group('Fuel selectors • pickups and engine filters')
   for(const cross of [false,true]){
    const x=cross?(s<0?1.554:1.576):1.467
    const pickup=name+(cross?'Cross':'Direct')
-   rod([x,.447,s*.853],[x,.489,s*.853],.016,bronze).name=pickup
-   rod([x,.484,s*.853],[x,.484,s*.814],.012,bronze).name=pickup+'Elbow'
+   const w=s*(cross?.932:.632)
+   rod([fillX,.447,w],[fillX,.49,w],.016,bronze).name=pickup
+   rod([fillX,.484,w],[fillX+.039,.484,w],.012,bronze).name=pickup+'Elbow'
    const h=s<0?.407:.343
    const bend=cross?[[x,.481,s*.11],[x,.466,s*.074],[x,h,s*.019],[x-.021,h,-s*.04],[1.479,.37,-z]]:
     [[x,.482,s*.108],[x-.008,.455,s*.064],[1.437,.427,z]]
-   line(pickup+'Feed',[[x,.484,s*.819],[x,.484,s*.755],[x,.476,s*.31],[x,.477,s*.24],...bend,[1.395,cross?.37:.427,cross?-z:z]])
+   line(pickup+'Feed',[[fillX+.033,.484,w],[x-.014,.484,w-.022*s],[x,.482,w-.081*s],[x,.476,s*.31],[x,.477,s*.24],...bend,[1.395,cross?.37:.427,cross?-z:z]])
   }
   // Both MerCruisers carry the separator at their forward starboard corner.
   const f=.713*s+.412
@@ -2674,4 +2712,15 @@ group('Fuel selectors • pickups and engine filters')
    [1.187,.313,s*.205],...(s>0?[[1.179,.312,.53],[1.173,.311,.94]]:[]),
    [1.132,.274,f-.031*s],[1.124,.211,f],[1.096,.193,f]])
  }
+}
+
+group('Onan • starboard fuel supply')
+{
+ const z=.344
+ rod([fillX,.446,z],[fillX,.489,z],.016,brass).name='MCCKPickup'
+ rod([fillX,.483,z],[fillX-.039,.483,z],.011,brass)
+ const fuel=pipe([[fillX-.033,.483,z],[1.29,.479,z],[1.24,.458,.327],[1.165,.416,.277],
+   [1.093,.317,.223],[.98,.182,.216],[.922,.166,.216],[.878,.166,.216]],.008,'ab4936')
+ fuel.name='MCCKFuelFeed'
+ for(const x of [.894,.908])rod([x,.166,.216],[x+.007,.166,.216],.01,C)
 }
