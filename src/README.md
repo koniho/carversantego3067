@@ -32,7 +32,7 @@ Drive shape references
 - https://midwestboatrecyclers.com/products/1990-mercruiser-3-0-alpha-one-gen-i-outdrive-assy-1-98r
 
 ## Interactive access
-Click or tap a lid or door to reverse its motion. Layers & access lists all 32 movable parts, including paired cockpit lockers, four engine and fuel panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
+Click or tap a lid or door to reverse its motion. Layers & access lists all 33 movable parts, including paired cockpit lockers, four engine and fuel panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
 
 ## Fuel fills
 Both fittings are on the port end of the transom per the owner. In Fuel fills, turn either fill layer off to trace the other one. The outboard fitting is provisionally assigned to port and the inboard fill follows the same port side run before crossing above the tanks to starboard. The hose paths, connectors and assignments have not been verified aboard. The model does not represent a fuel installation plan.
@@ -45,7 +45,7 @@ The stair edges run from the centerline to 730 mm starboard. Both aft seat retur
 
 The starboard settee turns inward about 22 degrees toward the galley. The peninsula, trim, cabinet and end of the settee share the same angle. The rake is estimated from the companionway view. The shelf behind the angled cushions follows their back edge.
 The port cabinet base and wood-edged top follow the outer dinette curve and taper toward the head. Depth and aisle clearance are photo estimates.
-The Overheads view shows five lockers per side. Each has an actual cutout with trim, its own top hinge and a hollow bay. Count, 23 degree slope, 30 mm clear hole and hinge travel are estimates.
+The Overheads view shows five port lockers to the head partition and six starboard lockers to the berth bulkhead. Both start at the aft window tip. The sloping return and shortened forward bay are estimated to fit under the deck. Each has an actual cutout with trim, its own top hinge and a hollow bay. Count, 23 degree slope, 30 mm clear hole and hinge travel are estimates.
 Cabin doors shows the head door swinging outward on the forward jamb and the accordion partition stacking to port. The 600 mm leaf, 90 degree swing, berth opening width, 16 folds and footboard dimensions are estimated.
 
 ## Interior controls

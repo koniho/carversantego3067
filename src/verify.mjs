@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,33)
+assert.equal(loaded.animations.length,34)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
 action.clampWhenFinished=true
@@ -66,7 +66,7 @@ for(let i of [32,33]){
  assert(start.z<-1.15&&start.x<.1)
  assert(new Box3().setFromObject(boat.children[16].children[i===32?0:7]).containsPoint(end))
 }
-console.log('32 access animations and both tank connections checked')
+console.log(openings.length,'access animations and both tank connections checked')
 for(let i of [32,33]){
  let path=boat.children[i].children.find(m=>m.name.includes('hose')).geometry.parameters.path
  let samples=path.getSpacedPoints(500)
@@ -154,3 +154,10 @@ assert.equal(dialCount,4)
 const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
 assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
 assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
+for(const [side,count,end] of [['Port',5,4.771],['Starboard',6,6.074]]){
+ const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
+ const last=new Box3().setFromObject(scene.getObjectByName(side+'Locker'+count),true)
+ assert(Math.abs(first.min.x-2.343)<.003 && Math.abs(last.max.x-end)<.003)
+}
+assert(Math.abs(scene.getObjectByName('BerthDoor').position.x-6.101)<1e-5)
+console.log('Window ends, forward locker limits and transverse berth doorway checked')

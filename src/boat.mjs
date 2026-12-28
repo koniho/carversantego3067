@@ -313,6 +313,7 @@ function brow(t,h){
  return [4.42+(.973+h)*corner(Math.cos(a)),1.96-h,(1.49+.113*h)*corner(Math.sin(a))]
 }
 const rim=seq(80,t=>brow(t,0)),stripe=seq(80,t=>brow(t,.147)),toe=seq(80,t=>brow(t,.303))
+const windowAft=2.343,headWall=4.771,berthWall=6.074
 const headLinerSurfaces=[]
 headLinerSurfaces.push(grid(rim.map((p,i)=>[p,stripe[i]]),L))
 headLinerSurfaces.push(grid(stripe.map((p,i)=>[p,toe[i]]),W))
@@ -321,7 +322,7 @@ for(let s of S){
  grid(rail.map(a=>a.slice(0,2)),W);grid(rail.map(a=>a.slice(1)),W)
  let f=(x,y)=>[x,y,s*(1.49+.113*(1.96-y))]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
- const outline=[[2.575,1.37],[2.343,1.535],[2.405,1.591],[4.976,1.591],[5.255,1.37]]
+ const outline=[[2.575,1.37],[windowAft,1.535],[2.405,1.591],[4.976,1.591],[5.255,1.37]]
  const panels=[
   [[1.115,1.115],[1.334,1.34],[5.3,1.34],[5.38,1.181]],
   [[1.334,1.34],[1.364,1.37],[5.297,1.37],[5.3,1.34]],
@@ -631,38 +632,58 @@ for(let [a,b] of [[-1.36,-.819],[-.819,-.036],[.761,1.36]])face([[1.735,.621,a],
 for(let s of S){
 box(3.375,.711,s*1.454,3.19,1.28,.052,W)
 box(3.385,1.177,s*1.417,3.03,.06,.068,A,.02)
-// Raked overhead locker fronts. Local -Y runs from hinge to lower rail.
-const hingeY=1.882,hingeZ=1.092,tilt=.4,length=.211,pitch=.571
-const sillZ=hingeZ+length*Math.sin(tilt),sillY=hingeY-length*Math.cos(tilt)
-box(3.417,1.902,1.245*s,2.855,.033,.334,W,.007)
-box(3.417,sillY-.014,1.293*s,2.855,.026,.235,W,.009)
-box(3.417,1.785,1.403*s,2.855,.202,.014,'574937')
-for(let i=0;i<=5;i++){
- let x=1.9895+i*pitch
- let divider=new T.Shape([[hingeY,hingeZ+.015],[hingeY,1.409],[sillY,1.409],[sillY,sillZ+.015]].map(([y,z])=>new T.Vector2(-z*s,y)))
- add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,x-.006,0,0).rotation.y=P/2
- if(i===5)break
- x+=pitch/2
- box(x,sillY-.03,1.289*s,.328,.013,.14,C,.005)
- box(x,sillY-.038,1.289*s,.305,.007,.122,'fff4cf',.003)
- rod([x-.279,hingeY,s*hingeZ],[x+.279,hingeY,s*hingeZ],.004,C)
- movable((s<0?'Port':'Starboard')+'Locker'+(i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
-  const b=.2835,holeY=-.145
-  let shape=new T.Shape()
-  shape.moveTo(-b,-.004);shape.lineTo(b,-.004);shape.lineTo(b,-length+.003);shape.lineTo(-b,-length+.003);shape.closePath()
-  let hole=new T.Path()
-  hole.absarc(0,holeY,.016,0,2*P,false);shape.holes.push(hole)
-  let panel=new T.ExtrudeGeometry(shape,{depth:.012,curveSegments:32,bevelSegments:2,bevelThickness:.0009,bevelSize:.0009})
-  panel.translate(0,0,-.006)
-  add(panel,W,x,hingeY,s*hingeZ,'Locker front').rotation.x=-s*tilt
-  for(let side of [-1,1]){
-   let ring=new T.TorusGeometry(.016,.0022,10,48)
-   ring.translate(0,holeY,side*.006)
-   add(ring,D,x,hingeY,s*hingeZ,'Finger pull').rotation.x=-s*tilt
-  }
- })
+// Aft end panels align to the furthest aft vertex of each salon light.
+// Land the port run against the head and step down under the foredeck to starboard.
+const aft=windowAft, end=s<0?headWall:4.982
+function lockerRun(start,finish,count,hingeY,length,back,offset){
+ const hingeZ=1.092,tilt=.4,pitch=(finish-start)/count
+ const sillZ=hingeZ+length*Math.sin(tilt),sillY=hingeY-length*Math.cos(tilt)
+ const center=(start+finish)/2,span=finish-start
+ box(center,hingeY+.02,(1.078+back)/2*s,span,.033,back-1.078,W,.007)
+ box(center,sillY-.014,(sillZ+back)/2*s,span,.026,back-sillZ,W,.009)
+ box(center,(hingeY+sillY)/2,(back-.007)*s,span,hingeY-sillY,.014,'574937')
+ for(let i=0;i<=count;i++){
+  const edge=start+i*pitch
+  const x=edge+pitch/2
+  const divider=new T.Shape([[hingeY,hingeZ+.015],[hingeY,back],[sillY,back],[sillY,sillZ+.015]].map(([y,z])=>new T.Vector2(-z*s,y)))
+  const dx=i===0?0:i===count?-.012:-.006
+  add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,edge+dx,0,0).rotation.y=P/2
+  if(i===count)break
+  const lightZ=s*(sillZ+back)/2
+  box(x,sillY-.03,lightZ,.328,.013,.14,C,.005)
+  box(x,sillY-.038,lightZ,.305,.007,.122,'fff4cf',.003)
+  rod([edge+.007,hingeY,s*hingeZ],[edge+pitch-.007,hingeY,s*hingeZ],.004,C)
+  movable((s<0?'Port':'Starboard')+'Locker'+(offset+i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
+   const b=pitch/2-.002,holeY=-.145
+   let shape=new T.Shape()
+   shape.moveTo(-b,-.004);shape.lineTo(b,-.004);shape.lineTo(b,-length+.003);shape.lineTo(-b,-length+.003);shape.closePath()
+   let hole=new T.Path()
+   hole.absarc(0,holeY,.016,0,2*P,false);shape.holes.push(hole)
+   let panel=new T.ExtrudeGeometry(shape,{depth:.012,curveSegments:32,bevelSegments:2,bevelThickness:.0009,bevelSize:.0009})
+   panel.translate(0,0,-.006)
+   add(panel,W,x,hingeY,s*hingeZ,'Locker front').rotation.x=-s*tilt
+   for(let side of [-1,1]){
+    let ring=new T.TorusGeometry(.016,.0022,10,48)
+    ring.translate(0,holeY,side*.006)
+    add(ring,D,x,hingeY,s*hingeZ,'Finger pull').rotation.x=-s*tilt
+   }
+  })
+ }
 }
-
+lockerRun(aft,end,5,1.882,.211,1.412,0)
+if(s>0){
+ // Taper the return beneath the rounded brow. Narrow the outboard edge
+ // as the hull closes in, then bury the last end panel in the berth wall.
+ const joint=5.477
+ const profile=(x,h,l,back)=>{
+  const z=1.092+l*Math.sin(.4),y=h-l*Math.cos(.4)
+  return [[x,h+.036,1.078],[x,h+.036,back],[x,y-.027,back],[x,y-.027,z],[x,h+.036,1.078]]
+ }
+ const high=profile(end,1.882,.211,1.412),low=profile(joint,1.536,.189,1.343)
+ for(let i=0;i<4;i++)grid([high.slice(i,i+2),low.slice(i,i+2)],W)
+ 
+ lockerRun(joint,berthWall,1,1.536,.189,1.343,5)
+}
 const side=s<0?'Port':'Starboard'
 movable(side+'Blind',[3.464,1.641,s*1.412],'y',0,()=>{
  for(let i=1;i<=12;i++)box(3.464,1.641-.023*i,s*1.412,2.222,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
@@ -897,8 +918,8 @@ function peninsula(e){
  a.bezierCurveTo(u-d*sn,.358-d*cs,v-d*sn,w-d*cs,v,w)
  const end=v+(.541-w)*sn/cs
  a.lineTo(end,.541);a.quadraticCurveTo(end+(.202-e)*sn/cs,.743-e,5.514,.743-e)
- a.lineTo(6.02,.743-e);a.quadraticCurveTo(6.062+e,.743-e,6.062+e,.812)
- a.lineTo(6.062+e,1.393);a.closePath()
+ a.lineTo(6.02,.743-e);a.quadraticCurveTo(berthWall-.005,.743-e,berthWall-.005,.812)
+ a.lineTo(berthWall-.005,1.393);a.closePath()
  const cut=new T.Path()
  cut.absarc(basinX,basinZ,.175,0,2*P,true)
  a.holes.push(cut)
@@ -1007,6 +1028,7 @@ rod([4.97,1.536,-.946],[4.977,1.727,-.874],.022,W);rod([4.977,1.727,-.874],[4.97
 const porcelainStart=root.children.length
 box(5.834,.155,-.734,.358,.101,.441,W,.028);rod([5.781,.191,-.743],[5.781,.25,-.743],.113,W);rod([5.778,.244,-.747],[5.778,.484,-.747],.114,W,.184);rod([5.778,.49,-.747],[5.778,.531,-.747],.19,W).scale.x=1.16
 const porcelain=root.children.slice(porcelainStart)
+let berthPartition
 // Sweep the partitions up to the underside of the bridge and foredeck.
 {
  const shell=headLinerSurfaces
@@ -1026,11 +1048,12 @@ const porcelain=root.children.slice(porcelainStart)
   for(let i=0;i<4;i++)grid(sections.map(row=>row.slice(i,i+2)),W)
   for(const row of [sections[0],sections.at(-1)])face(row.slice(0,4),W)
  }
- partition(4.771,-1.439,4.771,-.409,.052,0,.072)
+ berthPartition=(a,b,base)=>partition(berthWall,a,berthWall,b,.054,0,base)
+ partition(headWall,-1.439,headWall,-.409,.052,0,.072)
  partition(4.823,-.441,5.486,-.441,0,.042,1.586)
  partition(5.486,-.441,6.078,-.441,0,.042,.08)
- partition(6.074,-1.408,6.074,-.438,.054,0,.064)
- partition(4.824,-1.414,6.074,-1.414,0,.042,1.253)
+ 
+ partition(4.824,-1.414,berthWall,-1.414,0,.042,1.253)
 }
 
 rod([5.719,1.086,-.451],[5.973,1.086,-.451],.009,C)
@@ -1051,7 +1074,11 @@ movable('HeadDoor',[5.485,.842,-.381],'ry',P/2,()=>{
  for(let z of [-.427,-.344])rod([4.922,.874,z],[4.984,.874,z],.009,C)
 })
 group('Berth • offset double')
-for(let [z,w] of [[.911,.866]])box(6.101,.815,z,.054,1.501,w,W)
+// One transverse bulkhead, including the narrow strip over the door.
+berthPartition(-1.408,-.457,.064)
+berthPartition(-.457,.479,1.58)
+berthPartition(.479,1.408,.064)
+const jambX=berthWall+.027
 let bed=[[6.16,.021,1.136],[6.24,-.096,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
 for(let [y,h,c] of [[.066,.474,W],[.54,.09,A],[.63,.146,'d4d5d2']]){grid(bed.map(([x,a,b])=>[[x,x>8&&y<.1?.237:y,a],[x,y+h,a],[x,y+h,b],[x,x>8&&y<.1?.237:y,b]]),c);for(let [x,a,b] of [bed[0],bed.at(-1)])face([[x,x>8&&y<.1?.237:y,a],[x,x>8&&y<.1?.237:y,b],[x,y+h,b],[x,y+h,a]],c)}
 for(let i=0;i<24;i++){let x=6.212+i*.074;let edge=Math.max(-.397,.015-(x-6.21)*.76);pipe(seq(15,t=>[x+.027*Math.sin(14*t+i*.5),.779,mix(edge,.664,t)]),.004,'818990')}
@@ -1075,13 +1102,13 @@ for(let z of [-1.021,-.951,-.881])rod([7.078,.803,z],[7.062,.803,z],.019,B)
 box(7.469,1.043,-.966,.716,.167,.049,D,.021).rotation.y=-.319
 box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
 box(8.169,1.233,0,.024,.226,.958,C)
-for(let z of [-.457,.479])box(6.072,.817,z,.071,1.502,.028,D)
-box(6.074,1.571,.011,.071,.049,.968,D)
+for(let z of [-.457,.479])box(jambX,.817,z,.062,1.502,.028,D)
+box(jambX,1.566,.011,.062,.039,.968,D)
 for(let i=0;i<2;i++)pipe(bed.map(([x,a])=>[x,.538+i*.058,a-.009]),.024,A)
 // Accordion leaves alternate about vertical folds. Negative Z is port.
-const folds=16,leafWidth=.902/folds,anchor=[6.041,.815,-.45]
-box(6.041,1.556,.011,.039,.021,.941,C)
-box(6.041,.816,-.453,.033,1.481,.014,D)
+const folds=16,leafWidth=.902/folds,anchor=[jambX,.815,-.45]
+box(jambX,1.556,.011,.039,.021,.941,C)
+box(jambX,.816,-.453,.033,1.481,.014,D)
 movable('BerthDoor',anchor,'z',0,()=>{
  for(let i=0;i<folds;i++){
   box(...anchor,.005,1.457,leafWidth,i%2?'e1dac7':'d2cab6',.002,'Pleat'+i)
