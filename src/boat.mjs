@@ -507,19 +507,23 @@ for(let s of S){
  grid([...sill,[f(5.38,1.181),f(5.3,1.34)]],W)
 
 }
-// One raked plane carries both rails, the hatch recess and the pulpit root.
-const deckY=x=>1.316+(8.22-x)*.143
+// Raised center flat with a rolled shoulder and a short ramp to the pulpit.
+const foreY=x=>1.316+(8.22-x)*.143
+const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/.399)
 const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.626
 const fore=[[5.38,1.657,1.493],[5.768,1.64,1.475],[6.36,1.567,1.396],[6.932,1.497,1.267],
  [7.021,1.484,1.238],[7.445,1.431,1.099],[7.821,1.382,.931],[7.967,1.365,.866],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
 const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
  const u=corner(Math.sin((t-.5)*P)),z=w*u
- const X=x+(i===0?.477:i===1?.214:0)*corner(Math.cos((t-.5)*P))
- if(i===0||x>8.22)return [X,y-(i===0?0:.039)*u*u,z]
- const shoulder=Math.max(0,(Math.abs(z)-.4)/(w-.4))
- const drop=x===8.22?0:deckY(x)-y+.039
- return [X,deckY(X)-drop*shoulder**1.45,z]
+ if(i===0)return [x+.477*corner(Math.cos((t-.5)*P)),y,z]
+ if(x>8.22)return [x,y-.039*u*u,z]
+ const j=Math.round(Math.abs(t-.5)*80)
+ const d=j<=6?.4*j/6:j<=10?[.412,.426,.449,.466][j-7]:.466+(w-.466)*(j-10)/30
+ const X=x+(i===1?.135*Math.sqrt(Math.max(0,1-(d/w)**2)):0)
+ const rise=j<=6?1:j<=10?[.96,.76,.16,0][j-7]:0
+ const drop=x===8.22?0:foreY(x)-y+.039
+ return [X,foreY(X)+(deckY(X)-foreY(X))*rise-drop*(Math.max(0,d-.4)/(w-.4))**1.45,Math.sign(u)*d]
 }))
 headLinerSurfaces.push(grid([toe,...sections.slice(0,5)],W))
 grid(sections.slice(6),W)
@@ -1685,9 +1689,18 @@ function accordionClip(){
  })
  return new T.AnimationClip('Open BerthDoor',.75,tracks)
 }
+const fuelGap=8*.0254, fuelWidth=1.3095-fuelGap/2, fuelHeight=24*.0254
+const fuelLength=80*231*.0254**3/(fuelWidth*fuelHeight)
+const fuelFore=1.728, fuelAft=fuelFore-fuelLength
+const bedY=.451-fuelHeight,bedThickness=.019
 group('Bilge • estimated stringers')
 for(let s of S){
-for(let z of [.397,1.017])box(1.026,-.285+z*.235,s*z,1.966,.276,.081,K)
+for(let z of [.397,1.017]){
+ const top=-.285+z*.235+.138, bottom=hull(1)[0][1]+(z+.041)*.265/.922
+ // Step down the estimated stringers beneath the shared tank bed.
+ for(const [a,b,h] of [[.043,1.09,top],[1.09,fuelFore,bedY-bedThickness],[fuelFore,2.009,top]])
+  box((a+b)/2,(bottom+h)/2,s*z,b-a,h-bottom,.081,K)
+}
 for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)
 }
 for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
@@ -1881,9 +1894,7 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
 }
 group('Fuel • forward of motors')
 // Nominal rectangular capacity, ignoring wall thickness and small corner radii.
-const fuelGap=8*.0254, fuelWidth=1.3095-fuelGap/2, fuelHeight=24*.0254
-const fuelLength=80*231*.0254**3/(fuelWidth*fuelHeight)
-const fuelFore=1.728, fuelAft=fuelFore-fuelLength
+box((fuelFore+fuelAft)/2,bedY-bedThickness/2,0,fuelLength,bedThickness,2*fuelWidth+fuelGap,'504942',.003,'FuelTankPlatform')
 const fillX=fuelAft+.067, crossoverX=fuelFore-.047
 for(let s of S){
  const xCenter=(fuelAft+fuelFore)/2,length=fuelLength
@@ -1912,6 +1923,23 @@ let z=.713*s
 group((s<0?'Port':'Starboard')+' • MerCruiser 350 V8')
 box(.618,.005,z,.719,.391,.402,B,.042)
 rod([.128,.024,z],[.336,.024,z],.179,K)
+// Both blocks face forward. The spin-on mount is port of each crankshaft.
+{
+ const oil=(a,b,r,c)=>rod([.386,a,z-.164],[.386,b,z-.164],r,c)
+ oil(-.204,-.169,.052,F)
+ oil(-.209,-.203,.044,B)
+ oil(-.216,-.209,.049,C)
+ oil(-.308,-.216,.047,'202936').name=(s<0?'Port':'Starboard')+'OilFilter'
+ oil(-.229,-.221,.0476,R)
+ oil(-.264,-.232,.0476,'eeece2')
+ oil(-.271,-.266,.0476,'366799')
+ for(let j=0;j<14;j++){
+  const a=j*P/7,x=.386+.046*Math.sin(a),u=z-.164+.046*Math.cos(a)
+  rod([x,-.307,u],[x,-.282,u],.0025,K)
+ }
+ oil(-.312,-.308,.044,K)
+ oil(-.314,-.312,.036,B)
+}
 for(let t of S){
 let u=z+t*.171,v=z+t*.316
 box(.615,.134,u,.639,.213,.174,K,.02).rotation.x=t*.6
@@ -2214,7 +2242,7 @@ group('Onan • MCCK generator')
  rod([.59,.19,z+.05],[.59,.19,z+.054],.035,B)
  add(new T.TorusGeometry(.041,.005,10,40),C,.59,.19,z+.05)
  rod([.32,.329,.16],[.32,.329,.258],.031,trim)
- pipe([[.32,.329,.245],[.316,.329,.28],[.292,.32,.295],[.264,.31,.296]],.029,iron).name='MCCKMixingElbow'
+ pipe([[.32,.329,.245],[.329,.329,.278],[.349,.324,.297],[.379,.316,.298]],.029,iron).name='MCCKMixingElbow'
  rod([.316,.343,.271],[.316,.383,.271],.015,brass)
  pipe([[.375,.275,.179],[.389,.333,.195],[.387,.399,.244],[.328,.406,.271],[.316,.376,.271]],.013,rubber)
  rod([.316,.381,.271],[.316,.39,.271],.015,C)
@@ -2500,19 +2528,18 @@ group('Generator cooling • sea strainer and pump')
  }
  axis([.352,.356],.021,C)
  rod([x,.266,z-.056],[x,.266,z-.101],.022,bronze)
- // Motor on a narrow tray spanning the 8-inch space between tank faces.
- const px=1.42,py=.229
- box(1.514,.143,0,.324,.016,fuelGap,K,.006,'RawWaterPumpTray')
+ // Pump feet sit on the same bed as both tanks.
+ const px=1.42,py=bedY+.094
+ box(1.514,bedY+.008,0,.324,.016,.176,K,.004,'GeneratorPumpPlate')
  for(const s of S){
-  box(1.512,.177,.085*s,.32,.082,.009,C,.003)
   for(const u of [1.446,1.612]){
-   box(u,.162,.046*s,.035,.026,.044,B,.005)
-   rod([u,.17,.06*s],[u,.184,.06*s],.006,C)
+   box(u,bedY+.03,.037*s,.035,.03,.049,B,.003)
+   rod([u,bedY+.016,.071*s],[u,bedY+.024,.071*s],.006,C)
   }
  }
  rod([px+.04,py,0],[1.653,py,0],.056,'304951').name='GeneratorPumpMotor'
  for(const u of [1.481,1.617,1.633])rod([u,py,0],[u+.008,py,0],.058,C)
- box(1.555,.284,0,.089,.035,.072,K,.008)
+ box(1.555,py+.055,0,.089,.035,.072,K,.008)
  rod([px-.04,py,0],[px+.05,py,0],.064,bronze).name='GeneratorPumpHead'
  rod([px-.056,py,0],[px-.04,py,0],.049,C)
  rod([px,py,.045],[px,py,.077],.019,bronze)
@@ -2525,9 +2552,9 @@ group('Generator cooling • sea strainer and pump')
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
   }
  }
- waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
+ waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.206,.446],[1.244,.052,.208],[1.252,py+.025,.105],[1.294,py,.074],[1.33,py,.074],[px-.047,py,.074]],hose)
 
- waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.19,.165,-.043],[1.147,.112,-.17],[1.092,.104,-.211],[.964,.104,-.215],
+ waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.197,.012,-.043],[1.147,.112,-.17],[1.092,.104,-.211],[.964,.104,-.215],
   [.772,.107,-.274],[.551,.142,-.288],[.33,.226,-.289],[.265,.263,-.277],[.265,.268,-.244]],hose)
  // Wet exhaust drops into a waterlift beside the starboard engine.
  const outlet=hull(.59)[2][2],mx=.929,mz=1.295
@@ -2542,14 +2569,15 @@ group('Generator cooling • sea strainer and pump')
  drum(-.117,.084,.111,'31373a').name='OnanWaterlift'
  drum(.084,.099,.116,'53585b')
  for(const h of [-.092,.059])drum(h,h+.012,.113,C)
- // Both connections face aft, with the discharge on the hull side.
- const inlet=h=>[mx-.023,h,mz-.055],exit=h=>[mx-.023,h,mz+.055]
- rod(inlet(.09),inlet(.144),.03,K).name='WaterliftInlet'
+ // The wet hose rounds the pulleys and enters the forward-inboard side.
+ const inlet=r=>[mx+.8*r,-.01,mz-.6*r],exit=h=>[mx-.023,h,mz+.055]
+ rod(inlet(.094),inlet(.124),.039,K)
+ rod(inlet(.12),inlet(.182),.03,K).name='WaterliftInlet'
  rod(exit(.09),exit(.147),.03,K).name='WaterliftOutlet'
- waterLine('OnanWetExhaust',[[.278,.315,.296],[.242,.294,.296],[.207,.255,.29],[.162,.244,.29],
-  [.093,.242,.321],[.077,.22,.42],[.077,.202,.721],[.077,.198,1.048],
-  [.129,.197,1.166],[.263,.196,1.214],[.625,.194,1.219],[.847,.191,1.225],
-  [mx-.041,.176,mz-.055],inlet(.136)],'282d30',.026)
+ waterLine('OnanWetExhaust',[[.372,.318,.298],[.444,.299,.297],[.664,.242,.293],
+  [.902,.168,.296],[1.055,.111,.322],[1.139,.075,.425],
+  [1.162,.044,.635],[1.164,.018,.936],[1.135,-.004,1.101],
+  inlet(.223),inlet(.169)],'282d30',.026)
  waterLine('OnanDischarge',[exit(.136),exit(.152),[mx-.051,.177,mz+.055],
   [.796,.182,1.335],[.674,.185,1.336],[.616,.187,1.346],[.59,.19,outlet-.081]],'282d30',.026)
 

@@ -87,14 +87,14 @@ Battery cables isolates the two positive feeds, grommet, batteries and selector.
 
 ### Foredeck details
 
-The flat center section slopes toward the pulpit. The 626 mm gap between the grab rails matches the outside width of the hatch frame. The single opening has a molded recess and a hinged smoked lid. The bow rail returns horizontally across the pulpit. Dimensions of the recess, stem eye and spotlight are photo estimates.
+The flat center section stands an estimated 2 inches above the adjacent foredeck and blends down to the pulpit. The 626 mm gap between the grab rails matches the outside width of the hatch frame. The single opening has a molded recess and a hinged smoked lid. The bow rail returns horizontally across the pulpit. Dimensions of the recess, stem eye and spotlight are photo estimates.
 
 Salon views #63 and #64 show the curved corner shelves and separate upholstered sections. The port ledge continues to the cabinet. Shelf depths and cushion divisions are estimated from photographs.
 
 Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The nominal rectangular envelope ignores corner radii and wall thickness. Retaining the estimated outer span gives 47.56 inches across and 16.19 inches fore and aft. Forward faces stop 18 mm before the salon wall.
 
 ## Generator cooling
-Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump in the center gap, then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
+Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump mounted on the shared fuel tank platform in the center gap (view #92), then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
 
 ## Forward berth
 Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with a six-inch gap from the starboard grille rim to the intake fins. The platform spans the bed walls and hull with an open bilge beneath. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
@@ -123,4 +123,6 @@ Views #85–87 show the exposed MCCK drive, dedicated starboard fuel supply and 
 
 Views #88–91 show the transom profile, drive mounts, hollow swim platform and inset joint. Estimated geometry includes an 11.6° forward rake toward the keel, a 35 mm inset on each side before trim, an aft taper and an 83 mm recess with extra material at the ladder mounts.
 
-View #77 positions the generator waterlift outboard of the starboard pulley end, just aft of the strainer. Its two hose connections and mounting height are estimated.
+View #77 positions the generator waterlift outboard of the starboard pulley end, just aft of the strainer. The wet exhaust curves around the front of the starboard engine into the side inlet, then leaves through the top. Its two hose connections and mounting height are estimated.
+
+View #93 isolates both V8s from below. The oil filters assume standard low port-side mounts on both blocks. Remote mounts have not been confirmed.

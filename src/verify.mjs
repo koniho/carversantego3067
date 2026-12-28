@@ -255,6 +255,7 @@ for(const side of ['Port','Starboard']){
 }
 const recessBounds=railBounds('BowHatchRecess')
 assert(recessBounds.max.y-recessBounds.min.y>.12)
+assert(Math.abs(recessBounds.max.y-(1.316+(8.22-7.021)*.143+.0508))<.0001)
 assert(scene.getObjectByName('SearchlightHousing'))
 console.log('Level bow return, inset and clear rail spacing checked',spacing)
 // Sample the outside of each cable through the full sole thickness.
@@ -293,6 +294,11 @@ const coolingBounds=name=>new Box3().setFromObject(scene.getObjectByName(name),t
 const basket=coolingBounds('SeaStrainer'),intake=coolingBounds('GeneratorThroughHull')
 assert(basket.max.x<tanks[1].min.x && basket.min.z>1.1 && basket.max.z<tanks[1].max.z && basket.min.y>intake.max.y)
 for(const axis of ['x','z'])assert(Math.abs(basket.getCenter(new Vector3())[axis]-intake.getCenter(new Vector3())[axis])<.001)
+const bed=coolingBounds('FuelTankPlatform')
+for(const b of [...tanks,coolingBounds('GeneratorPumpPlate')]){
+ assert(Math.abs(b.min.y-bed.max.y)<.00001)
+ for(const axis of ['x','z'])assert(b.min[axis]>=bed.min[axis]-.00001 && b.max[axis]<=bed.max[axis]+.00001)
+}
 for(const name of ['GeneratorPumpHead','GeneratorPumpMotor']){
  const b=coolingBounds(name)
  assert(b.min.z>tanks[0].max.z && b.max.z<tanks[1].min.z)
@@ -360,7 +366,10 @@ assert(berthBox('WaterliftInlet').containsPoint(wet.getPoint(1)))
 assert(berthBox('WaterliftOutlet').containsPoint(onanHose.getPoint(0)))
 assert(onanHose.getPoint(1).y>onanHose.getPoint(0).y)
 const run=[...wet.getSpacedPoints(500),...onanHose.getSpacedPoints(150)]
-assert(run.filter(p=>p.z>.43&&p.z<1.06).every(p=>p.x>.022&&p.x<.105))
+assert(berthBox('MCCKMixingElbow').containsPoint(wet.getPoint(0)))
+const pulleyRun=run.filter(p=>p.z>.43&&p.z<1.06)
+assert(pulleyRun.length>50 && pulleyRun.every(p=>p.x>1.115&&p.x<1.25))
+assert(Math.abs(wet.getTangent(1).y)<.01 && wet.getPoint(1).y<berthBox('OnanWaterlift').max.y-.05)
 for(const index of [21,18]){
  for(const obj of boat.children[index].children){
   const params=obj.geometry.parameters, bounds=new Box3().setFromObject(obj,true)
@@ -462,3 +471,9 @@ assert(lift.max.x<basket.min.x && lift.min.x>.8 && lift.min.z>1.13)
 assert(!lift.intersectsBox(berthBox('StarboardFuelFilter')))
 for(const p of run)assert(basket.distanceToPoint(p)>.026&&berthBox('StarboardFuelFilter').distanceToPoint(p)>.026)
 console.log('Waterlift beside starboard engine, aft of strainer and clear of filter')
+
+for(const [side,z] of [['Port',-.713],['Starboard',.713]]){
+ const filter=berthBox(side+'OilFilter')
+ assert(filter.max.z<z && filter.max.y<-.19 && filter.max.x<.45)
+ assert(filter.min.y>-.62+.265/.922*Math.max(Math.abs(filter.min.z),Math.abs(filter.max.z)))
+}
