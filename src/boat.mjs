@@ -2142,11 +2142,46 @@ group('Sanitation • port inlet and bow pump-out')
  cap.rotation.z=-.055
 }
 group('Cockpit shade • removable')
-grid(seq(12,t=>seq(20,u=>[.69+1.246*t,2.104+.073*Math.sin(u*P)-.079*t,(u-.5)*2+.337])),N)
-for(let x of [.69,1.26,1.936])pipe(seq(20,u=>[x,2.092+.073*Math.sin(u*P)-.07*(x-.69),(u-.5)*2+.337]),.012)
-for(let z of [-.663,1.337]){
- rod([.69,2.102,z],[1.936,2.022,z],.015,N)
- rod([.706,2.094,z],[1.804,1.524,z],.013)
+{
+ // x, hem height, transverse crown. Flatten the cloth into the door header track.
+ const stations=[[.69,2.172,.071],[.705,2.19,.073],[.739,2.197,.073],
+  [1.09,2.226,.066],[1.45,2.268,.061],[1.58,2.277,.058],
+  [1.632,2.271,.054],[1.674,2.248,.047],[1.706,2.208,.04],
+  [1.807,2.068,.015],[1.898,1.975,0]]
+ const cloth=stations.map(([x,y,c])=>seq(32,u=>[x,y+c*Math.sin(P*u),mix(-.741,1.298,u)]))
+ grid(cloth,N).name='CockpitCanvas'
+ for(const edge of [0,32]){
+  const hem=cloth.map(r=>r[edge])
+  grid(hem.map(([x,y,z],i)=>[[x,y,z],[x,y-(i===10?.007:.032),z]]),N)
+  pipe(hem,.006,N)
+ }
+ for(const i of [0,5,9]){
+  const bow=cloth[i].map(([x,y,z])=>[x,y-.012,z])
+  pipe(bow,.012,i===9?N:C)
+ }
+ box(1.905,1.975,.2785,.026,.025,2.065,C,.005).name='ShadeHeaderTrack'
+ rod(cloth.at(-1)[0],cloth.at(-1)[32],.009,N)
+ function brace(name,foot,end){
+  const at=t=>V(...foot).lerp(V(...end),t).toArray()
+  rod(foot,end,.012).name=name
+  for(const t of [0,.934])rod(at(t),at(t+.065),.016)
+  for(const [x,y,z] of [foot,end])rod([x,y,z-.021],[x,y,z+.021],.009)
+ }
+ // Clamp both port stays to the aft tube on the door side of the ladder.
+ for(const [t,i] of [[.7,0],[.995,5]]){
+  const rail=u=>[ladderX(u)-.06,ladderY(u),-.801]
+  rod(rail(t-.014),rail(t+.014),.019)
+  const [x,y,z]=rail(t)
+  rod([x,y,z],[x,y,z+.037],.012)
+  brace('PortShadeStay'+i,[x,y,z+.035],[cloth[i][0][0],cloth[i][0][1]-.012,-.741])
+ }
+ // The starboard lower foot sits on the rolled ledge, the upper one on the coaming.
+ rod([1.496,2.015,1.359],[1.496,2.03,1.359],.029)
+ rod([1.496,2.027,1.359],[1.496,2.051,1.359],.014)
+ brace('StarboardShadeStay0',[1.496,2.049,1.359],[.69,2.16,1.298])
+ rod([1.87,2.177,1.376],[1.87,2.177,1.355],.027)
+ rod([1.87,2.177,1.358],[1.87,2.177,1.342],.013)
+ brace('StarboardShadeStay5',[1.87,2.177,1.349],[1.58,2.265,1.298])
 }
 group('Starboard • horn pair')
 for(let i=0;i<2;i++){

@@ -382,3 +382,19 @@ for(const side of ['Outer','Inner']){
  }
 }
 console.log('Four ladder rails meet their returns and reach the bridge deck')
+const canvas=boat.getObjectByName('CockpitCanvas').geometry.attributes.position
+const track=berthBox('ShadeHeaderTrack')
+assert(canvas.getY(165)>canvas.getY(0) && canvas.getY(165)-canvas.getY(330)>.28)
+for(let i=330;i<363;i++)assert(track.containsPoint(new Vector3().fromBufferAttribute(canvas,i)))
+for(const [side,index] of [['Port',0],['Starboard',32]]){
+ for(const row of [0,5]){
+  const stay=boat.getObjectByName(side+'ShadeStay'+row)
+  const end=y=>stay.localToWorld(new Vector3(0,y*stay.geometry.parameters.height/2,0))
+  assert(end(1).distanceTo(new Vector3().fromBufferAttribute(canvas,row*33+index))<.013)
+  if(side==='Port'){
+   const p=end(-1)
+   assert(Math.abs(p.x-(1.509+.229*(p.y-.64)/1.313))<.001 && Math.abs(p.z+.766)<.001)
+  }
+ }
+}
+console.log('Shade stays, crown and header track verified')
