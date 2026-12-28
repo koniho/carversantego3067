@@ -372,6 +372,7 @@ assert(berthBox('MCCKMixingElbow').containsPoint(wet.getPoint(0)))
 const pulleyRun=run.filter(p=>p.z>.43&&p.z<1.06)
 assert(pulleyRun.length>50 && pulleyRun.every(p=>p.x>1.115&&p.x<1.25))
 assert(Math.abs(wet.getTangent(1).y)<.01 && wet.getPoint(1).y<berthBox('OnanWaterlift').max.y-.05)
+assert.equal(groups[18].children.length,4,"Fire bottle body, neck and two straps only")
 for(const index of [21,18]){
  for(const obj of boat.children[index].children){
   const params=obj.geometry.parameters, bounds=new Box3().setFromObject(obj,true)
@@ -382,7 +383,7 @@ for(const index of [21,18]){
   }
  }
 }
-console.log('Generator discharge clears starboard engine and loom and meets forward stern fitting')
+console.log('Generator discharge clears starboard engine and fire bottle and meets forward stern fitting')
 for(const side of ['Outer','Inner']){
  for(const type of ['Grab','Short']){
   const leg=boat.getObjectByName(side+type+'Stile')
