@@ -553,7 +553,14 @@ const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
  return [X,foreY(X)+(deckY(X)-foreY(X))*rise-drop*(Math.max(0,d-.4)/(w-.4))**1.45,Math.sign(u)*d]
 }))
 headLinerSurfaces.push(grid([toe,...sections.slice(0,5)],W))
-const forwardRoof=[headLinerSurfaces.at(-1),grid(sections.slice(6),W)]
+const forwardRoof=[headLinerSurfaces.at(-1),grid(sections.slice(6,10),W),grid(sections.slice(10),W)]
+// Continue the chain opening through the foredeck under the pulpit.
+for(const s of S){
+ const cheek=(row)=>[[row[40][0],row[40][1],s*.06],...row.filter(p=>p[2]*s>.06).sort((a,b)=>s*(a[2]-b[2])).slice(-38)]
+ grid([cheek(sections[9]),cheek(sections[10])],W)
+}
+for(const [a,b] of [[8.41,8.474],[8.594,8.706]])
+ grid([a,b].map(x=>S.map(s=>[x,1.275-(x-8.41)*.049/.296,s*.06])),W)
 for(const side of S){
  forwardRoof.push(grid(sections.slice(4,7).map(row=>{
   const x=row[40][0],outer=row.filter(p=>side*p[2]>.4).sort((a,b)=>side*(a[2]-b[2]))
@@ -614,25 +621,92 @@ for(const z of [-.198,.198]){
  box(hingeX,hingeY-.01,z,.041,.017,.098,K,.005).rotation.z=deckRake
  rod([hingeX,hingeY,z-.051],[hingeX,hingeY,z+.051],.009,C)
 }
-// Molded tapered pulpit and bow roller
-let nose=[[8.22,1.316,.63],[8.574,1.313,.492],[9.035,1.298,.322],[9.565,1.285,.208],[9.739,1.269,.179]]
-grid(nose.map(([x,y,w])=>[[x,y-.095,-w*.96],[x,y,-w],[x,y,w],[x,y-.095,w*.96],[x,y-.095,-w*.96]]),W)
-face([[9.739,1.269,-.179],[9.739,1.269,.179],[9.739,1.174,.172],[9.739,1.174,-.172]],W)
-for(let s of S){
+// Forked pulpit with a through slot between the two roller cheeks.
+const nose=[[8.22,1.316,.63],[8.474,1.314,.531],[8.594,1.312,.484],[9.035,1.298,.322],[9.31,1.291,.263],[9.565,1.285,.208],[9.739,1.269,.179]]
+for(const s of S){
+ grid(nose.map(([x,y,w])=>[[x,y-.095,s*.06],[x,y-.095,s*w*.96],[x,y,s*w],[x,y,s*.06]]),W)
  pipe(nose.map(([x,y,w])=>[x,y-.08,s*w]),.012,B)
+ face([[9.739,1.269,s*.06],[9.739,1.269,s*.179],[9.739,1.174,s*.172],[9.739,1.174,s*.06]],W)
+ grid(nose.slice(4).map(([x,y])=>[[x,y,s*.06],[x,y-.095,s*.06]]),W)
  rod([8.607,1.223,.331*s],[9.535,1.088,.108*s],.017)
  rod([9.535,1.088,.108*s],[9.625,1.234,.08*s],.017)
- box(9.738,1.307,.065*s,.475,.088,.014,C,.006).rotation.z=.185
- face([[9.974,1.319,0],[9.452,1.066,s*.214],[9.599,1.086,0]],C)
 }
-rod([9.894,1.33,-.094],[9.894,1.33,.094],.041,K)
-rod([9.903,1.322,0],[9.524,1.082,0],.018,C)
-for(let [r,y,h,c] of [[.118,1.317,.017,C],[.082,1.334,.061,K],[.095,1.395,.021,C]])rod([8.65,y-.007,0],[8.65,y+h-.007,0],r,c)
-mooringCleat('PulpitCleat',V(9.034,1.298,0),V(1,-.029,0),.89)
-for(let j=0;j<24;j++){
- const offset=-.056*Math.sin(P*j/23)
- let link=add(new T.TorusGeometry(.016,.004,6,12),C,8.76+j*.031,1.337-j*.0009,offset)
- link.scale.x=1.394;link.rotation.x=j%2*P/2
+for(const [a,b] of [[0,1],[2,4]]){
+ const top=nose.slice(a,b+1).map(([x,y])=>[x,y])
+ mould([...top,...top.slice().reverse().map(([x,y])=>[x,y-.095])],-.06,.06)
+}
+{
+ const cx=8.534
+ const ring=(r,y)=>seq(48,t=>[cx+r*Math.cos(2*P*t),y,r*Math.sin(2*P*t)])
+ grid([ring(.054,1.177),ring(.054,1.322),ring(.093,1.322),ring(.093,1.309)],C).name='HawsePipe'
+ for(const s of S)for(const t of S)rod([cx+s*.055,1.321,t*.055],[cx+s*.055,1.325,t*.055],.005,F)
+ // A notched hood leaves the chain free at the forward lip.
+ const hood=seq(42,t=>.39+(2*P-.78)*t).map(a=>[.079,.069].map(r=>[cx+r*Math.cos(a),1.322,r*Math.sin(a)]))
+ grid(hood.map(([a,b])=>[a,[a[0],1.365,a[2]],[b[0],1.365,b[2]],b]),C)
+ rod([cx,1.364,0],[cx,1.372,0],.08,C,.074).name='ChromeChainCover'
+ rod([cx-.078,1.357,-.036],[cx-.078,1.357,.036],.009,C)
+}
+mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
+{
+ const shankY=x=>1.473-.5*(x-9.17)
+ const metal='a8b4bb'
+ // Recessed stainless guides and mounting flanges.
+ for(const s of S){
+  const z=s*.052
+  mould([[9.315,1.29],[9.359,1.308],[9.42,1.32],[9.484,1.286],[9.69,1.269],[9.752,1.214],[9.708,1.13],[9.606,1.114],[9.315,1.209]],z-.005,z+.005,C).name='RollerGuide'
+  box(9.493,1.29,s*.072,.35,.008,.043,C,.003).rotation.z=-.026
+  for(const x of [9.347,9.449,9.623]){
+   const y=1.294-.026*(x-9.493)
+   rod([x,y-.001,s*.077],[x,y+.003,s*.077],.006,F)
+  }
+ }
+ for(const x of [9.41,9.655]){
+  const y=shankY(x)-.071
+  rod([x,y,-.072],[x,y,.072],.009,C)
+  for(const s of S)rod([x,y,s*.06],[x,y,s*.07],.014,C)
+  const profile=[[-.046,.047],[-.038,.047],[-.018,.033],[.018,.033],[.038,.047],[.046,.047]]
+  grid(profile.map(([z,r])=>seq(32,t=>[x+r*Math.cos(2*P*t),y+r*Math.sin(2*P*t),z])),F).name='BowRoller'
+ }
+ // Deck keeper with a captive quick-release pin, ring and lanyard.
+ box(9.19,1.297,0,.051,.006,.126,C,.003)
+ for(const s of S){
+  box(9.19,1.317,s*.032,.042,.044,.004,C,.002)
+  rod([9.19,1.299,s*.05],[9.19,1.304,s*.05],.005,F)
+ }
+ rod([9.19,1.326,-.094],[9.19,1.326,.044],.005,C).name='KeeperPin'
+ rod([9.19,1.326,-.095],[9.19,1.326,-.081],.009,C)
+ add(new T.TorusGeometry(.015,.0015,8,28),C,9.19,1.326,-.107).rotation.y=P/2
+ pipe([[9.19,1.326,-.121],[9.212,1.298,-.172],[9.136,1.298,-.217],[9.067,1.3,-.149],[9.131,1.303,-.07],[9.19,1.302,-.05]],.0013,C)
+ // Flat shank with a pierced eye, shackle and transverse crown stock.
+ const eye=new T.Shape()
+ eye.moveTo(-.018,.031);eye.lineTo(.756,.031);eye.lineTo(.756,-.031);eye.lineTo(-.018,-.031)
+ eye.quadraticCurveTo(-.054,0,-.018,.031)
+ const opening=new T.Path()
+ opening.absarc(0,0,.016,0,2*P,true);eye.holes.push(opening)
+ add(new T.ExtrudeGeometry(eye,{depth:.011,bevelSize:.0015,bevelThickness:.0015}),metal,9.17,1.473,-.0055,'DanforthShank').rotation.z=-Math.atan(.5)
+ rod([9.17,1.473,-.031],[9.17,1.473,.031],.008,F)
+ pipe([[9.17,1.473,-.023],[9.134,1.466,-.024],[9.113,1.459,0],[9.134,1.466,.024],[9.17,1.473,.023]],.007,C)
+ rod([9.846,1.135,-.314],[9.846,1.135,.314],.012,metal).name='DanforthStock'
+ for(const s of S){
+  box(9.846,1.135,s*.028,.078,.079,.034,metal,.004).rotation.z=-.44
+  const blade=[[9.427,.047],[9.797,.205],[9.865,.164],[9.865,.043]].map(([x,w])=>[x,1.132+.39*(x-9.846),s*w])
+  const lower=blade.map(([x,y,z])=>[x,y-.008,z])
+  face(blade,metal).name=s<0?'PortFluke':'StarboardFluke'
+  face(lower,metal)
+  grid([...blade,blade[0]].map((p,i)=>[p,lower[i%4]]),metal)
+  mould([[9.43,.969],[9.844,1.162],[9.844,1.128]],s*.046-.004,s*.046+.004,metal)
+  box(9.898,1.131,s*.084,.064,.009,.158,metal,.003).rotation.z=-.49
+ }
+ // Alternate the link planes along the lead from the locker to the shackle.
+ const route=new T.CatmullRomCurve3([[8.423,1.05,0],[8.525,1.13,0],[8.534,1.293,0],[8.563,1.342,0],[8.64,1.343,0],[8.75,1.32,-.056],[8.902,1.321,-.065],[8.992,1.365,-.044],[9.105,1.456,0]].map(p=>V(...p)))
+ const n=Math.round(route.getLength()/.03)
+ const link=new T.TorusGeometry(.013,.0036,7,18)
+ link.scale(1.53,1,1)
+ for(let i=0;i<=n;i++){
+  const m=add(link,F,...route.getPointAt(i/n).toArray(),'RodeLink'+i)
+  m.quaternion.setFromUnitVectors(V(1,0,0),route.getTangentAt(i/n))
+  m.rotateX(i%2*P/2)
+ }
 }
 for(let s of S){
  let a=[[3.99,1.272,1.582],[4.22,1.878,1.6],[4.995,1.892,1.607],[5.68,1.908,1.594],[6.45,1.925,1.47],[7.589,1.948,1.088],[8.583,1.948,.565],[9.154,1.948,.279],[9.36,1.948,.222],[9.477,1.948,.18],[9.54,1.948,.113],[9.563,1.948,.049],[9.565,1.948,0]].map(([x,y,z])=>[x,y,z*s])
@@ -1051,18 +1125,18 @@ box(3.385,1.177,s*1.417,3.03,.06,.068,A,.02)
 // Aft end panels align to the furthest aft vertex of each salon light.
 // Land the port run against the head and step down under the foredeck to starboard.
 const aft=windowAft, end=s<0?headWall:4.982
-function lockerRun(start,finish,count,hingeY,length,back,offset){
+function lockerRun(start,finish,count,hingeY,length,back){
  const hingeZ=1.092,tilt=.4,pitch=(finish-start)/count
  const sillZ=hingeZ+length*Math.sin(tilt),sillY=hingeY-length*Math.cos(tilt)
  const center=(start+finish)/2,span=finish-start
  box(center,hingeY+.02,(1.078+back)/2*s,span,.033,back-1.078,W,.007)
  box(center,sillY-.014,(sillZ+back)/2*s,span,.026,back-sillZ,W,.009)
  box(center,(hingeY+sillY)/2,(back-.007)*s,span,hingeY-sillY,.014,'574937')
- // Two fixtures along each main run, plus one over the starboard galley.
- const fixtures=count===1?[.5]:[.25,.75]
+ // Keep all three starboard fixtures under the same level sill.
+ const fixtures=s>0?[1/6,.5,5/6]:[.25,.75]
  fixtures.forEach((fraction,j)=>{
   const x=start+fraction*span,z=s*(sillZ+back)/2
-  const id=(s<0?'Port':'Starboard')+'RGBWW'+(offset?3:j+1)
+  const id=(s<0?'Port':'Starboard')+'RGBWW'+(j+1)
   const len=Math.min(.51,span-.06)
   box(x,sillY-.034,z,len,.014,.114,C,.005,id+'Bezel')
   box(x,sillY-.046,z,len-.029,.012,.094,'f5f3eb',.005,id)
@@ -1076,7 +1150,7 @@ function lockerRun(start,finish,count,hingeY,length,back,offset){
   add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,edge+dx,0,0).rotation.y=P/2
   if(i===count)break
   rod([edge+.007,hingeY,s*hingeZ],[edge+pitch-.007,hingeY,s*hingeZ],.004,C)
-  movable((s<0?'Port':'Starboard')+'Locker'+(offset+i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
+  movable((s<0?'Port':'Starboard')+'Locker'+(i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
    const b=pitch/2-.002,holeY=-.145
    let shape=new T.Shape()
    shape.moveTo(-b,-.004);shape.lineTo(b,-.004);shape.lineTo(b,-length+.003);shape.lineTo(-b,-length+.003);shape.closePath()
@@ -1101,21 +1175,7 @@ function lockerRun(start,finish,count,hingeY,length,back,offset){
   })
  }
 }
-const mainDoors=3
-lockerRun(aft,end,mainDoors,1.882,.211,1.412,0)
-if(s>0){
- // Taper the return beneath the rounded brow. Narrow the outboard edge
- // as the hull closes in, then bury the last end panel in the berth wall.
- const joint=5.477
- const profile=(x,h,l,back)=>{
-  const z=1.092+l*Math.sin(.4),y=h-l*Math.cos(.4)
-  return [[x,h+.036,1.078],[x,h+.036,back],[x,y-.027,back],[x,y-.027,z],[x,h+.036,1.078]]
- }
- const high=profile(end,1.882,.211,1.412),low=profile(joint,1.536,.189,1.343)
- for(let i=0;i<4;i++)grid([high.slice(i,i+2),low.slice(i,i+2)],W)
- 
- lockerRun(joint,berthWall,1,1.536,.189,1.343,mainDoors)
-}
+lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
 const side=s<0?'Port':'Starboard'
 movable(side+'Blind',[3.464,1.641,s*1.412],'y',0,()=>{
  for(let i=1;i<=12;i++)box(3.464,1.641-.023*i,s*1.412,2.222,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
@@ -1342,6 +1402,7 @@ box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
 }
 // Countertop microwave. The aisle faces +Z, so the keypad is toward the bow.
 {
+ const microwaveStart=root.children.length
  const shell='1c2026',rim='101318',panel='24292e'
  box(4.428,1.13,-1.189,.402,.264,.269,shell,.012,'Microwave')
  box(4.387,1.13,-1.048,.311,.25,.017,rim,.007,'MicrowaveDoor')
@@ -1388,6 +1449,8 @@ box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
   box(x+col*.022,1.192,-1.038,.011,.001,.001,H)
  }
  box(x,1.035,-1.039,.064,.037,.009,'34393e',.004,'MicrowaveRelease')
+ // Seat the right cheek against the live mirror plane.
+ for(const mesh of root.children.slice(microwaveStart))mesh.position.x+=.1193
 }
 group('Settee • starboard distribution panel')
 // The last cushion meets the angled peninsula along a common perpendicular.
@@ -1895,7 +1958,9 @@ berthHatch.pose=t=>{
  grid(ring.map(p=>[[wall,p.y,p.x],[wall+.039,p.y,p.x]]),K)
  // Recessed dark locker liner behind the access opening.
  grid(ring.map(p=>[[wall+.039,p.y,p.x],[8.356,1.101+(p.y-1.12)*.67,p.x*.77]]),F)
- box(8.364,1.105,0,.016,.188,.565,K,.004,'AnchorLockerBack')
+ // The access tunnel opens into a tapered bin below the deck pipe.
+ grid([[8.356,.999,.273,1.196],[8.72,1.001,.204,1.187]].map(([x,y,w,h])=>[[x,h,-w],[x,y,-w],[x,y,w],[x,h,w]]),K)
+ box(8.728,1.094,0,.016,.188,.41,K,.004,'AnchorLockerBack')
  movable('AnchorLocker',[wall,1.02,0],'rz',1.39,()=>{
   glassFace(hatch,wall,'AnchorMirror')
   add(new T.ExtrudeGeometry(hatch,{depth:.012,bevelEnabled:false}),K,wall+.013,0,0).rotation.y=-P/2

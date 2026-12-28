@@ -159,7 +159,7 @@ assert.equal(dialCount,4)
 const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
 assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
 assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
-for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,6.074]]){
+for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,4.982]]){
  assert.equal(openings.filter(a=>a.g.name.startsWith(side+"Locker")).length,count)
  for(let i=1;i<=count;i++)assert.equal(scene.getObjectByName(side+"Locker"+i).children.filter(m=>m.name.startsWith("TeakBand")).length,1)
  const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
@@ -563,3 +563,9 @@ const controlsX=scene.getObjectByName('MicrowaveKeypad').position.x
 assert(controlsX>scene.getObjectByName('MicrowaveGlass').position.x)
 assert.equal(controlsX,scene.getObjectByName('MicrowaveDisplay').position.x)
 for(let i=0;i<12;i++)assert(scene.getObjectByName('MicrowaveKey'+i))
+for(let i=1;i<=4;i++)assert(Math.abs(scene.getObjectByName('StarboardLocker'+i).position.y-1.882)<1e-5)
+for(let i=2;i<=3;i++)assert.equal(railBounds('StarboardRGBWW'+i).min.y,railBounds('StarboardRGBWW1').min.y)
+assert(Math.abs(railBounds('Microwave').max.x-4.7483)<1e-5)
+for(const name of ['BowRoller','RollerGuide'])assert.equal(boat.getObjectsByProperty('name',name).length,2)
+for(const name of ['KeeperPin','DanforthStock','ChromeChainCover','DanforthShank','PortFluke','StarboardFluke','RodeLink0'])assert(scene.getObjectByName(name),name)
+console.log('Level starboard lockers, microwave fit and pulpit hardware verified')
