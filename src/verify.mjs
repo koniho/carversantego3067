@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,36)
+assert.equal(loaded.animations.length,38)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -865,3 +865,28 @@ assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
  for(const a of doors)a.pose(0)
  console.log('Both tambours meet, follow the rail and clear the opening')
 }
+{
+ const bounds=n=>new Box3().setFromObject(scene.getObjectByName(n),true)
+ const a=bounds('HeadWindowLiner'),b=bounds('HeadRecessLiner'),sill=bounds('PortWindowShelf')
+ for(const opening of [a,b])assert(Math.abs(opening.getSize(new Vector3()).z-sill.getSize(new Vector3()).z)<1e-5)
+ assert(b.max.z<a.max.z)
+ const pts=boat.getObjectByName('HeadBowl').geometry.parameters.points
+ assert(Math.abs(pts[48].y-pts[0].y-6*.0254)<1e-6)
+ const r=(.163**2+.1524**2)/(.3048)
+ for(const p of pts.slice(0,49))assert(Math.abs(Math.hypot(p.x,p.y-pts[0].y-r)-r)<1e-6)
+ console.log('Verified spherical head basin and matching sill depths')
+}
+for(const name of ['VanityForward','VanityDrawer','VanityAftDoor','VanityBowDoor','HeadAftLocker','HeadForwardLocker']){
+ const clip=loaded.animations.find(c=>c.name==='Open '+name)
+ const door=scene.getObjectByName(name)
+ const front=()=>{const b=new Box3().setFromObject(door,true);return name==="VanityAftDoor"?-b.max.x:name==="VanityBowDoor"?b.min.x:b.max.z}
+ const closed=front(), mixer=new AnimationMixer(scene)
+ const action=mixer.clipAction(clip).setLoop(LoopOnce,1)
+ action.clampWhenFinished=true
+ action.play()
+ mixer.update(clip.duration)
+ assert(front()>closed+.08,name)
+ mixer.stopAllAction()
+ assert(Math.abs(front()-closed)<1e-5)
+}
+console.log('Checked six opening and closing head cabinet parts')

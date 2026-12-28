@@ -558,6 +558,7 @@ for(const m of root.children){
 group('Deck • trunk and window surrounds')
 // The side bands and brow share stations. Rounded corners flatten across the nose.
 const corner=v=>Math.sign(v)*Math.abs(v)**.79
+const sillDepth=4*.0254
 const windowAft=2.59,headWall=4.771
 
 function brow(t,h){
@@ -1362,7 +1363,7 @@ function lockerRun(start,finish,count,hingeY,length,back){
 }
 const cabinet=lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
 // Recessed window shelf. Clear width is measured between the lining and the inside of the lip.
-const rear=1.428, lip=rear-.1016, start=aft, stop=s<0?4.7483:berthWall
+const rear=1.428, lip=rear-sillDepth, start=aft, stop=s<0?4.7483:berthWall
 const mid=(start+stop)/2, span=stop-start
 box(mid,1.286,s*(rear+lip)/2,span,.016,rear-lip,W,.002,side+'WindowShelf')
 box(mid,1.285,s*(lip-.007),span,.034,.033,A,.011,side+'SillPad')
@@ -2154,11 +2155,13 @@ box(5.478,1.201,1.349,.963,.118,.028,G,.014)
 }
 group('Head • port vanity and shower')
 box(5.417,.084,-.918,1.264,.04,.991,W);box(4.836,1.298,-.943,.025,.79,.873,C)
-box(5.43,.967,-1.392,1.206,.584,.041,W)
+const headDepth=6*.0254,headBottom=.899-headDepth
 // Port vanity, viewed facing outboard. The forward return recedes above the toilet.
 {
  const outline=pts=>new T.Shape(pts.map(p=>new T.Vector2(...p)))
- const top=outline([[4.83,-1.37],[6.036,-1.37],[6.036,-1.195],[5.569,-1.195],[5.332,-1.08],[4.83,-1.08]])
+ const top=outline([[4.83,-1.37],[6.036,-1.37],[6.036,-1.195],[5.569,-1.195],[5.365,-1.095],[5.339,-1.108]])
+ top.absarc(5.164,-1.108,.175,0,-P,true)
+ top.lineTo(4.989,-1.08);top.lineTo(4.83,-1.08);top.closePath()
  counterTop(top,.862)
  const shelf=outline([[5.483,-1.37],[6.035,-1.37],[6.035,-1.189],[5.816,-1.276],[5.483,-1.276]])
  counterTop(shelf,1.034)
@@ -2180,27 +2183,53 @@ box(5.43,.967,-1.392,1.206,.584,.041,W)
  movable('VanityForward',[5.833,.518,-1.2],'rx',1.14,()=>{
   box(5.833,.665,-1.199,.335,.293,.018,'eee9db',.005)
   box(5.833,.795,-1.18,.339,.031,.027,D,.006)
+  rod([5.833,.795,-1.168],[5.833,.795,-1.165],.011,B)
+  for(const x of [5.715,5.951])rod([x-.021,.518,-1.19],[x+.021,.518,-1.19],.004,C)
  })
  movable('VanityDrawer',[5.46,.748,-1.14],'z',.115,()=>{
-  for(let [y,h,z,w,c] of [[.746,.15,-1.14,.016,'eee9db'],[.796,.035,-1.124,.019,D],[.712,.086,-1.208,.124,H]])
-   box(5.463,y,z,.233,h,w,c,.004).rotation.y=.451
+  const part=(u,y,v,w,h,d,c)=>{
+   const a=.451,co=Math.cos(a),si=Math.sin(a)
+   box(5.47+u*co+v*si,y,-1.15-u*si+v*co,w,h,d,c,.002).rotation.y=a
+  }
+  part(0,.751,0,.227,.14,.016,'eee9db')
+  part(0,.796,.016,.227,.035,.019,D)
+  part(0,.698,-.071,.16,.01,.126,H)
+  for(const s of S)part(s*.075,.747,-.071,.01,.088,.126,H)
+  part(0,.747,-.129,.14,.088,.01,H)
+  rod([5.48,.796,-1.13],[5.484,.796,-1.12],.01,B)
  })
  const x=5.164,z=-1.108
  rod([x,.106,z],[x,.151,z],.179,W)
- rod([x,.612,z],[x,.869,z],.197,W)
- rod([x,.15,z],[x,.612,z],.167,H)
- for(let s of S){
+ // Hollow curved leaves and a recessed shelf leave the drain visible inside.
+ const halfDisk=r=>{const sh=new T.Shape();sh.absarc(x,z,r,0,P,false);sh.closePath();return sh}
+ slab(halfDisk(.18),.357,.014,'e6dcc7',.002)
+ const surround=new T.Shape()
+ surround.absarc(x,z,.197,0,P,false);surround.absarc(x,z,.187,P,0,true);surround.closePath()
+ slab(surround,.864,.252,W,.002)
+ for(const s of S){
   movable(s<0?'VanityAftDoor':'VanityBowDoor',[x+s*.19,.15,z],'ry',s*1.24,()=>{
-   const edge=seq(32,t=>[x+s*.19*Math.sin(t*1.56+.011),z+.19*Math.cos(t*1.56+.011)])
-   grid(edge.map(([u,v])=>[[u,.153,v],[u,.607,v]]),W)
-   for(let y of [.155,.605])pipe(edge.map(([u,v])=>[u,y,v]),.004,W)
-   rod([x+s*.04,.507,z+.177],[x+s*.04,.507,z+.191],.016,D)
-   rod([x+s*.04,.507,z+.191],[x+s*.04,.507,z+.192],.012,B)
+   const edge=r=>seq(40,t=>[x+s*r*Math.sin(t*1.55+.008),z+r*Math.cos(t*1.55+.008)])
+   const leaf=outline([...edge(.192),...edge(.178).reverse()])
+   slab(leaf,.606,.451,'f6f1e5',.001)
+   slab(leaf,.584,.031,D,.0015)
+   for(const y of [.205,.548])rod([x+s*.192,y-.022,z],[x+s*.192,y+.022,z],.004,C)
+   const px=x+s*.04
+   rod([px,.569,z+.183],[px,.569,z+.194],.013,'553423')
+   rod([px,.569,z+.194],[px,.569,z+.196],.009,B)
   })
  }
- const bowl=add(new T.LatheGeometry([[0,.874],[.124,.874],[.145,.896],[.165,.899],[.185,.888],[.195,.863]].map(p=>new T.Vector2(...p)),64),W,x,0,z)
- bowl.scale.z=.97
- sinkParts.push(bowl,rod([x,.874,z],[x,.876,z],.022,C))
+ // Spherical cap from the drain to the rolled rim, with a thin outer shell.
+ const lip=.899,r=.163,Rb=(r*r+headDepth*headDepth)/(2*headDepth)
+ const profile=seq(48,t=>{const a=t*Math.asin(r/Rb);return [Rb*Math.sin(a),headBottom+Rb*(1-Math.cos(a))]})
+ const shell=[...profile,[.167,lip+.001],[.181,lip-.004],[.195,.872],[.197,.863],[.185,.857],
+  ...profile.slice().reverse().map(([u,v])=>[u+.006,v-.006]),[0,headBottom-.006]]
+ const bowl=add(new T.LatheGeometry(shell.map(p=>new T.Vector2(...p)),96),W,x,0,z,'HeadBowl')
+ const drain=rod([x,headBottom-.006,z],[x,headBottom+.002,z],.023,C)
+ sinkParts.push(bowl,drain)
+ for(let i=0;i<8;i++){
+  const a=i*P/4,u=x+.014*Math.cos(a),v=z+.014*Math.sin(a)
+  sinkParts.push(rod([u,headBottom+.002,v],[u,headBottom+.0025,v],.002,B))
+ }
  pipe([[x,.866,-1.288],[x,.96,-1.288],[x,.97,-1.191],[x,.946,-1.184]],.012,C)
  for(let s of S)rod([x,.898,-1.288],[x+s*.056,.918,-1.288],.017,C)
 }
@@ -2254,23 +2283,51 @@ let berthPartition
  partition(5.486,headFace-.042,6.078,headFace-.042,0,.042,.08)
  
  // The port glazing runs behind the transverse partition into the head.
- const headLiner=new T.Shape([[4.824,1.253],[berthWall,1.253],[berthWall,1.921],[4.824,1.921]].map(p=>new T.Vector2(...p)))
- const headCut=new T.Path()
- headCut.moveTo(4.901,1.375);headCut.lineTo(5.991,1.375)
- headCut.quadraticCurveTo(6.027,1.375,6.027,1.411);headCut.lineTo(5.988,1.55)
- headCut.quadraticCurveTo(5.98,1.583,5.947,1.583);headCut.lineTo(4.901,1.583)
- headCut.quadraticCurveTo(4.864,1.583,4.864,1.546);headCut.lineTo(4.864,1.412)
- headCut.quadraticCurveTo(4.864,1.375,4.901,1.375)
- headLiner.holes.push(headCut)
- add(new T.ExtrudeGeometry(headLiner,{depth:.042,bevelSize:.002,bevelThickness:.002}),W,0,0,-1.414,'HeadWindowLiner')
- box(5.445,1.368,-1.443,1.24,.012,.078,W,.003)
- box(5.445,1.593,-1.433,1.24,.012,.058,W,.003)
+ // A matched pair of four-inch-deep reveals. The upper one opens onto the glass.
+ const left=4.878,right=6.019,upper=-1.286,lower=-1.3264
+ function reveal(name,front,base,cap,lo,hi,r,glazed){
+  const frame=new T.Shape([[4.824,base],[berthWall,base],[berthWall,cap],[4.824,cap]].map(p=>new T.Vector2(...p)))
+  const cut=new T.Path()
+  cut.moveTo(left+r,lo);cut.lineTo(right-r,lo)
+  cut.absarc(right-r,lo+r,r,-P/2,0,false);cut.lineTo(right,hi-r)
+  cut.absarc(right-r,hi-r,r,0,P/2,false);cut.lineTo(left+r,hi)
+  cut.absarc(left+r,hi-r,r,P/2,P,false);cut.lineTo(left,lo+r)
+  cut.absarc(left+r,lo+r,r,P,1.5*P,false);cut.closePath()
+  frame.holes.push(cut)
+  add(new T.ExtrudeGeometry(frame,{depth:sillDepth,bevelEnabled:false,curveSegments:12}),W,0,0,front-sillDepth,name+'Liner')
+  const rim=cut.getPoints(10).map(p=>V(p.x,p.y,front))
+  rim.pop()
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),400,.003,8,true),'e8e0cf',0,0,0,name+'Trim')
+  if(!glazed)box(5.449,(hi+lo)/2,front-sillDepth-.004,1.165,hi-lo+.02,.008,'b9ab92')
+  else{
+   const back=front-sillDepth
+   for(const y of [lo-.006,hi+.006])box(5.449,y,back-.048,1.168,.012,.096,W)
+   for(const x of [left-.004,right+.004])box(x,(lo+hi)/2,back-.048,.008,hi-lo,.096,W)
+  }
+ }
+ reveal('HeadWindow',upper,1.267,1.618,1.37,1.579,.039,true)
+ reveal('HeadRecess',lower,1.046,1.267,1.075,1.233,.034,false)
+ box(5.449,.952,-1.39,1.248,.187,.032,W)
+ box(5.449,1.265,-1.357,1.248,.004,.139,W)
+ // Over-window locker doors lift on a shared top hinge line.
+ box(5.449,1.77,-1.389,1.248,.303,.012,'bca88e')
+ box(5.449,1.867,-1.305,1.248,.108,.156,W)
+ for(const x of [4.835,5.449,6.063])box(x,1.716,-1.305,.018,.194,.156,W)
+ for(const s of S){
+  const x=5.449+s*.307
+  movable(s<0?'HeadAftLocker':'HeadForwardLocker',[x,1.807,-1.218],'rx',-1.35,()=>{
+   box(x,1.714,-1.218,.607,.185,.016,'f4efe3',.004)
+   box(x,1.649,-1.204,.607,.033,.017,D,.004)
+   rod([x,1.649,-1.196],[x,1.649,-1.194],.011,'482d20')
+  })
+ }
+
 }
 
 rod([5.719,1.086,-.451],[5.973,1.086,-.451],.009,C)
 box(5.861,.953,-.475,.168,.291,.021,W,.009)
 box(5.945,.419,-.949,.049,.278,.081,W)
-box(5.338,1.14,-1.324,1.008,.133,.023,H,.011)
+
 
 box(5.045,.931,-1.309,.052,.139,.052,Y,.012)
 box(5.045,1.014,-1.309,.027,.03,.027,W)
@@ -3658,7 +3715,7 @@ group('Sinks and drains • galley and head')
 root.add(...sinkParts)
 for(const side of S){
  const galley=side>0, name=galley?'Galley':'Head'
- const x=galley?basinX:5.164,z=galley?basinZ:-1.108,y=galley?.923-basinDepth:.874
+ const x=galley?basinX:5.164,z=galley?basinZ:-1.108,y=galley?.923-basinDepth:headBottom
  const portX=6.35, edge=hull(portX)[2][2]
  const point=(u,h,w)=>[u,h,w*side]
  rod([x,y-.015,z],[x,y-.004,z],.031,C)

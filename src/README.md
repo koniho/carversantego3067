@@ -199,3 +199,7 @@ Tap Explore, then Salon to enter the cabin. In Walk, drag on the scene to look a
 ### Galley tambour doors
 
 View 131 looks at the rounded end of the peninsula. Tap either door to open it independently, or use Aft Tambour and Forward Tambour in the access menu. The paired slats meet halfway around the curved track and return into straight side pockets. Pocket depth, pulls and the interior shelf are estimates. The GLB includes an animation for each leaf.
+
+### Head cabinetry and basin
+
+View #132 looks into the spherical basin, 6 inches deep from inner rim to drain. In #5, tap either curved vanity door, the angled drawer, or the forward cabinet. In #113, tap either upper door to lift it. The two rounded openings share a 44.9-inch span and the salon's 4-inch sill depth. The lower face sits about 1.6 inches farther outboard. Setback, trim and hinge positions are estimated.
