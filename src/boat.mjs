@@ -1955,12 +1955,68 @@ function peninsula(e){
  if(e>0)a.holes.push(new T.Path([[5.484,.78],[6.026,.78],[6.026,1.176],[5.484,1.176]].map(p=>new T.Vector2(...p))))
  return a
 }
-slab(peninsula(0),.873,.798,W)
+// Two independent tambours follow the nose, then disappear into straight pockets.
+slab(peninsula(0),.148,.073,W)
+slab(peninsula(0),.873,.068,W)
 counterTop(peninsula(.031),.914)
-for(let i=0;i<24;i++){
- let t=i/24
- let p=peninsula(0).curves[1].getPoint(t*.49)
- rod([p.x,.151,p.y],[p.x,.803,p.y],.009,D)
+{
+ const plan=peninsula(0),nose=plan.curves[1],width=.473
+ const point=(x,z)=>new T.Vector2(nose.v0.x+cs*x+sn*z,nose.v0.y-sn*x+cs*z)
+ const pathPoint=(u,inset)=>{
+  const p=nose.getPointAt(u),d=nose.getTangentAt(u)
+  return p.add(new T.Vector2(-d.y,d.x).multiplyScalar(inset))
+ }
+ const slabAt=(pts,y,h,c,r=.001)=>slab(new T.Shape(pts),y,h,c,r)
+ // Leave channels between the outer skins and the interior liners.
+ const shell=[point(0,0),point(.009,0),point(.009,.384),point(width-.009,.384),point(width-.009,0),point(width,0)]
+ for(const edge of plan.curves.slice(2,-1))shell.push(...edge.getPoints(24).slice(1))
+ const body=new T.Shape(shell)
+ body.holes=plan.holes
+ slab(body,.805,.657,W,.001)
+ for(const x of [.034,width-.045]){
+  slabAt([point(x,0),point(x+.011,0),point(x+.011,.384),point(x,.384)],.803,.653,'d3b998')
+ }
+ const shelf=[...seq(40,u=>pathPoint(u,.047)),point(width-.047,.382),point(.047,.382)]
+ slabAt(shelf,.474,.018,D,.002)
+ slabAt(shelf,.154,.004,'c7a982')
+ const track=new T.CurvePath()
+ const inset=.021
+ const arc=new T.CatmullRomCurve3(seq(80,u=>{const p=pathPoint(u,inset);return V(p.x,0,p.y)}))
+ const half=arc.getLength()/2,tail=.37
+ const end=x=>{const p=point(x,tail);return V(p.x,0,p.y)}
+ track.add(new T.LineCurve3(end(inset),arc.getPoint(0)))
+ track.add(arc)
+ track.add(new T.LineCurve3(arc.getPoint(1),end(width-inset)))
+ const at=s=>track.getPoint(.5+s/track.getLength())
+ for(const y of [.153,.800]){
+  const rail=add(new T.TubeGeometry(arc,72,.006,10),K,0,y,0,'TambourTrack')
+  for(const s of S){
+   const a=at(s*half),b=at(s*(half+.36))
+   rod([a.x,y,a.z],[b.x,y,b.z],.006,K)
+  }
+ }
+ const count=21,pitch=half/count
+ for(const s of S){
+  const name=s<0?'AftTambour':'ForwardTambour'
+  movable(name,[0,0,0],'x',0,()=>{
+   for(let i=0;i<count;i++){
+    const slat=box(0,0,0,pitch-.0006,.638,.012,i%3===1?'945a34':D,.0014,name+'Slat'+i)
+    if(!i){
+     const pull=box(0,0,-.007,.009,.094,.004,C,.0018,name+'Pull')
+     slat.add(pull)
+    }
+   }
+  })
+  const door=openings.at(-1)
+  door.tambour=true
+  door.pose=t=>door.g.children.forEach((slat,i)=>{
+   const d=s*((i+.5)*pitch+t*(half-2*pitch))
+   const p=at(d),dir=at(d+.001).sub(at(d-.001))
+   slat.position.set(p.x,.4765,p.z)
+   slat.rotation.y=-Math.atan2(dir.z,dir.x)
+  })
+  door.pose(0)
+ }
 }
 // Rolled stainless rim, tapered walls and radiused bottom around the drain.
 {
@@ -3206,6 +3262,22 @@ for(let s of S){
 export {hull}
 
 export const clips=openings.map(({g,axis,amount})=>{
+ const tambour=openings.find(a=>a.g===g&&a.tambour)
+ if(tambour){
+  const times=seq(32,u=>u*.75)
+  const samples=g.children.map(()=>({p:[],q:[]}))
+  for(const time of times){
+   tambour.pose(time/.75)
+   g.children.forEach((m,i)=>{
+    samples[i].p.push(...m.position.toArray())
+    samples[i].q.push(...m.quaternion.toArray())
+   })
+  }
+  tambour.pose(0)
+  return new T.AnimationClip('Open '+g.name,.75,g.children.flatMap((m,i)=>[
+   new T.VectorKeyframeTrack(m.name+'.position',times,samples[i].p),
+   new T.QuaternionKeyframeTrack(m.name+'.quaternion',times,samples[i].q)]))
+ }
  if(g===accordion.g)return accordionClip()
  if(g===portCover.g){
   const times=[0,.19,.5,1],pos=[],rot=[]

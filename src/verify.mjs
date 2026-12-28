@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,34)
+assert.equal(loaded.animations.length,36)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -54,6 +54,14 @@ for(let a of openings){
   assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
  }else if(a.bedding){
   assert(scene.getObjectByName("BerthBedding").scale.y===0 && Math.abs(node.rotation.x-a.amount)<.001)
+ }else if(a.tambour){
+  assert.equal(node.children.length,21)
+  a.pose(1)
+  node.children.forEach((m,i)=>{
+   assert(m.position.distanceTo(a.g.children[i].position)<1e-5)
+   assert(m.quaternion.angleTo(a.g.children[i].quaternion)<.001)
+  })
+  a.pose(0)
  }else if(a.pose){
   assert(node.getObjectByName('LeadingEdge').position.z<.15)
   assert(node.getObjectByName('Pleat0').position.z<.005)
@@ -835,4 +843,25 @@ assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
  assert.equal(boat.children[44].getObjectsByProperty('name','UntracedLead').length,2)
  for(const i of [13,16,19,32])groups[i].traverse(m=>{if(m.isMesh)assert(!bounds.intersectsBox(new Box3().setFromObject(m,true)))})
  console.log('Charger clears port V8, tank and stringers')
+}
+
+{
+ const doors=openings.filter(a=>a.tambour)
+ assert.equal(doors.length,2)
+ const gap=()=>doors[0].g.children[0].position.distanceTo(doors[1].g.children[0].position)
+ const pitch=gap()
+ assert(pitch>.015&&pitch<.018)
+ for(let i=0;i<=30;i++){
+  for(const a of doors){
+   a.pose(i/30)
+   const slats=a.g.children
+   for(let j=1;j<slats.length;j++){
+    const distance=slats[j].position.distanceTo(slats[j-1].position)
+    assert(Math.abs(distance-pitch)<.0001)
+   }
+  }
+ }
+ assert(gap()>.42)
+ for(const a of doors)a.pose(0)
+ console.log('Both tambours meet, follow the rail and clear the opening')
 }

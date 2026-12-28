@@ -195,3 +195,7 @@ View 130 shows the Professional Mariner NEWPRO 20/35 outboard of the port engine
 ### Mobile navigation
 
 Tap Explore, then Salon to enter the cabin. In Walk, drag on the scene to look around while moving the lower-left stick with your other thumb. A small push moves slowly. Movement stays level. Hold Up or Down to change height. Tap the reset arrow to return to the current camera position without changing layers, sections or doors. Tap Orbit for pinch zoom and two-finger pan. The camera can pass through walls.
+
+### Galley tambour doors
+
+View 131 looks at the rounded end of the peninsula. Tap either door to open it independently, or use Aft Tambour and Forward Tambour in the access menu. The paired slats meet halfway around the curved track and return into straight side pockets. Pocket depth, pulls and the interior shelf are estimates. The GLB includes an animation for each leaf.
