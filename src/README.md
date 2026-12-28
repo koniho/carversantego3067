@@ -104,3 +104,5 @@ View #69 shows the forward port couch return and worktop aligned 4 inches outboa
 The carpet ends at the berth. The separate wood platform is modeled 1½ inches above the carpet. View #70 traces the blue AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains leading to the existing forward starboard and port outlets. Platform height and concealed hose paths are estimates.
 
 Expand Layers to browse nine sections. The checkboxes beside section names control every layer in the section, including rows hidden by search. Counts show visible layers out of the total. Search by section or part name and clear the filter to restore the previous sections.
+
+In the sump compartment, the port intake feeds the AC pump. The starboard through-hull is unconnected.
