@@ -21,6 +21,8 @@ button:hover,label:hover{background:#e2eff2}button.active{background:#145e64;col
 body.collapsed aside{transform:translateX(-100%);visibility:hidden}
 body.collapsed #toggle{visibility:visible;right:-54px;top:12px}
 label{display:flex;align-items:center;gap:7px;padding:6px 2px;font-size:13px;border-radius:6px}
+#effects select,#effects input[type=color],#effects input[type=range]{margin-left:auto;width:106px}
+#effects select{font:inherit;border:1px solid #b9ccd3;border-radius:6px;padding:4px;background:white;color:inherit}
 input{accent-color:#145e64}#close{width:100%;margin:6px 0}
 #layers summary{position:static;font:600 13px system-ui;text-transform:none;letter-spacing:0;padding:9px 5px;color:#173e50}
 #layers summary:hover{background:#e2eff2}
@@ -41,6 +43,9 @@ p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height
 <div id="actions"><button id="walk">Walk · WASD</button></div>
 <details open id="effects"><summary>Effects <span></span></summary>
 <label><input id="dusk" type="checkbox">Dusk &amp; navigation lights</label>
+<label>Salon RGBWW<select id="salonMode"><option value="warm">Warm white</option><option value="cool">Cool white</option><option value="rgb">RGB color</option><option value="off">Off</option></select></label>
+<label>Salon color<input id="salonColor" type="color" value="#478dff"></label>
+<label>Salon brightness<input id="salonLevel" type="range" min="0" max="100" value="70"></label>
 <label><input id="lamp" type="checkbox">Camera light</label>
 <label><input id="mark" type="checkbox">Highlight moving parts</label>
 </details>
@@ -161,7 +166,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Generator pump':[[.948,.28,.014],[1.498,-.052,0],boat.children.map((_,i)=>i).filter(i=>![16,37,41].includes(i)),'Raw-water pump on the shared tank platform · 8-inch gap beneath the selectors.',43],
 'Oil filters':[[-.328,-1.754,-.093],[.46,-.13,-.093],boat.children.map((_,i)=>i).filter(i=>![19,21].includes(i)),'Looking up at both V8s · Spin-on filters low on the port side of each block. Mounts estimated.',46],
 'Berth edge':[[5.495,.666,-.177],[6.39,.455,.072],[],'Continuous padded edge and return grille · Click the bedding to inspect the equipment hatch.',56],
-'Bow hatch frame':[[8.463,2.534,.846],[7.411,1.543,0],[],'Open foredeck hatch · Click the lid to close it.',44]}
+'Bow hatch frame':[[8.463,2.534,.846],[7.411,1.543,0],[],'Open foredeck hatch · Click the lid to close it.',44],
+'Salon lights':[[1.974,1.178,0],[4.25,1.352,0],[],'RGBWW · Two port lights and three starboard lights. Choose white or color and brightness in Effects.',104]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -310,6 +316,36 @@ boat.traverse(m=>{
  m.material=m.material.clone()
  lights.push(m)
 })
+const salonMode=document.querySelector('#salonMode'),salonColor=document.querySelector('#salonColor'),salonLevel=document.querySelector('#salonLevel')
+const salonLights=[]
+boat.traverse(m=>{if(/^(Port|Starboard)RGBWW[123]$/.test(m.name))salonLights.push(m)})
+for(const lens of salonLights){
+ lens.material=lens.material.clone()
+ const beam=new T.SpotLight(0xffffff,0,1.68,1.07,.85,1)
+ beam.position.copy(lens.position)
+ beam.position.y-=.013
+ beam.target.position.copy(beam.position)
+ beam.target.position.y-=1
+ beam.target.position.z*=.74
+ lens.parent.add(beam,beam.target)
+ lens.userData.beam=beam
+}
+function updateSalon(){
+ const mode=salonMode.value||'warm'
+ const color=new T.Color(mode==='rgb'?salonColor.value:mode==='cool'?0xe2eeff:0xffdbab)
+ const level=mode==='off'?0:Number(salonLevel.value||70)/100
+ for(const lens of salonLights){
+  const beam=lens.userData.beam
+  beam.color.copy(color)
+  beam.intensity=level*1.2
+  lens.material.emissive.copy(color).multiplyScalar(level*1.65)
+  lens.material.color.set(0xf5f3eb).lerp(color,level)
+ }
+ draw()
+}
+salonMode.onchange=salonLevel.oninput=updateSalon
+salonColor.oninput=()=>{salonMode.value='rgb';updateSalon()}
+updateSalon()
 const duskControl=document.querySelector('#dusk')
 const cameraLight=document.querySelector('#lamp')
 const cameraOnly=document.querySelector('#cameraOnly')

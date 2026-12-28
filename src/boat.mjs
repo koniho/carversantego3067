@@ -1022,6 +1022,16 @@ function lockerRun(start,finish,count,hingeY,length,back,offset){
  box(center,hingeY+.02,(1.078+back)/2*s,span,.033,back-1.078,W,.007)
  box(center,sillY-.014,(sillZ+back)/2*s,span,.026,back-sillZ,W,.009)
  box(center,(hingeY+sillY)/2,(back-.007)*s,span,hingeY-sillY,.014,'574937')
+ // Two fixtures along each main run, plus one over the starboard galley.
+ const fixtures=count===1?[.5]:[.25,.75]
+ fixtures.forEach((fraction,j)=>{
+  const x=start+fraction*span,z=s*(sillZ+back)/2
+  const id=(s<0?'Port':'Starboard')+'RGBWW'+(offset?3:j+1)
+  const len=Math.min(.51,span-.06)
+  box(x,sillY-.034,z,len,.014,.114,C,.005,id+'Bezel')
+  box(x,sillY-.046,z,len-.029,.012,.094,'f5f3eb',.005,id)
+  for(const end of [-1,1])rod([x+end*(len/2-.008),sillY-.042,z],[x+end*(len/2-.008),sillY-.04,z],.0035,F)
+ })
  for(let i=0;i<=count;i++){
   const edge=start+i*pitch
   const x=edge+pitch/2
@@ -1029,9 +1039,6 @@ function lockerRun(start,finish,count,hingeY,length,back,offset){
   const dx=i===0?0:i===count?-.012:-.006
   add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,edge+dx,0,0).rotation.y=P/2
   if(i===count)break
-  const lightZ=s*(sillZ+back)/2
-  box(x,sillY-.03,lightZ,.328,.013,.14,C,.005)
-  box(x,sillY-.038,lightZ,.305,.007,.122,'fff4cf',.003)
   rod([edge+.007,hingeY,s*hingeZ],[edge+pitch-.007,hingeY,s*hingeZ],.004,C)
   movable((s<0?'Port':'Starboard')+'Locker'+(offset+i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
    const b=pitch/2-.002,holeY=-.145

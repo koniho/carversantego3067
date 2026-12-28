@@ -507,3 +507,14 @@ for(const foot of shoes){
   assert(v.y>=1.316+(8.22-v.x)*.143+.0508-.000001)
  }
 }
+for(const [side,count] of [['Port',2],['Starboard',3]]){
+ const lenses=[]
+ scene.traverse(m=>{if(new RegExp('^'+side+'RGBWW[0-9]+$').test(m.name))lenses.push(m)})
+ assert.equal(lenses.length,count)
+ for(const m of lenses){
+  const b=berthBox(m.name)
+  assert(side==='Port'?b.max.z<0:b.min.z>0)
+  assert(berthBox(m.name+'Bezel').intersectsBox(b))
+ }
+}
+console.log('Salon RGBWW fixtures verified')

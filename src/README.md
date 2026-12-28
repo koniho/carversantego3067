@@ -129,3 +129,5 @@ View #93 isolates both V8s from below. The oil filters assume standard low port-
 
 View #94 looks through the berth doorway at the continuous twin-roll padding. The equipment platform clears the fascia and port wall, and the frame follows the angled hatch corner.
 View #95 opens the bow hatch. The metal extrusion and deck recess meet at the outer seat with a single lining inside the opening.
+
+View #96 shows the five salon RGBWW fixtures. Effects controls all five together with warm white, cool white, RGB color, brightness and off. Fixture spacing and beam spread are estimates. The third starboard light sits under the lower galley locker.
