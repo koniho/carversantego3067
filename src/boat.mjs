@@ -1411,10 +1411,54 @@ function distribution(dc){
  })
 }
 distribution(true);distribution(false)
-const shelf=new T.Shape()
-shelf.moveTo(bendX,1.423);shelf.lineTo(4.892,1.067);shelf.lineTo(5.024,1.423);shelf.closePath()
-slab(shelf,1.173,.171,W);slab(shelf,1.2,.023,D)
-box(4.485,1.088,1.216,.647,.116,.028,B,.012).rotation.y=rake
+// Teak cabinet above the angled settee. Local +X points toward the galley.
+{
+ const cabinet=new T.Group()
+ cabinet.name='SetteeCubbies'
+ cabinet.position.set(bendX-.06*sn,0,1.423-.06*cs)
+ cabinet.rotation.y=rake
+ root.add(cabinet)
+ const parent=root
+ root=cabinet
+ const wood='784527',inside='40271b',len=.88
+ function wedge(y,h,over){
+  const sh=new T.Shape([[-over,-over],[len+over,-over],[len+over,.06+len*sn/cs],[0,.06]].map(p=>new T.Vector2(...p)))
+  slab(sh,y,h,D,.003)
+ }
+ wedge(1.169,.022,.017)
+ wedge(.986,.04,0)
+ for(const [u,w] of [[.082,.164],[.46,.04],[.823,.114]]){
+  box(u,1.066,.009,w,.162,.018,wood,.002)
+ }
+ for(const y of [1.001,1.132])box(.465,y,.009,.602,.031,.018,wood,.002)
+ for(const [u,w,d,name] of [[.302,.276,.11,'StorageCubby'],[.623,.286,.186,'StereoCubby']]){
+  box(u,1.066,d,w,.105,.012,inside,.002,name)
+  for(const t of S){
+   box(u+t*(w/2+.005),1.066,d/2+.009,.01,.105,d-.018,wood)
+   box(u,1.066+t*.055,d/2+.009,w,.01,d-.018,wood)
+  }
+ }
+ box(.623,1.066,.065,.213,.098,.146,B,.005,'SalonStereo')
+ box(.623,1.066,-.01,.198,.085,.008,K,.003)
+ box(.602,1.08,-.016,.133,.034,.006,G,.002)
+ rod([.694,1.059,-.014],[.694,1.059,-.032],.019,C)
+ for(let j=0;j<6;j++)box(.545+j*.022,1.044,-.018,.016,.008,.006,F,.001)
+ // Four switch zones on the magnetic wall plate.
+ box(.109,1.06,-.004,.08,.131,.008,W,.004,'HuePlate')
+ box(.109,1.06,-.009,.039,.105,.005,H,.002)
+ for(const [j,key] of ['Power','Up','Down','Scene'].entries()){
+  const y=1.099-.026*j,name='Hue'+key
+  box(.109,y,-.014,.037,.025,.009,'fdfcfa',.003,name)
+  if(j===1||j===2){
+   box(.109,y,-.019,.009,.0013,.001,F).name=name
+   if(j===1)box(.109,y,-.019,.0013,.009,.001,F).name=name
+  }else if(!j){
+   add(new T.TorusGeometry(.0045,.0007,6,20,5.3),F,.109,y,-.019,name).rotation.z=2.06
+   box(.109,y+.004,-.019,.0014,.006,.001,F).name=name
+  }else for(const k of [-1,0,1])rod([.109+k*.005,y,-.018],[.109+k*.005,y,-.0195],.0014,F).name=name
+ }
+ root=parent
+}
 const sinkParts=[]
 group('Galley • wraparound counter')
 const basinX=5.245,basinZ=1.014,basinDepth=12*.0254
@@ -1475,12 +1519,24 @@ for(let j=0;j<3;j++){
 for(let i=0;i<23;i++)rod([5.632+i*.017,.952,.861],[5.632+i*.017,.952,1.283],.0028,F)
 box(5.478,1.291,1.349,.963,.118,.028,G,.014)
 
-box(counterX(.469)-.009,.761,.469,.025,.102,.136,B).rotation.y=rake
-for(let i=-1;i<=1;i++){
- const z=.469+.034*i
- box(counterX(z)-.026,.762,z,.009,.024,.024,i===0?R:W).rotation.y=rake
+// AC keypad on the peninsula beside the last settee cushion.
+{
+ const panel=new T.Group(),parent=root
+ panel.name='SetteeACControl'
+ panel.position.set(counterX(.768),.773,.768)
+ panel.rotation.y=rake
+ parent.add(panel)
+ root=panel
+ box(-.007,0,0,.015,.108,.133,B,.005)
+ box(-.016,.019,.022,.004,.032,.058,'40151f',.002)
+ for(const d of [.01,.033]){
+  for(const y of [.009,.019,.029])if(d>.02||y===.029)box(-.019,y,d,.002,.002,.014,'ff4353')
+  for(const y of [.014,.024])box(-.019,y,d+(d>.02&&y===.014?-.007:.007),.002,.01,.002,'ff4353')
+ }
+ for(const z of [-.043,-.022,.01,.033])for(const y of z===-.043?[.023,0,-.024]:[-.024])
+  box(-.017,y,z,.005,.014,.014,W,.002)
+ root=parent
 }
-
 group('Head • port vanity and shower')
 box(5.417,.084,-.918,1.264,.04,.991,W);box(4.836,1.298,-.943,.025,.79,.873,C)
 box(5.43,.967,-1.392,1.206,.584,.041,W);box(5.38,1.416,-1.367,.895,.164,.046,G,.023)
@@ -1599,6 +1655,12 @@ movable('HeadDoor',[5.485,.842,-.381],'ry',P/2,()=>{
  for(let z of [-.427,-.344])rod([4.922,.874,z],[4.984,.874,z],.009,C)
 })
 group('Berth • offset double')
+// Transverse berth fixture immediately aft of the foredeck opening.
+{
+ const x=hatchX-.474
+ for(const [drop,l,h,w,c,name] of [[.009,.128,.016,.61,W,'BerthLightBase'],[.022,.112,.012,.553,C,'BerthLightBezel'],[.033,.09,.013,.515,'f5f3eb','BerthRGBWW']])
+  box(x,deckY(x)-drop,0,l,h,w,c,.005,name).rotation.z=deckRake
+}
 // One transverse bulkhead, including the narrow strip over the door.
 berthPartition(-1.408,-.457,.064)
 berthPartition(-.457,.479,1.58)

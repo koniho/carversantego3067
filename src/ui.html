@@ -46,6 +46,9 @@ p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height
 <label>Salon RGBWW<select id="salonMode"><option value="warm">Warm white</option><option value="cool">Cool white</option><option value="rgb">RGB color</option><option value="off">Off</option></select></label>
 <label>Salon color<input id="salonColor" type="color" value="#478dff"></label>
 <label>Salon brightness<input id="salonLevel" type="range" min="0" max="100" value="70"></label>
+<label>Berth RGBWW<select id="berthMode"><option value="warm">Warm white</option><option value="cool">Cool white</option><option value="rgb">RGB color</option><option value="off">Off</option></select></label>
+<label>Berth color<input id="berthColor" type="color" value="#478dff"></label>
+<label>Berth brightness<input id="berthLevel" type="range" min="0" max="100" value="70"></label>
 <label><input id="lamp" type="checkbox">Camera light</label>
 <label><input id="mark" type="checkbox">Highlight moving parts</label>
 </details>
@@ -167,7 +170,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Oil filters':[[-.328,-1.754,-.093],[.46,-.13,-.093],boat.children.map((_,i)=>i).filter(i=>![19,21].includes(i)),'Looking up at both V8s · Spin-on filters low on the port side of each block. Mounts estimated.',46],
 'Berth edge':[[5.495,.666,-.177],[6.39,.455,.072],[],'Continuous padded edge and return grille · Click the bedding to inspect the equipment hatch.',56],
 'Bow hatch frame':[[8.463,2.534,.846],[7.411,1.543,0],[],'Open foredeck hatch · Click the lid to close it.',44],
-'Salon lights':[[1.974,1.178,0],[4.25,1.352,0],[],'RGBWW · Two port lights and three starboard lights. Choose white or color and brightness in Effects.',104]}
+'Salon lights':[[1.974,1.178,0],[4.25,1.352,0],[],'RGBWW · Two port lights and three starboard lights. Choose white or color and brightness in Effects.',104],
+'Settee cubbies':[[3.973,1.244,.259],[4.508,.985,1.067],[],'Click the Hue remote for power, brightness or scenes. The AC keypad sits on the galley face beside the couch.',49],
+'Berth light':[[6.203,1.018,0],[7.231,1.415,0],[],'RGBWW fixture just aft of the bow hatch. Adjust it separately in Effects.',60]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -284,6 +289,7 @@ function pick(e){
  ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
  boat.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
  let m=ray.intersectObjects(meshes,false)[0]?.object
+ if(m?.name.startsWith("Hue"))return m
  for(const a of openings){
   if(!a.blind||!a.g.parent.visible)continue
   const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-a.g.position.z),new T.Vector3())
@@ -304,6 +310,7 @@ canvas.addEventListener('pointerup',e=>{
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){
   const g=pick(e)
   if(g===pivot)toggleSwimLadder()
+  else if(g?.name.startsWith("Hue"))useHue(g.name)
   else if(g)toggle(parts.get(g))
  }
  down=null
@@ -317,7 +324,7 @@ boat.traverse(m=>{
  lights.push(m)
 })
 const salonMode=document.querySelector('#salonMode'),salonColor=document.querySelector('#salonColor'),salonLevel=document.querySelector('#salonLevel')
-const salonLights=[]
+const salonLights=[boat.getObjectByName("BerthRGBWW")]
 boat.traverse(m=>{if(/^(Port|Starboard)RGBWW[123]$/.test(m.name))salonLights.push(m)})
 for(const lens of salonLights){
  lens.material=lens.material.clone()
@@ -331,10 +338,11 @@ for(const lens of salonLights){
  lens.userData.beam=beam
 }
 function updateSalon(){
- const mode=salonMode.value||'warm'
- const color=new T.Color(mode==='rgb'?salonColor.value:mode==='cool'?0xe2eeff:0xffdbab)
- const level=mode==='off'?0:Number(salonLevel.value||70)/100
  for(const lens of salonLights){
+ const prefix=lens.name==='BerthRGBWW'?'berth':'salon'
+ const mode=document.querySelector('#'+prefix+'Mode').value||'warm'
+ const color=new T.Color(mode==='rgb'?document.querySelector('#'+prefix+'Color').value:mode==='cool'?0xe2eeff:0xffdbab)
+ const level=mode==='off'?0:Number(document.querySelector('#'+prefix+'Level').value||70)/100
   const beam=lens.userData.beam
   beam.color.copy(color)
   beam.intensity=level*1.2
@@ -345,6 +353,22 @@ function updateSalon(){
 }
 salonMode.onchange=salonLevel.oninput=updateSalon
 salonColor.oninput=()=>{salonMode.value='rgb';updateSalon()}
+const berthColor=document.querySelector('#berthColor'),berthMode=document.querySelector('#berthMode')
+berthMode.onchange=document.querySelector('#berthLevel').oninput=updateSalon
+berthColor.oninput=()=>{berthMode.value='rgb';updateSalon()}
+let lastMode='warm'
+function useHue(key){
+ const mode=salonMode.value
+ if(mode!=='off')lastMode=mode
+ if(key==='HuePower'||key==='HuePlate')salonMode.value=mode==='off'||+salonLevel.value===0?lastMode:'off'
+ else if(key==='HueScene')salonMode.value=({warm:'cool',cool:'rgb',rgb:'warm'})[mode]||'warm'
+ else {
+  salonMode.value=lastMode
+  salonLevel.value=Math.max(5,Math.min(100,+salonLevel.value+(key==='HueUp'?10:-10)))
+ }
+ if(+salonLevel.value===0)salonLevel.value=70
+ updateSalon()
+}
 updateSalon()
 const duskControl=document.querySelector('#dusk')
 const cameraLight=document.querySelector('#lamp')
@@ -431,7 +455,7 @@ function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.ta
 function applyCutaway(k,hide){
  if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
  if(k==='Berth edge')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
- if(k==='Berth hatch'||k==='Berth'||k==='Berth edge')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
+ if(k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Battery selector')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)

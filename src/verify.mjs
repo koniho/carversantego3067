@@ -518,3 +518,7 @@ for(const [side,count] of [['Port',2],['Starboard',3]]){
  }
 }
 console.log('Salon RGBWW fixtures verified')
+assert(berthBox('BerthRGBWW').max.x<recessBounds.min.x)
+assert(berthBox('SetteeACControl').min.z>.69)
+assert(berthBox('StereoCubby').min.x>berthBox('StorageCubby').max.x)
+for(const k of ['HuePower','HueUp','HueDown','HueScene'])assert(boat.getObjectByName(k))

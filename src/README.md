@@ -131,3 +131,4 @@ View #94 looks through the berth doorway at the continuous twin-roll padding. Th
 View #95 opens the bow hatch. The metal extrusion and deck recess meet at the outer seat with a single lining inside the opening.
 
 View #96 shows the five salon RGBWW fixtures. Effects controls all five together with warm white, cool white, RGB color, brightness and off. Fixture spacing and beam spread are estimates. The third starboard light sits under the lower galley locker.
+View #97 shows the two teak cubbies, AC keypad and wall-mounted Hue remote. Click its four zones to toggle the salon lights, increase or decrease brightness, or cycle through warm white, cool white and the selected RGB color. View #98 shows the separate berth RGBWW light just aft of the hatch. These controls simulate the lights in the viewer.
