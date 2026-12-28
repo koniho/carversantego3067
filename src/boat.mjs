@@ -1632,24 +1632,15 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  }
 }
 group('Fuel • forward of motors')
-const fuelShift=8*.0254, fuelX=1.542+fuelShift, fillX=1.434+fuelShift, crossoverX=1.294+fuelShift
+const fuelShift=8*.0254, fuelAft=1.23+fuelShift, fuelFore=1.728, fillX=1.434+fuelShift, crossoverX=1.294+fuelShift
 for(let s of S){
- // Estimated low forward section below the companionway, clear of the frame at x=2.06.
- const aft=fuelX-.312,fore=fuelX+.312,step=1.728,r=.012
- const profile=new T.Shape()
- profile.moveTo(aft+r,-.207+r)
- profile.lineTo(fore-r,-.207+r)
- profile.lineTo(fore-r,.02-r)
- profile.lineTo(step+.018,.02-r)
- profile.quadraticCurveTo(step-r,.02-r,step-r,.05)
- profile.lineTo(step-r,.451-r)
- profile.lineTo(aft+r,.451-r)
- profile.closePath()
- add(new T.ExtrudeGeometry(profile,{depth:1.293-2*r,bevelSize:r,bevelThickness:r,bevelSegments:5}),C,0,0,.663*s-.6465+r,s<0?'PortFuelTank':'StarboardFuelTank')
- for(let z of [.25,1.046])box((aft+step)/2,.456,z*s,step-aft,.014,.057,K)
- for(let x of [fuelX-.165,step-.044]){
+ // Hold the forward face 18 mm aft of the salon bulkhead.
+ const xCenter=(fuelAft+fuelFore)/2,length=fuelFore-fuelAft
+ box(xCenter,.122,.663*s,length,.658,1.293,C,.022,s<0?'PortFuelTank':'StarboardFuelTank')
+ for(let z of [.25,1.046])box(xCenter,.456,z*s,length,.014,.057,K)
+ for(let x of [xCenter,fuelFore-.044]){
   rod([x,.446,s*.853],[x,.499,s*.853],.022,brass)
-  pipe([[x,.49,s*.853],[x,.517,s*.787],[x,.517,s*.61],[aft+.008,.514,s*.49],[aft+.008,.514,s*.19],[aft-.036,.485,s*.154],[1.194,.341,s*.154]],.012,R)
+  pipe([[x,.49,s*.853],[x,.517,s*.787],[x,.517,s*.61],[fuelAft+.008,.514,s*.49],[fuelAft+.008,.514,s*.19],[fuelAft-.036,.485,s*.154],[1.194,.341,s*.154]],.012,R)
  }
 }
 group('Hatches • cockpit frame')
@@ -2008,7 +1999,7 @@ group('Fresh water fill • estimated')
  root.add(cap)
  const line=[[x+.002,y-.046,z],[.944,1.166,-1.393],[.945,1.04,-1.386],
  [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
- [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.373],[2.096,.002,-1.351],[2.155,-.012,-1.144],
+ [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.31],[2.034,.002,-1.144],
  [2.203,-.017,-.651],[2.314,-.026,-.419],[2.402,-.035,-.229],
  [tankAft-.1,-.041,-.197],[tankAft+.006,-.041,-.197]]
  pipe(line,.021,'469bc2').name='Freshwater supply from deck'
