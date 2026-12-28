@@ -22,6 +22,13 @@ body.collapsed aside{transform:translateX(-100%);visibility:hidden}
 body.collapsed #toggle{visibility:visible;right:-54px;top:12px}
 label{display:flex;align-items:center;gap:7px;padding:6px 2px;font-size:13px;border-radius:6px}
 input{accent-color:#145e64}#close{width:100%;margin:6px 0}
+#layers summary{position:static;font:600 13px system-ui;text-transform:none;letter-spacing:0;padding:9px 5px;color:#173e50}
+#layers summary:hover{background:#e2eff2}
+#layers summary input{margin:0 9px 0 5px;vertical-align:middle;cursor:pointer}
+#layers summary span{font:12px monospace;padding:3px 0}
+#layers details{padding:0}
+#layers details:last-child{border-bottom:0}
+#layers label{margin-left:24px;padding:7px 4px;border-left:1px solid #dbe6e9;border-radius:0}
 footer{border-top:1px solid #dbe6e9;padding:12px 18px;background:#eaf2f4;max-height:23vh;overflow:auto}
 p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height:1.45}
 #empty{margin:18px 4px}
@@ -79,7 +86,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
 'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Five treads follow the rake of the fixed glass.',62],
 'Swim ladder':[[-3.345,1.259,1.168],[-.695,.353,0],[],'Centerline hinge · Click the ladder to fold or deploy it. Travel is approximate.',48],
-'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37,38],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
+'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37,38,39],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
@@ -126,16 +133,64 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Dinette cushions':[[2.485,1.452,.325],[3.302,.659,-1.026],[],'Port dinette · Rounded seat sections, split backrests and side shelf.',70],
 'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard through-hull → sea strainer → pump between tanks → Onan MCCK. Hose bends estimated.',43],
 'Sea strainer':[[.492,.553,1.549],[1.224,.022,1.185],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Strainer on the aft face of the starboard tank, directly over the intake.',54],
-'Berth hatch':[[6.43,2.36,-.72],[7.118,.48,.17],boat.children.map((_,i)=>i).filter(i=>![12,38].includes(i)),'Click the raised hatch to close it, or the mattress to open it.',54],
-'Berth AC and heater':[[6.286,1.424,-.641],[7.105,.227,.177],boat.children.map((_,i)=>i).filter(i=>i!==38),'AC sits 12 inches forward of the return grille. Water heater toward the bow. Plumbing estimated.',46],
-'Port shelf':[[3.054,1.56,-.226],[4.352,.784,-.497],[],'Port dinette and shelf · 4 inches outboard of the head partition.',55]}
-let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
+'Berth hatch':[[6.43,2.36,-.72],[7.118,.48,.17],boat.children.map((_,i)=>i).filter(i=>![0,12,38,39].includes(i)),'Click the raised hatch to close it, or the mattress to open it.',54],
+'Berth AC and heater':[[6.458,1.957,-.482],[6.999,.232,.449],boat.children.map((_,i)=>i).filter(i=>i!==38),'Angled starboard AC · 6 inches from the starboard grille edge to the coil. Heater forward on a raised wood platform.',46],
+'Port shelf':[[3.054,1.56,-.226],[4.352,.784,-.497],[],'Port dinette and shelf · 4 inches outboard of the head partition.',55],
+'AC plumbing':[[5.978,3.485,.689],[5.993,.013,.421],boat.children.map((_,i)=>i).filter(i=>![14,24,38,39].includes(i)),'Blue supply from the sump-bay pump · Cream condensate drain to the sump. Both pass starboard of the holding tank.',44],
+'Sink drains':[[3.02,-.168,.12],[5.713,.493,0],boat.children.map((_,i)=>i).filter(i=>i!==40),'Head sink to port · Galley sink to starboard. Each drains to its own hull fitting.',53]}
+// Keep the model's stable layer indices independent of sidebar order.
+const checks=[], layerGroups=[]
+for(const [title,ids] of [
+ ['Hull and deck',[0,3,13,31]],
+ ['Cockpit and stern',[1,17,26,2,30,35,29]],
+ ['Flybridge',[4,5,6,27]],
+ ['Salon and berth',[7,8,9,10,11,12]],
+ ['Engines and drives',[19,20,21,22]],
+ ['Fuel system',[16,32,33]],
+ ['Power and safety',[23,37,36,18]],
+ ['Water and sanitation',[15,34,40,28,24,25]],
+ ['Bilge and climate',[14,38,39]]
+]){
+ const section=document.createElement('details'),summary=document.createElement('summary')
+ const all=document.createElement('input'),count=document.createElement('span')
+ all.type='checkbox'
+ all.setAttribute('aria-label','Show or hide all in '+title)
+ summary.append(all,title,count)
+ section.append(summary)
+ document.querySelector('#layers').append(section)
+ layerGroups.push({ids,all,count})
+ for(const id of ids){
+  const o=boat.children[id],row=document.createElement('label'),check=document.createElement('input')
+  checks[id]=check
+  check.type='checkbox'
+  check.checked=o.visible
+  row.setAttribute('data-category',title)
+  row.append(check,o===pivot?'Swim ladder · center hinge':o.name)
+  section.append(row)
+  check.onchange=()=>{o.visible=check.checked;syncLayers();draw()}
+ }
+ all.onchange=()=>{
+  for(const id of ids)checks[id].checked=boat.children[id].visible=all.checked
+  syncLayers()
+  draw()
+ }
+}
+function syncLayers(){
+ for(const {ids,all,count} of layerGroups){
+  const n=ids.filter(id=>checks[id].checked).length
+  all.checked=n===ids.length
+  all.indeterminate=n>0&&n<ids.length
+  count.textContent=n+'/'+ids.length
+ }
+}
+syncLayers()
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
 let current
 let dest=0,raf=0
 function toggleSwimLadder(){
  checks[30].checked=pivot.visible=true
+ syncLayers()
  dest=dest?0:Math.PI
  cancelAnimationFrame(raf)
  const start=performance.now(),angle=pivot.rotation.z
@@ -319,7 +374,8 @@ function applyCutaway(k,hide){
  if(k==='Battery selector')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
  if(k==='Head'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),1)
- boat.children.forEach((o,i)=>checks[i].checked=o.visible=!hide.includes(i)&&!((i===35||i===36&&k!=='Battery cables')&&hide.includes(1)))
+ boat.children.forEach((o,i)=>checks[i].checked=o.visible=!hide.includes(i)&&!(i===40&&hide.includes(10)&&hide.includes(11)&&k!=='Sink drains')&&!((i===35||i===36&&k!=='Battery cables')&&hide.includes(1)))
+ syncLayers()
 }
 function show(k){
  stopMoving()
@@ -344,13 +400,13 @@ function filterControls(){
  if(words.length&&!expanded)expanded=groups.map(g=>g.open)
  let count=0
  for(const item of document.querySelectorAll('#scroll button,#scroll label')){
-  const s=((item.closest('#effects')?'effects lighting ':'')+item.textContent+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
+  const s=((item.closest('#effects')?'effects lighting ':'')+item.textContent+' '+(item.dataset.category||'')+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
   item.hidden=!words.every(w=>s.includes(w))
   if(!item.hidden)count++
  }
  groups.forEach((g,i)=>{
   const n=g.querySelectorAll('button:not([hidden]),label:not([hidden])').length
-  g.querySelector('span').textContent=n
+  if(!g.closest('#layers'))g.querySelector('span').textContent=n
   g.hidden=!n
   if(words.length)g.open=!!n
   else if(expanded)g.open=expanded[i]

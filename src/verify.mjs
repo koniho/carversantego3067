@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,39)
+assert.equal(groups.length,41)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -305,7 +305,16 @@ for(const name of ['StrainerToPump','PumpToOnan']){
 console.log('Generator cooling intake alignment, pump fit and hose clearances verified')
 const berthBox=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
 const pan=berthBox('BerthACPan'),heater=berthBox('BerthWaterHeater'),platform=berthBox('BerthEquipmentBase')
-assert(Math.abs(pan.min.x-6.132-12*.0254)<.0001)
+const frame=berthBox('ReturnFrame'),unit=scene.getObjectByName('BerthAirConditioner')
+const rim=unit.worldToLocal(new Vector3(frame.max.x,.313,frame.max.z))
+assert(Math.abs(-.003-rim.x-6*.0254)<.0001 && Math.abs(rim.z)<.204)
+assert(pan.max.z>1.09 && pan.min.x>frame.max.x)
+const sole=scene.getObjectByName('BerthSole')
+for(let i=0;i<sole.geometry.attributes.position.count;i++){
+ const p=planar(sole,i)
+ if(p.x>6.161)assert(p.z<0)
+}
+console.log('Starboard intake gap in inches',(-.003-rim.x)/.0254)
 assert(heater.min.x>pan.max.x && heater.max.x<platform.max.x)
 assert(Math.abs(pan.min.y-platform.max.y)<.001)
 assert(new Box3().setFromObject(groups[38],true).max.y<berthBox('BerthHatch').min.y)
@@ -316,3 +325,19 @@ for(const name of ['PortSeat5','PortBack5_0_654','PortBack5_0_848','PortShelfTop
  assert(Math.abs(end-portLine)<.004,name+' ends at '+end)
 }
 console.log('Port dinette and shelf aligned 4 inches outboard of head wall')
+const berthCarpet=new Box3().setFromObject(scene.getObjectByName('BerthSole'),true)
+assert(Math.abs(platform.max.y-berthCarpet.max.y-1.5*.0254)<.0001)
+for(const name of ['ACCoolingSupply','ACCondensateDrain','HeadSinkDrain','GalleySinkDrain']){
+ const points=boat.getObjectByName(name).geometry.parameters.path.getSpacedPoints(600)
+ if(name.startsWith('AC')){
+  const lane=points.filter(p=>p.x>=5.003&&p.x<=6.036)
+  assert(lane.length>100 && lane.every(p=>p.z>.255&&p.z<.31))
+ }else{
+  const side=name.startsWith('Head')?-1:1
+  assert(points.every(p=>side*p.z>1))
+  const end=points.at(-1)
+  assert(Math.abs(end.x-6.35)<.001&&Math.abs(end.y-.19)<.001)
+ }
+ if(name!=='ACCoolingSupply')assert(points.every((v,i)=>!i||v.y<=points[i-1].y+1e-7),name)
+}
+console.log('Wood platform rise, AC hose routing and continuous drain slopes verified')
