@@ -569,3 +569,14 @@ assert(Math.abs(railBounds('Microwave').max.x-4.7483)<1e-5)
 for(const name of ['BowRoller','RollerGuide'])assert.equal(boat.getObjectsByProperty('name',name).length,2)
 for(const name of ['KeeperPin','DanforthStock','ChromeChainCover','DanforthShank','PortFluke','StarboardFluke','RodeLink0'])assert(scene.getObjectByName(name),name)
 console.log('Level starboard lockers, microwave fit and pulpit hardware verified')
+for(const side of ['Port','Starboard']){
+ const shelf=railBounds(side+'WindowShelf'),wall=railBounds(side+'SillWall')
+ assert(Math.abs(shelf.max.z-shelf.min.z-.1016)<1e-5)
+ assert(Math.abs(shelf.max.y-wall.min.y)<1e-5)
+ assert(Math.abs(railBounds(side+'Slat1').min.z)>1.428)
+}
+const gap=railBounds('PortSillPad').min.y-railBounds('Microwave').max.y
+assert(gap>.005 && gap<.007)
+console.log('Both window shelves and microwave clearance verified')
+assert.equal(scene.getObjectByName('BerthBedding').children.length,4)
+assert(Math.abs(railBounds('Mattress').max.y-.776)<1e-5)

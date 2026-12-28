@@ -1121,9 +1121,9 @@ for(let [a,b] of [[-1.36,-.819],[-.819,-.036],[.761,1.36]])face([[1.735,.621,a],
 
 for(let s of S){
 box(3.375,.711,s*1.454,3.19,1.28,.052,W)
-box(3.385,1.177,s*1.417,3.03,.06,.068,A,.02)
+
 // Aft end panels align to the furthest aft vertex of each salon light.
-// Land the port run against the head and step down under the foredeck to starboard.
+// Keep both runs level and end the port side at the head.
 const aft=windowAft, end=s<0?headWall:4.982
 function lockerRun(start,finish,count,hingeY,length,back){
  const hingeZ=1.092,tilt=.4,pitch=(finish-start)/count
@@ -1135,7 +1135,7 @@ function lockerRun(start,finish,count,hingeY,length,back){
  // Keep all three starboard fixtures under the same level sill.
  const fixtures=s>0?[1/6,.5,5/6]:[.25,.75]
  fixtures.forEach((fraction,j)=>{
-  const x=start+fraction*span,z=s*(sillZ+back)/2
+  const x=start+fraction*span,z=s*(sillZ+.132/2)
   const id=(s<0?'Port':'Starboard')+'RGBWW'+(j+1)
   const len=Math.min(.51,span-.06)
   box(x,sillY-.034,z,len,.014,.114,C,.005,id+'Bezel')
@@ -1177,10 +1177,37 @@ function lockerRun(start,finish,count,hingeY,length,back){
 }
 lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
 const side=s<0?'Port':'Starboard'
-movable(side+'Blind',[3.464,1.641,s*1.412],'y',0,()=>{
- for(let i=1;i<=12;i++)box(3.464,1.641-.023*i,s*1.412,2.222,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
- box(3.464,1.641,s*1.412,2.24,.019,.034,C,.004,side+'Rail')
- box(3.464,1.351,s*1.412,2.222,.012,.03,H,.003,side+'Hem')
+// Recessed window shelf. Clear width is measured between the lining and the inside of the lip.
+const rear=1.428, lip=rear-.1016, start=2.29, stop=s<0?4.748:4.97
+const mid=(start+stop)/2, span=stop-start
+box(mid,1.286,s*(rear+lip)/2,span,.016,rear-lip,W,.002,side+'WindowShelf')
+box(mid,1.285,s*(lip-.007),span,.034,.033,A,.011,side+'SillPad')
+box(mid,1.323,s*(rear+.003),span,.056,.006,'c7bba6')
+box(mid,1.354,s*1.481,span,.006,.112,W)
+for(const x of [start+.005,stop-.005])box(x,1.477,s*(1.513+lip)/2,.01,.364,1.513-lip,W)
+if(s>0)box(5.121,1.493,1.455,.304,.302,.014,W)
+const surround=new T.Shape([ [start,1.294],[stop,1.294],[stop,1.66],[start,1.66] ].map(p=>new T.Vector2(...p)))
+const cut=new T.Path()
+cut.moveTo(start+.30,1.385)
+cut.lineTo(stop-.087,1.385)
+cut.quadraticCurveTo(stop-.038,1.385,stop-.038,1.434)
+cut.lineTo(stop-.038,1.549)
+cut.quadraticCurveTo(stop-.038,1.597,stop-.086,1.597)
+cut.lineTo(start+.127,1.597)
+cut.quadraticCurveTo(start+.035,1.597,start+.035,1.557)
+cut.quadraticCurveTo(start+.035,1.539,start+.066,1.517)
+cut.lineTo(start+.225,1.405)
+cut.quadraticCurveTo(start+.253,1.385,start+.30,1.385)
+surround.holes.push(cut)
+add(new T.ExtrudeGeometry(surround,{depth:.01,bevelEnabled:false}),W,0,0,s*lip-(s>0?.01:0),side+'SillWall')
+const piping=cut.getPoints(12).slice(0,-1).map(p=>V(p.x,p.y,s*(lip-.01)))
+const rimPath=new T.CurvePath()
+piping.forEach((p,i)=>rimPath.add(new T.LineCurve3(p,piping[(i+1)%piping.length])))
+add(new T.TubeGeometry(rimPath,380,.0027,8,true),'e5dcc9',0,0,0,side+'SillTrim')
+movable(side+'Blind',[3.464,1.641,s*1.476],'y',0,()=>{
+ for(let i=1;i<=12;i++)box(3.464,1.641-.023*i,s*1.476,2.222,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
+ box(3.464,1.641,s*1.476,2.24,.019,.034,C,.004,side+'Rail')
+ box(3.464,1.351,s*1.476,2.222,.012,.03,H,.003,side+'Hem')
 })
 const blind=openings.at(-1)
 blind.blind=true
@@ -1916,8 +1943,61 @@ movable('BerthHatch',[7.125,.54,.57],'rx',1.46,()=>{
 const berthHatch=openings.at(-1)
 for(const x of [6.58,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
 const beddingStart=root.children.length
-for(let [y,h,c] of [[.54,.09,A],[.63,.146,'d4d5d2']]){grid(bed.map(([x,a,b])=>[[x,x>8&&y<.1?.237:y,a],[x,y+h,a],[x,y+h,b],[x,x>8&&y<.1?.237:y,b]]),c);for(let [x,a,b] of [bed[0],bed.at(-1)])face([[x,x>8&&y<.1?.237:y,a],[x,x>8&&y<.1?.237:y,b],[x,y+h,b],[x,y+h,a]],c)}
-for(let i=0;i<24;i++){let x=6.212+i*.074;let edge=Math.max(-.397,.015-(x-6.21)*.76);pipe(seq(15,t=>[x+.027*Math.sin(14*t+i*.5),.779,mix(edge,.664,t)]),.004,'818990')}
+// Round the perimeter inward so the bedding stays inside the upholstered edge.
+for(const [name,base,height,r,color] of [['MattressBase',.54,.09,.018,A],['Mattress',.63,.146,.032,'e2dfd6']]){
+ const shape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
+ const geometry=new T.ExtrudeGeometry(shape,{depth:height-2*r,bevelSize:r,bevelOffset:-r,bevelThickness:r,bevelSegments:7})
+ const cushion=add(geometry,color,0,base+height-r,0,name)
+ cushion.rotation.x=P/2
+ if(name==='Mattress'){
+  const {position:p,uv,normal}=geometry.attributes
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),d=p.getZ(i)+r
+   // Continue the print down the boxing, away from the center of the bed.
+   const edge=Math.abs(normal.getZ(i))<.999
+   uv.setXY(i,(x-6.16+(edge?d*normal.getX(i):0))/.81,(y+(edge?d*normal.getY(i):0))/.81)
+  }
+  cushion.material=cushion.material.clone()
+  cushion.material.roughness=.94
+  if(typeof document!=='undefined'&&document.createElement('canvas').getContext){
+   const cloth=document.createElement('canvas')
+   cloth.width=cloth.height=1024
+   const ctx=cloth.getContext('2d')
+   ctx.fillStyle='#eeeae0';ctx.fillRect(0,0,1024,1024)
+   let seed=733
+   const random=()=>((seed=seed*16807%2147483647)/2147483647)
+   // Repeat motifs over tile boundaries to keep the fabric seamless.
+   for(let i=0;i<16;i++){
+    const x=(i%4+random()*.68)*256,y=(Math.floor(i/4)+random()*.68)*256
+    const angle=random()*2*P,scale=.71+random()*.57
+    for(const dx of [-1024,0,1024])for(const dy of [-1024,0,1024]){
+     ctx.save();ctx.translate(x+dx,y+dy);ctx.rotate(angle);ctx.scale(scale,scale)
+     ctx.fillStyle=ctx.strokeStyle=['#777369','#aaa493','#595950','#bdb7a5'][i%4]
+     ctx.lineWidth=3
+     ctx.beginPath();ctx.moveTo(-195,39);ctx.quadraticCurveTo(0,-60,195,39);ctx.stroke()
+     for(let j=-10;j<=10;j++)for(const side of S){
+      const u=j/11,a=195*u,b=49.5*u*u-10.5,h=side*(98-62*u*u)
+      ctx.beginPath();ctx.moveTo(a,b)
+      ctx.bezierCurveTo(a+11,b+h*.2,a+21,b+h*.83,a+79,b+h)
+      ctx.bezierCurveTo(a+28,b+h*.64,a+32,b+h*.19,a+5,b)
+      ctx.fill()
+     }
+     ctx.restore()
+    }
+   }
+   const pixels=ctx.getImageData(0,0,1024,1024)
+   for(let i=0;i<pixels.data.length;i+=4){
+    const weave=(random()-.5)*19+((i&4)?3:-3)+((i&4096)?3:-3)
+    for(let j=0;j<3;j++)pixels.data[i+j]+=weave
+   }
+   ctx.putImageData(pixels,0,0)
+   const map=new T.CanvasTexture(cloth)
+   map.wrapS=map.wrapT=T.RepeatWrapping
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+   cushion.material.map=map;cushion.material.color.setHex(0xffffff)
+  }
+ }
+}
 for(let z of [-.262,.342])box(7.564+.205*z,.846,z,.353,.134,.569,W,.061).rotation.y=.202
 const bedding=new T.Group()
 bedding.name='BerthBedding'

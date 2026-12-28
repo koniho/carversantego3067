@@ -144,3 +144,6 @@ Night is available under Effects or with ?night=1 before any view hash. The scen
 Views 102–104 cover the raked stern wings, bow and side decks. Cleat spacing, sizes and symmetry are estimates from the owner photos and walkthrough. The chain passes to port of the center cleat.
 
 View 105 shows the microwave flush against the port mirror. Views 106–108 show the stowed Danforth, chain entry into the anchor locker and transverse stock. Roller spacing, hardware dimensions and chain lay are estimated. The anchor is fixed in its stowed position.
+
+Views 109 and 110 show the salon window shelves. Each has 4 inches of clear storage depth behind a shaped front wall. The blue trim sits an estimated 6 mm above the microwave.
+The viewer adds a woven palm print to the rounded mattress. The GLB uses a neutral fabric color.
