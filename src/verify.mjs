@@ -168,8 +168,19 @@ for(const [name,width] of [['AftEngine',2.732],['PortFuel',1.362],['StarboardFue
  const bb=new Box3().setFromObject(scene.getObjectByName(name),true)
  assert(Math.abs(bb.max.z-bb.min.z-width)<1e-5)
 }
-for(const part of ['GrabRail','HelmRail','MainBowLeg0','MainBowLeg3','Stay0','Stay3']){
+for(const part of ['GrabRail','HelmRail','MainBowLeg0','MainBowLeg3','Stay0','Stay3','AftBend','UpperStay','BowHinge0','BowHinge3','StayHinge0','StayHinge3']){
  const [a,b]=['Port','Starboard'].map(side=>new Box3().setFromObject(scene.getObjectByName(side+part),true))
  assert(Math.abs(a.min.z+b.max.z)<1e-5 && Math.abs(a.max.x-b.max.x)<1e-5)
 }
 console.log('Hatch widths and mirrored bridge rails and supports checked')
+for(const side of ['Port','Starboard']){
+ let end
+ for(let i=1;i<=8;i++){
+  const pos=scene.getObjectByName(side+'Return'+i).geometry.attributes.position
+  const point=j=>new Vector3().fromBufferAttribute(pos,j)
+  if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
+  assert(Math.abs(point(0).z)>1.415 && Math.abs(point(1).z)>1.48)
+  end=[point(2),point(3)]
+ }
+}
+console.log('Both cockpit caps meet the stern and cabin without breaks')

@@ -80,3 +80,5 @@ Control panel, DC power and AC power show the starboard salon distribution board
 Bimini and Helm rail show the four crowned bows, paired V supports, stays, swept screen rails and returned handrails. Mount stations and tube dimensions are estimated from the photographs.
 
 Service shows two forward panels and one continuous aft cover. The port cover lifts and slides clear of the flybridge ladder before tipping up. This motion and the bracket height are illustrative. Highlight moving parts includes the folding swim ladder.
+
+The Bimini and Bimini hinges views show the bent aft supports and fixed representations of the pivot joints. The Starboard coaming view shows the continuous cockpit return and shore power inlet.

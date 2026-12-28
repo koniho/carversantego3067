@@ -199,12 +199,18 @@ rod([.035,1.001,0],[.028,1.001,0],.038,C)
 rod([.028,1.001,0],[.026,1.001,0],.028,K)
 add(new T.SphereGeometry(.025,32,16),'fff5d9',.026,1.001,0,'Stern white').scale.x=.61
 for(let s of S)rod([.028,1.001,.033*s],[.026,1.001,.033*s],.0025,F)
+// The stern return, cockpit cap and rising cabin edge share one profile.
+const shoulderX=y=>1.038+.643*(y-1.405)/.555
+const cabinWidth=(x,y)=>1.49+.113*(1.96-y)
+const cornerY=.912+.462*(.095/.169)
+const returnEdge=[[0,.912,1.49],[.095,cornerY,1.493],[.169,1.374,1.49],[1.038,1.405,cabinWidth(1.038,1.405)]]
+const rising=[1.535,1.591,1.657,1.813,1.96].map(y=>[shoulderX(y),y,cabinWidth(shoulderX(y),y)])
 for(let s of S){
- // Close the outboard side of the locker cavity below the cabin return.
- const outer=[[0,.912],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.92,1.96],[1.74,.954]]
- mould(outer,s*1.483-.007,s*1.483+.007)
- grid(outer.slice(0,5).map(([x,y])=>[[x,y,s*1.416],[x,y,s*1.49]]),W)
- const wall=new T.Shape([[0,.912],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.996,1.96],[1.824,1.16],[1.789,.653],[.184,.648]].map(a=>new T.Vector2(...a)))
+ const profile=[...returnEdge,...rising]
+ for(let i=1;i<profile.length;i++){
+  grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*1.416],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+i
+ }
+ const wall=new T.Shape([...profile,[1.996,1.96],[1.824,1.16],[1.789,.653],[.035,.648]].map(([x,y])=>new T.Vector2(x,y)))
  for(let [x,y,l,h,label] of [[.899,.863,.738,.204,'Lower'],[1.394,1.401,.347,.137,'Upper']]){
   let cut=slot(x,y,l,h)
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
@@ -360,30 +366,48 @@ const headLinerSurfaces=[]
 headLinerSurfaces.push(grid(rim.map((p,i)=>[p,stripe[i]]),L))
 headLinerSurfaces.push(grid(stripe.map((p,i)=>[p,toe[i]]),W))
 for(let s of S){
- let rail=xs.map(x=>{let [,y,w]=hull(x)[4];return [[x,y,s*w],[x,y+.27*w/1.68,s*(w-.045*w/1.68)],[x,y+.27*w/1.68,s*Math.max(0,w-.232)]]})
- grid(rail.map(a=>a.slice(0,2)),W);grid(rail.map(a=>a.slice(1)),W)
- let f=(x,y)=>[x,y,s*(1.49+.113*(1.96-y))]
+ // End the side deck at the raked stern and fold its outer skin up
+ // to the cockpit cap. Keep the walking surface outside the locker liner.
+ const rail=[0,.095,.169,...xs.filter(x=>x>.169&&x<1.038),1.038,...xs.filter(x=>x>1.038)].map(x=>{
+  const [,y,w]=hull(x)[4]
+  const aft=x<=.095
+  const h=aft?mix(.912,cornerY,x/.095):y+.27*w/1.68
+  const z=aft?mix(1.49,1.493,x/.095):w-.045*w/1.68
+  return [[x,y,s*w],[x,h,s*z],[x,h,s*Math.max(0,x<2.3?Math.max(1.417,w-.232):w-.232)]]
+ })
+ grid(rail.map(a=>a.slice(0,2)),W)
+ const join=rail.findIndex(row=>row[0][0]===1.038)
+ face([rail[1][1],rail[2][1],[.169,1.374,s*1.49]],W)
+ grid(rail.slice(2,join+1).map(row=>{
+  const x=row[0][0],t=(x-.169)/.869
+  return [row[1],[x,mix(1.374,1.405,t),s*mix(1.49,returnEdge[3][2],t)]]
+ }),W)
+ grid(rail.slice(join).map(a=>a.slice(1)),W)
+ let f=(x,y)=>[x,y,s*cabinWidth(x,y)]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
  const outline=[[2.575,1.37],[windowAft,1.535],[2.405,1.591],[4.976,1.591],[5.255,1.37]]
  const panels=[
-  [[1.115,1.115],[1.334,1.34],[5.3,1.34],[5.38,1.181]],
-  [[1.334,1.34],[1.364,1.37],[5.297,1.37],[5.3,1.34]],
-  [[1.364,1.37],[1.529,1.535],outline[1],outline[0]],
-  [[1.529,1.535],[1.585,1.591],outline[2],outline[1]],
-  [[1.585,1.591],[1.651,1.657],[5.266,1.657],[5.273,1.591]],
+
+  [[1.038,1.34],[1.038,1.37],[5.297,1.37],[5.3,1.34]],
+  [[1.038,1.37],[1.038,1.405],[shoulderX(1.535),1.535],outline[1],outline[0]],
+  [[shoulderX(1.535),1.535],[shoulderX(1.591),1.591],outline[2],outline[1]],
+  [[shoulderX(1.591),1.591],[shoulderX(1.657),1.657],[5.266,1.657],[5.273,1.591]],
   [outline[3],[5.273,1.591],[5.297,1.37],outline[4]],
-  [[1.651,1.657],[1.807,1.813],[4.42,1.813],[4.42,1.657]],
-  [[1.807,1.813],[1.954,1.96],[4.42,1.96],[4.42,1.813]]]
+  [[shoulderX(1.657),1.657],[shoulderX(1.813),1.813],[4.42,1.813],[4.42,1.657]],
+  [[shoulderX(1.813),1.813],[shoulderX(1.96),1.96],[4.42,1.96],[4.42,1.813]]]
  panels.forEach((a,i)=>face(a.map(p=>f(...p)),i===panels.length-1?L:W))
  const pts=outline.map(p=>f(...p))
  face(pts,G).name='Salon glazing'
  pts.forEach((p,i)=>rod(p,pts[(i+1)%pts.length],.018,C))
  for(let x of [3.394,4.31,4.402])rod(f(x,1.37),f(x,1.591),.013)
- for(let [v,y] of [[1.115,1.115],[1.334,1.34],[1.651,1.657],[1.807,1.813],[1.954,1.96]]){
-  if(v===1.954)break
-  let h=Math.min(1.96,y+(y<1.2?.225:y<1.4?.317:y<1.7?.156:.147))
-  face([f(v,y),f(v+h-y,h),[v+h-y,h,1.393*s],[v,y,1.393*s]],W)
- }
+ face([rail[join][1],f(1.038,1.34),f(1.038,1.405)],W)
+ const sill=rail.slice(join).filter(row=>row[0][0]<5.38).map(([,edge])=>{
+  const x=edge[0],base=f(x,edge[1]-.002)
+  base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
+  return [x===1.038?edge:base,f(mix(1.038,5.3,(x-1.038)/(5.38-1.038)),1.34)]
+ })
+ grid([...sill,[f(5.38,1.181),f(5.3,1.34)]],W)
+
 }
 let fore=[[5.38,1.657,1.493],[5.768,1.64,1.475],[6.36,1.567,1.396],[6.932,1.497,1.267],[7.445,1.431,1.099],[7.967,1.365,.866],[8.41,1.304,.599],[8.706,1.248,.369],[9.14,1.14,.003]]
 let sections=fore.map(([x,y,w],i)=>seq(80,t=>{
@@ -694,9 +718,9 @@ group('Canvas • navy bimini')
   pipe(hem,.005,N)
  }
  const lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
- function ferrule(a,b,t,len=.052,r=.016){
+ function ferrule(a,b,t,len=.052,r=.016,color=C){
   const d=len/(2*V(...a).distanceTo(V(...b)))
-  rod(lerp(a,b,t-d),lerp(a,b,t+d),r,C)
+  rod(lerp(a,b,t-d),lerp(a,b,t+d),r,color)
  }
  function pivotPin([x,y,z]){
   rod([x,y,z-.019],[x,y,z+.019],.013,C)
@@ -724,22 +748,58 @@ group('Canvas • navy bimini')
    const [x,y]=roof(i/3,1)
    return [x,y-.092,s*1.371]
   })
-  const aft=mount(2.02,2.352,1.438),fore=mount(4.334,2.68,1.325)
+  // Offset the fork from its parent tube so each brace ends in an eye.
+  function hinge(base,tip,t,direction,label){
+   const at=lerp(base,tip,t)
+   const axis=V(...tip).sub(V(...base)).normalize()
+   const offset=V(-axis.y,axis.x,0).normalize()
+   if(offset.dot(V(...direction).sub(V(...at)))<0)offset.negate()
+   const pin=V(...at).addScaledVector(offset,.033).toArray()
+   ferrule(base,tip,t,.071,.018)
+   for(const k of S){
+    const delta=.027/V(...tip).distanceTo(V(...base))
+    ferrule(base,tip,t+k*delta,.005,.019,K)
+    const shift=p=>[p[0],p[1],p[2]+k*.012]
+    box(...shift(lerp(at,pin,.5)),.048,.025,.007,C,.003).rotation.z=Math.atan2(offset.y,offset.x)
+    const [x,y,z]=pin
+    rod([x,y,z+.016*k],[x,y,z+.023*k],.009,K)
+    rod([x,y,z+.023*k],[x,y,z+.026*k],.007,C)
+   }
+   pivotPin(pin)
+   const [x,y,z]=pin
+   rod([x,y,z-.008],[x,y,z+.008],.015,K).name=side+label
+   return pin
+  }
+  function socket(a,b){
+   const length=V(...a).distanceTo(V(...b))
+   ferrule(a,b,.031/length,.039,.016)
+   ferrule(a,b,.052/length,.005,.016,K)
+  }
+  const aft=mount(2.02,2.352,1.421),fore=mount(4.334,2.68,1.325)
   for(const [i,stay,base] of [[0,aft,mount(3.26,2.68,1.332)],[3,fore,mount(3.367,2.68,1.332)]]){
    const tip=ends[i],middle=ends[i===0?1:2]
    rod(base,tip,.012).name=side+'MainBowLeg'+i
-   ferrule(base,tip,.049)
-   const joint=lerp(base,tip,.693)
-   ferrule(base,tip,.693,.06,.017)
-   pivotPin(joint)
+   socket(base,tip)
+   const joint=hinge(base,tip,.681,middle,'BowHinge'+i)
    rod(joint,middle,.011)
-   ferrule(joint,middle,.14,.042,.014)
-   const anchor=lerp(base,tip,.955)
-   rod(stay,anchor,.01).name=side+'Stay'+i
-   ferrule(stay,anchor,.065,.063,.014)
-   ferrule(base,tip,.955,.042,.016)
-   pivotPin(anchor)
+   socket(joint,middle)
+   const elbow=[1.886,2.684,s*1.384]
+   const anchor=hinge(base,tip,.925,i===0?elbow:stay,'StayHinge'+i)
+   if(i===0){
+    const a=V(...lerp(elbow,stay,.155)),b=V(...lerp(elbow,anchor,.055))
+    const bend=new T.QuadraticBezierCurve3(a,V(...elbow),b)
+    rod(stay,a.toArray(),.012).name=side+'Stay0'
+    add(new T.TubeGeometry(bend,12,.012,16),C).name=side+'AftBend'
+    rod(b.toArray(),anchor,.012).name=side+'UpperStay'
+    socket(stay,elbow)
+    socket(anchor,elbow)
+   }else{
+    rod(stay,anchor,.011).name=side+'Stay3'
+    socket(stay,anchor)
+    socket(anchor,stay)
+   }
   }
+
  }
 }
 group('Salon • carpet and companionway')
