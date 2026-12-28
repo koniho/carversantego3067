@@ -278,3 +278,9 @@ for(const [side,index,seats,backs] of [['Port',8,6,22],['Starboard',9,5,7]]){
  assert(shelf && new Box3().setFromObject(shelf).getSize(new Vector3()).x>.6)
 }
 console.log('Salon corner shelves and individual seat and back cushions verified')
+for(const i of [0,7]){
+ const fuelBounds=new Box3().setFromObject(groups[16].children[i],true)
+ assert(Math.abs(fuelBounds.getCenter(new Vector3()).x-1.7452)<.00001)
+ assert(fuelBounds.max.x<2.06)
+}
+console.log('Both fuel tank envelopes shifted forward 8 inches')

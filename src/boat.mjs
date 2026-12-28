@@ -1632,10 +1632,25 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  }
 }
 group('Fuel • forward of motors')
+const fuelShift=8*.0254, fuelX=1.542+fuelShift, fillX=1.434+fuelShift, crossoverX=1.294+fuelShift
 for(let s of S){
-box(1.542,.122,.663*s,.624,.658,1.293,C,.042)
-for(let z of [.25,1.046])box(1.542,.456,z*s,.63,.014,.057,K)
-for(let x of [1.377,1.656]){rod([x,.446,s*.853],[x,.499,s*.853],.022,brass);pipe([[x,.49,s*.853],[x,.523,s*.787],[x,.523,s*.19],[1.194,.341,s*.154]],.012,R)}
+ // Estimated low forward section below the companionway, clear of the frame at x=2.06.
+ const aft=fuelX-.312,fore=fuelX+.312,step=1.728,r=.012
+ const profile=new T.Shape()
+ profile.moveTo(aft+r,-.207+r)
+ profile.lineTo(fore-r,-.207+r)
+ profile.lineTo(fore-r,.02-r)
+ profile.lineTo(step+.018,.02-r)
+ profile.quadraticCurveTo(step-r,.02-r,step-r,.05)
+ profile.lineTo(step-r,.451-r)
+ profile.lineTo(aft+r,.451-r)
+ profile.closePath()
+ add(new T.ExtrudeGeometry(profile,{depth:1.293-2*r,bevelSize:r,bevelThickness:r,bevelSegments:5}),C,0,0,.663*s-.6465+r,s<0?'PortFuelTank':'StarboardFuelTank')
+ for(let z of [.25,1.046])box((aft+step)/2,.456,z*s,step-aft,.014,.057,K)
+ for(let x of [fuelX-.165,step-.044]){
+  rod([x,.446,s*.853],[x,.499,s*.853],.022,brass)
+  pipe([[x,.49,s*.853],[x,.517,s*.787],[x,.517,s*.61],[aft+.008,.514,s*.49],[aft+.008,.514,s*.19],[aft-.036,.485,s*.154],[1.194,.341,s*.154]],.012,R)
+ }
 }
 group('Hatches • cockpit frame')
 for(let x of [1.198,1.792])box(x,.559,0,.042,.067,2.81,C)
@@ -1962,17 +1977,17 @@ for(let s of S){
  const route=[[.081,1.001,z],[.103,.939,z],[.218,.863,z],
    [.315,.704,port?-1.287:-1.213],[.437,.548,port?-1.316:-1.253],
    [.633,.522,port?-1.341:-1.278],[1.12,.513,port?-1.341:-1.278],
-   ...(port?[[1.34,.506,-1.328],[1.434,.501,-1.155]]:
-            [[1.252,.51,-1.244],[1.294,.506,-1.112],[1.294,.504,-.6],
-             [1.294,.502,0],[1.294,.5,.129],[1.331,.496,.265],[1.434,.491,.31]]),
-   ...(port?[[1.434,.494,-.536],[1.434,.488,-.376]]:[]),
-   [1.434,.448,s*.31]]
+   ...(port?[[1.34+fuelShift,.506,-1.328],[fillX,.501,-1.155]]:
+            [[1.252+fuelShift,.51,-1.244],[crossoverX,.506,-1.112],[crossoverX,.504,-.6],
+             [crossoverX,.502,0],[crossoverX,.5,.129],[1.331+fuelShift,.496,.265],[fillX,.491,.31]]),
+   ...(port?[[fillX,.494,-.536],[fillX,.488,-.376]]:[]),
+   [fillX,.448,s*.31]]
  pipe(route,.024,'343c43').name=port?'Port fill hose':'Starboard crossover fill hose'
- rod([1.434,.448,s*.31],[1.434,.475,s*.31],.038,brass)
+ rod([fillX,.448,s*.31],[fillX,.475,s*.31],.038,brass)
  for(let t of [.101,.124])rod([t,.997-(t-.101)*.22,z],[t+.008,.995-(t-.101)*.22,z],.027,C)
  for(let t of [.425,.459]){
-  if(port)rod([1.434,.492,-t],[1.434,.492,-t-.009],.027,C)
-  else rod([1.294,.503,-t],[1.294,.503,-t-.009],.027,C)
+  if(port)rod([fillX,.492,-t],[fillX,.492,-t-.009],.027,C)
+  else rod([crossoverX,.503,-t],[crossoverX,.503,-t-.009],.027,C)
  }
 }
 // Owner marked the port coaming. The tank inlet and concealed bends are inferred.
@@ -1993,7 +2008,7 @@ group('Fresh water fill • estimated')
  root.add(cap)
  const line=[[x+.002,y-.046,z],[.944,1.166,-1.393],[.945,1.04,-1.386],
  [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
- [1.748,.232,-1.397],[1.913,.144,-1.31],[2.034,.002,-1.144],
+ [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.373],[2.096,.002,-1.351],[2.155,-.012,-1.144],
  [2.203,-.017,-.651],[2.314,-.026,-.419],[2.402,-.035,-.229],
  [tankAft-.1,-.041,-.197],[tankAft+.006,-.041,-.197]]
  pipe(line,.021,'469bc2').name='Freshwater supply from deck'

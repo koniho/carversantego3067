@@ -90,3 +90,5 @@ Battery cables isolates the two positive feeds, grommet, batteries and selector.
 The flat center section slopes toward the pulpit. The 626 mm gap between the grab rails matches the outside width of the hatch frame. The single opening has a molded recess and a hinged smoked lid. The bow rail returns horizontally across the pulpit. Dimensions of the recess, stem eye and spotlight are photo estimates.
 
 Salon views #63 and #64 show the curved corner shelves and separate upholstered sections. The port ledge continues to the cabinet. Shelf depths and cushion divisions are estimated from photographs.
+
+Both fuel tank envelopes moved 8 inches toward the bow. The forward step under the salon floor is conjectural and reduces modeled volume. Tank capacity and internal construction are unknown.
