@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,33)
+assert.equal(loaded.animations.length,34)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -583,3 +583,12 @@ assert(gap>.005 && gap<.007)
 console.log('Both window shelves and microwave clearance verified')
 assert.equal(scene.getObjectByName('BerthBedding').children.length,4)
 assert(Math.abs(railBounds('Mattress').max.y-.776)<1e-5)
+for(const name of ['SpiritBurnerLeft','SpiritBurnerRight','StoveGlass','StoveLatch','ElementMarkings'])assert(scene.getObjectByName(name))
+scene.traverse(m=>{
+ if(m.name.startsWith('GalleyDial')){
+  const knob=new Box3().setFromObject(m,true)
+  assert(knob.max.y<.919 && knob.min.z>.78 && knob.max.z<.86)
+ }
+})
+assert(railBounds('StoveGlass').min.y>.92)
+console.log('Princess stove lid, burner wells and recessed knobs verified')

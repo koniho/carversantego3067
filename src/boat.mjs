@@ -1713,6 +1713,7 @@ function peninsula(e){
  const cut=new T.Path()
  cut.absarc(basinX,basinZ,.175,0,2*P,true)
  a.holes.push(cut)
+ if(e>0)a.holes.push(new T.Path([[5.484,.78],[6.026,.78],[6.026,1.176],[5.484,1.176]].map(p=>new T.Vector2(...p))))
  return a
 }
 slab(peninsula(0),.873,.798,W)
@@ -1739,13 +1740,94 @@ for(let i=0;i<24;i++){
  pipe([[5.245,.92,1.24],[5.245,1.055,1.24],[5.245,1.095,1.215],[5.245,1.098,1.084],[5.245,1.061,1.07]],.012)
  for(let s of S)rod([5.245,.958,1.24],[5.245+s*.052,.986,1.24],.017,C,.023)
 }
-// Controls along the inboard (-Z) edge.
-box(5.819,.926,1.04,.415,.02,.51,K,.005)
-for(let z of [.956,1.17])rod([5.819,.935,z],[5.819,.945,z],.094,B)
-box(5.819,.94,.822,.408,.012,.069,C,.004)
-for(let x of [5.669,5.73,5.908,5.969]){
- rod([x,.945,.825],[x,.965,.811],.021,B).name='GalleyDial'
- rod([x,.966,.812],[x,.974,.824],.002,W)
+// Princess dual-fuel range. The control trough stays fixed as the electric top lifts.
+{
+ const x=5.755, z=1.022, black='101216', steel='ccd0cf'
+ const disc=(x,z,y,r,h,c)=>rod([x,y,z],[x,y+h,z],r,c)
+ const ring=(x,z,y,r,t,c)=>{const m=add(new T.TorusGeometry(r,t,6,56),c,x,y,z);m.rotation.x=P/2;return m}
+ box(x,.879,.978,.536,.004,.392,steel,.001,'StovePan')
+ for(const s of S){
+  box(x+s*.269,.901,.978,.006,.046,.402,C,.001)
+  box(x+s*.272,.919,.978,.014,.005,.409,steel,.001)
+  box(x,.901,.978+s*.198,.538,.046,.006,C,.001)
+  box(x,.919,.978+s*.201,.544,.005,.011,steel,.001)
+ }
+ box(x,.897,.863,.533,.038,.008,C,.001)
+ box(x,.885,.821,.531,.008,.076,black,.002,'StoveControls')
+ for(const s of S){
+  const bx=x+s*.133
+  add(new T.LatheGeometry([[.018,.881],[.069,.882],[.081,.893],[.085,.895],[.09,.895],[.096,.881]].map(p=>new T.Vector2(...p)),64),C,bx,0,z,'SpiritBurner'+(s>0?'Left':'Right'))
+  ring(bx,z,.895,.086,.002,steel)
+  disc(bx,z,.882,.014,.015,'997439')
+  disc(bx,z,.897,.035,.006,'624436')
+  disc(bx,z,.903,.024,.006,'ab7951')
+  disc(bx,z,.909,.021,.002,steel)
+  for(const dz of [-.055,.055]){
+   const path=new T.Shape()
+   const r=.009
+   path.moveTo(-.096,-.042);path.lineTo(.096,-.042)
+   path.quadraticCurveTo(.105,-.042,.105,-.042+r);path.lineTo(.105,.033)
+   path.quadraticCurveTo(.105,.042,.096,.042);path.lineTo(-.096,.042)
+   path.quadraticCurveTo(-.105,.042,-.105,.033);path.lineTo(-.105,-.033)
+   path.quadraticCurveTo(-.105,-.042,-.096,-.042)
+   const wire=new T.CatmullRomCurve3(path.getPoints(6).slice(0,-1).map(p=>V(bx+p.x,.915,z+dz+p.y)),true,'catmullrom',.05)
+   add(new T.TubeGeometry(wire,112,.0026,8,true),C)
+  }
+  for(const k of S){
+   const u=bx+k*.095
+   rod([u,.912,z-.102],[u,.912,z+.102],.0026,C)
+   for(const dz of [-.101,.101])rod([u,.881,z+dz],[u,.912,z+dz],.003,C)
+  }
+  for(const d of [.134,.211]){
+   const u=x+s*d
+   ring(u,.82,.8895,.027,.0009,steel)
+   disc(u,.82,.889,.023,.003,K)
+   rod([u,.892,.82],[u,.911,.817],.019,steel,.0175).name='GalleyDial'
+   rod([u,.911,.817],[u,.913,.8167],.0175,C,.016)
+   disc(u,.829,.915,.0024,.0008,R)
+   box(u,.9165,.863,.041,.0015,.006,black,.0005)
+  }
+  rod([x+s*.087,.89,.815],[x+s*.041,.89,.815],.0006,C)
+  rod([x+s*.087,.89,.826],[x+s*.041,.89,.826],.0006,C)
+  rod([x+s*.19,.929,1.168],[x+s*.237,.929,1.168],.007,C)
+ }
+ for(const [i,ch] of [...'PRINCESS'].entries())for(const stroke of glyph[ch].split(' ')){
+  let last
+  for(const digit of stroke){
+   const n=parseInt(digit,16),p=[x+(3.5-i)*.008-(n%3-1)*.0023,.89,.821-(Math.floor(n/3)-2)*.002]
+   if(last)rod(last,p,.00048,W)
+   last=p
+  }
+ }
+ disc(x,.908,.881,.012,.017,'b79561')
+ disc(x,1.141,.881,.012,.018,'b79561')
+ movable('StoveLid',[x,.929,1.168],'rx',1.61,()=>{
+  box(x,.925,z,.524,.009,.288,C,.002,'StoveLiner')
+  const glassTop=box(x,.933,z,.511,.007,.276,'090c10',.002,'StoveGlass')
+  glassTop.material=glassTop.material.clone()
+  glassTop.material.roughness=.13;glassTop.material.metalness=.27
+  for(const s of S){
+   box(x+s*.26,.93,z,.011,.017,.294,steel,.002)
+   box(x,.93,z+s*.142,.516,.017,.01,steel,.002)
+  }
+  // Print two segmented rings on each element in a single mesh.
+  const marks=[]
+  for(const s of S)for(let j=0;j<40;j++)for(const [r0,r1] of [[.041,.077],[.081,.101]]){
+   const a=j*P/20,b=a+.116
+   const pt=(r,t)=>[x+s*.126+r*Math.cos(t),.9367,z+r*Math.sin(t)]
+   for(const [r,t,u,v] of [[r0,a,r1,a],[r0,b,r1,b],[r1,a,r1,b],[r0,a,r0,b]]){
+    const [ax,y,az]=pt(r,t),[bx,,bz]=pt(u,v),w=.00048/Math.hypot(bx-ax,bz-az)
+    const dx=(bz-az)*w,dz=(ax-bx)*w
+    for(const [xx,zz,k] of [[ax,az,1],[ax,az,-1],[bx,bz,1],[bx,bz,1],[ax,az,-1],[bx,bz,-1]])marks.push(xx+k*dx,y,zz+k*dz)
+   }
+  }
+  const print=new T.BufferGeometry()
+  print.setAttribute('position',new T.Float32BufferAttribute(marks,3));print.computeVertexNormals()
+  add(print,'b8bcbb',0,0,0,'ElementMarkings')
+  for(const row of [-1,0,1])for(let i=-9;i<=9;i++)box(x+i*.026,.9203,z+row*.119,.005,.001,.014,K,.0005)
+  for(const i of [-3,-2,-1,1,2,3])box(x+i*.069,.927,.874,.031,.004,.003,black,.001)
+  box(x,.926,.859,.07,.012,.039,K,.003,'StoveLatch')
+ })
 }
 for(let j=0;j<3;j++){
  let y=.236+j*.253
@@ -1754,7 +1836,7 @@ for(let j=0;j<3;j++){
   box(x,y+.097,.703,.312,.029,.027,D,.006)
  }
 }
-for(let i=0;i<23;i++)rod([5.632+i*.017,.952,.861],[5.632+i*.017,.952,1.283],.0028,F)
+
 box(5.478,1.291,1.349,.963,.118,.028,G,.014)
 
 // AC keypad on the peninsula beside the last settee cushion.

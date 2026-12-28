@@ -148,3 +148,4 @@ View 105 shows the microwave flush against the port mirror. Views 106–108 show
 Views 109 and 110 show the salon window shelves. Each has 4 inches of clear storage depth behind a shaped front wall. The blue trim sits an estimated 6 mm above the microwave.
 The viewer adds a woven palm print to the rounded mattress. The GLB uses a neutral fabric color.
 The blinds hang inside the shelf recesses with an estimated 6 mm clearance above each shelf floor when lowered.
+View 111 shows the Princess stove. Click the glass, center latch or raised lid to toggle it. Knob depth, burner spacing and hinge travel are photo estimates.
