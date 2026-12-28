@@ -1707,7 +1707,7 @@ for(const x of [6.58,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
 const beddingStart=root.children.length
 for(let [y,h,c] of [[.54,.09,A],[.63,.146,'d4d5d2']]){grid(bed.map(([x,a,b])=>[[x,x>8&&y<.1?.237:y,a],[x,y+h,a],[x,y+h,b],[x,x>8&&y<.1?.237:y,b]]),c);for(let [x,a,b] of [bed[0],bed.at(-1)])face([[x,x>8&&y<.1?.237:y,a],[x,x>8&&y<.1?.237:y,b],[x,y+h,b],[x,y+h,a]],c)}
 for(let i=0;i<24;i++){let x=6.212+i*.074;let edge=Math.max(-.397,.015-(x-6.21)*.76);pipe(seq(15,t=>[x+.027*Math.sin(14*t+i*.5),.779,mix(edge,.664,t)]),.004,'818990')}
-for(let z of [-.262,.342])box(7.732,.843,z,.366,.134,.589,W,.064)
+for(let z of [-.262,.342])box(7.564+.205*z,.846,z,.353,.134,.569,W,.061).rotation.y=.202
 const bedding=new T.Group()
 bedding.name='BerthBedding'
 for(const m of root.children.slice(beddingStart))bedding.add(m)
@@ -1717,7 +1717,47 @@ berthHatch.pose=t=>{
  bedding.visible=t===0
  berthHatch.g.rotation.x=t*berthHatch.amount
 }
-for(let y of [.91,1.088])box(8.152,y,0,.092,.17,1.089,A,.042)
+// The angled headboard supports a wedge-shaped ledge behind the pillows.
+{
+ const wall=8.146,run=z=>7.977+.205*z
+ const ledge=[[-.799,run(-.799)],[-.715,wall],[.715,wall],[.728,run(.728)]]
+ slab(new T.Shape(ledge.map(([z,x])=>new T.Vector2(x,z))),.998,.024,W,.003)
+ root.children.at(-1).name='BerthHeadShelf'
+ const angle=Math.atan(.205)
+ box(run(-.035)+.013,.875,-.035,.027,.202,1.55,W,.006,'HeadboardBacking').rotation.y=angle
+ for(const [i,z] of [-.405,.33].entries()){
+  box(run(z)-.034,.877,z,.069,.204,.747,A,.029,'Headrest'+i).rotation.y=angle
+ }
+ // Wall and inset door share the same mirror plane. Shape coordinates
+ // are starboard offset and height, looking forward from the berth.
+ const outline=[[-.715,1],[.715,1],[.696,1.159],[.424,1.191],[.191,1.302],[-.191,1.302],[-.424,1.191],[-.696,1.159]]
+ const hatch=new T.Shape()
+ hatch.moveTo(-.318,1.02);hatch.lineTo(.318,1.02)
+ hatch.quadraticCurveTo(.356,1.02,.356,1.058)
+ hatch.lineTo(.356,1.119);hatch.quadraticCurveTo(.356,1.149,.325,1.162)
+ hatch.lineTo(.133,1.248);hatch.quadraticCurveTo(.115,1.256,.09,1.256)
+ hatch.lineTo(-.09,1.256);hatch.quadraticCurveTo(-.115,1.256,-.133,1.248)
+ hatch.lineTo(-.325,1.162);hatch.quadraticCurveTo(-.356,1.149,-.356,1.119)
+ hatch.lineTo(-.356,1.058);hatch.quadraticCurveTo(-.356,1.02,-.318,1.02)
+ const glassFace=(sh,x,name)=>add(new T.ShapeGeometry(sh,16),'a5b5bf',x,0,0,name).rotation.y=-P/2
+ const surround=new T.Shape(outline.map(p=>new T.Vector2(...p)))
+ surround.holes.push(hatch)
+ glassFace(surround,wall,'BowMirror')
+ const ring=hatch.getPoints(16)
+ grid(ring.map(p=>[[wall,p.y,p.x],[wall+.039,p.y,p.x]]),K)
+ // Recessed dark locker liner behind the access opening.
+ grid(ring.map(p=>[[wall+.039,p.y,p.x],[8.356,1.101+(p.y-1.12)*.67,p.x*.77]]),F)
+ box(8.364,1.105,0,.016,.188,.565,K,.004,'AnchorLockerBack')
+ movable('AnchorLocker',[wall,1.02,0],'rz',1.39,()=>{
+  glassFace(hatch,wall,'AnchorMirror')
+  add(new T.ExtrudeGeometry(hatch,{depth:.012,bevelEnabled:false}),K,wall+.013,0,0).rotation.y=-P/2
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(ring.slice(0,-1).map(p=>V(wall-.001,p.y,p.x)),true),160,.004,10,true),B)
+  for(const z of [-.077,.077])rod([wall,1.052,z],[wall-.014,1.052,z],.006,C)
+  rod([wall-.014,1.052,-.081],[wall-.014,1.052,.081],.006,C)
+ })
+ for(const z of [-.217,.217])rod([wall-.004,1.02,z-.035],[wall-.004,1.02,z+.035],.007,C)
+}
+
 box(6.671,.32,-.936,.831,.478,.437,W,.045);box(6.671,.61,-.936,.825,.123,.441,A,.054)
 
 box(6.839,.181,-.63,.254,.217,.312,W,.012)
@@ -1745,7 +1785,7 @@ box(7.196,.503,-.929,.236,.819,.408,W,.028)
 for(let z of [-1.021,-.951,-.881])rod([7.078,.803,z],[7.062,.803,z],.019,B)
 box(7.469,1.043,-.966,.716,.167,.049,D,.021).rotation.y=-.319
 box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
-box(8.169,1.195,0,.024,.195,.958,C)
+
 for(let z of [-.457,.479])box(jambX,.817,z,.062,1.502,.028,D)
 box(jambX,1.566,.011,.062,.039,.968,D)
 // Sweep a twin-roll upholstered edge around the fascia and port wall.

@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,35)
+assert.equal(loaded.animations.length,36)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -522,3 +522,14 @@ assert(berthBox('BerthRGBWW').max.x<recessBounds.min.x)
 assert(berthBox('SetteeACControl').min.z>.69)
 assert(berthBox('StereoCubby').min.x>berthBox('StorageCubby').max.x)
 for(const k of ['HuePower','HueUp','HueDown','HueScene'])assert(boat.getObjectByName(k))
+const anchor=boat.getObjectByName('AnchorLocker')
+const ledge=berthBox('BerthHeadShelf')
+for(let j=0;j<=24;j++){
+ anchor.rotation.z=1.39*j/24
+ anchor.updateWorldMatrix(true,true)
+ const b=new Box3().setFromObject(anchor,true)
+ assert(b.min.y>ledge.max.y)
+}
+anchor.rotation.z=0
+assert(berthBox('Headrest0').max.x<berthBox('Headrest1').max.x)
+console.log('Anchor hatch clears head shelf over full swing')
