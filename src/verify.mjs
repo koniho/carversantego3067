@@ -699,3 +699,11 @@ assert(railReach>.89 && railReach<.96)
 assert(Math.abs(compassCenter.z-wheelCenter.z)<.001)
 assert(screenFoot.x-compassCenter.x>.3 && screenFoot.x-compassCenter.x<.38)
 console.log('Wheel to upper rail along helm centerline (m)',railReach)
+const landing=scene.getObjectByName('BoardingLanding'),lockerLedge=scene.getObjectByName('StarboardLockerStep')
+for(let i=0;i<=100;i++){
+ const t=i/100
+ const point=new Vector3(.15+Math.max(0,t-.4)*2,1.2,.82+Math.min(t,.4)*1.2)
+ const hit=new Raycaster(point,new Vector3(0,-1,0)).intersectObjects([landing,lockerLedge])[0]
+ assert(hit && Math.abs(hit.point.y-1.059)<1e-5)
+}
+console.log('Continuous level tread from boarding stair to starboard locker')

@@ -87,6 +87,7 @@ root.children.at(-1).name='BoardingSole'
 mould([[.012,.581],[.012,.91],[.092,1.047],[.21,1.047],[.21,.581]],.792,.804).name='BoardingWall'
 box(.215,.615,.7365,.01,.068,.111,W)
 box(.5815,.615,-.2125,.025,.068,1.787)
+const landingEnd=.22, landingHeight=1.059
 const lockerStep=4*.0254, lockerFace=1.35-lockerStep
 const serviceEdge=lockerFace-.032, halfPanel=(serviceEdge+.004)/2
 for(const s of S){
@@ -272,7 +273,8 @@ for(let s of S){
   // opening clear to the original liner and the battery selector.
   const inset=label==='Lower'?lockerStep:0
   if(inset){
-   const lower=new T.Shape([[.449,.649],[1.444,.649],[1.444,1.058],[.449,1.058]].map(p=>new T.Vector2(...p)))
+   const aft=s>0?landingEnd:.449
+   const lower=new T.Shape([[aft,.649],[1.444,.649],[1.444,landingHeight],[aft,landingHeight]].map(p=>new T.Vector2(...p)))
    lower.holes.push(new T.Path(cut.map(p=>new T.Vector2(...p))))
    add(new T.ExtrudeGeometry(lower,{depth:inset,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.35,(s<0?'Port':'Starboard')+'LockerStep')
   }
@@ -444,7 +446,19 @@ box(-.849,.218,z,.16,.018,.082,C,.007)
 rod([-.91,.245,z-.035],[-.91,.245,z+.035],.017,C)
 for(let j of [-1,1])box(-.898,.231,z+.03*j,.046,.053,.008,C,.004)
 }
-mould([[0,.63],[0,.915],[.086,1.059],[.22,1.059],[.22,.649],[.21,.649],[.21,1.047],[.092,1.047],[.012,.91],[.012,.63]],.68,.804)
+mould([[0,.63],[0,.915],[.086,landingHeight],[landingEnd,landingHeight],[landingEnd,.649],[.21,.649],[.21,1.047],[.092,1.047],[.012,.91],[.012,.63]],.68,lockerFace+lockerStep).name='BoardingLanding'
+// Inset nonskid follows the L around the inside corner of the stair.
+const tread=new T.Shape()
+tread.moveTo(.099,.809)
+tread.lineTo(landingEnd-.012,.809)
+tread.lineTo(landingEnd-.012,lockerFace-.023)
+tread.quadraticCurveTo(landingEnd-.012,lockerFace+.012,landingEnd+.023,lockerFace+.012)
+tread.lineTo(1.432,lockerFace+.012)
+tread.lineTo(1.432,1.338)
+tread.lineTo(.099,1.338)
+tread.closePath()
+slab(tread,landingHeight+.0008,.0008,'edeadd',0)
+root.children.at(-1).name='BoardingTread'
 rod([.142,1.056,.744],[.142,1.066,.744],.04,C)
 rod([-.49,.501,.744],[-.49,.519,.744],.046,C)
 pipe([[-.494,.511,.744],[-.484,.942,.744],[-.189,1.278,.744],[-.093,1.277,.744],[.142,1.063,.744]],.019)

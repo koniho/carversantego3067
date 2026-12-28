@@ -159,3 +159,5 @@ View 116 shows the cockpit bell beside the starboard door frame. Bracket height,
 Views 24 and 25 show four-inch returns above the lower cockpit lockers and narrower engine-room panels. Step height and side margins are estimated. The upper lockers retain the original wall plane.
 
 The helm windshield is positioned relative to the wheel and compass independently of the salon roof. Its rake and distance from the dashboard are photo estimates.
+
+The starboard four-inch locker ledge meets the upper swim-platform stair in a level L. The molded landing depth and nonskid margin are estimated.
