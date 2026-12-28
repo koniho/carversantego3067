@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,38)
+assert.equal(groups.length,39)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,34)
+assert.equal(loaded.animations.length,35)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -52,6 +52,8 @@ for(let a of openings){
  let k=a.axis.at(-1)
  if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
   assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
+ }else if(a.bedding){
+  assert(scene.getObjectByName("BerthBedding").scale.y===0 && Math.abs(node.rotation.x-a.amount)<.001)
  }else if(a.pose){
   assert(node.getObjectByName('LeadingEdge').position.z<.15)
   assert(node.getObjectByName('Pleat0').position.z<.005)
@@ -289,7 +291,7 @@ for(const tank of tanks){
 }
 const coolingBounds=name=>new Box3().setFromObject(groups[37].getObjectByName(name),true)
 const basket=coolingBounds('SeaStrainer'),intake=coolingBounds('GeneratorThroughHull')
-assert(basket.min.z>tanks[1].max.z && basket.min.y>intake.max.y)
+assert(basket.max.x<tanks[1].min.x && basket.min.z>1.1 && basket.max.z<tanks[1].max.z && basket.min.y>intake.max.y)
 for(const axis of ['x','z'])assert(Math.abs(basket.getCenter(new Vector3())[axis]-intake.getCenter(new Vector3())[axis])<.001)
 for(const name of ['GeneratorPumpHead','GeneratorPumpMotor']){
  const b=coolingBounds(name)
@@ -301,3 +303,10 @@ for(const name of ['StrainerToPump','PumpToOnan']){
  if(name==='PumpToOnan')assert(coolingBounds('OnanWaterInlet').containsPoint(path.getPoint(1)))
 }
 console.log('Generator cooling intake alignment, pump fit and hose clearances verified')
+const berthBox=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
+const pan=berthBox('BerthACPan'),heater=berthBox('BerthWaterHeater'),platform=berthBox('BerthEquipmentBase')
+assert(Math.abs(pan.min.x-6.132-12*.0254)<.0001)
+assert(heater.min.x>pan.max.x && heater.max.x<platform.max.x)
+assert(Math.abs(pan.min.y-platform.max.y)<.001)
+assert(new Box3().setFromObject(groups[38],true).max.y<berthBox('BerthHatch').min.y)
+console.log('AC offset, forward heater, equipment base and closed lid clearances verified')

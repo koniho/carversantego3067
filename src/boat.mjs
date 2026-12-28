@@ -1481,12 +1481,44 @@ berthPartition(-.457,.479,1.58)
 berthPartition(.479,1.408,.064)
 const jambX=berthWall+.027
 let bed=[[6.16,.021,1.136],[6.24,-.096,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
-for(let [y,h,c] of [[.066,.474,W],[.54,.09,A],[.63,.146,'d4d5d2']]){grid(bed.map(([x,a,b])=>[[x,x>8&&y<.1?.237:y,a],[x,y+h,a],[x,y+h,b],[x,x>8&&y<.1?.237:y,b]]),c);for(let [x,a,b] of [bed[0],bed.at(-1)])face([[x,x>8&&y<.1?.237:y,a],[x,x>8&&y<.1?.237:y,b],[x,y+h,b],[x,y+h,a]],c)}
+// Hollow berth plinth with a framed service opening.
+const bedOutline=[...bed.map(([x,z])=>[x,z]),...bed.map(([x,,z])=>[x,z]).reverse()]
+const bedShape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
+const hatchOutline=[[6.36,-.123],[6.52,-.21],[7.89,-.21],[7.89,.57],[6.36,.57]]
+bedShape.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
+slab(bedShape,.538,.025,W,.001)
+for(let i=0;i<bedOutline.length;i++){
+ const a=bedOutline[i],b=bedOutline[(i+1)%bedOutline.length]
+ const side=p=>[[p[0],p[0]>8?.237:.066,p[1]],[p[0],.514,p[1]]]
+ grid([side(a),side(b)],W)
+}
+for(const z of [-.222,.582])box(7.125,.499,z,1.56,.03,.045,H)
+for(const x of [6.35,7.9])box(x,.499,.18,.045,.03,.785,H)
+movable('BerthHatch',[7.125,.54,.57],'rx',1.46,()=>{
+ slab(new T.Shape(hatchOutline.map(([x,z])=>new T.Vector2(mix(x,7.125,.009),mix(z,.18,.016)))),.538,.025,W,.002)
+ for(const x of [6.65,7.6]){
+  rod([x,.54,-.139],[x,.543,-.139],.034,C)
+  box(x,.544,-.139,.042,.003,.011,K)
+ }
+})
+const berthHatch=openings.at(-1)
+for(const x of [6.58,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
+const beddingStart=root.children.length
+for(let [y,h,c] of [[.54,.09,A],[.63,.146,'d4d5d2']]){grid(bed.map(([x,a,b])=>[[x,x>8&&y<.1?.237:y,a],[x,y+h,a],[x,y+h,b],[x,x>8&&y<.1?.237:y,b]]),c);for(let [x,a,b] of [bed[0],bed.at(-1)])face([[x,x>8&&y<.1?.237:y,a],[x,x>8&&y<.1?.237:y,b],[x,y+h,b],[x,y+h,a]],c)}
 for(let i=0;i<24;i++){let x=6.212+i*.074;let edge=Math.max(-.397,.015-(x-6.21)*.76);pipe(seq(15,t=>[x+.027*Math.sin(14*t+i*.5),.779,mix(edge,.664,t)]),.004,'818990')}
 for(let z of [-.262,.342])box(7.732,.843,z,.366,.134,.589,W,.064)
+const bedding=new T.Group()
+bedding.name='BerthBedding'
+for(const m of root.children.slice(beddingStart))bedding.add(m)
+root.add(bedding)
+berthHatch.bedding=bedding
+berthHatch.pose=t=>{
+ bedding.visible=t===0
+ berthHatch.g.rotation.x=t*berthHatch.amount
+}
 for(let y of [.91,1.088])box(8.152,y,0,.092,.17,1.089,A,.042)
 box(6.671,.32,-.936,.831,.478,.437,W,.045);box(6.671,.61,-.936,.825,.123,.441,A,.054);box(6.146,.313,.243,.024,.291,.329,C)
-box(6.132,.313,.243,.009,.264,.3,K)
+box(6.132,.313,.243,.009,.264,.3,K).name='BerthReturn'
 box(6.839,.181,-.63,.254,.217,.312,W,.012)
 box(6.833,.296,-.63,.264,.022,.32,D,.007)
 for(let y of [.121,.192,.544,.599])rod([6.151,y,.024],[6.151,y,.48],y<.3?.009:.023,y<.3?W:A)
@@ -1961,7 +1993,9 @@ export const clips=openings.map(({g,axis,amount})=>{
  }
  const rotate=axis.startsWith('r'),k=axis.at(-1)
  const track=rotate?new T.QuaternionKeyframeTrack(g.name+'.quaternion',[0,.75],[0,0,0,1,...new T.Quaternion().setFromAxisAngle(V(0,0,0).setComponent('xyz'.indexOf(k),1),amount).toArray()]):new T.VectorKeyframeTrack(g.name+'.position',[0,.75],[...g.position.toArray(),...g.position.clone().setComponent('xyz'.indexOf(k),g.position[k]+amount).toArray()])
- return new T.AnimationClip('Open '+g.name,.75,[track])
+ const tracks=[track]
+ if(g===berthHatch.g)tracks.push(new T.VectorKeyframeTrack('BerthBedding.scale',[0,.001],[1,1,1,0,0,0],T.InterpolateDiscrete))
+ return new T.AnimationClip('Open '+g.name,.75,tracks)
 })
 // Owner identified the pair. Assignment and hidden paths are estimates.
 for(let s of S){
@@ -2047,7 +2081,7 @@ for(const [i,s] of S.entries()){
 // Generator seawater circuit. Positive Z is outboard on starboard.
 group('Generator cooling • sea strainer and pump')
 {
- const x=1.512,z=1.403, bronze='b0884e', shell='b8d6dc', hose='ae4a39'
+ const x=fuelAft-.091,z=1.185, bronze='b0884e', shell='b8d6dc', hose='ae4a39'
  const keel=hull(x)[0][1], slope=.265/.922, bottom=keel+z*slope
  const axis=(h,r,c)=>rod([x,h[0],z],[x,h[1],z],r,c)
  // Intake flange follows the deadrise. The riser is vertical.
@@ -2064,19 +2098,20 @@ group('Generator cooling • sea strainer and pump')
  axis([.137,.183],.025,bronze)
  // Pale bowl, screened basket and ribbed inspection lid on a mounting bracket.
  box(x+.075,.263,z,.013,.223,.154,W,.004)
- box(x+.075,.263,1.318,.013,.223,.024,W,.003)
+ box(x+.085,.263,z,.012,.223,.154,W,.003)
  box(x,.162,z,.163,.012,.15,W,.004)
  axis([.17,.305],.064,shell).name='SeaStrainer'
  axis([.304,.321],.07,K)
  axis([.321,.349],.076,C)
  axis([.349,.352],.065,'85a4af')
+ box(x,.359,z,.122,.012,.014,C,.004).rotation.y=.62
  for(let i=0;i<16;i++){
   const a=i*P/8,pt=(r,y)=>[x+r*Math.sin(a),y,z+r*Math.cos(a)]
   rod(pt(.075,.325),pt(.075,.348),.004,H)
   rod(pt(.021,.353),pt(.063,.353),.0017,C)
  }
  axis([.352,.356],.021,C)
- rod([x-.056,.266,z],[x-.101,.266,z],.022,bronze)
+ rod([x,.266,z-.056],[x,.266,z-.101],.022,bronze)
  // Motor on a narrow tray spanning the 8-inch space between tank faces.
  const px=1.42,py=.229
  box(1.514,.143,0,.324,.016,fuelGap,K,.006,'RawWaterPumpTray')
@@ -2102,8 +2137,61 @@ group('Generator cooling • sea strainer and pump')
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),.015,C)
   }
  }
- waterLine('StrainerToPump',[[x-.096,.266,z],[1.335,.266,z],[1.249,.266,1.35],
-  [1.247,.266,1.19],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
+ waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
  rod([1.088,.123,0],[1.142,.123,0],.022,bronze).name='OnanWaterInlet'
  waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.218,.164,0],[1.176,.123,0],[1.14,.123,0]],hose)
+}
+
+group('Berth equipment • water heater and AC')
+{
+ const base=.092, vent=6.132, ac=vent+12*inch, z=.243, hx=7.55,hz=.11
+ const enamel='e1e4e3',blue='3277a4',dark='25292b'
+ box(7.092,base-.012,.175,1.552,.024,.802,'666667',.009,'BerthEquipmentBase')
+ for(const offset of [-.214,.564])box(7.136,.283,offset,1.461,.382,.018,dark)
+ // Upright tank with black caps, service panel and plumbing on the aft face.
+ const heater=(a,b,r,c)=>rod([hx,a,hz],[hx,b,hz],r,c)
+ heater(base,.111,.207,dark)
+ heater(.111,.449,.204,enamel).name='BerthWaterHeater'
+ heater(.449,.467,.21,dark)
+ box(hx-.205,.282,hz,.029,.232,.115,B,.013)
+ box(hx-.221,.28,hz,.004,.158,.092,blue)
+ box(hx-.224,.286,hz,.003,.119,.084,W)
+ for(let i=0;i<5;i++)box(hx-.226,.32-i*.011,hz,.002,.004,.064,blue)
+ for(const side of S){
+  const u=hz+.138*side
+  rod([hx-.141,.258,u],[hx-.196,.258,u],.018,brass)
+  rod([hx-.188,.258,u],[hx-.208,.258,u],.014,side>0?R:blue)
+  pipe([[hx-.202,.258,u],[hx-.243,.258,u],[hx-.27,.19,u],[hx-.27,base,u]],.012,H)
+ }
+ pipe([[hx-.197,.378,.184],[hx-.233,.398,.269],[hx-.23,.406,.47],[hx,.412,.518],[hx+.22,.376,.478],[hx+.224,.104,.48]],.013,B)
+ pipe([[hx-.172,.215,-.013],[hx-.236,.21,-.115],[7.23,.147,-.147],[6.68,.122,-.153],[6.39,.123,-.157],[6.376,base,-.159]],.013,W)
+ // AC tray, return-facing coil, blower, control enclosure and compressor.
+ box(ac+.318,base+.012,z,.636,.024,.487,C,.009,'BerthACPan')
+ box(ac+.036,.262,z,.072,.287,.445,K,.007,'BerthACCoil')
+ for(let i=-21;i<=21;i++)box(ac-.001,.263,z+i*.0097,.004,.253,.003,C)
+ for(const side of S)box(ac+.035,.263,z+side*.22,.084,.296,.014,W)
+ rod([ac+.203,.244,z+.035],[ac+.203,.244,z+.213],.124,W)
+ box(ac+.197,.369,z+.126,.163,.102,.172,W,.015)
+ box(ac+.197,.42,z+.126,.138,.003,.145,K)
+ box(ac+.176,.259,z-.117,.175,.278,.171,enamel,.016)
+ for(let j=0;j<4;j++)box(ac+.158+j*.011,.399,z-.117,.005,.002,.089,blue)
+ const cx=ac+.47
+ rod([cx,.116,z],[cx,.138,z],.115,B)
+ rod([cx,.138,z],[cx,.336,z],.108,enamel).name='BerthACCompressor'
+ add(new T.SphereGeometry(.108,24,16),enamel,cx,.336,z).scale.y=.43
+ for(const y of [.17,.254,.339]){
+  const loop=new T.Shape()
+  loop.moveTo(-.148,-.095);loop.quadraticCurveTo(-.148,-.166,-.075,-.166)
+  loop.lineTo(.075,-.166);loop.quadraticCurveTo(.148,-.166,.148,-.095)
+  loop.lineTo(.148,.095);loop.quadraticCurveTo(.148,.166,.075,.166)
+  loop.lineTo(-.075,.166);loop.quadraticCurveTo(-.148,.166,-.148,.095)
+  loop.closePath()
+  const curve=new T.CatmullRomCurve3(loop.getPoints(6).slice(0,-1).map(p=>V(cx+p.x,y,z+p.y)),true)
+  add(new T.TubeGeometry(curve,76,.014,10,true),W)
+ }
+ for(const side of S){
+  const u=z+side*.045
+  rod([cx,.36,u],[cx,.394,u],.012,side>0?blue:R)
+  pipe([[cx,.394,u],[cx-.035,.416,u],[cx-.104,.398,z+side*.117],[cx-.12,.342,z+side*.147]],.008,W)
+ }
 }

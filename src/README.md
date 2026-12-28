@@ -94,4 +94,7 @@ Salon views #63 and #64 show the curved corner shelves and separate upholstered 
 Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The nominal rectangular envelope ignores corner radii and wall thickness. Retaining the estimated outer span gives 47.56 inches across and 16.19 inches fore and aft. Forward faces stop 18 mm before the salon wall.
 
 ## Generator cooling
-Views #65 and #66 isolate the generator circuit and starboard strainer. The through-hull sits directly below the basket. The hose runs aft of the starboard tank to the pump in the center gap, then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
+Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump in the center gap, then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
+
+## Forward berth
+Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC tray starts 12 inches forward of the return grille. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.

@@ -79,7 +79,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
 'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Five treads follow the rake of the fixed glass.',62],
 'Swim ladder':[[-3.345,1.259,1.168],[-.695,.353,0],[],'Centerline hinge · Click the ladder to fold or deploy it. Travel is approximate.',48],
-'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
+'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37,38],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
@@ -125,7 +125,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Corner shelves':[[3.15,1.849,.12],[1.982,.863,.004],cabin,'Shelves behind the two aft salon corners.',76],
 'Dinette cushions':[[2.485,1.452,.325],[3.302,.659,-1.026],[],'Port dinette · Rounded seat sections, split backrests and side shelf.',70],
 'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard through-hull → sea strainer → pump between tanks → Onan MCCK. Hose bends estimated.',43],
-'Sea strainer':[[.884,.55,1.855],[1.512,.054,1.403],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Starboard intake directly below the strainer. Mounting details estimated.',54]}
+'Sea strainer':[[.492,.553,1.549],[1.224,.022,1.185],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Strainer on the aft face of the starboard tank, directly over the intake.',54],
+'Berth hatch':[[6.43,2.36,-.72],[7.118,.48,.17],boat.children.map((_,i)=>i).filter(i=>![12,38].includes(i)),'Click the raised hatch to close it, or the mattress to open it.',54],
+'Berth AC and heater':[[6.286,1.424,-.641],[7.105,.227,.177],boat.children.map((_,i)=>i).filter(i=>i!==38),'AC sits 12 inches forward of the return grille. Water heater toward the bow. Plumbing estimated.',46]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
@@ -166,6 +168,7 @@ for(const a of [...openings,shelfFade]){
  a.button=document.createElement('button')
  a.button.textContent=a===shelfFade?'Fade shelf':a.g.name==='AftBench'?'Aft bench base':a.g.name.replace(/([a-z])([A-Z])/g,'$1 $2')
  a.button.onclick=()=>toggle(a);list.append(a.button)
+ if(a.bedding){parts.set(a.bedding,a);a.bedding.traverse(m=>{if(m.isMesh)m.material=m.material.clone()})}
  parts.set(a.g,a)
  a.g.traverse(m=>{if(m.isMesh)m.material=m.material.clone()})
 }
@@ -310,6 +313,7 @@ for(let evt of ['pointerup','pointercancel'])canvas.addEventListener(evt,()=>loo
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
 function applyCutaway(k,hide){
+ if(k==='Berth hatch'||k==='Berth')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Battery selector')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
