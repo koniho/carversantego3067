@@ -623,3 +623,61 @@ for(const name of ['Generator','AC','Unused']){
  assert(mouth.getCenter(new Vector3()).y<flange.getCenter(new Vector3()).y)
 }
 console.log('All three underwater intake screens face outward below the waterline')
+{
+ for(const [side,z] of [['Port',0],['Starboard',.73]]){
+  const wall=berthBox(side+'ShelfWall'),cheek=berthBox(side+'StairCheek')
+  assert(wall.intersectsBox(berthBox(side+'CornerShelf')) && wall.intersectsBox(cheek))
+  assert(Math.abs(cheek[side==='Port'?'max':'min'].z-z)<1e-5)
+  assert(cheek.min.y<.072)
+ }
+ const shank=scene.getObjectByName('DanforthShank'),pin=scene.getObjectByName('KeeperPin')
+ const p=shank.worldToLocal(pin.getWorldPosition(new Vector3()))
+ assert(p.x>0&&p.x<.757&&p.y>.0375&&p.y<.041)
+ const links=[]
+ for(let i=0;scene.getObjectByName('RodeLink'+i);i++)links.push(scene.getObjectByName('RodeLink'+i).position)
+ for(const x of [8.814,8.906]){
+  let turn=0,last
+  for(const p of links){
+   const a=Math.atan2(p.z,p.x-x)
+   if(last!==undefined)turn+=Math.atan2(Math.sin(a-last),Math.cos(a-last))
+   last=a
+  }
+  assert(Math.abs(turn-3*Math.PI)<.1,turn)
+ }
+ console.log('Both shelf walls, keeper clearance and single chain turn verified')
+}
+{
+ const board=scene.getObjectByName('BerthEquipmentBase'),p=board.geometry.attributes.position
+ let gap=Infinity
+ const triangles=[]
+ for(const m of groups[0].children){
+  const g=m.geometry
+  if(g?.type!=='BufferGeometry'||!g.index)continue
+  for(let i=0;i<g.index.count;i+=3){
+   const t=new Triangle(...[0,1,2].map(k=>new Vector3().fromBufferAttribute(g.attributes.position,g.index.getX(i+k)).applyMatrix4(m.matrixWorld)))
+   if(Math.max(t.a.x,t.b.x,t.c.x)>6)triangles.push(t)
+  }
+ }
+ const near=new Vector3()
+ for(let i=0;i<p.count;i++){
+  const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(board.matrixWorld)
+  for(const t of triangles)gap=Math.min(gap,t.closestPointToPoint(v,near).distanceTo(v))
+ }
+ console.log('Minimum sampled equipment platform gap (mm)',gap*1000)
+ assert(Number.isFinite(gap)&&gap>=.0254)
+ for(const mesh of [scene.getObjectByName('BerthACPan'),scene.getObjectByName('BerthWaterHeater')]){
+  const a=mesh.geometry.attributes.position
+  for(let i=0;i<a.count;i+=9){
+   const v=new Vector3().fromBufferAttribute(a,i).applyMatrix4(mesh.matrixWorld)
+   v.y=.5
+   if(!new Raycaster(v,new Vector3(0,-1,0)).intersectObject(board).length)
+    assert([[6.418,.238,.037],[6.683,.231,.035],[7.23,-.147,.022],[7.774,.456,.022]].some(([x,z,r])=>Math.hypot(v.x-x,v.z-z)<=r+.001))
+  }
+ }
+}
+const aftPad=berthBox('AftSeatCushion')
+assert(aftPad.min.x<=.085 && aftPad.max.x>.585 && Math.abs(aftPad.min.y-board.max.y)<.001)
+console.log('Aft cushion covers the fixed rear ledge and extends beyond the hinge')
+assert(Math.abs(berthBox('BellBracket').max.z-1.35)<1e-5)
+assert(berthBox('BellClapper').max.y<berthBox('CockpitBell').min.y)
+assert(berthBox('BellArm').intersectsBox(berthBox('BellBracket')))

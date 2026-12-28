@@ -97,7 +97,7 @@ Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The
 Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump mounted on the shared fuel tank platform in the center gap (view #92), then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
 
 ## Forward berth
-Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with a six-inch gap from the starboard grille rim to the intake fins. The platform spans the bed walls and hull with an open bilge beneath. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
+Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with a six-inch gap from the starboard grille rim to the intake fins. The platform follows the bed walls with an open bilge beneath and at least one inch of clearance to the hull. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
 
 View #69 shows the forward port couch return and worktop aligned 4 inches outboard of the aisle face of the head partition. The appliance panel is recessed beneath the worktop.
 
@@ -153,3 +153,6 @@ The window surrounds rake inward to meet the cabinet bases. The end returns foll
 
 View 43 shows the recessed electrical panel with both speaker centers aligned to the panel. Views 112 and 113 show the salon headliner and the port glass continuing into the head. The forward helm profile, windshield and searchlight positions and shortened bow grab rails are estimates to accommodate the full salon height at the stateroom bulkhead.
 Views 114 and 115 show the three underwater fittings. The bronze rims and screens are illustrative. The starboard fitting in the sump remains disconnected.
+
+View 107 shows one chain turn around both legs of the pulpit cleat and the lowered anchor shank beneath the keeper. Pin height and chain size are estimated. View 63 shows the stepped shelf walls flanking the companionway. View 29 shows the folding aft cushion extended over the rear ledge and forward hinge with the original seat board retained.
+View 116 shows the cockpit bell beside the starboard door frame. Bracket height, bell profile and patina are estimated from the photograph.

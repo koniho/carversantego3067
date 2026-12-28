@@ -170,7 +170,7 @@ mould([[0,.634],[0,.914],[.161,.927],[.218,.661]],1.28,1.45)
 // the same local cushion coordinates so the trim follows the rounded edges.
 function bench(x,y,z,w,folding=false,single=false){
  const thread='d4cfc1',pad='f1eee5',tilt=.145,cs=Math.cos(tilt),sn=Math.sin(tilt)
- const depth=folding?.398:.49,cx=x+(folding?.049:0),bx=x-(single?.218:.26)
+ const depth=folding?.532:.49,cx=folding?.35:x,bx=x-(single?.218:.26)
  const backPoint=(v,h,d)=>[bx+cs*d-sn*h,y+.291+cs*h+sn*d,v]
  const basePoint=(v,h,d)=>[cx+h,y+d,v]
  const centers=single?[z]:S.map(s=>z+s*w*.261)
@@ -205,7 +205,7 @@ function bench(x,y,z,w,folding=false,single=false){
  }
  function seat(){
   if(folding)box(.386,rimY+.01,z,.397,.02,w-.13,W,.008,'SeatBoard')
-  add(new RoundedBoxGeometry(depth,.148,w-.125,5,.068),W,cx,y,z)
+  add(new RoundedBoxGeometry(depth,.148,w-.125,5,.068),W,cx,y,z,folding?"AftSeatCushion":"")
   for(const center of centers)insert(center,false)
   // Front bolster seams continue around the nose from the inset.
   for(const v of single?[z]:centers){
@@ -317,7 +317,31 @@ for(let s of S){
  pipe([[0,.134,.023],[0,.144,.044],[0,.169,.049],[0,.29,.066],[0,.315,.064],[0,.323,.046]],.011)
  root=parent
 }
-rod([1.586,1.935,1.344],[1.586,1.831,1.344],.022,'88704a',.063)
+// Wall-mounted ship's bell on the starboard cockpit return.
+{
+ const x=1.708,y=1.689,z=1.221,bronze='463a32',edge='695441'
+ const profile=[[.002,.117],[.022,.117],[.033,.114],[.038,.11],[.04,.101],
+  [.044,.081],[.051,.056],[.059,.036],[.067,.023],[.079,.009],[.081,.003],
+  [.08,0],[.074,0],[.073,.005],[.06,.021],[.052,.036],[.044,.057],
+  [.034,.099],[.03,.106],[.002,.109]]
+ const bell=add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64),bronze,x,y,z,'CockpitBell')
+ bell.material.metalness=.65
+ bell.material.roughness=.39
+ for(const [r,h] of [[.079,.008],[.041,.099],[.033,.114]])
+  add(new T.TorusGeometry(r,.0013,8,56),edge,x,y+h,z).rotation.x=P/2
+ rod([x,y-.026,z],[x,y+.152,z],.005,bronze)
+ for(const [h,r] of [[-.029,.013],[.144,.011],[.16,.008]])
+  add(new T.SphereGeometry(r,24,16),bronze,x,y+h,z,h<0?'BellClapper':'')
+ for(const h of [.12,.127,.155])rod([x,y+h,z],[x,y+h+.004,z],.009,edge)
+ box(x,y+.144,(z+1.342)/2,.014,.011,1.342-z,bronze,.002,'BellArm')
+ box(x,y+.088,1.343,.014,.227,.014,bronze,.003,'BellBracket')
+ box(x,y+.144,1.338,.032,.019,.021,bronze,.003)
+ for(const h of [.181,.055])rod([x,y+h,1.335],[x,y+h,1.332],.004,edge)
+ for(const s of S){
+  pipe([[x,y-.022,1.343],[x+s*.027,y-.006,1.343],[x+s*.045,y+.022,1.343]],.006,bronze)
+  mould([[x+s*.032,y+.021],[x+s*.049,y+.044],[x+s*.054,y+.013],[x+s*.04,y+.004]],1.336,1.35,bronze)
+ }
+}
 // The sloped aft wings are continuous with the bridge side returns.
 group('Swim platform • stepped transom')
 // Rounded stern corners and a continuous bumper swept around the landing.
@@ -650,7 +674,8 @@ for(const [a,b] of [[0,1],[2,4]]){
 }
 mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
 {
- const shankY=x=>1.473-.5*(x-9.17)
+ const shankY=x=>1.382-.295*(x-9.12)
+ const pinY=shankY(9.19)+.0395
  const metal='a8b4bb'
  // Recessed stainless guides and mounting flanges.
  for(const s of S){
@@ -663,7 +688,7 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
   }
  }
  for(const x of [9.41,9.655]){
-  const y=shankY(x)-.071
+  const y=shankY(x)-.069
   rod([x,y,-.072],[x,y,.072],.009,C)
   for(const s of S)rod([x,y,s*.06],[x,y,s*.07],.014,C)
   const profile=[[-.046,.047],[-.038,.047],[-.018,.033],[.018,.033],[.038,.047],[.046,.047]]
@@ -672,41 +697,53 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
  // Deck keeper with a captive quick-release pin, ring and lanyard.
  box(9.19,1.297,0,.051,.006,.126,C,.003)
  for(const s of S){
-  box(9.19,1.317,s*.032,.042,.044,.004,C,.002)
+  box(9.19,(pinY+1.308)/2,s*.032,.042,pinY-1.282,.004,C,.002)
   rod([9.19,1.299,s*.05],[9.19,1.304,s*.05],.005,F)
  }
- rod([9.19,1.326,-.094],[9.19,1.326,.044],.005,C).name='KeeperPin'
- rod([9.19,1.326,-.095],[9.19,1.326,-.081],.009,C)
- add(new T.TorusGeometry(.015,.0015,8,28),C,9.19,1.326,-.107).rotation.y=P/2
- pipe([[9.19,1.326,-.121],[9.212,1.298,-.172],[9.136,1.298,-.217],[9.067,1.3,-.149],[9.131,1.303,-.07],[9.19,1.302,-.05]],.0013,C)
+ rod([9.19,pinY,-.094],[9.19,pinY,.044],.005,C).name='KeeperPin'
+ rod([9.19,pinY,-.095],[9.19,pinY,-.081],.009,C)
+ add(new T.TorusGeometry(.015,.0015,8,28),C,9.19,pinY,-.107).rotation.y=P/2
+ pipe([[9.19,pinY,-.121],[9.212,1.298,-.172],[9.136,1.298,-.217],[9.067,1.3,-.149],[9.131,1.303,-.07],[9.19,1.302,-.05]],.0013,C)
  // Flat shank with a pierced eye, shackle and transverse crown stock.
  const eye=new T.Shape()
- eye.moveTo(-.018,.031);eye.lineTo(.756,.031);eye.lineTo(.756,-.031);eye.lineTo(-.018,-.031)
+ eye.moveTo(-.018,.031);eye.lineTo(.757,.031);eye.lineTo(.757,-.031);eye.lineTo(-.018,-.031)
  eye.quadraticCurveTo(-.054,0,-.018,.031)
  const opening=new T.Path()
  opening.absarc(0,0,.016,0,2*P,true);eye.holes.push(opening)
- add(new T.ExtrudeGeometry(eye,{depth:.011,bevelSize:.0015,bevelThickness:.0015}),metal,9.17,1.473,-.0055,'DanforthShank').rotation.z=-Math.atan(.5)
- rod([9.17,1.473,-.031],[9.17,1.473,.031],.008,F)
- pipe([[9.17,1.473,-.023],[9.134,1.466,-.024],[9.113,1.459,0],[9.134,1.466,.024],[9.17,1.473,.023]],.007,C)
- rod([9.846,1.135,-.314],[9.846,1.135,.314],.012,metal).name='DanforthStock'
+ add(new T.ExtrudeGeometry(eye,{depth:.011,bevelSize:.0015,bevelThickness:.0015}),metal,9.12,1.382,-.0055,'DanforthShank').rotation.z=-Math.atan(.295)
+ rod([9.12,1.382,-.031],[9.12,1.382,.031],.008,F)
+ pipe([[9.12,1.382,-.023],[9.085,1.378,-.024],[9.063,1.367,0],[9.085,1.378,.024],[9.12,1.382,.023]],.007,C)
+ rod([9.846,1.168,-.314],[9.846,1.168,.314],.012,metal).name='DanforthStock'
  for(const s of S){
-  box(9.846,1.135,s*.028,.078,.079,.034,metal,.004).rotation.z=-.44
-  const blade=[[9.427,.047],[9.797,.205],[9.865,.164],[9.865,.043]].map(([x,w])=>[x,1.132+.39*(x-9.846),s*w])
+  box(9.846,1.168,s*.028,.078,.079,.034,metal,.004).rotation.z=-.44
+  const blade=[[9.427,.047],[9.797,.205],[9.865,.164],[9.865,.043]].map(([x,w])=>[x,1.165+.39*(x-9.846),s*w])
   const lower=blade.map(([x,y,z])=>[x,y-.008,z])
   face(blade,metal).name=s<0?'PortFluke':'StarboardFluke'
   face(lower,metal)
   grid([...blade,blade[0]].map((p,i)=>[p,lower[i%4]]),metal)
-  mould([[9.43,.969],[9.844,1.162],[9.844,1.128]],s*.046-.004,s*.046+.004,metal)
-  box(9.898,1.131,s*.084,.064,.009,.158,metal,.003).rotation.z=-.49
+  mould([[9.43,1.002],[9.844,1.195],[9.844,1.161]],s*.046-.004,s*.046+.004,metal)
+  box(9.898,1.164,s*.084,.064,.009,.158,metal,.003).rotation.z=-.49
  }
  // Alternate the link planes along the lead from the locker to the shackle.
- const route=new T.CatmullRomCurve3([[8.423,1.05,0],[8.525,1.13,0],[8.534,1.293,0],[8.563,1.342,0],[8.64,1.343,0],[8.75,1.32,-.056],[8.902,1.321,-.065],[8.992,1.365,-.044],[9.105,1.456,0]].map(p=>V(...p)))
- const n=Math.round(route.getLength()/.03)
- const link=new T.TorusGeometry(.013,.0036,7,18)
- link.scale(1.53,1,1)
+ // One turn around both cleat legs. Lift the incoming strand over
+ // the return at the aft horn, then lead the free end to the shackle.
+ const route=new T.CatmullRomCurve3([
+  [8.423,1.05,0],[8.525,1.13,0],[8.534,1.293,0],[8.563,1.342,0],[8.64,1.343,0],
+  [8.742,1.36,-.054],[8.81,1.349,-.074],[8.907,1.319,-.072],
+  [8.953,1.317,-.038],[8.955,1.317,.009],[8.924,1.318,.038],
+  [8.862,1.319,.039],[8.807,1.321,.039],[8.777,1.322,.016],
+  [8.777,1.322,-.016],[8.81,1.321,-.038],[8.904,1.319,-.037],
+  [8.973,1.321,-.031],[9.023,1.348,-.011],[9.058,1.367,0]
+ ].map(p=>V(...p)))
+ route.arcLengthDivisions=800
+ const n=Math.round(route.getLength()/.021)
+ const link=new T.TorusGeometry(.009,.0026,8,20)
+ link.scale(1.5,1,1)
  for(let i=0;i<=n;i++){
   const m=add(link,F,...route.getPointAt(i/n).toArray(),'RodeLink'+i)
-  m.quaternion.setFromUnitVectors(V(1,0,0),route.getTangentAt(i/n))
+  const along=route.getTangentAt(i/n)
+  const across=V().crossVectors(along,V(0,1,0)).normalize()
+  m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(along,V().crossVectors(across,along),across))
   m.rotateX(i%2*P/2)
  }
 }
@@ -1331,6 +1368,17 @@ function lounge(paths,blue){
   const d=blue?.088*m-.003:-.003
   return [x+n*d,z+m*d]
  })
+ // Return the ledge across the straight aft dinette back as well.
+ const jamb=blue?stairPort:stairStar
+ if(blue)edge.unshift([stairAft-.003,jamb])
+ // A stepped lining behind the cushions closes the gap to the door
+ // track. The end cheek finishes flush with the stair edge.
+ const limits=[jamb,sign*1.425].sort((a,b)=>a-b)
+ mould([[1.854,.893],[1.899,.893],[1.899,.071],[1.88,.071],
+        [1.88,.58],[1.798,.58],[1.798,.61],[1.854,.61]],...limits).name=side+'ShelfWall'
+ const ends=[jamb,jamb+sign*.018].sort((a,b)=>a-b)
+ mould([[1.855,.892],[1.881,.892],[1.881,.071],[1.786,.071],
+        [1.786,.58],[1.855,.58]],...ends).name=side+'StairCheek'
  if(blue)edge.push([3.569,-1.334],[3.569,-1.425])
  const outline=new T.Shape([...edge,[1.854,sign*1.425],[1.854,edge[0][1]]].map(p=>new T.Vector2(...p)))
  slab(outline,.925,.033,W,.002)
@@ -3206,21 +3254,36 @@ group('Berth equipment • water heater and AC')
  box(6.132,.313,ventZ,.009,.264,.3,K).name='BerthReturn'
  for(let i=0;i<16;i++)box(6.125,.192+i*.016,ventZ,.009,.006,.295,C)
  const enamel='e1e4e3',blue='3277a4',dark='25292b'
- // Trace the actual hull at both plywood faces. The lower face follows
- // the narrowing V, with no plinth or fill between the platform and keel.
+ // Offset from the triangulated skin in 3D. A lateral inset alone
+ // would leave too little room for the plywood at the rising bow.
  const equipmentStart=root.children.length
  const rise=.0146,top=base+rise,thick=.025
  const shell=boat.children[0].children.filter(m=>m.geometry.type==='BufferGeometry')
  const ray=new T.Raycaster()
- function edge(x,y){
-  ray.set(V(x,y,0),V(0,0,1))
-  return ray.intersectObjects(shell,false)[0].point.z-.0005
+ const clearance=inch+.001, bottom=top-thick, facets=[]
+ for(const {geometry:g} of shell){
+  const p=g.attributes.position
+  const vertex=i=>V().fromBufferAttribute(p,g.index?g.index.getX(i):i)
+  for(let i=0;i<(g.index?.count??p.count);i+=3){
+   const tri=new T.Triangle(vertex(i),vertex(i+1),vertex(i+2))
+   const bounds=new T.Box3().setFromPoints([tri.a,tri.b,tri.c]).expandByScalar(clearance)
+   if(bounds.max.x>6.16 && bounds.min.y<=top && bounds.max.y>=bottom)facets.push({tri,bounds})
+  }
  }
- function stem(y){
-  ray.set(V(7.9,y,0),V(1,0,0))
-  return ray.intersectObjects(shell,false)[0].point.x-.001
+ // The hull flares outward above the lower face throughout this bay.
+ function edge(x,sign){
+  const local=facets.filter(({bounds:b})=>b.min.x<=x && x<=b.max.x)
+  ray.set(V(x,bottom,0),V(0,0,sign))
+  let lo=0,hi=Math.abs(ray.intersectObjects(shell,false)[0]?.point.z??0)
+  const point=V(x,bottom,0),nearest=V()
+  for(let i=0;i<19;i++){
+   const w=(lo+hi)/2
+   point.z=sign*w
+   if(local.some(({tri,bounds})=>bounds.containsPoint(point)&&tri.closestPointToPoint(point,nearest).distanceTo(point)<clearance))hi=w
+   else lo=w
+  }
+  return sign*lo
  }
- const tip=stem(top),foot=stem(top-thick)
  const portAt=x=>{
   const i=bed.findIndex(p=>p[0]>=x)
   if(i<0)return bed.at(-1)[1]
@@ -3228,16 +3291,13 @@ group('Berth equipment • water heater and AC')
   const [a,b]=bed[i-1],[u,v]=bed[i]
   return mix(b,v,(x-a)/(u-a))
  }
- // Clear the 6 mm fascia and keep the plywood and grain inside the
- // angled port wall. The starboard edge continues to the hull.
  const aft=bed[0][0]+.006,inside=x=>portAt(x)+.006
- const stations=[...new Set([...bed.slice(1).map(p=>p[0]),...seq(150,t=>mix(aft,tip,t))])].sort((a,b)=>a-b)
- const pad=[],lower=new Map()
+ const stations=[...new Set([...bed.slice(1).map(p=>p[0]),...seq(440,t=>mix(aft,8.36,t))])].sort((a,b)=>a-b)
+ const pad=[]
  for(const x of stations){
-  const u=x<7.85?x:mix(7.85,foot,(x-7.85)/(tip-7.85))
-  const w=edge(x,top),v=edge(u,top-thick)
-  pad.push([x,w]);pad.unshift([x,Math.max(-w,inside(x))])
-  lower.set(x.toFixed(5),[u,v])
+  const w=edge(x,1)
+  if(w<.015)break
+  pad.push([x,w]);pad.unshift([x,Math.max(edge(x,-1),inside(x))])
  }
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
  const holes=[[6.418,.238,.037],[6.683,.231,.035],[7.23,-.147,.022],[7.774,.456,.022]]
@@ -3249,16 +3309,6 @@ group('Berth equipment • water heater and AC')
   add(collar,K,x,base,z).rotation.x=P/2
  }
  const geo=new T.ExtrudeGeometry(board,{depth:thick,bevelEnabled:false,curveSegments:24})
- const pos=geo.attributes.position
- for(let i=0;i<pos.count;i++){
-  if(pos.getZ(i)<.001)continue
-  const match=lower.get(pos.getX(i).toFixed(5))
-  if(match){
-   const [u,v]=match
-   pos.setXY(i,u,pos.getY(i)>0?v:Math.max(-v,inside(u)))
-  }
- }
- geo.computeVertexNormals()
  add(geo,'b47c4c',0,base,0,'BerthEquipmentBase').rotation.x=P/2
  // Long grain terminates at the hull, fascia and service penetrations.
  for(let i=0;i<146;i++){
