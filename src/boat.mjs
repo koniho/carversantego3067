@@ -795,7 +795,8 @@ headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[browStart-.004,2.013,z*.976],[b
 const overhang=.094
 const bridgeEdge=rim.map(([x,y,z])=>[x+overhang*(x-browStart)/crown,2.018,z*(1+overhang/1.49)])
 const sideWidth=y=>1.584-.224*(y-2.018)/.662
-const helmShift=browStart+crown-5.393,screenStart=4.42+helmShift
+// Keep the windshield tied to the console independently of the salon roof.
+const screenStart=4.38
 const sideStations=[[1.485,2.018],[2.02,2.352],[2.75,2.68],[3.037,2.819],[3.22,2.68],[screenStart,2.68]].map(([x,y])=>[x,y,sideWidth(y)])
 function sideLip(s){
  const w=1.49+overhang
@@ -845,12 +846,16 @@ for(const s of S){
  const w=s*(sideWidth(h)+.001)
  rod([2.058,h,w],[mix(browStart,screenStart,.53),h,w],.004,K)
 }
-let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[screenStart+.38*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[screenStart+.609*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
+let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[screenStart+.18*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[screenStart+.285*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
 grid(arc.map(a=>a.slice(0,2)),W)
 grid(arc.map(([b,p,q])=>[p,p.map((x,j)=>mix(x,q[j],.875))]),glass)
 pipe(arc.map(a=>a[2])).name='WindscreenRail'
 pipe(arc.map(([a,b])=>a.map((x,j)=>mix(x,b[j],.53))),.005,K)
-for(let i=0;i<=80;i+=10)rod(arc[i][1],arc[i][2])
+for(const i of [0,14,34,46,66,80]){
+ const [,base,top]=arc[i]
+ rod(base,top)
+ rod(base,base.map((v,j)=>mix(v,top[j],.045)),.021,C)
+}
 for(let i=1;i<80;i+=2){let [x,y,z]=arc[i][1];rod([x,2.617,z],[x+.06*corner(Math.cos((i/80-.5)*P)),2.617,z*1.012],.006,C)}
 
 for(const s of S){
@@ -987,7 +992,7 @@ for(let s of S){
 }
 let nw=root.children.length
 rod([0,0,0],[.265,0,0],.047,K)
-add(new T.TorusGeometry(.186,.016,12,64),B).rotation.y=P/2
+add(new T.TorusGeometry(.186,.016,12,64),B,0,0,0,"SteeringWheel").rotation.y=P/2
 for(let i=0;i<3;i++){
  let a=i*2*P/3-P/2
  box(0,.106*Math.sin(a),.106*Math.cos(a),.013,.039,.151,K,.006).rotation.x=-a
@@ -999,10 +1004,10 @@ for(let m of root.children.slice(nw)){let q=new T.Quaternion().setFromAxisAngle(
 box(4.144,2.723,.957,.053,.084,.154,W,.011)
 box(4.113,2.73,.943,.011,.053,.107,B)
 for(let y of [2.71,2.735,2.76])box(4.11,y,1.019,.014,.012,.019,K)
-box(4.229,2.683,.59,.247,.072,.231,W,.025)
-rod([4.229,2.696,.59],[4.229,2.725,.59],.095,K)
-add(new T.SphereGeometry(.069),glass,4.229,2.731,.59)
-add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.229,2.725,.59).rotation.y=P/2
+box(4.31,2.683,.59,.247,.072,.231,W,.025)
+rod([4.31,2.696,.59],[4.31,2.725,.59],.095,K)
+add(new T.SphereGeometry(.069),glass,4.31,2.731,.59,"HelmCompass")
+add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.y=P/2
 box(3.892,2.385,-.638,.245,.529,1.159,W,.027)
 box(3.975,2.486,-.638,.482,.345,1.194,W,.018)
 box(3.717,2.505,-.679,.048,.249,.856,K,.017).rotation.z=-.173
@@ -1012,9 +1017,9 @@ rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
 
 // Searchlight shoe aligned with the raked bridge face.
 {
- const lampStart=root.children.length
- const mount=V(5.231,2.018+(5.487-5.231)*.662/.687,0)
- const n=V(.662,.687,0).normalize()
+ const [bottom,top]=arc[40].map(v=>V(...v))
+ const mount=bottom.clone().lerp(top,.61)
+ const n=V(top.y-bottom.y,bottom.x-top.x,0).normalize()
  const axis=d=>mount.clone().addScaledVector(n,d).toArray()
  for(const [a,b,r,t,c] of [[-.004,.002,.077,.077,K],[.002,.014,.077,.073,W],[.014,.028,.059,.057,W],[.028,.034,.056,.056,H],[.034,.087,.056,.049,W]])
   rod(axis(a),axis(b),r,c,t)
@@ -1022,7 +1027,9 @@ rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
   const f=d=>V(...axis(d)).addScaledVector(V(-n.y,n.x,0),.066*Math.cos(i*P/2)).setZ(.066*Math.sin(i*P/2)).toArray()
   rod(f(.013),f(.016),.0038,C)
  }
- rod(axis(.08),[5.303,2.433,0],.049,W,.043)
+ const pivot=V(...axis(.08)).add(V(0,.107,0))
+ rod(axis(.08),pivot.toArray(),.049,W,.043)
+ const lampStart=root.children.length
  const section=(x,w,h)=>seq(48,t=>[x,2.455+h*corner(Math.sin(2*P*t)),w*corner(Math.cos(2*P*t))])
  const loft=(a,c)=>grid(a.map(v=>section(...v)),c)
  loft([[5.193,.001,.001],[5.196,.06,.036],[5.207,.082,.055],[5.235,.094,.062],[5.36,.105,.066],[5.422,.112,.068],[5.426,.109,.065],[5.426,.099,.055]],W).name='SearchlightHousing'
@@ -1034,12 +1041,18 @@ rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
  lens.material=lens.material.clone()
  Object.assign(lens.material,{transparent:true,opacity:.32,depthWrite:false,roughness:.11})
  for(const s of S)box(5.311,2.52,s*.028,.124,.006,.009,W,.003)
+ const offset=pivot.clone().sub(V(5.303,2.433,0))
+ for(const m of root.children.slice(lampStart))m.position.add(offset)
+ const socketStart=root.children.length
  // Antenna socket and rounded puck just aft of the lamp.
  rod([5.033,2.438,0],[5.063,2.469,0],.041,C,.029)
  rod([5.063,2.464,0],[5.063,2.594,0],.014,C)
  rod([5.063,2.578,0],[5.063,2.604,0],.015,W,.043)
  box(5.063,2.609,0,.092,.035,.092,W,.017)
- for(const m of root.children.slice(lampStart))m.position.x+=helmShift
+ const socket=bottom.clone().lerp(top,.75)
+ socket.y-=.005
+ socket.sub(V(5.033,2.438,0))
+ for(const m of root.children.slice(socketStart))m.position.add(socket)
 }
 
 group('Canvas • navy bimini')

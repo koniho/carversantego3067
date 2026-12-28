@@ -689,3 +689,13 @@ for(const side of ['Starboard','Port']){
  assert(Math.abs(Math.abs(upper.position.z-lower.position.z)-.1016)<1e-5)
 }
 console.log('Both four-inch cockpit steps clear all three service panels')
+
+const wheelCenter=railBounds('SteeringWheel').getCenter(new Vector3())
+const compassCenter=railBounds('HelmCompass').getCenter(new Vector3())
+const screenFoot=boat.getObjectByName('WindscreenRail').geometry.parameters.path.getPoints(400)
+ .reduce((a,b)=>Math.abs(a.z-wheelCenter.z)<Math.abs(b.z-wheelCenter.z)?a:b)
+const railReach=screenFoot.x-wheelCenter.x
+assert(railReach>.89 && railReach<.96)
+assert(Math.abs(compassCenter.z-wheelCenter.z)<.001)
+assert(screenFoot.x-compassCenter.x>.3 && screenFoot.x-compassCenter.x<.38)
+console.log('Wheel to upper rail along helm centerline (m)',railReach)
