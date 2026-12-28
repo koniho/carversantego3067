@@ -156,3 +156,4 @@ Views 114 and 115 show the three underwater fittings. The bronze rims and screen
 
 View 107 shows one chain turn around both legs of the pulpit cleat and the lowered anchor shank beneath the keeper. Pin height and chain size are estimated. View 63 shows the stepped shelf walls flanking the companionway. View 29 shows the folding aft cushion extended over the rear ledge and forward hinge with the original seat board retained.
 View 116 shows the cockpit bell beside the starboard door frame. Bracket height, bell profile and patina are estimated from the photograph.
+Views 24 and 25 show four-inch returns above the lower cockpit lockers and narrower engine-room panels. Step height and side margins are estimated. The upper lockers retain the original wall plane.

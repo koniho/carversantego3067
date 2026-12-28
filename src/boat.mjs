@@ -87,7 +87,12 @@ root.children.at(-1).name='BoardingSole'
 mould([[.012,.581],[.012,.91],[.092,1.047],[.21,1.047],[.21,.581]],.792,.804).name='BoardingWall'
 box(.215,.615,.7365,.01,.068,.111,W)
 box(.5815,.615,-.2125,.025,.068,1.787)
-for(const s of S)box(1.195,.609,1.41*s,1.203,.061,.091)
+const lockerStep=4*.0254, lockerFace=1.35-lockerStep
+const serviceEdge=lockerFace-.032, halfPanel=(serviceEdge+.004)/2
+for(const s of S){
+ const outer=1.4555,inner=serviceEdge+.003
+ box(1.195,.615,(outer+inner)*s/2,1.203,.068,outer-inner,W,.003)
+}
 function servicePanel(name,a,b,z,width,pulls){
  movable(name,[a,.652,z],'rz',1.48,()=>{
   const x=(a+b)/2
@@ -100,15 +105,15 @@ function servicePanel(name,a,b,z,width,pulls){
  })
  return openings.at(-1)
 }
-servicePanel('AftEngine',.595,1.201,0,2.732,[-.685,.685])
-box(1.752,.614,0,.082,.062,2.732,F)
-servicePanel('StarboardFuel',1.207,1.709,.685,1.362,[.685])
-const portCover=servicePanel('PortFuel',1.207,1.709,-.685,1.362,[-.685])
+servicePanel('AftEngine',.595,1.201,0,2*serviceEdge,[-halfPanel,halfPanel])
+box(1.752,.614,0,.082,.062,2*serviceEdge,F)
+servicePanel('StarboardFuel',1.207,1.709,halfPanel,serviceEdge-.004,[halfPanel])
+const portCover=servicePanel('PortFuel',1.207,1.709,-halfPanel,serviceEdge-.004,[-halfPanel])
 // Lift the removable panel just above the sole and draw it out from
 // beneath the lowest ladder tread before tipping it up for inspection.
 portCover.pose=t=>{
  const lift=Math.min(1,t/.19),slide=T.MathUtils.clamp((t-.19)/.31,0,1)
- portCover.g.position.set(1.207-.273*slide,.652+.086*lift,-.685)
+ portCover.g.position.set(1.207-.273*slide,.652+.086*lift,-halfPanel)
  portCover.g.rotation.z=portCover.amount*Math.max(0,2*t-1)
 }
 // Bench locker. Preserve the port fill chase and the outboard boarding passage.
@@ -237,7 +242,7 @@ function bench(x,y,z,w,folding=false,single=false){
   for(const side of S)welt(shape.getPoints(16).map(p=>[dx+p.x,y+p.y,edge+side*.031]),.0027,true)
  }
 }
-box(.331,1.048,-1.294,.478,.02,.109,W,.005)
+box(.2705,1.048,-1.294,.357,.02,.109,W,.005)
 for(const z of [-1.196,.623])box(.333,1.048,z,.422,.02,.109,W,.004)
 box(.136,1.048,-.287,.102,.02,1.79,W)
 box(.332,1.046,-1.109,.42,.023,.051,W)
@@ -263,7 +268,15 @@ for(let s of S){
  for(let [x,y,l,h,label] of [[.899,.863,.738,.204,'Lower'],[1.394,1.401,.347,.137,'Upper']]){
   let cut=slot(x,y,l,h)
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
-  let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,1.346*s])
+  // The bottom locker projects into the cockpit. Keep its deep
+  // opening clear to the original liner and the battery selector.
+  const inset=label==='Lower'?lockerStep:0
+  if(inset){
+   const lower=new T.Shape([[.449,.649],[1.444,.649],[1.444,1.058],[.449,1.058]].map(p=>new T.Vector2(...p)))
+   lower.holes.push(new T.Path(cut.map(p=>new T.Vector2(...p))))
+   add(new T.ExtrudeGeometry(lower,{depth:inset,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.35,(s<0?'Port':'Starboard')+'LockerStep')
+  }
+  let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,(1.346-inset)*s])
   pipe([...outline,outline[0]],.009,W)
   if(s>0&&label==="Lower"){
    mould(slot(x,y,l+.035,h+.035),1.461,1.471,W)
@@ -275,12 +288,12 @@ for(let s of S){
   for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(1.425+j*.012)]),.006,j===0?'446992':A)
   }
   let hinge=y-h/2
-  movable((s<0?'Port':'Starboard')+label,[x,hinge,1.339*s],'rx',-s*1.53,()=>{
-   mould(slot(x,y,l-.004,h-.004),1.341*s-.005,1.341*s+.005,G)
-   rod([x,y+.021,s*1.337],[x,y+.021,s*1.321],.016,C)
-   rod([x,y+.021,s*1.321],[x,y+.021,s*1.319],.01,B)
+  movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339-inset)*s],'rx',-s*1.53,()=>{
+   mould(slot(x,y,l-.004,h-.004),(1.341-inset)*s-.005,(1.341-inset)*s+.005,G)
+   rod([x,y+.021,s*(1.337-inset)],[x,y+.021,s*(1.321-inset)],.016,C)
+   rod([x,y+.021,s*(1.321-inset)],[x,y+.021,s*(1.319-inset)],.01,B)
   })
-  for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,1.338*s],[x+a*l*.26+.023,hinge,1.338*s],.01,C)
+  for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,(1.338-inset)*s],[x+a*l*.26+.023,hinge,(1.338-inset)*s],.01,C)
  }
  add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?1.35:-1.416)
 

@@ -168,7 +168,7 @@ for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,6.074]]){
 }
 assert(Math.abs(scene.getObjectByName('BerthDoor').position.x-6.101)<1e-5)
 console.log('Window ends, forward locker limits and transverse berth doorway checked')
-for(const [name,width] of [['AftEngine',2.732],['PortFuel',1.362],['StarboardFuel',1.362]]){
+for(const [name,width] of [['AftEngine',2.4328],['PortFuel',1.2124],['StarboardFuel',1.2124]]){
  const bb=new Box3().setFromObject(scene.getObjectByName(name),true)
  assert(Math.abs(bb.max.z-bb.min.z-width)<1e-5)
 }
@@ -681,3 +681,11 @@ console.log('Aft cushion covers the fixed rear ledge and extends beyond the hing
 assert(Math.abs(berthBox('BellBracket').max.z-1.35)<1e-5)
 assert(berthBox('BellClapper').max.y<berthBox('CockpitBell').min.y)
 assert(berthBox('BellArm').intersectsBox(berthBox('BellBracket')))
+for(const side of ['Starboard','Port']){
+ const step=berthBox(side+'LockerStep')
+ assert(Math.abs(step.max.z-step.min.z-.1016)<1e-5)
+ for(const key of ['AftEngine','PortFuel','StarboardFuel'])assert(!step.intersectsBox(berthBox(key)))
+ const lower=scene.getObjectByName(side+'Lower'),upper=scene.getObjectByName(side+'Upper')
+ assert(Math.abs(Math.abs(upper.position.z-lower.position.z)-.1016)<1e-5)
+}
+console.log('Both four-inch cockpit steps clear all three service panels')
