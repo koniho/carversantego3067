@@ -369,7 +369,7 @@ for(let s of S){
 
  rod(aftPoint(.098,edge),aftPoint(.669,edge),.006,K).name=(s<0?'Port':'Starboard')+'PlatformJoint' 
  rod([-.793,.216,edge-s*.025],[-.284,.669,edge-s*.025],.012,W)
- rod([-.284,.669,edge-s*.025],[-.013,.909,edge-s*.025],.012,W)
+ rod([-.284,.669,edge-s*.007],[-.013,.909,edge-s*.007],.005,W)
  rod([-.54,.493,s*.248],[-.54,.493,s*1.423],.009,W)
 }
 mould([[-.427,.207],[-.416,.502],[-.296,.502],[-.033,.903],[.002,.903],[sternX(.669)+.002,.669],[sternX(.207)+.002,.207]],-.247,.247)
@@ -411,7 +411,7 @@ mould([[0,.63],[0,.915],[.086,1.059],[.22,1.059],[.22,.649],[.21,.649],[.21,1.04
 rod([.142,1.056,.744],[.142,1.066,.744],.04,C)
 rod([-.49,.501,.744],[-.49,.519,.744],.046,C)
 pipe([[-.494,.511,.744],[-.484,.942,.744],[-.189,1.278,.744],[-.093,1.277,.744],[.142,1.063,.744]],.019)
-for(let z of [-1.481,1.481])for(let y of [.664,.764])rod([-.117,y,z],[-.087,y,z],.014,C)
+for(const s of S)for(const y of [.664,.764])rod([-.102,y,s*1.476],[-.102,y,s*1.485],.009,C)
 rod([0,.909,-1.484],[0,.909,1.484],.023,B)
 rod([-.018,.918,-1.484],[-.018,.918,1.484],.01,C)
 
@@ -434,6 +434,33 @@ for(let ch of 'Rumrunner II'){
  }
  cursor+=Math.max(...strokes.flat().map(a=>a[0]))*.109+.026
 }
+// Open-centre cleat. Local X follows the gunwale and Y is the mounting normal.
+function mooringCleat(name,origin,run,scale=1){
+ const start=root.children.length
+ const u=run.normalize(),w=V().crossVectors(u,V(0,1,0)).normalize()
+ const basis=new T.Matrix4().makeBasis(u,V().crossVectors(w,u),w)
+ const q=new T.Quaternion().setFromRotationMatrix(basis)
+ for(const sign of S){
+  const x=sign*.052
+  box(x,.003,0,.046,.009,.032,C,.004,name+'Foot')
+  rod([x,.006,0],[sign*.045,.047,0],.014,C,.0105)
+  for(const dx of [-.016,.016]){
+   rod([x+dx,.007,0],[x+dx,.0086,0],.0036,F)
+   box(x+dx,.0087,0,.005,.0006,.0008,K)
+  }
+ }
+ const rings=[[-.127,.053,.001],[-.124,.053,.007],[-.118,.053,.009],[-.089,.051,.012],[-.057,.048,.016],[-.039,.048,.016],[0,.05,.014]]
+ grid([...rings,...rings.slice(0,-1).reverse().map(([x,y,r])=>[-x,y,r])].map(([x,y,r])=>
+  seq(20,t=>[x,y+r*.82*Math.cos(2*P*t),r*Math.sin(2*P*t)])),C).name=name
+ for(const m of root.children.slice(start)){
+  m.scale.multiplyScalar(scale)
+  m.position.multiplyScalar(scale).applyQuaternion(q).add(origin)
+  m.quaternion.premultiply(q)
+ }
+}
+// Before the platform taper so both feet follow the molded wing.
+for(const s of S)mooringCleat((s<0?'Port':'Starboard')+'SternCleat',
+ V(-.157,.669+.127*.24/.271,s*1.452),V(.271,.24,0))
 // Narrow the outer shoulders without moving the center ladder or its hinge pins.
 for(const m of root.children){
  m.updateMatrix()
@@ -601,8 +628,10 @@ for(let s of S){
 rod([9.894,1.33,-.094],[9.894,1.33,.094],.041,K)
 rod([9.903,1.322,0],[9.524,1.082,0],.018,C)
 for(let [r,y,h,c] of [[.118,1.317,.017,C],[.082,1.334,.061,K],[.095,1.395,.021,C]])rod([8.65,y-.007,0],[8.65,y+h-.007,0],r,c)
+mooringCleat('PulpitCleat',V(9.034,1.298,0),V(1,-.029,0),.89)
 for(let j=0;j<24;j++){
- let link=add(new T.TorusGeometry(.016,.004,6,12),C,8.76+j*.031,1.337-j*.0009,0)
+ const offset=-.056*Math.sin(P*j/23)
+ let link=add(new T.TorusGeometry(.016,.004,6,12),C,8.76+j*.031,1.337-j*.0009,offset)
  link.scale.x=1.394;link.rotation.x=j%2*P/2
 }
 for(let s of S){
@@ -616,7 +645,14 @@ for(let s of S){
   rod([u,base,w],[x,y,z]);rod([u,base-.01,w],[u,base+.012,w],.034)
  }
  pipe(a.slice(2,8).map(([x,y,z])=>[x-.103,y-.25,z]),.004,C)
- for(let x of [1.42,4.57,7.87]){let [,h,b]=hull(x)[4],z=s*(b-.097),y=h+.27*b/1.68;rod([x,y-.012,z],[x,y+.04,z],.021);rod([x-.106,y+.04,z],[x+.106,y+.04,z],.016)}
+ // Follow the changing sheer and bow tangent, clear of the rail shoes.
+ for(const [station,x,inset] of [['AftWindow',2.67,.059],['Spring',4.51,.079],['Bow',7.97,.096]]){
+  const deckPoint=t=>{
+   const [,h,b]=hull(t)[4]
+   return V(t,h+.27*b/1.68,s*(b-inset))
+  }
+  mooringCleat((s<0?'Port':'Starboard')+station+'Cleat',deckPoint(x),deckPoint(x+.06).sub(deckPoint(x-.06)),station==='AftWindow'?.88:1)
+ }
 
 for(let i=0;i<2;i++){let x=.473+i*.447,z=s*(hull(x)[4][2]+.006)
  const yaw=-s*.074

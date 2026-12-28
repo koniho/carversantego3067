@@ -140,3 +140,5 @@ View #100 looks at the port salon mirror. Live reflections and the angle-depende
 View 101 shows the port microwave worktop and one sliding pantry beside the mirror. Travel and shelf spacing are estimated from the video. The viewer adds grain over the solid wood tone of the GLB.
 
 Night is available under Effects or with ?night=1 before any view hash. The scene uses direct and diffuse moonlight, red and green sidelights, a white stern light and the adjustable RGBWW interior fixtures. Night temporarily disables the camera lamp and moving-part highlight. The window glow approximates salon light through tinted glass. Lighting effects are viewer-only.
+
+Views 102–104 cover the raked stern wings, bow and side decks. Cleat spacing, sizes and symmetry are estimates from the owner photos and walkthrough. The chain passes to port of the center cleat.

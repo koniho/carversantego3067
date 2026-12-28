@@ -541,3 +541,15 @@ assert(pantryBounds.min.x>4.1525&&pantryBounds.max.x<4.7025)
 assert(pantryBounds.min.y>.115&&pantryBounds.max.y<.831)
 assert(pantryBounds.min.z>-1.2345&&pantryBounds.max.z+.465<0)
 assert.equal(openings.filter(a=>a.g.name.endsWith('Pullout')).length,1)
+for(const side of ['Port','Starboard']){
+ for(const place of ['Stern','AftWindow','Spring','Bow']){
+  const name=side+place+'Cleat'
+  const bar=boat.getObjectByName(name)
+  const feet=bar.parent.children.filter(m=>m.name===name+'Foot')
+  assert.equal(feet.length,2)
+  const run=feet[1].position.clone().sub(feet[0].position).normalize()
+  if(place==='Stern')assert(Math.abs(run.y/run.x-.240/.271)<.001)
+  if(place==='Bow')assert((side==='Port'?1:-1)*run.z>.4)
+ }
+}
+assert(boat.getObjectByName('PulpitCleat'))
