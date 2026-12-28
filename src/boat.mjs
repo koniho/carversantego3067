@@ -268,7 +268,11 @@ for(let s of S)rod([.028,1.001,.033*s],[.026,1.001,.033*s],.0025,F)
 const shoulderStations=[[1.038,1.405],[1.071,1.467],[1.129,1.535],[1.195,1.591],
  [1.259,1.657],[1.476,1.813],[1.681,1.96]]
 const shoulderX=y=>shoulderStations.find(p=>p[1]===y)[0]
-const cabinWidth=(x,y)=>1.49+.113*(1.96-y)
+// Keep all three panes coplanar, including the section inside the head.
+const berthWall=6.074,browStart=berthWall+.018, crown=.105
+const taper=x=>.064*Math.min(1,Math.max(0,(x-1.038)/(browStart-1.038)))
+const cabinWidth=(x,y)=>1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
+const noseWidth=cabinWidth(browStart,1.96)
 const cornerY=.912+.462*(.095/.169)
 const returnEdge=[[0,.912,1.49],[.095,cornerY,1.493],[.169,1.374,1.49],[1.038,1.405,cabinWidth(1.038,1.405)]]
 const rising=shoulderStations.slice(1).map(([x,y])=>[x,y,cabinWidth(x,y)])
@@ -554,11 +558,11 @@ for(const m of root.children){
 group('Deck • trunk and window surrounds')
 // The side bands and brow share stations. Rounded corners flatten across the nose.
 const corner=v=>Math.sign(v)*Math.abs(v)**.79
-const windowAft=2.59,headWall=4.771,berthWall=6.074
-const browStart=berthWall+.018, crown=.105
+const windowAft=2.59,headWall=4.771
+
 function brow(t,h){
  let a=(t-.5)*P
- return [browStart+(crown+.48*h)*corner(Math.cos(a)),1.96-h,(1.49+.113*h)*corner(Math.sin(a))]
+ return [browStart+(crown+.48*h)*corner(Math.cos(a)),1.96-h,cabinWidth(browStart,1.96-h)*corner(Math.sin(a))]
 }
 const rim=seq(80,t=>brow(t,0)),stripe=seq(80,t=>brow(t,.147)),toe=seq(80,t=>brow(t,.303))
 const headLinerSurfaces=[]
@@ -619,7 +623,7 @@ for(let s of S){
 const foreY=x=>1.316+(8.22-x)*.143
 const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/.399)
 const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.626
-const fore=[[6.164,1.657,1.493],[6.46,1.595,1.406],[6.72,1.545,1.33],[6.932,1.497,1.261],
+const fore=[[6.164,1.657,1.493-taper(browStart)],[6.46,1.595,1.373],[6.72,1.545,1.316],[6.932,1.497,1.261],
  [7.021,1.484,1.229],[7.445,1.431,1.066],[7.821,1.382,.877],[7.967,1.365,.793],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
 const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
@@ -678,7 +682,7 @@ for(let s of S){
   return [[a,b,c],at(.08,.025),at(.49,.55),at(.58,.58),at(.64,.62),base]
  })
  for(let j=0;j<5;j++)grid(folds.map(r=>r.slice(j,j+2)),W)
- face([edge[0],line[0],[browStart,1.34,1.56006*s],[browStart,1.657,1.52424*s]],W)
+ face([edge[0],line[0],[browStart,1.34,cabinWidth(browStart,1.34)*s],[browStart,1.657,cabinWidth(browStart,1.657)*s]],W)
 }
 // Clear space between the tubes matches the outside of the hatch frame.
 for(const s of S){
@@ -840,13 +844,19 @@ for(let i=0;i<2;i++){let x=.473+i*.447,z=s*(hull(x)[4][2]+.006)
 }
 group('Bridge • coaming and ladder')
 const ceilingAft=1.91+headerShift
-const salonCeiling=box((ceilingAft+browStart)/2,1.968,0,browStart-ceilingAft,.091,2.932,W,.022,'SalonCeiling')
+const salonCeiling=box((ceilingAft+browStart)/2,1.968,0,browStart-ceilingAft,.091,2.97,W,.01,'SalonCeiling')
+const ceilingVertices=salonCeiling.geometry.attributes.position
+for(let i=0;i<ceilingVertices.count;i++){
+ const x=salonCeiling.position.x+ceilingVertices.getX(i)
+ ceilingVertices.setZ(i,ceilingVertices.getZ(i)*(1-.53*taper(x)/1.485))
+}
+salonCeiling.geometry.computeVertexNormals()
 headLinerSurfaces.push(salonCeiling)
 headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[browStart-.004,2.013,z*.976],[browStart+.914*(x-browStart),2.013,z*.976],[x,y,z],[x-.011,1.924,z*.987],[browStart-.004,1.924,z*.987]]),W))
 // Project the coaming beyond the cabin stripe with one continuous return.
 // Profile distances in metres, estimated from the underside in the stern photo.
 const overhang=.094
-const bridgeEdge=rim.map(([x,y,z])=>[x+.043*(x-browStart)/crown,2.018,z*(1+overhang/1.49)])
+const bridgeEdge=rim.map(([x,y,z])=>[x+.043*(x-browStart)/crown,2.018,z*((1.49+overhang)/noseWidth)])
 const sideWidth=y=>1.584-.224*(y-2.018)/.662
 // Keep the windshield tied to the console independently of the salon roof.
 const helmAdvance=.37,screenStart=4.38+helmAdvance
@@ -882,7 +892,7 @@ for(const s of S){
   add(new T.ShapeGeometry(shape),W,0,points[0][1],0,side+label).rotation.x=P/2
  }
  cap([...path,[browStart,2.018,s*1.584],[browStart,2.018,s*1.322],[1.925+headerShift,2.018,s*1.322]],'WingDeck')
- cap([...underside.map(r=>r.at(-1)),[browStart,1.96,s*1.49],[browStart,1.96,s*1.322],[1.925+headerShift,1.96,s*1.322]],'WingSoffit')
+ cap([...underside.map(r=>r.at(-1)),[browStart,1.96,s*noseWidth],[browStart,1.96,s*1.322],[1.925+headerShift,1.96,s*1.322]],'WingSoffit')
  grid([[1.925+headerShift,1.322],[browStart,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
  grid(underside[0].map(p=>[p,[1.925+headerShift,p[1],s*1.322]]),W)
  for(const [x,z] of [[wingAft-.01,1.368],[wingAft-.01,1.503],[1.58,wingInner-.01],[1.82,wingInner-.01],[1.61,1.594],[1.88,1.594]]){
@@ -1352,7 +1362,7 @@ if(s>0)box((stop+4.97)/2,1.135,1.431,stop-4.97,.432,.009,W)
 const low=1.294,high=cabinet.underside
 const rakeAt=y=>mix(lip,cabinet.front+.087,(y-low)/(high-low))
 for(const [i,x] of [start,stop-.01].entries()){
- const h=high,back=1.513
+ const h=high,back=1.513-taper(x+.01)
  const profile=new T.Shape([[lip,low],[back,low],[back,h],[cabinet.front,h]].map(([z,y])=>new T.Vector2(-s*z,y)))
  const endWall=add(new T.ExtrudeGeometry(profile,{depth:.01,bevelEnabled:false}),W,x,0,0,side+'SillEnd'+i)
  endWall.rotation.y=P/2
@@ -2180,8 +2190,8 @@ let berthPartition
  headCut.quadraticCurveTo(4.864,1.375,4.901,1.375)
  headLiner.holes.push(headCut)
  add(new T.ExtrudeGeometry(headLiner,{depth:.042,bevelSize:.002,bevelThickness:.002}),W,0,0,-1.414,'HeadWindowLiner')
- box(5.445,1.368,-1.477,1.24,.012,.13,W,.003)
- box(5.445,1.593,-1.468,1.24,.012,.11,W,.003)
+ box(5.445,1.368,-1.443,1.24,.012,.078,W,.003)
+ box(5.445,1.593,-1.433,1.24,.012,.058,W,.003)
 }
 
 rod([5.719,1.086,-.451],[5.973,1.086,-.451],.009,C)

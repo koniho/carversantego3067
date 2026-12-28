@@ -726,6 +726,7 @@ console.log('Both flybridge returns project past the flush cockpit walls')
 // Review the generated deck independently of the rail hardware.
 {
  const deck=boat.children[3].children
+ boat.updateMatrixWorld(true)
  const skin=deck.slice(0,deck.findIndex(m=>m.name==='PortGrabRail'))
  const sheer=new Box3().setFromObject(boat.children[0],true)
  console.log('Hull group width including trim',sheer.max.z-sheer.min.z)
@@ -742,7 +743,7 @@ console.log('Both flybridge returns project past the flush cockpit walls')
    const hit=new Raycaster(new Vector3(v.x,v.y,s*2),new Vector3(0,0,-s)).intersectObjects(skin)[0]
    if(hit)clearance=Math.min(clearance,s*(v.z-hit.point.z)-.005)
   }
-  assert(Number.isFinite(clearance)&&clearance>.035)
+  assert(Number.isFinite(clearance)&&clearance>.08)
   console.log(side,'minimum sampled midrail clearance (mm)',clearance*1000)
  }
 }
