@@ -201,7 +201,7 @@ add(new T.SphereGeometry(.025,32,16),'fff5d9',.026,1.001,0,'Stern white').scale.
 for(let s of S)rod([.028,1.001,.033*s],[.026,1.001,.033*s],.0025,F)
 for(let s of S){
  // Close the outboard side of the locker cavity below the cabin return.
- const outer=[[.04,.925],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.92,1.96],[1.74,.954]]
+ const outer=[[0,.912],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.92,1.96],[1.74,.954]]
  mould(outer,s*1.483-.007,s*1.483+.007)
  grid(outer.slice(0,5).map(([x,y])=>[[x,y,s*1.416],[x,y,s*1.49]]),W)
  const wall=new T.Shape([[0,.912],[.169,1.374],[1.038,1.405],[1.038,1.416],[1.681,1.96],[1.996,1.96],[1.824,1.16],[1.789,.653],[.184,.648]].map(a=>new T.Vector2(...a)))
@@ -210,8 +210,13 @@ for(let s of S){
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
   let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,1.346*s])
   pipe([...outline,outline[0]],.009,W)
+  if(s>0&&label==="Lower"){
+   mould(slot(x,y,l+.035,h+.035),1.461,1.471,W)
+   distribution("battery")
+  }else{
   mould(slot(x,y,l+.035,h+.035),1.466*s-.009,1.466*s+.009,B)
   for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(1.425+j*.012)]),.006,j===0?'446992':A)
+  }
   let hinge=y-h/2
   movable((s<0?'Port':'Starboard')+label,[x,hinge,1.339*s],'rx',-s*1.53,()=>{
    mould(slot(x,y,l-.004,h-.004),1.341*s-.005,1.341*s+.005,G)
@@ -222,6 +227,38 @@ for(let s of S){
  }
  add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?1.35:-1.416)
 
+}
+// Local +Z points aft and up, normal to the sloped starboard return.
+{
+ const parent=root
+ root=new T.Group()
+ root.name='ShorePowerInlet'
+ root.rotation.set(0,-P/2,-Math.atan(.169/.462),'ZYX')
+ root.position.set(.169*.117/.462,1.029,1.417)
+ parent.add(root)
+ const puck=(z,r,h,c)=>add(new T.CylinderGeometry(r,r,h,48),c,0,0,z).rotateX(P/2)
+ box(0,0,0,.122,.131,.009,B,.004)
+ box(0,0,.006,.119,.128,.007,C,.003)
+ for(const s of S)for(const t of S)rod([s*.049,t*.054,.009],[s*.049,t*.054,.012],.004,F)
+ puck(.013,.052,.009,C);puck(.018,.046,.006,K);puck(.022,.04,.005,W)
+ for(const a of [0,2*P/3,4*P/3]){
+  box(.022*Math.sin(a),.022*Math.cos(a),.031,.012,.0025,.015,'b79b5e').rotation.z=-a
+ }
+ rod([-.042,.054,.023],[.042,.054,.023],.006,C)
+ movable('ShorePowerCover',[0,.054,.023],'rx',-1.99,()=>{
+  box(0,.048,.031,.05,.015,.017,C,.004)
+  add(new T.CylinderGeometry(.053,.053,.016,48,1,true),C,0,0,.033).rotateX(P/2)
+  puck(.042,.053,.003,C);puck(.044,.045,.003,'95a7b0')
+  box(0,-.05,.041,.033,.012,.013,C,.004)
+  box(0,0,.047,.04,.007,.003,C,.001)
+ })
+ for(const y of [.134,.323]){
+  const z=.011+(y===.134?0:.024)
+  box(0,y,.003,.045,.045,.008,C,.004)
+  rod([0,y,.006],[0,y,z+.032],.011)
+ }
+ pipe([[0,.134,.023],[0,.144,.044],[0,.169,.049],[0,.29,.066],[0,.315,.064],[0,.323,.046]],.011)
+ root=parent
 }
 rod([1.586,1.935,1.344],[1.586,1.831,1.344],.022,'88704a',.063)
 // The sloped aft wings are continuous with the bridge side returns.
@@ -888,8 +925,9 @@ for(let x of [2.432,3.825]){rod([x,1.076,1.397],[x,1.076,1.37],.082,C);rod([x,1.
 // Looking outboard at starboard, left is forward. Panel coordinates are
 // in thousandths of the face width, measured down from the top left.
 function distribution(dc){
- const left=dc?3.548:3.129, unit=.000416, top=1.146
- const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>1.392-d*unit
+ const battery=dc==="battery"
+ const left=battery?1.109:dc?3.548:3.129, unit=battery?.00042:.000416, top=battery?.943:1.146
+ const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>(battery?1.458:1.392)-d*unit
  const black='111317',charcoal='26272b',ivory='fffbe7',silver='c2c3bb'
  const plate=(u,v,w,h,d,t,c,r=0)=>box(X(u),Y(v),Z(d+t/2),w*unit,h*unit,t*unit,c,r*unit)
  function disc(u,v,r,d,t,c){
@@ -920,6 +958,38 @@ function distribution(dc){
    x+=step
   }
  }
+ if(battery){
+  plate(500,190,1000,380,-9,12,black,6)
+  plate(500,190,992,372,3,4,'ccc9c0',2).name='BatterySelectorPlate'
+  function screw(x,y){
+   disc(x,y,13,7,3,'847f76')
+   line(x-7,y,x+7,y,11,3,true);line(x,y-7,x,y+7,11,3,true)
+  }
+  for(const s of S)for(const t of S){
+   screw(500+s*476,190+t*167);screw(475+s*110,190+t*110)
+  }
+  for(const [x,title,sub,rating] of [[230,'VOLT METER','ONE-BATTERY-TWO','3'],[738,'AUTO BILGE PUMP','FWD       AFT','7.5']]){
+   label(x,34,title,11,9,true,true);label(x,52,sub,9,9,true,true)
+   for(const s of S){
+    line(x+s*76,34,x+s*76,139,9,1.5,true)
+    const u=x+s*39
+    disc(u,92,23,7,10,black);disc(u,92,18,17,16,K)
+    label(u,92,rating,10,34,false,true)
+   }
+   line(x-76,139,x+76,139,9,1.5,true)
+  }
+  disc(760,205,21,7,16,C);disc(760,205,16,23,4,F)
+  label(760,205,'60',10,28,false,true)
+  disc(475,190,134,7,7,'ba1422');disc(475,190,125,14,2,'d5d2ca')
+  const radial=(a,r)=>[475+r*Math.sin(a),190-r*Math.cos(a)]
+  for(const a of [-1.23,-.61,-.1,.34,1.03])line(...radial(a,86),...radial(a,125),18,2,true)
+  for(const [a,key] of [[-.92,'2'],[-.36,'ALL'],[.12,'1'],[.68,'OFF']])label(...radial(a,106),key,15,18,true,true)
+  const grip=new T.Shape([[0,-85],[69,-19],[74,8],[48,53],[26,66],[-26,66],[-48,53],[-74,8],[-69,-19]].map(([u,v])=>new T.Vector2(-u*unit,-v*unit)))
+  add(new T.ExtrudeGeometry(grip,{depth:.019,bevelThickness:.003,bevelSize:.002,bevelSegments:4}),black,X(475),Y(190),Z(64),'PerkoKnob')
+  disc(475,148,19,71,3,B)
+  label(475,197,'PERKO',16,75,false,true)
+  label(475,286,'FIG 8501',8,18,true,true)
+ }else{
  plate(500,232,998,460,-4,10,charcoal,3).name=dc?'DC panel':'AC panel'
  for(let x of [20,500,980])disc(x,19,5,6,2,K)
  for(let i=0;i<49;i++)plate(20+i*20,459,19,7,6,6,'48494a',2)
@@ -993,6 +1063,7 @@ function distribution(dc){
   label(656,336,'1   0   2',9,15,true,true);label(721,378,'A.C. MAIN',6);label(721,386,'LINE 2')
   disc(656,379,33,14,14,black);plate(669,392,19,100,28,16,K,3).rotation.z=-.785
   disc(656,379,4,44,2,C)
+ }
  }
  inks.forEach((a,i)=>{
   const g=new T.BufferGeometry()
