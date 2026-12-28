@@ -191,3 +191,7 @@ Open Section cuts above Effects. Move a slider to enable a cut at 1 cm increment
 ### Battery charger
 
 View 130 shows the Professional Mariner NEWPRO 20/35 outboard of the port engine. The 12 × 8 × 7 inch case follows the [period NEWPRO 20 specification](https://www.richardanderson.net/TechSavvy/CAL_BOATS_files/Cal%209.2%20Owners%20Manual.pdf#page=9). The photographed three-bank unit has a 20 A power supply rating and 35 A charging rating. Position and mounting are estimated. The ammeter is static. Two orange leads indicate the visible cable exit only. AC feed, bank assignments and return paths remain unverified.
+
+### Mobile navigation
+
+Tap Salon from Exterior to enter the cabin. In Walk, drag on the scene to look around while moving the lower-left stick with your other thumb. A small push moves slowly. Movement stays level. Hold Up or Down to change height. Tap Reset view to return to the current camera position without changing layers, sections or doors. Tap Orbit for pinch zoom and two-finger pan. The camera can pass through walls.

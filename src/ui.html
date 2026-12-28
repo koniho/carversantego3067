@@ -43,6 +43,22 @@ p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height
 #sections .position{grid-column:1/-1;display:grid;grid-template-columns:1fr 76px;font-weight:400;padding:0 4px}
 #sections small{display:block;margin-bottom:6px}
 #sections #clearCuts{width:100%;margin:2px 0 6px}
+#touchNav{display:none}
+@media(max-width:760px),(any-pointer:coarse){
+ body.collapsed #touchNav{display:flex;position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:1;gap:6px;user-select:none;-webkit-user-select:none}
+ #touchNav button,#toggle{min-height:44px;min-width:44px;text-align:center;font-weight:600;touch-action:none}
+ #touchNav button,#stick{background:#102e40de;border:1px solid #ffffff70;color:white;border-radius:22px;box-shadow:0 2px 8px #00182626;padding:0 11px}
+ #touchNav button.active,#touchNav button:active{background:#116966}
+ #stick,#lift{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));touch-action:none}
+ #stick{left:20px;width:118px;height:118px;border-radius:50%;background:#102e4099}
+ #knob{position:absolute;top:50%;left:50%;margin:-22px;width:44px;height:44px;border-radius:50%;background:white;box-shadow:0 2px 6px #00182670}
+ #stick:before,#stick:after{position:absolute;inset:0;content:'↑';text-align:center;font:18px/24px system-ui}
+ #stick:after{transform:rotate(180deg)}
+ #lift{right:18px;display:grid;gap:8px}
+ #lift button{min-height:52px;width:66px;padding:0}
+ #hint{position:fixed;top:64px;right:12px;padding:6px 10px;background:#102e40db;color:white;border-radius:12px;pointer-events:none;font-size:12px}
+ input[type=search]{font-size:16px}nav button{min-height:44px}
+}
 </style>
 <aside aria-label="Boat controls">
 <button id="toggle" aria-label="Collapse controls" aria-expanded="true">‹</button>
@@ -74,6 +90,14 @@ p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height
 </div>
 <footer><p id="info">Loading model…</p><small>Click doors or hatches · Drag to orbit · Scroll to zoom · WASD to walk</small></footer>
 </aside>
+<div id="touchNav" aria-label="Camera controls">
+ <button id="enterCabin">Salon</button><button id="resetCam">Reset view</button><button id="mode">Walk</button>
+ <div id="pad" hidden>
+  <div id="hint" hidden>Drag to look · Move with the stick</div>
+  <div id="stick" aria-label="Move forward, back or sideways"><span id="knob"></span></div>
+  <div id="lift"><button id="rise">Up</button><button id="sink">Down</button></div>
+ </div>
+</div>
 <!--modules-->
 <script type=module>
 import * as T from 'three'
@@ -614,12 +638,22 @@ nightControl.checked=new URLSearchParams(location.search).get('night')==='1'
 setLighting()
 const walkButton=document.querySelector('#walk'),keys=new Set()
 let walking=false,look=null,last=0,loop=0
-function stopMoving(){keys.clear();cancelAnimationFrame(loop);loop=0;last=0;look=null}
+const mobile=()=>innerWidth<=760||!!window.matchMedia?.('(any-pointer:coarse)').matches
+const mode=document.querySelector('#mode'),stick=document.querySelector('#stick'),knob=document.querySelector('#knob'),hint=document.querySelector('#hint')
+let stickId=null,liftId=null,side=0,ahead=0,lift=0
+function centerStick(){
+ stickId=null;side=ahead=0;knob.style.transform=''
+}
+function stopMoving(){down=null;centerStick();liftId=null;lift=0;keys.clear();cancelAnimationFrame(loop);loop=0;last=0;look=null}
 function walk(on){
  stopMoving();walking=on;controls.enabled=!on
- walkButton.textContent=on?'Orbit · Esc':'Walk · WASD'
+ mode.textContent=on?'Orbit':'Walk'
+ mode.classList.toggle('active',on)
+ document.querySelector('#pad').hidden=!on
+ hint.hidden=!on
+ walkButton.textContent=mobile()?mode.textContent:on?'Orbit · Esc':'Walk · WASD'
  walkButton.classList.toggle('active',on)
- document.querySelector('small').textContent=on?'W/S follow view · A/D turn · Shift+A/D strafe · Shift+W/S fast · Q/E down/up · Drag to look · Esc orbit':'Click doors, blinds or hatches · Drag to orbit · Scroll to zoom · WASD to walk'
+ document.querySelector('footer small').textContent=mobile()?(on?'Drag to look · Stick to move · Up/down to change height':'Drag to orbit · Pinch to zoom · Two fingers to pan'):on?'W/S follow view · A/D turn · Shift+A/D strafe · Shift+W/S fast · Q/E down/up · Drag to look · Esc orbit':'Click doors, blinds or hatches · Drag to orbit · Scroll to zoom · WASD to walk'
 }
 function advance(dt){
  const d=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
@@ -639,13 +673,52 @@ function advance(dt){
  const walkSpeed = .92 * 1.75
  const speed = shift && !lateral ? 3.5 : (stride || (shift && lateral)) ? walkSpeed : .92
  step.normalize().multiplyScalar(dt*speed)
+ // Keep thumbstick motion level even when inspecting the ceiling or bilge.
+ step.addScaledVector(right,side*dt*.85)
+ step.addScaledVector(new T.Vector3().crossVectors(camera.up,right),ahead*dt*.85)
+ step.y+=lift*dt*.38
  camera.position.add(step);controls.target.add(step);draw()
 }
 function travel(now){
  advance(Math.min(.06,(now-last)/1000));last=now
  loop=requestAnimationFrame(travel)
 }
-walkButton.onclick=()=>walk(!walking)
+function startTravel(){
+ if(!loop){last=performance.now();loop=requestAnimationFrame(travel)}
+}
+function rest(){
+ if(!side&&!ahead&&!lift&&![...keys].some(k=>k.startsWith('Key'))){cancelAnimationFrame(loop);loop=0}
+}
+function steer(e){
+ if(e.pointerId!==stickId)return
+ const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ const len=Math.hypot(x,y),radius=r.width/2-23,scale=Math.min(1,radius/(len||1))
+ knob.style.transform='translate('+x*scale+'px,'+y*scale+'px)'
+ const gain=T.MathUtils.clamp((len-5)/(radius-5),0,1)**1.5/(len||1)
+ side=x*gain;ahead=-y*gain
+ if(side||ahead)startTravel();else rest()
+}
+function bindPad(el,begin,end){
+ el.onpointerdown=e=>{
+  if(!walking||e.button)return
+  e.preventDefault();el.setPointerCapture(e.pointerId);hint.hidden=true;begin(e)
+ }
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{end(e.pointerId);rest()}
+}
+bindPad(stick,e=>{if(stickId===null){stickId=e.pointerId;steer(e)}},id=>{if(id===stickId)centerStick()})
+stick.onpointermove=steer
+for(const [selector,dir] of [['#rise',1],['#sink',-1]]){
+ bindPad(document.querySelector(selector),e=>{liftId=e.pointerId;lift=dir;startTravel()},id=>{if(id===liftId){liftId=null;lift=0}})
+}
+document.querySelector('#enterCabin').onclick=()=>show('Salon')
+mode.onclick=()=>walk(!walking)
+walkButton.onclick=()=>{walk(!walking);if(mobile())panel(true)}
+document.querySelector('#resetCam').onclick=()=>{
+ stopMoving()
+ const [p,t]=views[current]
+ camera.position.set(...p);controls.target.set(...t);controls.update();draw()
+}
+window.addEventListener('pagehide',stopMoving)
 window.addEventListener('keydown',e=>{
  if(e.code==='Escape'){walk(false);return}
  if(e.ctrlKey||e.altKey||e.metaKey)return
@@ -659,20 +732,21 @@ window.addEventListener('keydown',e=>{
  }
  if(e.shiftKey&&!keys.has('ShiftRight'))keys.add('ShiftLeft')
  keys.add(e.code)
- if(!loop){last=performance.now();loop=requestAnimationFrame(travel)}
+ startTravel()
 })
 window.addEventListener('keyup',e=>{
  keys.delete(e.code)
- if(![...keys].some(k=>k.startsWith('Key'))){cancelAnimationFrame(loop);loop=0}
+ rest()
 })
 window.addEventListener('blur',stopMoving)
 canvas.addEventListener('pointerdown',e=>{
- if(!walking||e.button||!e.isPrimary)return
+ if(!walking||e.button||look)return
+ hint.hidden=true
  canvas.setPointerCapture(e.pointerId)
- look={x:e.clientX,y:e.clientY,angle:new T.Euler().setFromQuaternion(camera.quaternion,'YXZ'),dist:camera.position.distanceTo(controls.target)}
+ look={id:e.pointerId,x:e.clientX,y:e.clientY,angle:new T.Euler().setFromQuaternion(camera.quaternion,'YXZ'),dist:camera.position.distanceTo(controls.target)}
 })
 canvas.addEventListener('pointermove',e=>{
- if(!walking||!look||!e.buttons)return
+ if(!walking||!look||look.id!==e.pointerId||!e.buttons)return
  const x=e.clientX-look.x,y=e.clientY-look.y
  if(Math.hypot(x,y)<5&&down)return
  down=null
@@ -680,7 +754,7 @@ canvas.addEventListener('pointermove',e=>{
  controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()),look.dist)
  draw()
 })
-for(let evt of ['pointerup','pointercancel'])canvas.addEventListener(evt,()=>look=null)
+for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(look?.id===e.pointerId)look=null})
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
 function applyCutaway(k,hide){
@@ -700,6 +774,8 @@ function show(k){
  const [p,t,hide,note,fov=38]=views[k]
  if(!cameraOnly.checked)applyCutaway(k,hide)
  current=k
+ document.querySelector('#enterCabin').hidden=k!=='Exterior'
+ if(mobile())walk(['Salon','Head','Berth','Galley','Looking aft','Salon seating','Cabin doors','Overheads','Salon mirror','Helm','Control panel','Blinds','Salon ceiling','Dinette cushions'].includes(k))
  camera.position.set(...p)
  controls.target.set(...t)
  frameView(fov)
@@ -708,7 +784,7 @@ function show(k){
  controls.update()
  draw()
 }
-for(let k in views){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{show(k);if(innerWidth<=760)panel(true)};document.querySelector('nav').append(b)}
+for(let k in views){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{show(k);if(mobile())panel(true)};document.querySelector('nav').append(b)}
 controls.addEventListener('change',draw)
 const aside=document.querySelector('aside'),query=document.querySelector('#filter'),togglePanel=document.querySelector('#toggle')
 const groups=[...document.querySelectorAll('aside details')]
@@ -745,6 +821,7 @@ query.onkeydown=e=>{
  }
 }
 function panel(closed){
+ stopMoving()
  document.body.classList.toggle('collapsed',closed)
  togglePanel.textContent=closed?'☰':'‹'
  togglePanel.setAttribute('aria-label',closed?'Open controls':'Collapse controls')
@@ -756,7 +833,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();panel(false);query.select();query.focus()}
 })
 function viewport(){
- const width=innerWidth-(innerWidth>760&&!document.body.classList.contains('collapsed')?aside.offsetWidth:0)
+ const width=innerWidth-(!mobile()&&!document.body.classList.contains('collapsed')?aside.offsetWidth:0)
  renderer.setPixelRatio(Math.min(2,devicePixelRatio))
  renderer.setSize(width,innerHeight)
  camera.aspect=width/innerHeight
@@ -772,5 +849,5 @@ if(entryCut>=0){
  cuts[entryCut].enabled.checked=true
  renderer.clippingPlanes=[cuts[entryCut].plane]
 }
-panel(innerWidth<=760)
+panel(!!mobile())
 </script>
