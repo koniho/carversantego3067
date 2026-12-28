@@ -187,3 +187,7 @@ View 129 exposes the helm run. Both pairs stay at bridge level to the aft corner
 ### Section cuts
 
 Open Section cuts above Effects. Move a slider to enable a cut at 1 cm increments. X measures forward from the transom, Y upwards from the model waterline and Z to starboard from the centreline. Flip reverses the retained half. Combine planes, disable an individual cut or reset all three. Add ?section=z to start with the port side removed, x for a transverse section or y for a horizontal section. Cuts persist across camera changes. The viewer clips visible surfaces and picking, suspends mirror reflections and leaves the GLB unchanged. Cut faces are open.
+
+### Battery charger
+
+View 130 shows the Professional Mariner NEWPRO 20/35 outboard of the port engine. The 12 × 8 × 7 inch case follows the [period NEWPRO 20 specification](https://www.richardanderson.net/TechSavvy/CAL_BOATS_files/Cal%209.2%20Owners%20Manual.pdf#page=9). The photographed three-bank unit has a 20 A power supply rating and 35 A charging rating. Position and mounting are estimated. The ammeter is static. Two orange leads indicate the visible cable exit only. AC feed, bank assignments and return paths remain unverified.

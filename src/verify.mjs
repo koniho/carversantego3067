@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,44)
+assert.equal(groups.length,45)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -828,3 +828,11 @@ const cubbyEnd=groups.flatMap(g=>g.getObjectsByProperty('name','GalleyCubbyEnd')
 cubbyEnd.geometry.computeBoundingBox()
 const endSize=cubbyEnd.geometry.boundingBox.getSize(new Vector3())
 assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
+{
+ const charger=groups[44], bounds=new Box3().setFromObject(charger.getObjectByName('NewproCase'),true)
+ assert(bounds.max.z< -1.1&&bounds.max.x<1.1)
+ assert(charger.getObjectByName('NewproAmmeter')&&charger.getObjectByName('NewproVents'))
+ assert.equal(boat.children[44].getObjectsByProperty('name','UntracedLead').length,2)
+ for(const i of [13,16,19,32])groups[i].traverse(m=>{if(m.isMesh)assert(!bounds.intersectsBox(new Box3().setFromObject(m,true)))})
+ console.log('Charger clears port V8, tank and stringers')
+}

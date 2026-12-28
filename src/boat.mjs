@@ -3782,3 +3782,67 @@ group('Controls • twin shift and throttle')
   for(let j=0;j<8;j++)band(lower,.017+j*.012,.0105+(j%2)*.0025,K)
  }
 }
+
+// Photo reference, port of the port 350. No inferred bank or AC runs.
+group('Battery charger • Professional Mariner NEWPRO 20/35')
+{
+ const x=.845,z=-1.229,top=.178,blue='83a9b7',rim='638897',dark='172833'
+ // Estimated support from port stringer. Long axis runs fore and aft.
+ box(x,-.01,-1.201,.34,.02,.3,K,.006,'ChargerShelf')
+ for(const u of [-.12,.12]){
+  box(x+u,-.059,-1.067,.024,.098,.019,K,.002)
+  rod([x+u,-.096,-1.066],[x+u,-.018,-1.307],.009,K)
+ }
+ box(x,.089,z,.305,.178,.203,blue,.004,'NewproCase')
+ box(x-.123,.09,z,.002,.177,.204,rim)
+ box(x-.126,top,z,.003,.001,.199,rim)
+ for(const a of [-1,1])for(const b of [-1,1]){
+  const u=x+a*.159,v=z+b*.074
+  box(u,.003,v,.023,.006,.029,rim,.002)
+  rod([u,.005,v],[u,.009,v],.005,C)
+ }
+ // Combine the perforation faces on the lid and folded sidewalls.
+ const verts=[]
+ function vent(u,v,side){
+  const point=(a,b)=>side?[x+u+a,v+b,z+side*.1018]:[x+u+a,top+.0003,z+v+b]
+  const at=i=>point(.0024*Math.cos(i*P/6),.0024*Math.sin(i*P/6))
+  for(let i=0;i<12;i++)verts.push(...point(0,0),...at(i),...at(i+1))
+ }
+ for(let i=0;i<14;i++){
+  for(let j=0;j<10;j++)for(const s of S)vent(.019+i*.0086,s*(.012+j*.0084),0)
+  for(let j=0;j<16;j++)for(const s of S)vent(.019+i*.0086,.025+j*.0084,s)
+ }
+ const holes=new T.BufferGeometry()
+ holes.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+ holes.computeVertexNormals()
+ add(holes,dark,0,0,0,'NewproVents')
+ // DC ammeter and enamel data plate, read looking aft.
+ const mx=x-.024
+ box(mx,top+.002,z,.042,.005,.069,dark,.002,'NewproAmmeter')
+ box(mx,top+.005,z,.035,.002,.061,'efe6cc',.0009)
+ const dial=(a,r)=>[mx+.023-r*Math.cos(a),top+.0064,z-r*Math.sin(a)]
+ for(let i=0;i<=35;i++){
+  const a=(i/35-.5)*1.36
+  rod(dial(a,.035),dial(a,i%5?.033:.030),.00035,K)
+ }
+ rod(dial(-.64,.009),dial(-.64,.034),.00065,R)
+ box(x-.082,top+.001,z,.059,.002,.15,'22548c',.001,'NewproLabel')
+ function print(str,u,h){
+  for(const [i,ch] of [...str].entries())for(const stroke of (glyph[ch]||'').split(' ')){
+   let last
+   for(const digit of stroke){
+    const n=parseInt(digit,16),point=[x+u+(Math.floor(n/3)-2)*h,top+.0024,z-((i-(str.length-1)/2)*3.55+n%3-1)*h]
+    if(last)rod(last,point,.255*h,W)
+    last=point
+   }
+  }
+ }
+ print('PROFESSIONAL MARINER',-.102,.00155)
+ print('NEWPRO 20/35',-.088,.0025)
+ print('35 AMP 12V',-.072,.00225)
+ print('3 BANK',-.06,.00145)
+ for(const d of [-.064,-.049]){
+  rod([x-.151,.117,z+d],[x-.161,.117,z+d],.007,K)
+  pipe([[x-.16,.117,z+d],[x-.186,.116,z+d],[x-.205,.098,z+d-.007],[x-.218,.07,z+d-.014]],.004,'df702e').name='UntracedLead'
+ }
+}
