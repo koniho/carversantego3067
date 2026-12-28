@@ -45,7 +45,7 @@ The stair edges run from the centerline to 730 mm starboard. Both aft seat retur
 
 The starboard settee turns inward about 22 degrees toward the galley. The peninsula, trim, cabinet and end of the settee share the same angle. The rake is estimated from the companionway view. The shelf behind the angled cushions follows their back edge.
 The port cabinet base and wood-edged top follow the outer dinette curve and taper toward the head. Depth and aisle clearance are photo estimates.
-The Overheads view shows five port lockers to the head partition and six starboard lockers to the berth bulkhead. Both start at the aft window tip. The sloping return and shortened forward bay are estimated to fit under the deck. Each has an actual cutout with trim, its own top hinge and a hollow bay. Count, 23 degree slope, 30 mm clear hole and hinge travel are estimates.
+The Overheads view shows three port lockers to the head partition and four starboard lockers to the berth bulkhead. Both start at the aft window tip. The sloping return and shortened forward bay are estimated to fit under the deck. Each has an actual cutout with trim, its own top hinge and a hollow bay. The 23 degree slope, 30 mm clear hole and hinge travel are estimates.
 Cabin doors shows the head door swinging outward on the forward jamb and the accordion partition stacking to port. The 600 mm leaf, 90 degree swing, berth opening width, 16 folds and footboard dimensions are estimated.
 
 ## Interior controls

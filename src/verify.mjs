@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,37)
+assert.equal(loaded.animations.length,33)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -159,7 +159,8 @@ assert.equal(dialCount,4)
 const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
 assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
 assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
-for(const [side,count,end] of [['Port',5,4.771],['Starboard',6,6.074]]){
+for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,6.074]]){
+ assert.equal(openings.filter(a=>a.g.name.startsWith(side+"Locker")).length,count)
  for(let i=1;i<=count;i++)assert.equal(scene.getObjectByName(side+"Locker"+i).children.filter(m=>m.name.startsWith("TeakBand")).length,1)
  const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
  const last=new Box3().setFromObject(scene.getObjectByName(side+'Locker'+count),true)

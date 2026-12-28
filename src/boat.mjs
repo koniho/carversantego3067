@@ -1065,7 +1065,8 @@ function lockerRun(start,finish,count,hingeY,length,back,offset){
   })
  }
 }
-lockerRun(aft,end,5,1.882,.211,1.412,0)
+const mainDoors=3
+lockerRun(aft,end,mainDoors,1.882,.211,1.412,0)
 if(s>0){
  // Taper the return beneath the rounded brow. Narrow the outboard edge
  // as the hull closes in, then bury the last end panel in the berth wall.
@@ -1077,7 +1078,7 @@ if(s>0){
  const high=profile(end,1.882,.211,1.412),low=profile(joint,1.536,.189,1.343)
  for(let i=0;i<4;i++)grid([high.slice(i,i+2),low.slice(i,i+2)],W)
  
- lockerRun(joint,berthWall,1,1.536,.189,1.343,5)
+ lockerRun(joint,berthWall,1,1.536,.189,1.343,mainDoors)
 }
 const side=s<0?'Port':'Starboard'
 movable(side+'Blind',[3.464,1.641,s*1.412],'y',0,()=>{
