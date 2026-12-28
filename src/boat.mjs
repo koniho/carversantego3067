@@ -1071,14 +1071,15 @@ function lounge(paths,blue){
  const limit=blue?3.569:2.31
  box((1.858+limit)/2,.939,1.413*sign,limit-1.858,.029,.023,W,.006)
 }
+// Shared aisle edge measured outboard from the finished head partition.
+const headFace=-.399,portEdge=headFace-4*.0254
 const dinette=[
  [[stairAft,stairPort,1,0],[stairAft,-.839,1,0]],
  arcRun(stairAft+.58,-.839,.58,P,1.5*P),
  [[2.486,-1.419,0,1],[2.984,-1.419,0,1]],
  [[2.984,-1.419,0,1],[3.482,-1.419,0,1]],
  arcRun(3.482,-.839,.58,1.5*P,2*P),
- // Keep the appliance face clear, then rake the forward return toward midships.
- [[4.062,-.839,-1,0],[4.062,-.645,-1,0],[4.092,-.498,-1,.08],[4.232,-.155,-1,.205]]
+ [[4.062,-.839,-1,0],[4.062,-.645,-1,0],[4.083,portEdge,-1,0]]
 ]
 lounge(dinette,true)
 function slab(sh,y,h,c,r=.004){
@@ -1116,11 +1117,11 @@ for(const mesh of root.children.slice(tableStart)){
 function portCabinet(e){
  const sh=new T.Shape()
  sh.moveTo(3.573-e,-1.414)
- sh.lineTo(4.747,-1.414);sh.lineTo(4.747,-.562+e)
- sh.quadraticCurveTo(4.747,-.517+e,4.707,-.496+e)
- sh.lineTo(4.245,-.291+e)
- sh.quadraticCurveTo(4.21-e,-.275+e,4.191-e,-.318+e)
- sh.lineTo(4.110-e,-.518)
+ const edge=portEdge-.029+e
+ sh.lineTo(4.747,-1.414);sh.lineTo(4.747,edge-.043)
+ sh.quadraticCurveTo(4.747,edge,4.704,edge)
+ sh.lineTo(4.145-e,edge)
+ sh.quadraticCurveTo(4.104-e,edge,4.097-e,edge-.042)
  sh.lineTo(4.075-e,-.661)
  sh.lineTo(4.075-e,-.839)
  sh.bezierCurveTo(4.075-e,-1.106,3.876-e,-1.381,3.573-e,-1.414)
@@ -1128,11 +1129,13 @@ function portCabinet(e){
 }
 slab(portCabinet(0),.959,.884,W)
 counterTop(portCabinet(.025),.995)
+root.children.at(-1).name='PortShelfTop'
 box(4.156,1.027,-1.4,1.16,.062,.021,D,.005)
-box(4.481,.503,-.383,.451,.791,.028,K,.013).rotation.y=.418
-box(4.49,.537,-.364,.417,.571,.022,W,.009).rotation.y=.418
-box(4.498,.802,-.347,.398,.026,.028,C).rotation.y=.418
-for(let j=0;j<6;j++)box(4.49,.137+j*.016,-.364,.409,.006,.019,F).rotation.y=.418
+const applianceZ=portEdge-.029
+box(4.426,.503,applianceZ,.451,.791,.028,K,.013)
+box(4.426,.537,applianceZ+.013,.417,.571,.022,W,.009)
+box(4.426,.802,applianceZ+.017,.398,.026,.022,C)
+for(let j=0;j<6;j++)box(4.426,.137+j*.016,applianceZ+.013,.409,.006,.019,F)
 box(4.428,1.13,-1.189,.402,.264,.269,K,.017)
 box(4.428,1.127,-1.047,.348,.193,.022,G)
 for(let x of [4.276,4.553])rod([x,1.057,-1.029],[x,1.057,-1.015],.014,C)
@@ -1451,8 +1454,8 @@ let berthPartition
  }
  berthPartition=(a,b,base)=>partition(berthWall,a,berthWall,b,.054,0,base)
  partition(headWall,-1.439,headWall,-.409,.052,0,.072)
- partition(4.823,-.441,5.486,-.441,0,.042,1.586)
- partition(5.486,-.441,6.078,-.441,0,.042,.08)
+ partition(4.823,headFace-.042,5.486,headFace-.042,0,.042,1.586)
+ partition(5.486,headFace-.042,6.078,headFace-.042,0,.042,.08)
  
  partition(4.824,-1.414,berthWall,-1.414,0,.042,1.253)
 }

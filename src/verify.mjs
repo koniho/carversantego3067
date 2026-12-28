@@ -213,7 +213,7 @@ const motorBounds=new Box3().setFromObject(scene.getObjectByName('ShurfloMotor')
 assert(box.min.x>hatchBounds.min.x && box.max.x<motorBounds.min.x && motorBounds.max.x<hatchBounds.max.x)
 console.log('Water hatch contains both feet and spans the tank and forward pump')
 import {Triangle} from 'three'
-// Check the lift footprint against the port lounge, including its angled cushions.
+// Check the lift footprint against the port lounge, including the shortened forward return.
 const panel=cover.children[0],triangles=[]
 function planar(mesh,i){
  const v=new Vector3().fromBufferAttribute(mesh.geometry.attributes.position,i).applyMatrix4(mesh.matrixWorld)
@@ -229,7 +229,7 @@ groups[8].traverse(m=>{
  if(!m.isMesh)return
  for(let j=0;j<m.geometry.attributes.position.count;j++){
   const p=planar(m,j)
-  if(p.x>2.38&&p.x<4.05&&p.z>-.42)clearance=Math.min(clearance,distance(p))
+  if(p.x>2.38&&p.x<4.05&&p.z>-.56)clearance=Math.min(clearance,distance(p))
  }
 })
 console.log('Port couch clearance (mm)',clearance*1000)
@@ -310,3 +310,9 @@ assert(heater.min.x>pan.max.x && heater.max.x<platform.max.x)
 assert(Math.abs(pan.min.y-platform.max.y)<.001)
 assert(new Box3().setFromObject(groups[38],true).max.y<berthBox('BerthHatch').min.y)
 console.log('AC offset, forward heater, equipment base and closed lid clearances verified')
+const portLine=-.399-4*.0254
+for(const name of ['PortSeat5','PortBack5_0_654','PortBack5_0_848','PortShelfTop']){
+ const end=new Box3().setFromObject(groups[8].getObjectByName(name),true).max.z
+ assert(Math.abs(end-portLine)<.004,name+' ends at '+end)
+}
+console.log('Port dinette and shelf aligned 4 inches outboard of head wall')

@@ -127,7 +127,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard through-hull → sea strainer → pump between tanks → Onan MCCK. Hose bends estimated.',43],
 'Sea strainer':[[.492,.553,1.549],[1.224,.022,1.185],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Strainer on the aft face of the starboard tank, directly over the intake.',54],
 'Berth hatch':[[6.43,2.36,-.72],[7.118,.48,.17],boat.children.map((_,i)=>i).filter(i=>![12,38].includes(i)),'Click the raised hatch to close it, or the mattress to open it.',54],
-'Berth AC and heater':[[6.286,1.424,-.641],[7.105,.227,.177],boat.children.map((_,i)=>i).filter(i=>i!==38),'AC sits 12 inches forward of the return grille. Water heater toward the bow. Plumbing estimated.',46]}
+'Berth AC and heater':[[6.286,1.424,-.641],[7.105,.227,.177],boat.children.map((_,i)=>i).filter(i=>i!==38),'AC sits 12 inches forward of the return grille. Water heater toward the bow. Plumbing estimated.',46],
+'Port shelf':[[3.054,1.56,-.226],[4.352,.784,-.497],[],'Port dinette and shelf · 4 inches outboard of the head partition.',55]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.

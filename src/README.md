@@ -98,3 +98,5 @@ Views #65 and #66 isolate the generator circuit and starboard strainer. The stra
 
 ## Forward berth
 Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC tray starts 12 inches forward of the return grille. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
+
+View #69 shows the forward port couch return and worktop aligned 4 inches outboard of the aisle face of the head partition. The appliance panel is recessed beneath the worktop.
