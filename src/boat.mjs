@@ -1125,21 +1125,22 @@ box(3.375,.711,s*1.454,3.19,1.28,.052,W)
 // Aft end panels align to the furthest aft vertex of each salon light.
 // Keep both runs level and end the port side at the head.
 const aft=windowAft, end=s<0?headWall:4.982
+const side=s<0?'Port':'Starboard'
 function lockerRun(start,finish,count,hingeY,length,back){
  const hingeZ=1.092,tilt=.4,pitch=(finish-start)/count
  const sillZ=hingeZ+length*Math.sin(tilt),sillY=hingeY-length*Math.cos(tilt)
  const center=(start+finish)/2,span=finish-start
  box(center,hingeY+.02,(1.078+back)/2*s,span,.033,back-1.078,W,.007)
- box(center,sillY-.014,(sillZ+back)/2*s,span,.026,back-sillZ,W,.009)
+ box(center,sillY-.014,(sillZ+back)/2*s,span,.026,back-sillZ,W,.009,side+'LockerBase')
  box(center,(hingeY+sillY)/2,(back-.007)*s,span,hingeY-sillY,.014,'574937')
  // Keep all three starboard fixtures under the same level sill.
  const fixtures=s>0?[1/6,.5,5/6]:[.25,.75]
  fixtures.forEach((fraction,j)=>{
-  const x=start+fraction*span,z=s*(sillZ+.132/2)
+  const x=start+fraction*span,z=s*(sillZ+.038)
   const id=(s<0?'Port':'Starboard')+'RGBWW'+(j+1)
   const len=Math.min(.51,span-.06)
-  box(x,sillY-.034,z,len,.014,.114,C,.005,id+'Bezel')
-  box(x,sillY-.046,z,len-.029,.012,.094,'f5f3eb',.005,id)
+  box(x,sillY-.034,z,len,.014,.058,C,.005,id+'Bezel')
+  box(x,sillY-.046,z,len-.029,.012,.046,'f5f3eb',.005,id)
   for(const end of [-1,1])rod([x+end*(len/2-.008),sillY-.042,z],[x+end*(len/2-.008),sillY-.04,z],.0035,F)
  })
  for(let i=0;i<=count;i++){
@@ -1174,19 +1175,27 @@ function lockerRun(start,finish,count,hingeY,length,back){
    }
   })
  }
+ return {underside:sillY-.027,front:sillZ}
 }
-lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
-const side=s<0?'Port':'Starboard'
+const cabinet=lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
 // Recessed window shelf. Clear width is measured between the lining and the inside of the lip.
-const rear=1.428, lip=rear-.1016, start=2.29, stop=s<0?4.748:4.97
+const rear=1.428, lip=rear-.1016, start=aft, stop=s<0?4.7483:end
 const mid=(start+stop)/2, span=stop-start
 box(mid,1.286,s*(rear+lip)/2,span,.016,rear-lip,W,.002,side+'WindowShelf')
 box(mid,1.285,s*(lip-.007),span,.034,.033,A,.011,side+'SillPad')
 box(mid,1.323,s*(rear+.003),span,.056,.006,'c7bba6')
 box(mid,1.354,s*1.481,span,.006,.112,W)
-for(const x of [start+.005,stop-.005])box(x,1.477,s*(1.513+lip)/2,.01,.364,1.513-lip,W)
-if(s>0)box(5.121,1.493,1.455,.304,.302,.014,W)
-const surround=new T.Shape([ [start,1.294],[stop,1.294],[stop,1.66],[start,1.66] ].map(p=>new T.Vector2(...p)))
+// The reveal leans into the salon. Its end returns meet the cabinet corners
+// while the center header leaves space for the under-cabinet light bars.
+const low=1.294,high=cabinet.underside
+const rakeAt=y=>mix(lip,cabinet.front+.087,(y-low)/(high-low))
+for(const [i,x] of [start,stop-.01].entries()){
+ const profile=new T.Shape([[lip,low],[1.513,low],[1.513,high],[cabinet.front,high]].map(([z,y])=>new T.Vector2(-s*z,y)))
+ const endWall=add(new T.ExtrudeGeometry(profile,{depth:.01,bevelEnabled:false}),W,x,0,0,side+'SillEnd'+i)
+ endWall.rotation.y=P/2
+}
+if(s>0)box((stop+5.273)/2,1.493,1.455,5.273-stop,.302,.014,W)
+const surround=new T.Shape([[start+.01,low],[stop-.01,low],[stop-.01,high],[start+.01,high]].map(p=>new T.Vector2(...p)))
 const cut=new T.Path()
 cut.moveTo(start+.30,1.385)
 cut.lineTo(stop-.087,1.385)
@@ -1199,8 +1208,12 @@ cut.quadraticCurveTo(start+.035,1.539,start+.066,1.517)
 cut.lineTo(start+.225,1.405)
 cut.quadraticCurveTo(start+.253,1.385,start+.30,1.385)
 surround.holes.push(cut)
-add(new T.ExtrudeGeometry(surround,{depth:.01,bevelEnabled:false}),W,0,0,s*lip-(s>0?.01:0),side+'SillWall')
-const piping=cut.getPoints(12).slice(0,-1).map(p=>V(p.x,p.y,s*(lip-.01)))
+const wallGeometry=new T.ExtrudeGeometry(surround,{depth:.01,bevelEnabled:false})
+const vertices=wallGeometry.attributes.position
+for(let i=0;i<vertices.count;i++)vertices.setZ(i,s*rakeAt(vertices.getY(i))-(s>0?.01:0)+vertices.getZ(i))
+wallGeometry.computeVertexNormals()
+add(wallGeometry,W,0,0,0,side+'SillWall')
+const piping=cut.getPoints(12).slice(0,-1).map(p=>V(p.x,p.y,s*(rakeAt(p.y)-.01)))
 const rimPath=new T.CurvePath()
 piping.forEach((p,i)=>rimPath.add(new T.LineCurve3(p,piping[(i+1)%piping.length])))
 add(new T.TubeGeometry(rimPath,380,.0027,8,true),'e5dcc9',0,0,0,side+'SillTrim')

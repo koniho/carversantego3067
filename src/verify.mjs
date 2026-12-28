@@ -592,3 +592,16 @@ scene.traverse(m=>{
 })
 assert(railBounds('StoveGlass').min.y>.92)
 console.log('Princess stove lid, burner wells and recessed knobs verified')
+for(const side of ['Port','Starboard']){
+ const base=railBounds(side+'LockerBase'),wall=railBounds(side+'SillWall')
+ assert(Math.abs(wall.max.y-base.min.y)<1e-5)
+ assert(wall.max.z-wall.min.z>.07)
+ for(const i of [0,1]){
+  const e=railBounds(side+'SillEnd'+i)
+  assert(Math.abs(e.max.y-base.min.y)<1e-5)
+  assert(Math.abs((side==='Port'?e.max.z-base.max.z:e.min.z-base.min.z))<1e-5)
+  assert(Math.abs(i?e.max.x-(side==='Port'?4.7483:base.max.x):e.min.x-base.min.x)<1e-5)
+ }
+ for(let i=1;i<=(side==='Port'?2:3);i++)assert(!wall.intersectsBox(railBounds(side+'RGBWW'+i+'Bezel')))
+}
+console.log('Window surrounds meet the cabinet ends and clear all five lights')
