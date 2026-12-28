@@ -363,7 +363,7 @@ function pick(e){
  for(const a of openings){
   if(!a.blind||!a.g.parent.visible)continue
   const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-a.g.position.z),new T.Vector3())
-  if(p&&Math.abs(p.x-3.464)<1.111&&p.y<=1.651&&p.y>=1.635+a.g.children[13].position.y&&(!m||ray.ray.origin.distanceTo(p)<ray.intersectObject(m,false)[0].distance+.023))return a.g
+  if(p&&Math.abs(p.x-a.g.position.x)<a.width/2&&p.y<=a.g.position.y+.01&&p.y>=a.g.position.y-.006+a.g.children[13].position.y&&(!m||ray.ray.origin.distanceTo(p)<ray.intersectObject(m,false)[0].distance+.023))return a.g
  }
  // A ray through the actual hole would otherwise hit the back of the locker.
  for(const a of openings){

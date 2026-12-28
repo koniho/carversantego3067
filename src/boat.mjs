@@ -1204,15 +1204,19 @@ const piping=cut.getPoints(12).slice(0,-1).map(p=>V(p.x,p.y,s*(lip-.01)))
 const rimPath=new T.CurvePath()
 piping.forEach((p,i)=>rimPath.add(new T.LineCurve3(p,piping[(i+1)%piping.length])))
 add(new T.TubeGeometry(rimPath,380,.0027,8,true),'e5dcc9',0,0,0,side+'SillTrim')
-movable(side+'Blind',[3.464,1.641,s*1.476],'y',0,()=>{
- for(let i=1;i<=12;i++)box(3.464,1.641-.023*i,s*1.476,2.222,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
- box(3.464,1.641,s*1.476,2.24,.019,.034,C,.004,side+'Rail')
- box(3.464,1.351,s*1.476,2.222,.012,.03,H,.003,side+'Hem')
+// Suspend the slats inside the pocket, near the back lining.
+const blindZ=s*(rear-.023),width=span-.042,railY=1.65
+const loweredPitch=(railY-1.294-.012-.023)/12
+movable(side+'Blind',[mid,railY,blindZ],'y',0,()=>{
+ for(let i=1;i<=12;i++)box(mid,railY-loweredPitch*i,blindZ,width,.0018,.025,W,0,side+'Slat'+i).rotation.x=s*.105
+ box(mid,railY,blindZ,width+.012,.019,.034,C,.004,side+'Rail')
+ box(mid,1.306,blindZ,width,.012,.03,H,.003,side+'Hem')
 })
 const blind=openings.at(-1)
 blind.blind=true
+blind.width=width
 blind.pose=t=>{
- const pitch=mix(.023,.0048,t)
+ const pitch=mix(loweredPitch,.0048,t)
  for(let i=0;i<12;i++)blind.g.children[i].position.y=-.012-(i+1)*pitch
  blind.g.children[13].position.y=-.023-12*pitch
 }

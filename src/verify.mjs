@@ -573,7 +573,10 @@ for(const side of ['Port','Starboard']){
  const shelf=railBounds(side+'WindowShelf'),wall=railBounds(side+'SillWall')
  assert(Math.abs(shelf.max.z-shelf.min.z-.1016)<1e-5)
  assert(Math.abs(shelf.max.y-wall.min.y)<1e-5)
- assert(Math.abs(railBounds(side+'Slat1').min.z)>1.428)
+ const blindBox=railBounds(side+'Blind')
+ assert(blindBox.min.z>shelf.min.z && blindBox.max.z<shelf.max.z)
+ assert(blindBox.min.x>shelf.min.x && blindBox.max.x<shelf.max.x)
+ assert(Math.abs(blindBox.min.y-shelf.max.y-.006)<1e-5)
 }
 const gap=railBounds('PortSillPad').min.y-railBounds('Microwave').max.y
 assert(gap>.005 && gap<.007)
