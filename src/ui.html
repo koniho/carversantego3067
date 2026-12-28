@@ -100,7 +100,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
-'Aft hatches':[[.641,1.452,.521],[1.048,1.11,-1.345],[26],'Four-inch steps above both lower lockers · Click a lid to open it.',62],
+'Aft hatches':[[.83,1.45,.18],[1.048,1.11,-1.245],[26],'Upper and lower lids share a plane on each side · Click a lid to open it.',62],
 'Service':[[.485,3.931,0],[.966,.59,0],[4,5,6,26,27],'Click the inset aft hatch or either forward panel. The port panel slides clear of the ladder.',55],
 'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,41,42,32,33].includes(i)),'Two 80 US gal tanks · 24 in deep · 8 in center gap · Hose routes estimated.',56],
 'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
@@ -193,7 +193,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Sump intakes':[[3.80,-1.22,.025],[4.058,-.59,-.02],[],'Port AC intake and unused starboard through-hull. Screen details estimated.',56],
 'Generator intake':[[1.46,-.593,1.423],[1.226,-.29,1.185],[],'Starboard intake below the generator strainer. Screen details estimated.',39],
 'Cockpit bell':[[1.16,1.691,.841],[1.705,1.768,1.263],[],'Starboard cockpit wall beside the sliding door · Bronze bell on an anchor bracket.',36],
-'Boarding step':[[-.57,1.56,.94],[.393,.94,1.108],[26],'Starboard locker ledge meets the upper swim-platform stair.',62]}
+'Boarding step':[[-.57,1.56,.94],[.393,.94,1.108],[26],'Starboard locker ledge meets the upper swim-platform stair.',62],
+'Starboard hatches':[[.37,1.411,.287],[1.065,1.117,1.25],[26],'The ledge ends at the raised upper hatch surround.',65]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [

@@ -266,18 +266,16 @@ for(let s of S){
   grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*1.416],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+i
  }
  const wall=new T.Shape([...profile,[1.996,1.96],[1.824,1.16],[1.789,.653],[.035,.648]].map(([x,y])=>new T.Vector2(x,y)))
- for(let [x,y,l,h,label] of [[.899,.863,.738,.204,'Lower'],[1.394,1.401,.347,.137,'Upper']]){
+ // The shallow ledge ends where the hatch surround rises up the shoulder.
+ const aft=s>0?landingEnd:.449
+ const shoulder=1.195,forward=1.504
+ const liner=new T.Shape([[aft,.649],[forward,.649],[forward,1.96-(1.681-forward)*.555/.643],
+   [shoulder,1.405+(shoulder-1.038)*.555/.643],[shoulder,landingHeight],[aft,landingHeight]].map(p=>new T.Vector2(...p)))
+ for(let [x,y,l,h,label] of [[.853,.863,.621,.204,'Lower'],[1.35,1.349,.256,.137,'Upper']]){
   let cut=slot(x,y,l,h)
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
-  // The bottom locker projects into the cockpit. Keep its deep
-  // opening clear to the original liner and the battery selector.
-  const inset=label==='Lower'?lockerStep:0
-  if(inset){
-   const aft=s>0?landingEnd:.449
-   const lower=new T.Shape([[aft,.649],[1.444,.649],[1.444,landingHeight],[aft,landingHeight]].map(p=>new T.Vector2(...p)))
-   lower.holes.push(new T.Path(cut.map(p=>new T.Vector2(...p))))
-   add(new T.ExtrudeGeometry(lower,{depth:inset,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.35,(s<0?'Port':'Starboard')+'LockerStep')
-  }
+  const inset=lockerStep
+  liner.holes.push(new T.Path(cut.map(p=>new T.Vector2(...p))))
   let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,(1.346-inset)*s])
   pipe([...outline,outline[0]],.009,W)
   if(s>0&&label==="Lower"){
@@ -297,6 +295,7 @@ for(let s of S){
   })
   for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,(1.338-inset)*s],[x+a*l*.26+.023,hinge,(1.338-inset)*s],.01,C)
  }
+ add(new T.ExtrudeGeometry(liner,{depth:lockerStep,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.35,(s<0?'Port':'Starboard')+'LockerStep')
  add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?1.35:-1.416)
 
 }
@@ -453,8 +452,8 @@ tread.moveTo(.099,.809)
 tread.lineTo(landingEnd-.012,.809)
 tread.lineTo(landingEnd-.012,lockerFace-.023)
 tread.quadraticCurveTo(landingEnd-.012,lockerFace+.012,landingEnd+.023,lockerFace+.012)
-tread.lineTo(1.432,lockerFace+.012)
-tread.lineTo(1.432,1.338)
+tread.lineTo(1.183,lockerFace+.012)
+tread.lineTo(1.183,1.338)
 tread.lineTo(.099,1.338)
 tread.closePath()
 slab(tread,landingHeight+.0008,.0008,'edeadd',0)

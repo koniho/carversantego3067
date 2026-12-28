@@ -686,7 +686,7 @@ for(const side of ['Starboard','Port']){
  assert(Math.abs(step.max.z-step.min.z-.1016)<1e-5)
  for(const key of ['AftEngine','PortFuel','StarboardFuel'])assert(!step.intersectsBox(berthBox(key)))
  const lower=scene.getObjectByName(side+'Lower'),upper=scene.getObjectByName(side+'Upper')
- assert(Math.abs(Math.abs(upper.position.z-lower.position.z)-.1016)<1e-5)
+ assert(Math.abs(upper.position.z-lower.position.z)<1e-5)
 }
 console.log('Both four-inch cockpit steps clear all three service panels')
 
@@ -702,7 +702,7 @@ console.log('Wheel to upper rail along helm centerline (m)',railReach)
 const landing=scene.getObjectByName('BoardingLanding'),lockerLedge=scene.getObjectByName('StarboardLockerStep')
 for(let i=0;i<=100;i++){
  const t=i/100
- const point=new Vector3(.15+Math.max(0,t-.4)*2,1.2,.82+Math.min(t,.4)*1.2)
+ const point=new Vector3(.15+Math.max(0,t-.4)*1.71,1.2,.82+Math.min(t,.4)*1.2)
  const hit=new Raycaster(point,new Vector3(0,-1,0)).intersectObjects([landing,lockerLedge])[0]
  assert(hit && Math.abs(hit.point.y-1.059)<1e-5)
 }
