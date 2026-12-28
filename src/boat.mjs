@@ -1898,6 +1898,11 @@ distribution(true);distribution(false)
  }
  wedge(1.169,.022,.017)
  wedge(.986,.04,0)
+ // Close the galley end behind the face rail, following the angled back.
+ const endDepth=u=>.06+u*sn/cs
+ const end=new T.Shape([[len-.018,.018],[len,.018],[len,endDepth(len)],[len-.018,endDepth(len-.018)]].map(a=>new T.Vector2(...a)))
+ slab(end,1.146,.159,wood,.001)
+ root.children.at(-1).name='GalleyCubbyEnd'
  for(const [u,w] of [[.082,.164],[.46,.04],[.823,.114]]){
   box(u,1.066,.009,w,.162,.018,wood,.002)
  }

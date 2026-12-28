@@ -35,12 +35,24 @@ footer{border-top:1px solid #dbe6e9;padding:12px 18px;background:#eaf2f4;max-hei
 p{margin:0 0 7px;font-size:13px;line-height:1.45}small{color:#476271;line-height:1.45}
 #empty{margin:18px 4px}
 @media(max-height:540px){footer{display:none}header{padding-top:10px}h1{font-size:22px;margin-bottom:7px}#toggle{top:9px}}
+#sections .cut{display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:9px}
+#sections label{font-weight:550}
+#sections button{font-size:12px;padding:5px 9px;text-align:center}
+#sections input[type=range]{margin:6px 0;width:100%}
+#sections output{font:12px monospace;text-align:right;color:#145e64}
+#sections .position{grid-column:1/-1;display:grid;grid-template-columns:1fr 76px;font-weight:400;padding:0 4px}
+#sections small{display:block;margin-bottom:6px}
+#sections #clearCuts{width:100%;margin:2px 0 6px}
 </style>
 <aside aria-label="Boat controls">
 <button id="toggle" aria-label="Collapse controls" aria-expanded="true">‹</button>
 <header><b>Carver / 1988</b><h1>Santego 3067</h1><input type="search" id="filter" placeholder="Search views, controls and layers" aria-label="Filter boat controls"></header>
 <div id="scroll">
 <div id="actions"><button id="walk">Walk · WASD</button></div>
+<details id="sections"><summary>Section cuts <span></span></summary>
+<small>Slide to cut, flip to keep the other side. Combine cuts to isolate a corner.</small>
+<div id="cutRows"></div>
+<button id="clearCuts">Reset cuts</button></details>
 <details open id="effects"><summary>Effects <span></span></summary>
 <label><input id="dusk" type="checkbox">Dusk &amp; navigation lights</label>
 <label title="Moonlight, navigation lights and interior fixtures only"><input id="night" type="checkbox">Night · moonlight &amp; nav lights</label>
@@ -248,6 +260,57 @@ function syncLayers(){
 }
 syncLayers()
 let syncMirror
+// World-space planes stay fixed when orbiting or switching views.
+const sectionBox=new T.Box3().setFromObject(boat,true)
+const sectionRows=document.querySelector('#cutRows')
+const cuts=[]
+renderer.clippingPlanes=[]
+function updateCuts(){
+ renderer.clippingPlanes=cuts.filter(c=>c.enabled.checked).map(c=>c.plane)
+ draw()
+}
+function kept(point){return renderer.clippingPlanes.every(p=>p.distanceToPoint(point)>=0)}
+for(const [axis,name,ends,initial] of [
+ ['x','Transverse','Stern to bow',4.5],
+ ['y','Horizontal','Keel to canopy',1],
+ ['z','Longitudinal','Port to starboard',0]
+]){
+ const make=tag=>document.createElement(tag)
+ const row=make('div'),title=make('label'),enabled=make('input'),flip=make('button')
+ const position=make('label'),slider=make('input'),value=make('output')
+ row.className='cut'
+ enabled.type='checkbox'
+ title.append(enabled,name)
+ slider.type='range'
+ slider.min=Math.floor(sectionBox.min[axis]*100)
+ slider.max=Math.ceil(sectionBox.max[axis]*100)
+ slider.step=1
+ slider.setAttribute('aria-label',name+' · '+ends)
+ slider.title=ends
+ position.className='position'
+ position.append(slider,value)
+ flip.textContent='Flip'
+ flip.setAttribute('aria-label','Flip '+name.toLowerCase()+' cut')
+ row.append(title,flip,position)
+ sectionRows.append(row)
+ const plane=new T.Plane()
+ let sign=-1
+ function sync(){
+  const offset=Number(slider.value)/100
+  plane.normal.set(0,0,0)[axis]=sign
+  plane.constant=-sign*offset
+  value.textContent=offset.toFixed(2)+' m'
+  flip.classList.toggle('active',sign!==(axis==='z'?1:-1))
+  flip.setAttribute('aria-pressed',String(sign!==(axis==='z'?1:-1)))
+ }
+ function reset(){sign=axis==='z'?1:-1;slider.value=initial*100;enabled.checked=false;sync()}
+ reset()
+ cuts.push({plane,enabled,slider,flip,reset})
+ enabled.onchange=updateCuts
+ slider.oninput=()=>{enabled.checked=true;sync();updateCuts()}
+ flip.onclick=()=>{sign*=-1;enabled.checked=true;sync();updateCuts()}
+}
+document.querySelector('#clearCuts').onclick=()=>{cuts.forEach(c=>c.reset());updateCuts()}
 function draw(){syncMirror?.();renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
 let current
@@ -342,8 +405,8 @@ if(typeof Reflector!=='undefined'){
   }
  }
  syncMirror=()=>{
-  salonGlass.visible=camera.position.x>1.7&&camera.position.x<salonGlass.position.x&&camera.position.y<2.1
-  mirror.visible=camera.position.x>1.7&&camera.position.x<8.146&&camera.position.y<2.1
+  salonGlass.visible=!renderer.clippingPlanes.length&&camera.position.x>1.7&&camera.position.x<salonGlass.position.x&&camera.position.y<2.1
+  mirror.visible=!renderer.clippingPlanes.length&&camera.position.x>1.7&&camera.position.x<8.146&&camera.position.y<2.1
   mirror.geometry=panel.rotation.z>.001?wall.geometry:closed
  }
 }
@@ -372,18 +435,19 @@ function pick(e){
  boat.updateMatrixWorld(true);camera.updateMatrixWorld()
  ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera)
  boat.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
- let m=ray.intersectObjects(meshes,false)[0]?.object
+ const hit=ray.intersectObjects(meshes,false).find(h=>kept(h.point))
+ let m=hit?.object
  if(m?.name.startsWith("Hue"))return m
  for(const a of openings){
   if(!a.blind||!a.g.parent.visible)continue
   const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-a.g.position.z),new T.Vector3())
-  if(p&&Math.abs(p.x-a.g.position.x)<a.width/2&&p.y<=a.g.position.y+.01&&p.y>=a.g.position.y-.006+a.g.children[13].position.y&&(!m||ray.ray.origin.distanceTo(p)<ray.intersectObject(m,false)[0].distance+.023))return a.g
+  if(p&&kept(p)&&Math.abs(p.x-a.g.position.x)<a.width/2&&p.y<=a.g.position.y+.01&&p.y>=a.g.position.y-.006+a.g.children[13].position.y&&(!m||ray.ray.origin.distanceTo(p)<hit.distance+.023))return a.g
  }
  // A ray through the actual hole would otherwise hit the back of the locker.
  for(const a of openings){
   if(!a.g.name.includes('Locker')||!a.g.parent.visible)continue
   let panel=a.g.children[0],point=new T.Vector3(0,-.145,0).applyMatrix4(panel.matrixWorld)
-  if(ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<ray.intersectObject(m,false)[0].distance+.018))return a.g
+  if(kept(point)&&ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<hit.distance+.018))return a.g
  }
  while(m){if(m===pivot||parts.has(m))return m;m=m.parent}
 }
@@ -652,7 +716,7 @@ function filterControls(){
  if(words.length&&!expanded)expanded=groups.map(g=>g.open)
  let count=0
  for(const item of document.querySelectorAll('#scroll button,#scroll label')){
-  const s=((item.closest('#effects')?'effects lighting ':'')+item.textContent+' '+(item.dataset.category||'')+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
+  const s=((item.closest('#sections')?'section cuts slice plane longitudinal transverse horizontal port starboard bow stern keel canopy ':item.closest('#effects')?'effects lighting ':'')+item.textContent+' '+(item.dataset.category||'')+' '+(item.id==='walk'?'walk orbit wasd strafe turn shift':'')).toLowerCase()
   item.hidden=!words.every(w=>s.includes(w))
   if(!item.hidden)count++
  }
@@ -700,5 +764,11 @@ function viewport(){
 }
 window.onresize=viewport
 filterControls()
+const entryCut=['x','y','z'].indexOf(new URLSearchParams(location.search).get('section'))
+if(entryCut>=0){
+ document.querySelector('#sections').open=true
+ cuts[entryCut].enabled.checked=true
+ renderer.clippingPlanes=[cuts[entryCut].plane]
+}
 panel(innerWidth<=760)
 </script>

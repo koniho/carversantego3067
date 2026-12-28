@@ -815,3 +815,7 @@ console.log('Both flybridge returns project past the flush cockpit walls')
  }
  console.log('Four helm runs and two starboard-side Alpha loops verified')
 }
+const cubbyEnd=groups.flatMap(g=>g.getObjectsByProperty('name','GalleyCubbyEnd'))[0]
+cubbyEnd.geometry.computeBoundingBox()
+const endSize=cubbyEnd.geometry.boundingBox.getSize(new Vector3())
+assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
