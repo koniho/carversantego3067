@@ -46,7 +46,12 @@ function mould(outline,z0,z1,c=W){
  return add(new T.ExtrudeGeometry(a,{depth:z1-z0,bevelEnabled:false}),c,0,0,z0)
 }
 // Sole returns around the dropped locker tub.
-for(const [a,b] of [[-1.462,-1.106],[.681,1.462]])box(.297,.615,(a+b)/2,.594,.068,b-a)
+box(.297,.615,-1.284,.594,.068,.356)
+const landingSole=new T.Shape([ [0,.681],[.594,.681],[.594,1.462],[0,1.462] ].map(p=>new T.Vector2(...p)))
+const chase=new T.Path()
+chase.absarc(.18,.75,.034,0,2*P,true)
+landingSole.holes.push(chase)
+slab(landingSole,.649,.068,W,0)
 box(.5815,.615,-.2125,.025,.068,1.787)
 for(const s of S)box(1.195,.609,1.41*s,1.203,.061,.091)
 function servicePanel(name,a,b,z,width,pulls){
@@ -78,7 +83,15 @@ const floorY=.649-2*.0254, rimY=1.058
 const wallY=(floorY+rimY)/2, wallH=rimY-floorY
 box(.56,wallY,-.347,.038,wallH,2.056,W,.006)
 box(.111,wallY,-.2125,.022,wallH,1.787,W)
-for(let z of [-1.364,.67,-1.095])box(.332,wallY,z,.419,wallH,.022,W,.004)
+for(let z of [-1.364,-1.095])box(.332,wallY,z,.419,wallH,.022,W,.004)
+// Through opening in the starboard end of the bench tub.
+{
+ const end=new T.Shape([ [.122,floorY],[.541,floorY],[.541,rimY],[.122,rimY] ].map(p=>new T.Vector2(...p)))
+ const hole=new T.Path()
+ hole.absarc(.18,.798,.035,0,2*P,true)
+ end.holes.push(hole)
+ add(new T.ExtrudeGeometry(end,{depth:.022,bevelEnabled:false,curveSegments:32}),W,0,0,.659,'StarboardLockerEnd')
+}
 box(.335,floorY-.008,-.2125,.468,.016,1.787,'777e81',0,'LockerFloor')
 box(.332,floorY+.153,-.017,.418,.306,.021,W)
 const contentStart=root.children.length
@@ -91,6 +104,7 @@ for(let z of [-.813,-.285]){
  }
 }
 // Two cases with separate lids, terminal boots, restraint straps and recessed handles.
+const casesStart=root.children.length
 for(let z of [.163,.489]){
  box(.331,.759,z,.191,.187,.294,'202830',.011,'BatteryCase'+(z<.3?'A':'B'))
  box(.331,.853,z,.201,.034,.304,'333c43',.008)
@@ -108,6 +122,7 @@ for(let z of [.163,.489]){
  box(.308,.877,z,.034,.002,.067,'386075')
  for(let j=0;j<4;j++)box(.336+j*.01,.877,z,.003,.002,.05,K)
 }
+const batteryParts=root.children.slice(casesStart)
 for(const part of root.children.slice(contentStart))part.position.y+=floorY-.665
 // Full-span shelf rests on cleats at the port chase and starboard wall.
 for(let z of [-1.069,.644]){
@@ -218,7 +233,9 @@ for(let s of S){
   pipe([...outline,outline[0]],.009,W)
   if(s>0&&label==="Lower"){
    mould(slot(x,y,l+.035,h+.035),1.461,1.471,W)
+   const plateStart=root.children.length
    distribution("battery")
+   batteryParts.push(...root.children.slice(plateStart))
   }else{
   mould(slot(x,y,l+.035,h+.035),1.466*s-.009,1.466*s+.009,B)
   for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(1.425+j*.012)]),.006,j===0?'446992':A)
@@ -326,7 +343,7 @@ box(-.849,.218,z,.16,.018,.082,C,.007)
 rod([-.91,.245,z-.035],[-.91,.245,z+.035],.017,C)
 for(let j of [-1,1])box(-.898,.231,z+.03*j,.046,.053,.008,C,.004)
 }
-mould([[0,.63],[0,.915],[.086,1.059],[.198,1.059],[.198,.649]],.68,.804)
+mould([[0,.63],[0,.915],[.086,1.059],[.22,1.059],[.22,.649],[.21,.649],[.21,1.047],[.092,1.047],[.012,.91],[.012,.63]],.68,.804)
 rod([.142,1.056,.744],[.142,1.066,.744],.04,C)
 rod([-.49,.501,.744],[-.49,.519,.744],.046,C)
 pipe([[-.494,.511,.744],[-.484,.942,.744],[-.189,1.278,.744],[-.093,1.277,.744],[.142,1.063,.744]],.019)
@@ -1746,4 +1763,27 @@ for(let j=0;j<7;j++){
  let x=.163+j*.056
  box(x,.90,-.2125,.046,.019,1.735,j%2?'aa7147':'99613d',.003)
  for(let z of [-1.069,.644])rod([x,.9095,z],[x,.911,z],.003,C)
+}
+// Isolate the two feeds together with their endpoints for the cable view.
+group('Battery leads • selector and cases')
+root.add(...batteryParts)
+const entry=[.18,.798,.67]
+for(const s of S){
+ add(new T.TorusGeometry(.034,.006,12,48),B,.18,.798,.67+s*.012,'EntryLip'+(s<0?'Inner':'Outer'))
+}
+add(new T.CylinderGeometry(.031,.031,.022,48,1,true),K,...entry,'EntrySleeve').rotateX(P/2)
+for(const [i,s] of S.entries()){
+ const x=.18+s*.012,post=.163+i*.326-.108, lug=.9095+s*.02
+ const red=i?'bd302b':'dc4937'
+ rod([lug,.862,1.46],[lug,.862,1.488],.014,K)
+ rod([lug,.862,1.487],[lug,.862,1.495],.009,'bc9558')
+ // Behind the panel, under the boarding passage, then up inside the step.
+ const path=[[lug,.862,1.485],[lug,.83,1.487],[lug,.748,1.481],[lug,.614,1.478],
+  [lug-.012,.567,1.455],[lug-.075,.548,1.401],[.71+s*.014,.54,1.24],
+  [.46+s*.014,.54,1.044],[x+.064,.54,.865],[x+.012,.55,.812],
+  [x,.599,.756],[x,.712,.746],[x,.777,.733],[x,.798,.704],
+  [x,.798,.67],[x,.798,.632],[x,.798,post+.07],[x+.014,.808,post+.025],
+  [.223,.822,post],[.262,.822,post]]
+ add(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(p=>V(...p))),240,.0085,10),red).name='SelectorFeed'+(i+1)
+ rod([.231,.822,post],[.257,.822,post],.011,'942721')
 }

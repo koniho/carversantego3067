@@ -82,3 +82,5 @@ Bimini and Helm rail show the four crowned bows, paired V supports, stays, swept
 Service shows two forward panels and one continuous aft cover. The port cover lifts and slides clear of the flybridge ladder before tipping up. This motion and the bracket height are illustrative. Highlight moving parts includes the folding swim ladder.
 
 The Bimini and Bimini hinges views show the bent aft supports and fixed representations of the pivot joints. The Starboard coaming view shows the continuous cockpit return and shore power inlet.
+
+Battery cables isolates the two positive feeds, grommet, batteries and selector. The under-sole path, opening position and terminal assignments are illustrative. This is not a wiring diagram.

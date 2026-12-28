@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,36)
+assert.equal(groups.length,37)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -184,3 +184,18 @@ for(const side of ['Port','Starboard']){
  }
 }
 console.log('Both cockpit caps meet the stern and cabin without breaks')
+for(let i=0;i<2;i++){
+ const p=scene.getObjectByName('SelectorFeed'+(i+1)).geometry.attributes.position
+ let passed=false
+ for(let j=0;j<p.count;j++){
+  const v=new Vector3().fromBufferAttribute(p,j)
+  if(j<11)assert(v.distanceTo(new Vector3(.8895+.04*i,.862,1.485))<.009)
+  if(j>=p.count-11)assert(v.distanceTo(new Vector3(.262,.822,.055+i*.326))<.009)
+  if(Math.abs(v.z-.67)<.012){
+   passed=true
+   assert(Math.hypot(v.x-.18,v.y-.798)<.03)
+  }
+ }
+ assert(passed)
+}
+console.log('Both selector feeds clear the locker opening and reach separate positive boots')
