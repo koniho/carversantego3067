@@ -10,7 +10,7 @@ Extract into an empty working folder. Use Node 22 or newer and Python 3. From th
     node verify.mjs
     python3 build.py
 
-Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. Effects controls dusk lighting, the camera light and highlighting independently. Enable Camera only to preserve layers and access when changing views. Otherwise view buttons restore preset cutaways and access. Import the GLB into Blender or Three.js for mesh editing.
+Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. Settings controls dusk lighting, the camera light and highlighting independently. Enable Keep layers and access to preserve layers and access when changing views. Otherwise view buttons restore preset cutaways and access. Import the GLB into Blender or Three.js for mesh editing.
 
 ## Basis
 Owner photos and descriptions. Nominal hull length 30 ft, nominal beam 11 ft excluding trim. Freshwater tank centered under salon, 45 US gal nominal, 33 by 22.5 by 15.5 inches. Long side assumed fore and aft. Tank station, fittings and hose routing estimated. The two 350s flank the Onan. Motors, Alpha drives, trim tabs, generator, aft tanks and sump are schematic exterior representations. Concealed structures, cabin clearances and all unseen details are approximations. No complete wiring, plumbing or internal engine parts. Some surfaces overlap or remain open. Unsuitable for fabrication, hydrostatics or service decisions.
@@ -32,7 +32,7 @@ Drive shape references
 - https://midwestboatrecyclers.com/products/1990-mercruiser-3-0-alpha-one-gen-i-outdrive-assy-1-98r
 
 ## Interactive access
-Click or tap a lid or door to reverse its motion. Layers & access lists the movable parts, including paired cockpit lockers, three engine-room panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Battery selector view opens the lower starboard locker. The selector is a static replica. Click the shore power cap to see the estimated socket detail. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
+Click or tap a lid or door to reverse its motion. Explore under Doors, hatches & blinds lists the movable parts, including paired cockpit lockers, three engine-room panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Battery selector view opens the lower starboard locker. The selector is a static replica. Click the shore power cap to see the estimated socket detail. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
 
 ## Fuel fills
 Both fittings are on the port end of the transom per the owner. In Fuel fills, turn either fill layer off to trace the other one. The outboard fitting is provisionally assigned to port and the inboard fill follows the same port side run before crossing above the tanks to starboard. The hose paths, connectors and assignments have not been verified aboard. The model does not represent a fuel installation plan.
@@ -59,7 +59,7 @@ The blue-capped deck fitting sits on the port cockpit coaming above the vents. W
 The upper tier projects beyond the salon stripe on both sides and across the curved brow. The 94 mm projection and 58 mm edge height are estimates from the owner photographs.
 
 ## Controls panel
-Search the left panel across views, actions, moving parts and layer names. Press / to focus search, Enter to select the first result, or Escape to clear. Use the top chevron to collapse the panel. On narrow screens it starts collapsed.
+Explore has eight destinations. Tap the current view name to inspect nearby details. Press / to search all views and controls, Enter for the first result, or Escape to clear search. Tap the active tab again to dismiss its panel, or swipe down on the panel header. Home restores the exterior and clears cuts. Settings remembers lighting, highlighting and camera preferences in this browser.
 
 ## Transom update
 The landing has a curved rub rail, a recessed center panel, sloping returns and flat steps. Use Swim ladder and click the ladder itself. Trim tabs shows the port blade with the platform hidden. Both hinge strips follow the local hull slope. Tab width, chord, ram position and platform dimensions are photo estimates.
@@ -103,7 +103,7 @@ View #69 shows the forward port couch return and worktop aligned 4 inches outboa
 
 The carpet ends at the berth. The separate full-width wood platform is modeled 1½ inches above the carpet. View #70 traces the tan AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains leading to the existing forward starboard and port outlets. Platform height and concealed hose paths are estimates.
 
-Expand Layers to browse nine sections. The checkboxes beside section names control every layer in the section, including rows hidden by search. Counts show visible layers out of the total. Search by section or part name and clear the filter to restore the previous sections.
+Choose a preset in Layers or expand Advanced layers for nine groups. Each group checkbox controls all its layers. Counts show the visible and total layers.
 
 In the sump compartment, the port intake feeds the AC pump. The starboard through-hull is unconnected.
 
@@ -130,7 +130,7 @@ View #93 isolates both V8s from below. The oil filters assume standard low port-
 View #94 looks through the berth doorway at the continuous twin-roll padding. The equipment platform clears the fascia and port wall, and the frame follows the angled hatch corner.
 View #95 opens the bow hatch. The metal extrusion and deck recess meet at the outer seat with a single lining inside the opening.
 
-View #96 shows the five salon RGBWW fixtures. Effects controls all five together with warm white, cool white, RGB color, brightness and off. Fixture spacing and beam spread are estimates. The third starboard light sits under the lower galley locker.
+View #96 shows the five salon RGBWW fixtures. Settings controls all five together with warm white, cool white, RGB color, brightness and off. Fixture spacing and beam spread are estimates. The third starboard light sits under the lower galley locker.
 View #97 shows the two teak cubbies, AC keypad and wall-mounted Hue remote. Click its four zones to toggle the salon lights, increase or decrease brightness, or cycle through warm white, cool white and the selected RGB color. View #98 shows the separate berth RGBWW light just aft of the hatch. These controls simulate the lights in the viewer.
 
 View #99 shows the angled blue headboard, shelf and mirrored anchor locker. The viewer renders a live reflection from inside the cabin with the hatch shut. The GLB uses silver surfaces. Hatch swing and shelf depth are estimated.
@@ -139,7 +139,7 @@ View #100 looks at the port salon mirror. Live reflections and the angle-depende
 
 View 101 shows the port microwave worktop and one sliding pantry beside the mirror. The estimated 390 mm opening has a 420 mm overlay front and 370 mm shelves. Travel and shelf spacing are estimated from the video. The viewer adds grain over the solid wood tone of the GLB.
 
-Night is available under Effects or with ?night=1 before any view hash. The scene uses direct and diffuse moonlight, red and green sidelights, a white stern light and the adjustable RGBWW interior fixtures. Night temporarily disables the camera lamp and moving-part highlight. The window glow approximates salon light through tinted glass. Lighting effects are viewer-only.
+Night is available under Settings or with ?night=1 before any view hash. The scene uses direct and diffuse moonlight, red and green sidelights, a white stern light and the adjustable RGBWW interior fixtures. Night temporarily disables the camera lamp and moving-part highlight. The window glow approximates salon light through tinted glass. Lighting effects are viewer-only.
 
 Views 102–104 cover the raked stern wings, bow and side decks. Cleat spacing, sizes and symmetry are estimates from the owner photos and walkthrough. The chain passes to port of the center cleat.
 
@@ -186,7 +186,7 @@ View 129 exposes the helm run. Both pairs stay at bridge level to the aft corner
 
 ### Section cuts
 
-Open Section cuts above Effects. Move a slider to enable a cut at 1 cm increments. X measures forward from the transom, Y upwards from the model waterline and Z to starboard from the centreline. Flip reverses the retained half. Combine planes, disable an individual cut or reset all three. Add ?section=z to start with the port side removed, x for a transverse section or y for a horizontal section. Cuts persist across camera changes. The viewer clips visible surfaces and picking, suspends mirror reflections and leaves the GLB unchanged. Cut faces are open.
+Open Section and choose a plane. Enable Advanced to combine planes. Move a slider to enable a cut at 1 cm increments. X measures forward from the transom, Y upwards from the model waterline and Z to starboard from the centreline. Flip reverses the retained half. Combine planes, disable an individual cut or reset all three. Add ?section=z to start with the port side removed, x for a transverse section or y for a horizontal section. Cuts persist across camera changes. The viewer clips visible surfaces and picking, suspends mirror reflections and leaves the GLB unchanged. Cut faces are open.
 
 ### Battery charger
 
@@ -194,4 +194,4 @@ View 130 shows the Professional Mariner NEWPRO 20/35 outboard of the port engine
 
 ### Mobile navigation
 
-Tap Salon from Exterior to enter the cabin. In Walk, drag on the scene to look around while moving the lower-left stick with your other thumb. A small push moves slowly. Movement stays level. Hold Up or Down to change height. Tap Reset view to return to the current camera position without changing layers, sections or doors. Tap Orbit for pinch zoom and two-finger pan. The camera can pass through walls.
+Tap Explore, then Salon to enter the cabin. In Walk, drag on the scene to look around while moving the lower-left stick with your other thumb. A small push moves slowly. Movement stays level. Hold Up or Down to change height. Tap the reset arrow to return to the current camera position without changing layers, sections or doors. Tap Orbit for pinch zoom and two-finger pan. The camera can pass through walls.

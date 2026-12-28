@@ -6,7 +6,7 @@ An interactive Three.js reconstruction based on owner photographs, descriptions 
 
 ## Navigation
 
-Drag to orbit, scroll to zoom or right-drag to pan. Select a preset or use the sidebar search to find a view or part.
+Drag to orbit, scroll to zoom or right-drag to pan. Choose a destination or search in Explore. Tap the location name for detail views. Layers, Section and Settings open separately. On mobile use the stick to move and drag to look around in Walk mode.
 
 - W and S move along the viewing direction, including pitch. Hold Shift for fast travel.
 - A and D turn. Shift+A and Shift+D strafe.
