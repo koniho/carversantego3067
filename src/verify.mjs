@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,34)
+assert.equal(loaded.animations.length,33)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
 action.clampWhenFinished=true
@@ -49,7 +49,9 @@ for(let a of openings){
  action.setLoop(LoopOnce,1).play()
  mixer.update(.76)
  let k=a.axis.at(-1)
- if(a.blind){assert(node.children[13].position.y>-.09)}else if(a.pose){
+ if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
+  assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
+ }else if(a.pose){
   assert(node.getObjectByName('LeadingEdge').position.z<.15)
   assert(node.getObjectByName('Pleat0').position.z<.005)
   assert(node.getObjectByName('Pleat0').rotation.y*node.getObjectByName('Pleat1').rotation.y<0)
@@ -161,3 +163,12 @@ for(const [side,count,end] of [['Port',5,4.771],['Starboard',6,6.074]]){
 }
 assert(Math.abs(scene.getObjectByName('BerthDoor').position.x-6.101)<1e-5)
 console.log('Window ends, forward locker limits and transverse berth doorway checked')
+for(const [name,width] of [['AftEngine',2.732],['PortFuel',1.362],['StarboardFuel',1.362]]){
+ const bb=new Box3().setFromObject(scene.getObjectByName(name),true)
+ assert(Math.abs(bb.max.z-bb.min.z-width)<1e-5)
+}
+for(const part of ['GrabRail','HelmRail','MainBowLeg0','MainBowLeg3','Stay0','Stay3']){
+ const [a,b]=['Port','Starboard'].map(side=>new Box3().setFromObject(scene.getObjectByName(side+part),true))
+ assert(Math.abs(a.min.z+b.max.z)<1e-5 && Math.abs(a.max.x-b.max.x)<1e-5)
+}
+console.log('Hatch widths and mirrored bridge rails and supports checked')

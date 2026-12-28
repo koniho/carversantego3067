@@ -32,7 +32,7 @@ Drive shape references
 - https://midwestboatrecyclers.com/products/1990-mercruiser-3-0-alpha-one-gen-i-outdrive-assy-1-98r
 
 ## Interactive access
-Click or tap a lid or door to reverse its motion. Layers & access lists all 33 movable parts, including paired cockpit lockers, four engine and fuel panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
+Click or tap a lid or door to reverse its motion. Layers & access lists all 32 movable parts, including paired cockpit lockers, three engine-room panels, three salon floor covers, the bow hatch and three doors. Highlight moving parts helps identify them. A view can hide a layer while its opening state persists. The Head view opens its door on entry. The GLB carries one animation per item plus the folding ladder. Use one clip at a time to preview individual mechanisms. Hinge locations, travel, door type, locker contents and panel divisions are visual estimates. Moving parts have no collision solver.
 
 ## Fuel fills
 Both fittings are on the port end of the transom per the owner. In Fuel fills, turn either fill layer off to trace the other one. The outboard fitting is provisionally assigned to port and the inboard fill follows the same port side run before crossing above the tanks to starboard. The hose paths, connectors and assignments have not been verified aboard. The model does not represent a fuel installation plan.
@@ -76,3 +76,7 @@ Aft bench, Helm bench and Helm seats show the shared triangular side profile. Pi
 In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.
 
 Control panel, DC power and AC power show the starboard salon distribution boards. Breakers, selector positions and meter readings are static visual references.
+
+Bimini and Helm rail show the four crowned bows, paired V supports, stays, swept screen rails and returned handrails. Mount stations and tube dimensions are estimated from the photographs.
+
+Service shows two forward panels and one continuous aft cover. The port cover lifts and slides clear of the flybridge ladder before tipping up. This motion and the bracket height are illustrative. Highlight moving parts includes the folding swim ladder.

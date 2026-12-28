@@ -84,7 +84,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
 'Aft hatches':[[.641,1.452,.521],[1.048,1.11,-1.345],[26],'Click either locker lid. The opposite side has a matching pair.',62],
-'Service':[[.857,3.931,.02],[.884,.59,0],[4,5,6,26,27],'Click the deck panels for engine and tank access.',55],
+'Service':[[.485,3.931,0],[.966,.59,0],[4,5,6,26,27],'Click the full-width aft hatch or either forward panel. The port panel slides clear of the ladder.',55],
 'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,32,33].includes(i)),'Both hoses run along port. The starboard fill crosses above the tanks. Fitting order estimated.',56],
 'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
 'Salon seating':[[3.61,5.11,0],[3.51,.39,0],cabin,'Port dinette and angled starboard settee beside the galley peninsula.',54],
@@ -104,7 +104,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Helm seats':[[3.975,3.343,-.049],[3.226,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
 'Control panel':[[3.13,1.05,.52],[3.13,1.05,1.39],[],'Starboard settee · DC at left and AC at right. Switch positions are illustrative.',41],
 'DC power':[[3.34,1.05,.984],[3.34,1.05,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
-'AC power':[[2.921,1.05,.984],[2.921,1.05,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41]}
+'AC power':[[2.921,1.05,.984],[2.921,1.05,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41],
+'Bimini':[[2.09,2.93,5.306],[3.18,2.963,1.06],[],'Flybridge · Four bows with hinged braces, rigid stays and a swept side rail.',33],
+'Helm rail':[[2.06,2.641,-4.039],[3.121,2.52,-1.361],[],'Port side · Windscreen rail and returned grab rail.',34]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
@@ -162,8 +164,9 @@ function toggle(a,end=1-a.target){
  }
  a.frame=requestAnimationFrame(animate)
 }
+pivot.traverse(m=>{if(m.isMesh)m.material=m.material.clone()})
 document.querySelector('#mark').onchange=e=>{
- for(let a of parts.values())a.g.traverse(m=>{if(m.isMesh)m.material.emissive.setHex(e.target.checked?0x087f88:0)})
+ for(const g of [pivot,...parts.keys()])g.traverse(m=>{if(m.isMesh)m.material.emissive.setHex(e.target.checked?0x087f88:0)})
  draw()
 }
 document.querySelector('#close').onclick=()=>openings.forEach(a=>toggle(a,0))
