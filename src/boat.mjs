@@ -1146,7 +1146,7 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
 function lounge(paths,blue){
  const side=blue?'Port':'Starboard',color=blue?A:W
  for(const [index,line] of paths.entries()){
-  cushion(line,.242,.34,.48,W,.13)
+  cushion(line,.22425,.3045,.48,W,.13)
   cushion(line,.412,.071,.541,A,.22)
   salonPad(line,.498,.133,.535,color,side+'Seat'+index,false,blue,index===0)
   // Leave room for the ledge along the port side and around its corners.
@@ -1220,12 +1220,16 @@ for(const mesh of root.children.slice(tableStart)){
 }
 // Port cabinet fills the wedge behind the dinette. The aft edge
 // tracks the backrest, then turns into the aisle-facing appliance panel.
-function portCabinet(e){
+function portCabinet(e,recess=false){
  const sh=new T.Shape()
  sh.moveTo(3.573-e,-1.414)
  const edge=portEdge-.029+e
  sh.lineTo(4.747,-1.414);sh.lineTo(4.747,edge-.043)
  sh.quadraticCurveTo(4.747,edge,4.704,edge)
+ if(recess){
+  sh.lineTo(4.704,edge);sh.lineTo(4.704,-1.236)
+  sh.lineTo(4.151,-1.236);sh.lineTo(4.151,edge)
+ }
  sh.lineTo(4.145-e,edge)
  sh.quadraticCurveTo(4.104-e,edge,4.097-e,edge-.042)
  sh.lineTo(4.075-e,-.661)
@@ -1233,15 +1237,60 @@ function portCabinet(e){
  sh.bezierCurveTo(4.075-e,-1.106,3.876-e,-1.381,3.573-e,-1.414)
  return sh
 }
-slab(portCabinet(0),.959,.884,W)
-counterTop(portCabinet(.025),.995)
-root.children.at(-1).name='PortShelfTop'
-box(4.156,1.027,-1.4,1.16,.062,.021,D,.005)
-const applianceZ=portEdge-.029
-box(4.426,.503,applianceZ,.451,.791,.028,K,.013)
-box(4.426,.537,applianceZ+.013,.417,.571,.022,W,.009)
-box(4.426,.802,applianceZ+.017,.398,.026,.022,C)
-for(let j=0;j<6;j++)box(4.426,.137+j*.016,applianceZ+.013,.409,.006,.019,F)
+// Carcass and fixed header surround a clear bay for the sliding pantry.
+slab(portCabinet(0,true),.954,.879,W,.0015)
+box(4.4275,.893,-.884,.554,.124,.707,W,.002)
+box(4.4275,.095,-.903,.554,.04,.668,F)
+slab(portCabinet(.025),.993,.032,'b77542',.004)
+const worktop=root.children.at(-1)
+worktop.name='PortShelfTop'
+worktop.material=worktop.material.clone()
+worktop.material.roughness=.32
+// Grain follows the boat length. Project the edge grain down the fascia.
+if(typeof document!=='undefined'&&document.createElement('canvas').getContext){
+ const canvas=document.createElement('canvas')
+ canvas.width=1024;canvas.height=768
+ const ctx=canvas.getContext('2d')
+ let seed=213,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let y=0;y<768;y+=48){
+  ctx.fillStyle=['#c5834d','#c98951','#b87642','#d4945c','#c3824b'][Math.floor(rand()*5)]
+  ctx.fillRect(0,y,1024,48)
+  for(let i=0;i<155;i++){
+   const x=rand()*1124-100,v=y+rand()*48
+   ctx.strokeStyle=rand()<.5?'rgba(86,38,10,.14)':'rgba(255,220,162,.18)'
+   ctx.lineWidth=.3+rand()
+   ctx.beginPath();ctx.moveTo(x,v);ctx.quadraticCurveTo(x+90,v+rand()*5-2.5,x+220,v+rand()*2-1);ctx.stroke()
+  }
+ }
+ const {position,uv}=worktop.geometry.attributes
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(position.getX(i)-3.52)/1.25,(position.getY(i)+1.43-position.getZ(i))/.96)
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ worktop.material.map=map;worktop.material.color.setHex(0xffffff)
+}
+box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
+{
+ const x=4.4275,name='PortPullout'
+ const front=portEdge-.016
+ movable(name,[x,.47,front],'z',.465,()=>{
+  const panel=new T.Shape()
+  panel.moveTo(-.271,.12);panel.lineTo(.271,.12);panel.lineTo(.271,.824);panel.lineTo(-.271,.824);panel.closePath()
+  const pull=new T.Path()
+  pull.absarc(0,.767,.016,0,2*P,true);panel.holes.push(pull)
+  add(new T.ExtrudeGeometry(panel,{depth:.015,bevelSize:.001,bevelThickness:.001,bevelSegments:2}),W,x,0,front-.015,name+'Face')
+  add(new T.TorusGeometry(.018,.003,10,28),D,x,.767,front+.001)
+  rod([x,.767,front-.022],[x,.767,front-.017],.021,'37241a')
+  const z=front-.323
+  box(x,.467,z,.013,.667,.616,W,.002)
+  box(x,.804,z,.016,.012,.616,D,.002)
+  box(x,.465,z-.314,.53,.666,.012,W)
+  for(const y of [.146,.368,.59]){
+   box(x,y,z,.53,.014,.616,W,.002)
+   for(const sign of S)box(x+sign*.26,y+.028,z,.01,.057,.616,'ac6e43',.003)
+  }
+  for(const sign of S)box(x+sign*.2,.127,z,.027,.022,.612,C,.002)
+ })
+}
 box(4.428,1.13,-1.189,.402,.264,.269,K,.017)
 box(4.428,1.127,-1.047,.348,.193,.022,G)
 for(let x of [4.276,4.553])rod([x,1.057,-1.029],[x,1.057,-1.015],.014,C)

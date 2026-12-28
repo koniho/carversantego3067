@@ -136,3 +136,5 @@ View #97 shows the two teak cubbies, AC keypad and wall-mounted Hue remote. Clic
 View #99 shows the angled blue headboard, shelf and mirrored anchor locker. The viewer renders a live reflection from inside the cabin with the hatch shut. The GLB uses silver surfaces. Hatch swing and shelf depth are estimated.
 
 View #100 looks at the port salon mirror. Live reflections and the angle-dependent silver sheen are viewer effects. The GLB uses a polished silver material for environment reflections.
+
+View 101 shows the port microwave worktop and one sliding pantry beside the mirror. Travel and shelf spacing are estimated from the video. The viewer adds grain over the solid wood tone of the GLB.

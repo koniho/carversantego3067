@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,36)
+assert.equal(loaded.animations.length,37)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -533,3 +533,9 @@ for(let j=0;j<=24;j++){
 anchor.rotation.z=0
 assert(berthBox('Headrest0').max.x<berthBox('Headrest1').max.x)
 console.log('Anchor hatch clears head shelf over full swing')
+const pantry=scene.getObjectByName('PortPullout')
+const pantryBounds=new Box3().setFromObject(pantry,true)
+assert(pantryBounds.min.x>4.1525&&pantryBounds.max.x<4.7025)
+assert(pantryBounds.min.y>.115&&pantryBounds.max.y<.831)
+assert(pantryBounds.min.z>-1.2345&&pantryBounds.max.z+.465<0)
+assert.equal(openings.filter(a=>a.g.name.endsWith('Pullout')).length,1)
