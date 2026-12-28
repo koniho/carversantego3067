@@ -70,12 +70,12 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Drives':[[-3.49,-.61,-.95],[-.28,-.176,0],[],'Twin Alpha One Gen I stern drives · Approximate propellers and trim tabs.',56],
 'Bilge':[[4.42,11.35,-2.06],[4.42,-.21,0],open,'Soles removed · Stringers, tank shapes and concealed plumbing are estimates.'],
 'Sump':[[4.466,.936,-.219],[4.49,-.337,0],open,'Midship compartment · Pump and valve orientation estimated from the hatch photo.',54],
-'Water tank':[[3.839,1.323,.472],[3.32,-.124,0],open,'Centerline · 45 US gal · 33 × 22.5 × 15.5 in · Pressure pump forward of tank.',53],
-'Holding tank':[[5.511,1.394,-.187],[5.511,-.205,-.17],open,'30 US gal · 37.5 × 18.5 × 11 in · Center bay ahead of sump. Toilet hose routing estimated.',55],
+'Water tank':[[3.687,1.323,.472],[3.168,-.124,0],open,'Centerline · 45 US gal · 33 × 22.5 × 15.5 in · Pressure pump forward of tank.',53],
+'Holding tank':[[5.511,1.394,-.187],[5.511,-.205,-.17],open,'30 US gal · 37.5 × 18.5 × 11 in · Center bay ahead of sump. Toilet inlet on the port side.',55],
 'Cockpit':[[-2.071,2.32,-.38],[1.343,1.249,-.062],[26],'Port ladder alongside fixed glass · Starboard boarding steps · Shade hidden.',65],
 'Flybridge':[[1.338,3.804,-1.178],[3.46,2.455,.11],[6,26],'Two pedestal chairs and a forward-facing bench · Canvas hidden.',69],
 'Galley':[[3.936,1.434,-.252],[5.449,.954,.864],[],'Starboard galley · Two-burner stove, round sink and wood-trimmed peninsula.',69],
-'Sanitation':[[4.442,.611,-1.824],[5.667,-.012,-.44],[...open.filter(i=>i!==28),0,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Toilet and holding tank · Isolated schematic connection. Concealed fittings and route are estimates.',51],
+'Sanitation':[[4.442,.611,-1.824],[5.667,-.012,-.44],[...open.filter(i=>i!==28),0,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Toilet discharge enters the port wall of the holding tank. Concealed routing estimated.',51],
 'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
 'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Five treads follow the rake of the fixed glass.',62],
 'Swim ladder':[[-3.345,1.259,1.168],[-.695,.353,0],[],'Centerline hinge · Click the ladder to fold or deploy it. Travel is approximate.',48],
@@ -112,8 +112,12 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Starboard coaming':[[-.87,1.79,.66],[.74,1.165,1.369],[],'Aft starboard side · Open the lower hatch to see the battery selector.',39],
 'Bimini hinges':[[2.226,3.12,2.93],[2.174,3.12,1.366],[],'Aft support · Curved stay, fork joints and pivot pins.',53],
 'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:36},(_,i)=>i),'Estimated route · Two selector leads pass through the starboard locker wall to the battery pair.',48],
-'Water pump':[[3.922,.224,.079],[3.727,-.316,0],open,'Fresh water · SHURflo diaphragm pump and tank outlet. Estimated placement.',54],
-'Table mounts':[[3.11,.566,.694],[3.065,.12,-.135],[],'Both pedestals mount to the water hatch. Click to lift the assembly.',63]}
+'Water pump':[[3.775,.27,.19],[3.575,-.316,.108],open,'Fresh water · SHURflo diaphragm pump and tank outlet. Estimated placement.',54],
+'Table mounts':[[3.11,.566,.694],[3.065,.12,-.135],[],'Both pedestals mount to the water hatch. Click to lift the assembly.',63],
+'Water hatch':[[3.27,.727,1.014],[3.22,.068,0], [...cabin,9,28], 'Lift the table and hatch together. The angled floor section stays beneath the port couch.',63],
+'Waste pump-out':[[6.91,1.751,-3.22],[6.53,.409,-.42],[...open.filter(i=>i!==28),0,2,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Port bow deck to holding tank beneath the berth. Hose path and pickup location estimated.',45],
+'Waste cap':[[7.896,1.757,-1.43],[7.777,1.281,-.99],[],'Waste pump-out beside the port bow cleat.',43],
+'Bow eye':[[8.993,.236,-.476],[8.61,.37,0],[],'Stainless bow eye on the stem below the port and starboard sidelights.',42]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.

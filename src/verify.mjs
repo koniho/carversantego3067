@@ -210,3 +210,37 @@ for(const end of ['Aft','Forward']){
 const motorBounds=new Box3().setFromObject(scene.getObjectByName('ShurfloMotor'),true)
 assert(box.min.x>hatchBounds.min.x && box.max.x<motorBounds.min.x && motorBounds.max.x<hatchBounds.max.x)
 console.log('Water hatch contains both feet and spans the tank and forward pump')
+import {Triangle} from 'three'
+// Check the lift footprint against the port lounge, including its angled cushions.
+const panel=cover.children[0],triangles=[]
+function planar(mesh,i){
+ const v=new Vector3().fromBufferAttribute(mesh.geometry.attributes.position,i).applyMatrix4(mesh.matrixWorld)
+ return v.setY(0)
+}
+for(let j=0;j<panel.geometry.attributes.position.count;j+=3){
+ const t=new Triangle(...[0,1,2].map(k=>planar(panel,j+k)))
+ if(t.getArea()>1e-8)triangles.push(t)
+}
+const distance=p=>Math.min(...triangles.map(t=>t.closestPointToPoint(p,new Vector3()).distanceTo(p)))
+let clearance=Infinity
+groups[8].traverse(m=>{
+ if(!m.isMesh)return
+ for(let j=0;j<m.geometry.attributes.position.count;j++){
+  const p=planar(m,j)
+  if(p.x>2.38&&p.x<4.05&&p.z>-.42)clearance=Math.min(clearance,distance(p))
+ }
+})
+console.log('Port couch clearance (mm)',clearance*1000)
+assert(clearance>.01&&Number.isFinite(clearance))
+for(const name of ['TableFootAft','TableFootForward','ShurfloMotor']){
+ const mesh=scene.getObjectByName(name)
+ for(let j=0;j<mesh.geometry.attributes.position.count;j++)assert(distance(planar(mesh,j))<1e-6,name)
+}
+const wasteBounds=new Box3().setFromObject(groups[24].children[0],true)
+const inletBounds=new Box3().setFromObject(scene.getObjectByName('PortToiletInlet'),true)
+assert(inletBounds.min.z<wasteBounds.min.z&&inletBounds.max.z>wasteBounds.min.z&&inletBounds.max.y<wasteBounds.max.y)
+const hose=boat.getObjectByName('BowPumpOutHose').geometry.parameters.path
+assert(new Box3().setFromObject(scene.getObjectByName('WastePickup'),true).containsPoint(hose.getPoint(0)))
+assert(hose.getPoint(1).distanceTo(scene.getObjectByName('WasteDeckFitting').position)<.055)
+assert(scene.getObjectByName('BowEye'))
+console.log('Port inlet, pump-out endpoints and bow eye checked')
