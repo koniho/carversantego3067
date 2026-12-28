@@ -1139,8 +1139,6 @@ for(let j=0;j<6;j++)box(4.426,.137+j*.016,applianceZ+.013,.409,.006,.019,F)
 box(4.428,1.13,-1.189,.402,.264,.269,K,.017)
 box(4.428,1.127,-1.047,.348,.193,.022,G)
 for(let x of [4.276,4.553])rod([x,1.057,-1.029],[x,1.057,-1.015],.014,C)
-box(4.756,1.288,-.997,.016,.714,.832,C)
-for(let z of [-1.419,-.576])box(4.746,1.288,z,.019,.747,.019,D)
 group('Settee • starboard distribution panel')
 // The last cushion meets the angled peninsula along a common perpendicular.
 const rake=.39, sn=Math.sin(rake),cs=Math.cos(rake)
@@ -1457,6 +1455,20 @@ let berthPartition
  }
  berthPartition=(a,b,base)=>partition(berthWall,a,berthWall,b,.054,0,base)
  partition(headWall,-1.439,headWall,-.409,.052,0,.072)
+ // The mirror wraps the worktop end, continuing down the aisle-side reveal.
+ const mirrorX=4.749, outboard=-1.439, inboard=-.409
+ const profile=new T.Shape()
+ profile.moveTo(outboard,.0685)
+ profile.lineTo(inboard,.0685)
+ for(const z of seq(260,t=>mix(inboard,outboard,t)))
+  profile.lineTo(z,Math.min(ceiling(mirrorX,z),ceiling(headWall,z)))
+ profile.lineTo(outboard,1)
+ profile.lineTo(portEdge,1)
+ profile.lineTo(portEdge,.951)
+ profile.lineTo(outboard,.951)
+ profile.closePath()
+ const mirror=add(new T.ExtrudeGeometry(profile,{depth:headWall-mirrorX,bevelEnabled:false}),C,headWall,0,0,'PortWallMirror')
+ mirror.rotation.y=-P/2
  partition(4.823,headFace-.042,5.486,headFace-.042,0,.042,1.586)
  partition(5.486,headFace-.042,6.078,headFace-.042,0,.042,.08)
  

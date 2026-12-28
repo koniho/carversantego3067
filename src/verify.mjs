@@ -341,3 +341,7 @@ for(const name of ['ACCoolingSupply','ACCondensateDrain','HeadSinkDrain','Galley
  if(name!=='ACCoolingSupply')assert(points.every((v,i)=>!i||v.y<=points[i-1].y+1e-7),name)
 }
 console.log('Wood platform rise, AC hose routing and continuous drain slopes verified')
+const mirrorBounds=new Box3().setFromObject(scene.getObjectByName('PortWallMirror'),true)
+assert(Math.abs(mirrorBounds.min.y-berthCarpet.max.y)<.001 && mirrorBounds.max.y>1.85)
+assert(Math.abs(mirrorBounds.min.z+1.439)<.001 && Math.abs(mirrorBounds.max.z+.409)<.001)
+console.log('Full-width wall mirror meets carpet and headliner')
