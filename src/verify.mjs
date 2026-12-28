@@ -355,16 +355,30 @@ const onanHose=boat.getObjectByName('OnanDischarge').geometry.parameters.path
 const endPort=berthBox('OnanDischargePort')
 assert(endPort.containsPoint(onanHose.getPoint(1)))
 assert(Math.abs(endPort.getCenter(new Vector3()).x-.59)<.001 && endPort.min.z>1.3)
-const run=onanHose.getSpacedPoints(500)
+const wet=boat.getObjectByName('OnanWetExhaust').geometry.parameters.path
+assert(berthBox('WaterliftInlet').containsPoint(wet.getPoint(1)))
+assert(berthBox('WaterliftOutlet').containsPoint(onanHose.getPoint(0)))
+assert(onanHose.getPoint(1).y>onanHose.getPoint(0).y)
+const run=[...wet.getSpacedPoints(500),...onanHose.getSpacedPoints(150)]
 assert(run.filter(p=>p.z>.43&&p.z<1.06).every(p=>p.x>.022&&p.x<.105))
 for(const index of [21,18]){
  for(const obj of boat.children[index].children){
   const params=obj.geometry.parameters, bounds=new Box3().setFromObject(obj,true)
   const samples=params.path?.getSpacedPoints(200)
   for(const p of run){
-   if(bounds.distanceToPoint(p)>.019)continue
-   assert(samples && samples.every(v=>v.distanceTo(p)>.019+params.radius),'MCCK outlet hose interference')
+   if(bounds.distanceToPoint(p)>.026)continue
+   assert(samples && samples.every(v=>v.distanceTo(p)>.026+params.radius),'MCCK outlet hose interference')
   }
  }
 }
 console.log('Generator discharge clears starboard engine and loom and meets forward stern fitting')
+for(const side of ['Outer','Inner']){
+ for(const type of ['Grab','Short']){
+  const leg=boat.getObjectByName(side+type+'Stile')
+  const bend=boat.getObjectByName(side+type+'Return').geometry.parameters.path
+  const top=leg.localToWorld(new Vector3(0,leg.geometry.parameters.height/2,0))
+  assert(top.distanceTo(bend.getPoint(0))<.0001)
+  assert(Math.abs(bend.getPoint(1).y-2.013)<.0001)
+ }
+}
+console.log('Four ladder rails meet their returns and reach the bridge deck')

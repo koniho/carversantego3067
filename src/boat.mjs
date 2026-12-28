@@ -595,10 +595,10 @@ for(const s of S){
  const w=s*(sideWidth(h)+.001)
  rod([2.058,h,w],[4.42,h,w],.004,K)
 }
-let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[4.42+.38*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[4.42+.53*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
+let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[4.42+.38*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[4.42+.609*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
 grid(arc.map(a=>a.slice(0,2)),W)
 grid(arc.map(([b,p,q])=>[p,p.map((x,j)=>mix(x,q[j],.875))]),glass)
-pipe(arc.map(a=>a[2]))
+pipe(arc.map(a=>a[2])).name='WindscreenRail'
 pipe(arc.map(([a,b])=>a.map((x,j)=>mix(x,b[j],.53))),.005,K)
 for(let i=0;i<=80;i+=10)rod(arc[i][1],arc[i][2])
 for(let i=1;i<80;i+=2){let [x,y,z]=arc[i][1];rod([x,2.617,z],[x+.06*corner(Math.cos((i/80-.5)*P)),2.617,z*1.012],.006,C)}
@@ -606,34 +606,50 @@ for(let i=1;i<80;i+=2){let [x,y,z]=arc[i][1];rod([x,2.617,z],[x+.06*corner(Math.
 for(const s of S){
  const side=s<0?'Port':'Starboard'
  // Sweep around the aft shoulder, then meet the front bow tangentially.
- const rail=[[1.91,2.276,1.46],[1.919,2.339,1.454],[1.953,2.389,1.445],
-  [2.18,2.541,1.42],[2.49,2.722,1.4],[2.801,2.852,1.402],
-  [3.044,2.909,1.403],[3.28,2.929,1.404],[3.65,2.932,1.405],[4.04,2.932,1.406],[4.42,2.932,1.407]]
+ const rail=[[2.036,2.358,1.458],[2.046,2.395,1.454],[2.071,2.427,1.45],
+  [2.18,2.485,1.426],[2.49,2.636,1.381],[2.801,2.783,1.349],
+  [3.044,2.869,1.348],[3.28,2.923,1.39],[3.65,2.932,1.405],[4.04,2.932,1.406],[4.42,2.932,1.407]]
  pipe(rail.map(([x,y,z])=>[x,y,s*z]),.013).name=side+'HelmRail'
- for(const [i,x,y,z] of [[3,2.18,2.424,1.414],[5,2.801,2.703,1.324],[8,3.65,2.68,1.36],[9,4.04,2.68,1.36]]){
+ for(const [i,x,y,z] of [[3,2.18,2.424,1.414],[5,2.801,2.703,1.331],[8,3.65,2.68,1.36],[9,4.04,2.68,1.36]]){
   const [a,b,w]=rail[i]
   rod([x,y-.006,s*z],[a,b,s*w],.009)
   rod([x,y-.004,s*z],[x,y+.009,s*z],.021)
  }
- grid([[3.22,2.68,1.36,3.061,2.876,1.401],[3.65,2.68,1.36,3.65,2.9,1.405],
+ grid([[3.22,2.68,1.36,3.061,2.845,1.348],[3.65,2.68,1.36,3.65,2.9,1.405],
        [4.04,2.68,1.36,4.04,2.9,1.406],[4.42,2.68,1.36,4.42,2.9005,1.407]]
        .map(([x,y,w,a,b,c])=>[[x,y,w*s],[a,b,c*s]]),glass)
 }
 // Fixed glass runs from x=1.735 to 1.966. Keep a narrow gap along its full rake.
-for(let z of [-1.264,-.801]){
- rod([1.569+.229*.14,.64+1.313*.14,z],[1.798,1.953,z],.018)
- pipe([[1.798,1.953,z],[1.854,2.224,z],[1.993,2.323,z],[2.129,2.226,z],[2.15,2.025,z]],.019)
- for(let t of [.14,.94]){
-  let x=1.569+.229*t,y=.64+1.313*t
-  rod([x,y,z],[x+.159,y,z],.013)
+// The aft tube carries the tall grab loop. The glass-side tube returns just above the landing.
+const ladderX=t=>1.569+.229*t,ladderY=t=>.64+1.313*t
+for(const z of [-1.264,-.801]){
+ for(const d of [-.06,.06]){
+  const top=[ladderX(1)+d,ladderY(1),z]
+  const name=(z<-1?'Outer':'Inner')+(d<0?'Grab':'Short')
+  rod([ladderX(.14)+d,ladderY(.14),z],top,.013).name=name+'Stile'
+  const bend=d<0?[[1.79,2.212],[1.856,2.342],[1.959,2.389],[2.069,2.346],[2.132,2.221],[2.15,2.013]]:
+   [[1.875,2.043],[1.898,2.096],[1.944,2.114],[1.987,2.087],[1.998,2.013]]
+  pipe([top,...bend.map(([x,y])=>[x,y,z])],.013).name=name+'Return'
+  const foot=bend.at(-1)[0]
+  rod([foot,2.011,z],[foot,2.022,z],.027)
+ }
+ for(const t of [.14,.94]){
+  const x=ladderX(t),y=ladderY(t)
+  rod([x-.06,y,z],[x+.159,y,z],.011)
   rod([x+.147,y,z],[x+.159,y,z],.032)
  }
 }
 for(let i=1;i<=5;i++){
- let x=1.569+.229*i/5,y=.64+1.313*i/5
- box(x,y,-1.0325,.136,.027,.476,D,.009)
- for(let j=-1;j<=1;j++)box(x+j*.034,y+.014,-1.0325,.007,.002,.419,H)
- for(let z of [-1.264,-.801])rod([x,y-.023,z],[x,y+.023,z],.024)
+ const x=ladderX(i/5),y=ladderY(i/5)
+ box(x,y,-1.0325,.155,.022,.45,'b58c62',.006)
+ for(const z of [-1.264,-.801]){
+  box(x,y-.014,z,.151,.008,.048,C,.003)
+  for(const d of [-.06,.06]){
+   rod([x+d-.003,y-.021,z],[x+d+.003,y+.016,z],.016)
+   const screw=z+(z<-1?.029:-.029)
+   rod([x+d,y+.01,screw],[x+d,y+.013,screw],.005)
+  }
+ }
 }
 
 group('Helm • starboard console and lounges')
@@ -2069,11 +2085,15 @@ group('Onan • MCCK generator')
  pipe([[.587,.34,-.15],[.56,.383,-.131],[.391,.381,-.128],[.311,.353,-.112]],.012,rubber)
  // The existing forward fitting in the aft starboard pair.
  const z=hull(.59)[2][2]
- rod([.59,.19,z-.093],[.59,.19,z+.05],.033,C).name='OnanDischargePort'
- rod([.59,.19,z+.05],[.59,.19,z+.054],.019,B)
- add(new T.TorusGeometry(.025,.003,8,32),C,.59,.19,z+.05)
- rod([.32,.329,.16],[.32,.329,.251],.024,trim)
- rod([.32,.329,.246],[.32,.329,.283],.022,brass)
+ rod([.59,.19,z-.093],[.59,.19,z+.05],.036,C).name='OnanDischargePort'
+ rod([.59,.19,z+.006],[.59,.19,z+.046],.054,C,.049)
+ rod([.59,.19,z+.05],[.59,.19,z+.054],.035,B)
+ add(new T.TorusGeometry(.041,.005,10,40),C,.59,.19,z+.05)
+ rod([.32,.329,.16],[.32,.329,.258],.031,trim)
+ pipe([[.32,.329,.245],[.316,.329,.28],[.292,.32,.295],[.264,.31,.296]],.029,iron).name='MCCKMixingElbow'
+ rod([.316,.343,.271],[.316,.383,.271],.015,brass)
+ pipe([[.375,.275,.179],[.389,.333,.195],[.387,.399,.244],[.328,.406,.271],[.316,.376,.271]],.013,rubber)
+ rod([.316,.381,.271],[.316,.39,.271],.015,C)
 }
 group('Holding tank • 30 US gal')
 const wasteX=5.52, wasteY=-.219, top=wasteY+5.5*inch
@@ -2350,12 +2370,26 @@ group('Generator cooling • sea strainer and pump')
  waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
  rod([1.088,.123,0],[1.142,.123,0],.022,bronze).name='OnanWaterInlet'
  waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.218,.164,0],[1.176,.123,0],[1.14,.123,0]],hose)
- // Across the transom behind the starboard V8, then forward to the marked fitting.
- const outlet=hull(.59)[2][2]
- waterLine('OnanDischarge',[[.32,.329,.271],[.32,.329,.298],[.275,.297,.304],
-  [.213,.247,.299],[.102,.225,.321],[.067,.221,.416],[.066,.216,.721],
-  [.074,.211,1.094],[.144,.204,1.219],[.374,.199,1.269],
-  [.555,.194,1.288],[.59,.19,1.334],[.59,.19,outlet-.081]],'303b40',.019)
+ // Wet exhaust drops into a waterlift beside the starboard engine.
+ const outlet=hull(.59)[2][2],mx=.217,mz=1.299
+ const drum=(a,b,r,c)=>rod([mx,a,mz],[mx,b,mz],r,c)
+ box(mx,-.157,mz,.289,.028,.261,K,.009)
+ for(const s of S)for(const t of S){
+  const a=mx+s*.118,b=mz+t*.106
+  rod([a,hull(a)[0][1]+b*.265/.922,b],[a,-.17,b],.015,K)
+  rod([a,-.144,b],[a,-.135,b],.009,C)
+ }
+ drum(-.143,-.117,.118,'53585b')
+ drum(-.117,.084,.111,'31373a').name='OnanWaterlift'
+ drum(.084,.099,.116,'53585b')
+ for(const h of [-.092,.059])drum(h,h+.012,.113,C)
+ rod([.16,.09,1.267],[.16,.144,1.267],.03,K).name='WaterliftInlet'
+ rod([.271,.09,1.332],[.271,.147,1.332],.03,K).name='WaterliftOutlet'
+ waterLine('OnanWetExhaust',[[.278,.315,.296],[.242,.294,.296],[.207,.255,.29],[.162,.244,.29],
+  [.093,.242,.321],[.059,.22,.42],[.059,.202,.721],[.059,.186,1.048],
+  [.078,.177,1.19],[.142,.168,1.262],[.16,.133,1.267]],'282d30',.026)
+ waterLine('OnanDischarge',[[.271,.136,1.332],[.271,.16,1.332],[.309,.18,1.348],
+  [.434,.186,1.356],[.54,.188,1.359],[.576,.189,1.364],[.59,.19,outlet-.081]],'282d30',.026)
 }
 
 group('Berth equipment • water heater and AC')
