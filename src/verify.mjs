@@ -559,3 +559,7 @@ for(const side of ['Port','Starboard']){
  }
 }
 assert(boat.getObjectByName('PulpitCleat'))
+const controlsX=scene.getObjectByName('MicrowaveKeypad').position.x
+assert(controlsX>scene.getObjectByName('MicrowaveGlass').position.x)
+assert.equal(controlsX,scene.getObjectByName('MicrowaveDisplay').position.x)
+for(let i=0;i<12;i++)assert(scene.getObjectByName('MicrowaveKey'+i))

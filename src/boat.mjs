@@ -1340,9 +1340,55 @@ box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
   for(const sign of S)box(x+sign*(slideWidth/2-.045),.127,z,.027,.022,.612,C,.002)
  })
 }
-box(4.428,1.13,-1.189,.402,.264,.269,K,.017)
-box(4.428,1.127,-1.047,.348,.193,.022,G)
-for(let x of [4.276,4.553])rod([x,1.057,-1.029],[x,1.057,-1.015],.014,C)
+// Countertop microwave. The aisle faces +Z, so the keypad is toward the bow.
+{
+ const shell='1c2026',rim='101318',panel='24292e'
+ box(4.428,1.13,-1.189,.402,.264,.269,shell,.012,'Microwave')
+ box(4.387,1.13,-1.048,.311,.25,.017,rim,.007,'MicrowaveDoor')
+ const glassDoor=box(4.387,1.139,-1.039,.279,.185,.007,'202d39',.003,'MicrowaveGlass')
+ glassDoor.material=glassDoor.material.clone()
+ glassDoor.material.roughness=.14
+ glassDoor.material.metalness=.36
+ box(4.387,1.025,-1.039,.272,.01,.006,'343a42',.003)
+ for(let i=0;i<6;i++)box(4.2266,1.064+i*.009,-1.209,.002,.004,.119,rim,.0008)
+ const x=4.585
+ box(x,1.13,-1.048,.075,.248,.015,panel,.004,'MicrowaveKeypad')
+ box(x,1.227,-1.04,.067,.038,.004,'06130e',.002,'MicrowaveDisplay')
+ // Seven-segment clock, illustrated reading.
+ const led='32ff64'
+ const segments=[[0,1,0],[1,.5,1],[1,-.5,1],[0,-1,0],[-1,-.5,1],[-1,.5,1],[0,0,0]]
+ for(const [dx,lit] of [[-.020,'012356'],[-.002,'12'],[.014,'012356']]){
+  for(const n of lit){
+   const [u,v,vertical]=segments[n]
+   const bar=box(x+dx+u*.0053,1.227+v*.0105,-1.0375,vertical?.0017:.0097,vertical?.0096:.0017,.001,led)
+   bar.material.emissive.setHex(0x0cdf3c)
+  }
+ }
+ for(const dy of [-.004,.004])box(x-.009,1.227+dy,-1.0375,.002,.002,.001,led)
+ // Printed numeric pad, function keys and door release.
+ for(let i=0;i<12;i++){
+  const cx=x+(i%3-1)*.022,cy=1.165-Math.floor(i/3)*.029
+  const digit='123456789 0 '[i]
+  box(cx,cy,-1.04,.020,.026,.003,'3c4249',.0015,'MicrowaveKey'+i)
+  if(digit===' '){
+   box(cx,cy,-1.038,.012,.002,.001,i===9?'e07159':'90c89a')
+   continue
+  }
+  for(const stroke of glyph[digit].split(' ')){
+   let prev
+   for(const ch of stroke){
+    const n=parseInt(ch,16),pt=[cx+(n%3-1)*.0032,cy+(2-Math.floor(n/3))*.0027,-1.038]
+    if(prev)rod(prev,pt,.00065,'ebece6')
+    prev=pt
+   }
+  }
+ }
+ for(const col of [-1,0,1]){
+  box(x+col*.022,1.192,-1.04,.02,.017,.003,'51565b',.001)
+  box(x+col*.022,1.192,-1.038,.011,.001,.001,H)
+ }
+ box(x,1.035,-1.039,.064,.037,.009,'34393e',.004,'MicrowaveRelease')
+}
 group('Settee • starboard distribution panel')
 // The last cushion meets the angled peninsula along a common perpendicular.
 const rake=.39, sn=Math.sin(rake),cs=Math.cos(rake)

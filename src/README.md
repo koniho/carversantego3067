@@ -18,7 +18,7 @@ Owner photos and descriptions. Nominal hull length 30 ft, nominal beam 11 ft exc
 ## Walkthrough revision
 - 00:42–01:31. Boarding steps, stern ladder, coaming lockers and glass door. Owner photographs override the listing boat for the stern moulding, blue canvas and teak treads.
 - 01:42–02:30. Forward-facing rear lounge, two swivel chairs and three instrument faces. Dial readings are decorative.
-- 02:43–04:00. Counter aft of the port head, mirror, undercounter appliance, galley drawers, cooktop and sink. The listing microwave is omitted per owner direction.
+- 02:43–04:00. Counter aft of the port head, mirror, undercounter appliance, galley drawers, cooktop and sink. The microwave follows the owner photo, with an illustrative keypad and clock reading.
 - 04:09–04:54. Forward seat, shelf and berth trim, vanity, shower and head. The owner's electric toilet takes precedence over the listing's manual fixture.
 - The walkthrough does not verify the machinery or hose runs. Owner-supplied outer dimensions for the 30 US gal holding tank are 37.5 by 18.5 by 11 inches. Its long axis is assumed to run fore and aft. Its center lies 5.52 m forward of the transom in the bay indicated by the owner. Port and starboard stringers and the adjacent frame location are illustrative. The toilet enters the port wall. Waste cap shows the fitting beside the port bow cleat. Waste pump-out traces the hose under the berth to an estimated low connection on the forward tank wall. Exact heights, offsets and concealed bends are illustrative.
 - The four stern recesses, boarding step depths, rail positions and ladder-to-glass clearance are estimated. The door can be hidden to show the opening.
