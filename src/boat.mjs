@@ -765,9 +765,124 @@ lounge([arcRun(aftX,stairStar,1.423-stairStar,P,.5*P),
  [[aftX,1.423,0,-1],[3.31,1.423,0,-1]],
  [[3.31,1.423,0,-1],bend],
  [bend,middle],[middle,joint]],false)
-box(3.13,1.077,1.417,1.663,.18,.046,B)
+box(3.13,1.05,1.417,1.663,.208,.046,B)
 for(let x of [2.432,3.825]){rod([x,1.076,1.397],[x,1.076,1.37],.082,C);rod([x,1.076,1.37],[x,1.076,1.363],.07,B);for(let i=0;i<4;i++)rod([x+.065*Math.cos(i*.785),1.076+.065*Math.sin(i*.785),1.359],[x-.065*Math.cos(i*.785),1.076-.065*Math.sin(i*.785),1.359],.004)}
-for(let i=0;i<10;i++)for(let j=0;j<4;j++)box(2.64+i*.108,1.015+.036*j,1.385,.041,.011,.022,C)
+// Looking outboard at starboard, left is forward. Panel coordinates are
+// in thousandths of the face width, measured down from the top left.
+function distribution(dc){
+ const left=dc?3.548:3.129, unit=.000416, top=1.146
+ const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>1.392-d*unit
+ const black='111317',charcoal='26272b',ivory='fffbe7',silver='c2c3bb'
+ const plate=(u,v,w,h,d,t,c,r=0)=>box(X(u),Y(v),Z(d+t/2),w*unit,h*unit,t*unit,c,r*unit)
+ function disc(u,v,r,d,t,c){
+  const m=add(new T.CylinderGeometry(r*unit,r*unit,t*unit,16),c,X(u),Y(v),Z(d+t/2))
+  m.rotation.x=-P/2
+  return m
+ }
+ // Batch the printed lettering, meter scales and line diagrams in two meshes.
+ const inks=[[],[]]
+ function line(x,y,a,b,d=7,w=1.3,dark=false){
+  const k=w/(2*Math.hypot(a-x,b-y)),dx=(b-y)*k,dy=(x-a)*k
+  const p=[[x+dx,y+dy],[a+dx,b+dy],[a-dx,b-dy],[x-dx,y-dy]]
+  for(const i of [0,1,2,0,2,3])inks[+dark].push(X(p[i][0]),Y(p[i][1]),Z(d))
+ }
+ const glyph={A:'c315e 68',B:'0cdB7520 67',C:'2139de',D:'0cdB520',E:'20ce 68',F:'20c 68',G:'2139deb87',H:'0c 2e 68',I:'02 1d ce',J:'2bd9',K:'0c 26e',L:'0ce',M:'c072e',N:'c0e2',O:'139db51',P:'c02576',Q:'139db51 7e',R:'c02576 7e',S:'2137bdc',T:'02 1d',U:'09db2',V:'0d2',W:'0c7e2',X:'0e 2c',Y:'072 7d',Z:'02ce',0:'139db51',1:'31d ce',2:'3158ce',3:'0157bdc',4:'068 2e',5:'2067bdc',6:'1369db76',7:'02d',8:'137bd973 751',9:'b51378bd','/':'c2','.':'ad','-':'68'}
+ function label(x,y,str,h=6,d=7,dark=false,center=false){
+  const step=h*.87
+  if(center)x-=step*(str.length-.4)/2
+  for(const ch of str){
+   for(const path of (glyph[ch]||'').split(' ')){
+    let prev
+    for(const pt of path){
+     const n=parseInt(pt,16),p=[x+n%3*h*.291,y+(Math.floor(n/3)-2)*h*.25]
+     if(prev)line(...prev,...p,d,h*.15,dark)
+     prev=p
+    }
+   }
+   x+=step
+  }
+ }
+ plate(500,232,998,460,-4,10,charcoal,3).name=dc?'DC panel':'AC panel'
+ for(let x of [20,500,980])disc(x,19,5,6,2,K)
+ for(let i=0;i<49;i++)plate(20+i*20,459,19,7,6,6,'48494a',2)
+ function meter(x,max,scale){
+  plate(x,122,148,126,6,21,black,4)
+  plate(x,95,146,71,27,4,silver,2)
+  plate(x,95,137,63,31,2,ivory)
+  disc(x,162,4,27,2,'070708')
+  const point=(i,r)=>[x+r*Math.sin((i/25-.5)*1.49),151-r*Math.cos((i/25-.5)*1.49)]
+  for(let i=0;i<=25;i++){
+   line(...point(i,68),...point(i,i%5?71:74),34,.8,true)
+   if(i%5===0)label(...point(i,79),String(i*max/25),5,34,true,true)
+  }
+  label(x,120,scale,5,34,true,true)
+  line(x-17,126,...point(!dc&&x===208?6:0,71),35,1.25,true)
+ }
+ function breaker(x,y,title,on,style='green'){
+  const blank=style==='blank'
+  disc(x,y,13,6,4,black).name=title.replace('/',' ')
+  for(const dx of [-46,22])disc(x+dx,y,5,6,3,'101114')
+  if(!blank){
+   plate(x+(on?6:-6),y,31,12,10,14,style==='black'?K:ivory,2).rotation.z=on?-.08:.08
+   if(style!=='black')label(x,y,on?'ON':'OFF',4,25,true,true)
+  }
+  if(style==='green')disc(x+40,y,9,6,3,silver)
+  disc(x+40,y,7,9,3,style==='green'?'147963':K)
+  const rows=title.split('/')
+  rows.forEach((t,i)=>label(x+56,y+(i-(rows.length-1)/2)*8,t,6.2))
+ }
+ function selector(x,y,a,b){
+  disc(x,y,14,6,4,black);disc(x,y,10,10,5,K);plate(x,y,4,15,15,6,black)
+  label(x-23-a.length*5.22,y,a);label(x+23,y,b)
+ }
+ if(dc){
+  label(42,54,'CARVER',22);label(882,51,'D.C. POWER',9)
+  meter(420,100,'D-C AMPERES');meter(797,15,'D-C VOLTS')
+  selector(606,122,'BATTERY 1','BATTERY 2');label(606,146,'TEST',6,7,false,true)
+  for(const [y,name] of [[108,'D.C. MAIN'],[162,'WINDLASS']]){
+   plate(84,y,72,35,6,3,black);breaker(84,y,name,y===108)
+  }
+  const columns=[
+   ['FORWARD/BILGE PUMP','AFT/BILGE PUMP','WATER/PRESSURE PUMP','SHOWER/PUMP','WASTE/PUMP','COCKPIT/WASHDOWN PUMP'],
+   ['CROWN/HEAD','ELECTRIC HEAD','PANEL LIGHTS','NAV. /ANCHOR LIGHTS','INTERIOR/LIGHTS','SPOTLIGHT'],
+   ['CO DETECTOR','BRIDGE/ACCESSORIES','WIPERS','HORN','BILGE/BLOWER','HEAD/FAN'],
+   ['REFRIGERATOR','STEREO','TRIM TABS','WATER/MONITOR','ACC.','ACC.']]
+  columns.forEach((col,i)=>col.forEach((name,j)=>{
+   const y=223+j*39
+   if(!i)line(10,y-13,990,y-13,7,.85,true)
+   breaker(101+i*239,y,name,['111000','000010','010000','110011'][i][j]==='1')
+  }))
+ }else{
+  label(20,52,'A.C. POWER',9)
+  meter(208,50,'A-C AMPERES');meter(500,150,'A-C VOLTS');meter(790,50,'A-C AMPERES')
+  selector(500,207,'LINE 1','LINE 2')
+  for(let i=0;i<2;i++){
+   const x=86+i*570
+   label(x+128,195,'LINE '+(i+1),6,7,false,true)
+   line(x,205,x+256,205);line(x,205,x,366);line(x+256,205,x+256,289)
+   label(x,225,'POLARITY INDICATOR',5,7,false,true)
+   plate(x,268,23,62,6,4,ivory)
+   for(const s of S)plate(x,268+s*13,15,23,10,5,s<0?'922429':'167556')
+   label(x+19,255,'HAZARD',5)
+   const rows=i?['AIR/CONDITIONER','ACC.','ACC.','ACC.']:['RECEPTACLES 1','RECEPTACLES 2','RANGE','WATER HEATER']
+   rows.forEach((name,j)=>breaker(x+184,301+j*39,name,i===1,i?['off','black','blank','blank'][j]:'green'))
+  }
+  breaker(88,379,'A.C. MAIN/LINE 1',true,'black')
+  label(500,308,'GENERATOR',9,7,false,true);line(450,316,550,316)
+  disc(550,296,11,6,7,'cbad78');disc(500,342,13,6,5,C);disc(500,342,6,11,25,silver)
+  label(442,342,'STOP',8);label(523,342,'START',8)
+  plate(656,378,111,107,6,8,ivory,5)
+  label(656,336,'1   0   2',9,15,true,true);label(721,378,'A.C. MAIN',6);label(721,386,'LINE 2')
+  disc(656,379,33,14,14,black);plate(669,392,19,100,28,16,K,3).rotation.z=-.785
+  disc(656,379,4,44,2,C)
+ }
+ inks.forEach((a,i)=>{
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals()
+  add(g,i?black:ivory)
+ })
+}
+distribution(true);distribution(false)
 const shelf=new T.Shape()
 shelf.moveTo(bendX,1.423);shelf.lineTo(4.892,1.067);shelf.lineTo(5.024,1.423);shelf.closePath()
 slab(shelf,1.173,.171,W);slab(shelf,1.2,.023,D)

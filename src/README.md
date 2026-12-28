@@ -74,3 +74,5 @@ The night broadside photo guides the tapered navy band, higher cockpit sides, tw
 Aft bench, Helm bench and Helm seats show the shared triangular side profile. Piping wraps the beveled side panels and follows the ribbed seat and back inserts. The pedestal chairs each have one divided insert per cushion. Each bench has two five-channel inserts. Only the cockpit seat base pivots.
 
 In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.
+
+Control panel, DC power and AC power show the starboard salon distribution boards. Breakers, selector positions and meter readings are static visual references.

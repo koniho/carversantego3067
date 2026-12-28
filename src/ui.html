@@ -101,7 +101,10 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Click the slats to fade the shelf to 5%. Click again to restore it.',54],
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
 'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
-'Helm seats':[[3.975,3.343,-.049],[3.226,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72]}
+'Helm seats':[[3.975,3.343,-.049],[3.226,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
+'Control panel':[[3.13,1.05,.52],[3.13,1.05,1.39],[],'Starboard settee · DC at left and AC at right. Switch positions are illustrative.',41],
+'DC power':[[3.34,1.05,.984],[3.34,1.05,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
+'AC power':[[2.921,1.05,.984],[2.921,1.05,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.

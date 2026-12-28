@@ -151,3 +151,6 @@ scene.traverse(m=>{
  }
 })
 assert.equal(dialCount,4)
+const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
+assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
+assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
