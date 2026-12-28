@@ -103,7 +103,7 @@ console.log('Freshwater hose endpoints verified')
 const edge=groups[4].getObjectByName('Continuous_bridge_trim')
 const bounds=new Box3().setFromObject(edge)
 assert(Math.abs(bounds.max.z+bounds.min.z)<1e-5)
-assert(bounds.max.z>1.58 && bounds.max.x>5.48 && Math.abs(bounds.min.x-1.43)<.01)
+assert(bounds.max.z>1.58 && bounds.max.x>5.48 && Math.abs(bounds.min.x-1.375)<.01)
 console.log('Continuous port, bow and starboard trim checked')
 for(const side of [-1,1]){
  const plane=scene.getObjectByName(side<0?'PortTrimPlane':'StarboardTrimPlane')
@@ -164,7 +164,7 @@ for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,6.074]]){
  for(let i=1;i<=count;i++)assert.equal(scene.getObjectByName(side+"Locker"+i).children.filter(m=>m.name.startsWith("TeakBand")).length,1)
  const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
  const last=new Box3().setFromObject(scene.getObjectByName(side+'Locker'+count),true)
- assert(Math.abs(first.min.x-2.343)<.003 && Math.abs(last.max.x-end)<.003)
+ assert(Math.abs(first.min.x-2.59)<.003 && Math.abs(last.max.x-end)<.003)
 }
 assert(Math.abs(scene.getObjectByName('BerthDoor').position.x-6.101)<1e-5)
 console.log('Window ends, forward locker limits and transverse berth doorway checked')
@@ -179,7 +179,7 @@ for(const part of ['GrabRail','HelmRail','MainBowLeg0','MainBowLeg3','Stay0','St
 console.log('Hatch widths and mirrored bridge rails and supports checked')
 for(const side of ['Port','Starboard']){
  let end
- for(let i=1;i<=8;i++){
+ for(let i=1;i<=9;i++){
   const pos=scene.getObjectByName(side+'Return'+i).geometry.attributes.position
   const point=j=>new Vector3().fromBufferAttribute(pos,j)
   if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
@@ -253,7 +253,7 @@ const spacing=railBounds('StarboardGrabRail').min.z-railBounds('PortGrabRail').m
 assert(Math.abs(spacing-.626)<.0001)
 for(const side of ['Port','Starboard']){
  const path=boat.getObjectByName(side+'BowRail').geometry.parameters.path
- for(const v of path.getPoints(250))if(v.x>8.59)assert(Math.abs(v.y-1.948)<.0001)
+ for(const v of path.getPoints(250))if(v.x>8.59)assert(Math.abs(v.y-1.991)<.0001)
 }
 const recessBounds=railBounds('BowHatchRecess')
 assert(recessBounds.max.y-recessBounds.min.y>.12)
@@ -707,3 +707,10 @@ for(let i=0;i<=100;i++){
  assert(hit && Math.abs(hit.point.y-1.059)<1e-5)
 }
 console.log('Continuous level tread from boarding stair to starboard locker')
+for(const side of ['Port','Starboard']){
+ const wing=berthBox(side+'WingSoffit'),jamb=berthBox(side+'JambTaper')
+ assert(jamb.max.x-wing.min.x>.28 && Math.abs(jamb.max.y-wing.min.y)<.0001)
+ assert(Math.abs(wing.max.z-wing.min.z)>.26)
+ assert(Math.abs(berthBox(side+'WingDeck').max.y-wing.min.y-.058)<.0001)
+}
+console.log('Both flybridge returns project past the tapered cockpit jambs')

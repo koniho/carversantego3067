@@ -78,7 +78,7 @@ let lamp=new T.PointLight(0xfff5de,0,5,1.4);camera.add(lamp)
 const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Exterior':[[9.55,5.89,-11.45],[4.48,1.53,0],[],'30 ft nominal hull · 11 ft beam · Photo reconstruction with estimated hull sections.'],
 'Profile':[[4.47,1.59,-13.6],[4.47,1.59,0],[],'Port side · The bow pulpit and swim platform extend beyond the nominal hull.'],
-'Helm':[[3.308,3.085,.353],[4.114,2.501,.351],[],'Starboard helm · Instrument positions are illustrative.',85],
+'Helm':[[3.678,3.085,.353],[4.484,2.501,.351],[],'Starboard helm · Instrument positions are illustrative.',85],
 'Layout':[[4.42,13.6,-.01],[4.42,.4,0],cabin,'Roof removed · Bow to the left, port dinette below, starboard settee above.'],
 'Salon':[[2.054,1.337,0],[4.99,.907,.017],[],'Looking forward from the companionway.',83],
 'Head':[[5.299,1.185,-.268],[5.405,.804,-1.16],[],'Port head · Click the curved doors, angled drawer or forward cabinet.',89],
@@ -118,7 +118,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Click the slats to fade the shelf to 5%. Click again to restore it.',54],
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
 'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
-'Helm seats':[[3.975,3.343,-.049],[3.226,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
+'Helm seats':[[4.345,3.343,-.049],[3.596,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
 'Control panel':[[3.13,1.095,.34],[3.13,1.095,1.39],[],'Starboard settee · DC at left and AC at right. Switch positions are illustrative.',59],
 'DC power':[[3.34,1.095,.984],[3.34,1.095,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
 'AC power':[[2.921,1.095,.984],[2.921,1.095,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41],
@@ -127,7 +127,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Battery selector':[[.899,.89,.948],[.899,.863,1.444],[],'Aft starboard locker · Perko selector, voltmeter and automatic bilge pump breakers. Static controls.',43],
 'Shore power':[[-.396,1.259,1.6],[.064,1.101,1.417],[],'Starboard transom · Click the inlet cover to open or close it.',53],
 'Starboard coaming':[[-.87,1.79,.66],[.74,1.165,1.369],[],'Aft starboard side · Open the lower hatch to see the battery selector.',39],
-'Bimini hinges':[[2.226,3.12,2.93],[2.174,3.12,1.366],[],'Aft support · Curved stay, fork joints and pivot pins.',53],
+'Bimini hinges':[[2.475,3.12,2.93],[2.423,3.12,1.366],[],'Aft support · Curved stay, fork joints and pivot pins.',53],
 'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==36),'Selector leads run through the engine room, up behind the deck wall and into the starboard locker opening.',48],
 'Water pump':[[3.775,.27,.19],[3.575,-.316,.108],open,'Fresh water · SHURflo diaphragm pump and tank outlet. Estimated placement.',54],
 'Table mounts':[[3.11,.566,.694],[3.065,.12,-.135],[],'Both pedestals mount to the water hatch. Click to lift the assembly.',63],
@@ -136,7 +136,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Waste cap':[[7.896,1.757,-1.43],[7.777,1.281,-.99],[],'Waste pump-out beside the port bow cleat.',43],
 'Bow eye':[[8.993,.236,-.476],[8.61,.37,0],[],'Stainless bow eye on the stem below the port and starboard sidelights.',42],
 'Foredeck':[[8.96,2.553,-1.13],[7.233,1.472,0],[],'Click the inset hatch. The clear rail spacing matches the hatch frame width.',58],
-'Spotlight':[[5.98,2.77,-.29],[5.28,2.592,0],[],'Bridge searchlight and antenna mount.',39],
+'Spotlight':[[6.53,2.625,-.29],[5.862,2.445,0],[],'Bridge searchlight and antenna mount.',39],
 'Pulpit':[[9.712,2.47,-2.541],[8.476,1.558,0],[],'Level bow rail and molded pulpit transition.',51],
 'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==1&&i!==36),'From the engine room · The leads rise between the deck wall and locker.',59],
 'Corner shelves':[[3.15,1.849,.12],[1.982,.863,.004],cabin,'Shelves behind the two aft salon corners.',76],
@@ -194,7 +194,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Generator intake':[[1.46,-.593,1.423],[1.226,-.29,1.185],[],'Starboard intake below the generator strainer. Screen details estimated.',39],
 'Cockpit bell':[[1.16,1.691,.841],[1.705,1.768,1.263],[],'Starboard cockpit wall beside the sliding door · Bronze bell on an anchor bracket.',36],
 'Boarding step':[[-.57,1.56,.94],[.393,.94,1.108],[26],'Starboard locker ledge meets the upper swim-platform stair.',62],
-'Starboard hatches':[[.37,1.411,.287],[1.065,1.117,1.25],[26],'The ledge ends at the raised upper hatch surround.',65]}
+'Starboard hatches':[[.37,1.411,.287],[1.065,1.117,1.25],[26],'The ledge ends at the raised upper hatch surround.',65],
+'Port wing':[[.24,1.86,-.45],[1.61,1.87,-1.41],[26],'Rolled flybridge overhang and stepped cockpit shoulder.',49],
+'Starboard wing':[[.13,1.58,2.54],[1.92,1.93,1.45],[26],'Return trim and underside above the blue band.',44]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [

@@ -68,7 +68,7 @@ The landing has a curved rub rail, a recessed center panel, sloping returns and 
 Click the base to fold it forward. Both side supports and the back remain fixed. Bench locker shows the full-width shelf on wooden cleats. Locker floor and Batteries hide the shelf. The inside floor sits 2 inches below the cockpit sole, giving about 18 inches of clear depth. The aft framing drops 15 mm to clear the tub. Seat height and framing are estimated. Both trays have 6-inch walls. The hinge travel, battery sizes, slat spacing, port clearance and four fender well dimensions are estimates. Dusk illuminates the white centerline stern lamp between the bench and rub rail.
 
 ## Port profile
-The night broadside photo guides the tapered navy band, higher cockpit sides, twin vents, angled window ends and shorter canopy. Perspective, trim and waterline are approximate. Nominal hull length and beam remain unchanged.
+Both the night broadside and haul-out photos guide the tapered navy band, higher cockpit sides, twin vents, angled window ends and shorter canopy. Perspective, trim and waterline are approximate. Nominal hull length and beam remain unchanged.
 
 ## Exterior upholstery
 Aft bench, Helm bench and Helm seats show the shared triangular side profile. Piping wraps the beveled side panels and follows the ribbed seat and back inserts. The pedestal chairs each have one divided insert per cushion. Each bench has two five-channel inserts. Only the cockpit seat base pivots.
@@ -161,3 +161,5 @@ Views 24 and 25 show four-inch returns above the lower cockpit lockers and narro
 The helm windshield is positioned relative to the wheel and compass independently of the salon roof. Its rake and distance from the dashboard are photo estimates.
 
 The starboard four-inch locker ledge meets the upper swim-platform stair in a level L. The molded landing depth and nonskid margin are estimated.
+
+Views 119 and 120 show the aft flybridge wings, wraparound rub strip and faceted cockpit shoulders. The projection and moulding dimensions are estimated from the stern photos.
