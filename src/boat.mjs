@@ -1613,7 +1613,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K);continue}
  // Starboard hose passages in the two holding-bay frames.
  const web=new T.Shape([[-.525,0],[-.194,1.34],[.011,1.34],[.011,0]].map(p=>new T.Vector2(...p)))
- for(const [y,z] of [[-.14,.265],[x<6?-.213:-.102,.302]]){
+ for(const [y,z] of [[-.14,.265],[x<6?-.186:-.102,.302]]){
   const hole=new T.Path()
   hole.absarc(y,z,.019,0,2*P)
   web.holes.push(hole)
@@ -1628,14 +1628,105 @@ let olive='acac88',brass='b18a42'
 box(4.58,-.399,.031,.239,.019,.327,olive)
 for(let s of S){box(4.58+s*.119,-.34,.031,.009,.132,.333,olive);box(4.58,-.34,.031+.162*s,.245,.132,.009,olive)}
 box(4.58,-.266,.088,.256,.009,.013,B);box(4.584,-.357,.051,.077,.061,.116,brass)
-rod([4.819,-.326,-.065],[4.819,-.326,.149],.062,B);rod([4.819,-.326,-.122],[4.819,-.326,-.063],.057,W).name='ACWaterPump'
-rod([4.227,-.317,.061],[4.227,-.317,.193],.046,B);rod([4.227,-.317,.095],[4.227,-.317,.153],.047,brass)
-rod([4.057,-.332,-.211],[4.819,-.332,-.211],.019,B)
+// Both motors run across the boat. Wrap the plates and lettering around each barrel.
+function motorPlate(x,y,r,z,width,arc,color,words,step,ink){
+ const p=(a,u,h=0)=>[x+(r+h)*Math.sin(a),y+(r+h)*Math.cos(a),u]
+ grid(seq(28,t=>[p((t-.5)*arc,z-width/2),p((t-.5)*arc,z+width/2)]),color)
+ const positions=[]
+ for(const [i,ch] of [...words].entries())for(const stroke of (glyph[ch]||'').split(' ')){
+  let last
+  for(const digit of stroke){
+   const n=parseInt(digit,16),u=(i-(words.length-1)/2)*3.5*step+(n%3-1)*step,v=(Math.floor(n/3)-2)*step
+   if(last){
+    const [a,b]=last,d=Math.hypot(u-a,v-b)||1,du=(v-b)*step*.25/d,dv=(a-u)*step*.25/d
+    for(const [s,t,k] of [[a,b,1],[a,b,-1],[u,v,1],[u,v,1],[a,b,-1],[u,v,-1]])
+     positions.push(...p((s+k*du)/r,z+t+k*dv,.00035))
+   }
+   last=[u,v]
+  }
+ }
+ if(positions.length){
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  geometry.computeVertexNormals()
+  add(geometry,ink)
+ }
+}
+function pumpMount(x,z,w,l){
+ box(x,-.408,z,w,.011,l,'c6cecd',.005)
+ for(const s of S)for(const t of S){
+  const a=x+s*(w/2-.014),b=z+t*(l/2-.018)
+  rod([a,-.403,b],[a,-.4,b],.008,K)
+  rod([a,-.4,b],[a,-.397,b],.005,C)
+ }
+}
+{
+ const x=4.819,y=-.332,head='b5d1ce',black='282528',grey='647580'
+ const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
+ pumpMount(x,.026,.164,.106)
+ box(x,-.388,.026,.087,.036,.088,head,.006)
+ barrel(-.054,.052,.051,black).name='LittleGiant3-MD-SC'
+ barrel(.049,.148,.057,'332d2e')
+ barrel(.148,.156,.057,black,.05)
+ barrel(-.071,-.054,.054,K)
+ barrel(-.126,-.071,.048,head).name='ACWaterPump'
+ barrel(-.133,-.124,.049,'92b2af')
+ barrel(-.149,-.133,.023,head,.039)
+ barrel(-.17,-.149,.017,grey)
+ for(let i=0;i<4;i++){
+  const u=x+.046*Math.sin(i*P/2),v=y+.046*Math.cos(i*P/2)
+  rod([u,v,-.133],[u,v,-.071],.007,head)
+  rod([u,v,-.139],[u,v,-.133],.0045,C)
+ }
+ motorPlate(x,y,.0514,-.035,.014,1.54,'17191c','LITTLE GIANT',.0016,W)
+ motorPlate(x,y,.0514,-.016,.023,1.54,'dbdcd5','3-MD-SC',.0026,B)
+ motorPlate(x,y,.0514,.004,.015,1.54,'e2dfd2','581503',.002,B)
+ motorPlate(x,y,.0575,.086,.034,1.14,'d9d7c4','CAUTION',.0023,R)
+ pipe([[x,y,.152],[x,y,.197],[4.847,-.312,.24],[4.902,-.303,.278],[4.95,-.31,.32]],.005,B)
+ // Axial intake and tangential discharge with a short grey street elbow.
+ pipe([[4.742,y,-.211],[4.786,y,-.211],[x,y,-.197],[x,y,-.153]],.019,'303031')
+ for(const u of [-.163,-.177]){
+  barrel(u-.005,u+.005,.021,C)
+  box(x,y+.021,u,.023,.009,.009,C,.002)
+ }
+ const out=x+.037
+ rod([out,y,-.109],[out,-.259,-.109],.018,head)
+ pipe([[out,-.272,-.109],[out,-.249,-.109],[out,-.242,-.097],[out,-.242,-.072]],.017,grey)
+ rod([out,-.242,-.087],[out,-.242,-.066],.019,grey)
+}
+{
+ const x=4.227,y=-.323,gold='d3ab58',black='312b28'
+ const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
+ pumpMount(x,.072,.164,.252)
+ box(x,-.362,.053,.108,.083,.006,C,.003)
+ box(x,-.362,.014,.103,.08,.066,'725441',.009)
+ barrel(.053,.181,.049,black).name='PAR37202'
+ barrel(.181,.193,.049,black).scale.x=.94
+ barrel(.063,.143,.0495,gold)
+ barrel(.097,.124,.05,black)
+ motorPlate(x,y,.05,.08,.032,1.72,gold,'PAR',.0055,B)
+ motorPlate(x,y,.0505,.11,.025,1.98,black,'37202',.003,gold)
+ motorPlate(x,y,.05,.133,.018,1.74,gold,'JABSCO',.0024,B)
+ for(const [a,b,r,c] of [[-.397,-.369,.058,K],[-.369,-.36,.061,C],[-.36,-.349,.056,B],[-.349,-.337,.047,'946549']])
+  rod([x,a,-.017],[x,b,-.017],r,c)
+ for(let i=0;i<6;i++){
+  const u=x+.052*Math.cos(i*P/3),v=-.017+.052*Math.sin(i*P/3)
+  rod([u,-.364,v],[u,-.352,v],.004,C)
+ }
+ barrel(-.055,.053,.009,brass)
+ barrel(-.059,-.047,.034,'555356')
+ barrel(-.061,-.059,.025,K)
+ barrel(-.066,-.059,.009,C)
+ rod([x+.019,y,-.054],[x,-.336,-.017],.009,C)
+ pipe([[x,y,.19],[x,-.346,.218],[4.27,-.388,.232],[4.408,-.392,.257],[4.57,-.365,.277],[4.785,-.327,.247],[4.898,-.306,.277]],.004,B)
+ rod([x+.042,-.375,-.017],[x+.084,-.375,-.017],.018,H)
+ pipe([[x+.073,-.375,-.017],[4.374,-.375,-.016],[4.428,-.363,.011],[4.47,-.354,.011]],.014,'e0d9c7')
+ for(const u of [4.31,4.324])rod([u,-.375,-.017],[u+.008,-.375,-.017],.0165,C)
+}
+rod([4.057,-.332,-.211],[4.742,-.332,-.211],.019,B)
 rod([4.511,-.332,-.211],[4.623,-.332,-.211],.038,W)
-for(let x of [4.466,4.483,4.642,4.66,4.76,4.777])rod([x,-.332,-.211],[x+.009,-.332,-.211],.022,C)
+for(let x of [4.466,4.483,4.642,4.66,4.712,4.729])rod([x,-.332,-.211],[x+.009,-.332,-.211],.022,C)
 for(let z of [-.212,.171]){rod([4.058,-.473,z],[4.058,-.295,z],.027,brass);rod([4.058,-.281,z],[3.961,-.281,z+.046],.011,Y)}
-rod([4.819,-.332,-.211],[4.819,-.332,-.121],.017,B)
-pipe([[4.227,-.31,.163],[4.395,-.31,.165],[4.484,-.31,.199]],.014,H)
 // Starboard sump seacock has no hose attached.
 rod([4.058,-.295,.171],[4.058,-.276,.171],.018,brass).name='UnusedStarboardSeacock'
 rod([4.058,-.276,.171],[4.058,-.275,.171],.012,B)
@@ -2194,23 +2285,72 @@ group('Berth equipment • water heater and AC')
  box(6.132,.313,ventZ,.009,.264,.3,K).name='BerthReturn'
  for(let i=0;i<16;i++)box(6.125,.192+i*.016,ventZ,.009,.006,.295,C)
  const enamel='e1e4e3',blue='3277a4',dark='25292b'
- // A single shaped equipment shelf with open space down to the hull around it.
+ // Trace the actual hull at both plywood faces. The lower face follows
+ // the narrowing V, with no plinth or fill between the platform and keel.
  const equipmentStart=root.children.length
- const pad=[[6.176,.551],[6.507,1.142],[6.986,.889],[6.986,.484],
-  [7.84,.484],[7.84,-.181],[7.19,-.181],[7.19,.251],[6.67,.251]]
- slab(new T.Shape(pad.map(p=>new T.Vector2(...p))),base-.002,.021,'b47c4c',.002)
- root.children.at(-1).name='BerthEquipmentBase'
- // Fine lengthwise wood grain clipped to the platform outline.
- for(let i=0;i<87;i++){
-  const z=-.174+i*.0151, ends=[]
+ const rise=.0146,top=base+rise,thick=.025
+ const shell=boat.children[0].children.filter(m=>m.geometry.type==='BufferGeometry')
+ const ray=new T.Raycaster()
+ function edge(x,y){
+  ray.set(V(x,y,0),V(0,0,1))
+  return ray.intersectObjects(shell,false)[0].point.z-.0005
+ }
+ function stem(y){
+  ray.set(V(7.9,y,0),V(1,0,0))
+  return ray.intersectObjects(shell,false)[0].point.x-.001
+ }
+ const tip=stem(top),foot=stem(top-thick)
+ const portAt=x=>{
+  const i=bed.findIndex(p=>p[0]>=x)
+  if(i<0)return bed.at(-1)[1]
+  if(!i)return bed[0][1]
+  const [a,b]=bed[i-1],[u,v]=bed[i]
+  return mix(b,v,(x-a)/(u-a))
+ }
+ const stations=[...new Set([...bed.map(p=>p[0]),...seq(150,t=>mix(6.16,tip,t))])].sort((a,b)=>a-b)
+ const pad=[],lower=new Map()
+ for(const x of stations){
+  const u=x<7.85?x:mix(7.85,foot,(x-7.85)/(tip-7.85))
+  const w=edge(x,top),v=edge(u,top-thick)
+  pad.push([x,w]);pad.unshift([x,Math.max(-w,portAt(x))])
+  lower.set(x.toFixed(5),[u,v])
+ }
+ const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
+ const holes=[[6.418,.238,.037],[6.683,.231,.035],[7.23,-.147,.022],[7.774,.456,.022]]
+ for(const [x,z,r] of holes){
+  const cut=new T.Path()
+  cut.absarc(x,z,r,0,2*P,true)
+  board.holes.push(cut)
+  const collar=new T.TorusGeometry(r,.003,8,36)
+  add(collar,K,x,base,z).rotation.x=P/2
+ }
+ const geo=new T.ExtrudeGeometry(board,{depth:thick,bevelEnabled:false,curveSegments:24})
+ const pos=geo.attributes.position
+ for(let i=0;i<pos.count;i++){
+  if(pos.getZ(i)<.001)continue
+  const match=lower.get(pos.getX(i).toFixed(5))
+  if(match){
+   const [u,v]=match
+   pos.setXY(i,u,pos.getY(i)>0?v:Math.max(-v,portAt(u)))
+  }
+ }
+ geo.computeVertexNormals()
+ add(geo,'b47c4c',0,base,0,'BerthEquipmentBase').rotation.x=P/2
+ // Long grain terminates at the hull, fascia and service penetrations.
+ for(let i=0;i<146;i++){
+  const z=-.651+i*.0151,ends=[]
   pad.forEach(([x,a],j)=>{
    const [u,b]=pad[(j+1)%pad.length]
    if((a<z)!=(b<z))ends.push(mix(x,u,(z-a)/(b-a)))
   })
+  for(const [x,c,r] of holes)if(Math.abs(z-c)<r+.004){
+   const d=Math.sqrt((r+.004)**2-(z-c)**2)
+   ends.push(x-d,x+d)
+  }
   ends.sort((a,b)=>a-b)
   for(let j=0;j<ends.length;j+=2){
    const l=ends[j]+.008,r=ends[j+1]-.008
-   if(r>l)pipe(seq(6,t=>[mix(l,r,t),base,z+.0018*Math.sin(i*33+t*7)]),.00055,i%3?'ad7547':'c18a57')
+   if(r>l)pipe(seq(6,t=>[mix(l,r,t),base,z+.0014*Math.sin(i*33+t*7)]),.00055,i%3?'ad7547':'c18a57')
   }
  }
  // Upright tank with black caps, service panel and plumbing on the aft face.
@@ -2276,7 +2416,7 @@ group('Berth equipment • water heater and AC')
  unit.rotation.y=-angle
  unit.position.set(outerX+.2225*sin,0,outerZ-.2225*cos)
  root.add(unit)
- for(const m of root.children.slice(equipmentStart))m.position.y+=.0146
+ for(const m of root.children.slice(equipmentStart))m.position.y+=rise
 
  // The pump and gravity drain are distinct from the generator circuit.
  group('AC plumbing • cooling supply and condensate')
@@ -2287,17 +2427,31 @@ group('Berth equipment • water heater and AC')
   for(const d of [.024,.04,curve.getLength()-.035,curve.getLength()-.018])
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
  }
- rod([4.819,-.278,-.093],[4.819,-.243,-.093],.017,brass)
- line('ACCoolingSupply',[[4.819,-.246,-.093],[4.819,-.201,-.093],[4.825,-.153,.034],
+ line('ACCoolingSupply',[[4.856,-.242,-.075],[4.856,-.242,-.026],[4.86,-.229,.079],
   [4.865,-.14,.217],[4.941,-.14,.265],[5.003,-.14,.265],[5.125,-.14,.265],
   [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.318,-.066,.217],
   [6.414,.089,.235],[6.487,.169,.294],at(.119,.189,-.227),at(.282,.182,-.223),
-  at(.398,.17,-.206),at(.47,.17,-.166)],.013,'4789aa')
+  at(.398,.17,-.206),at(.47,.17,-.166)],.015,'d5bd95')
  rod(at(.47,.17,-.166),at(.47,.17,-.204),.016,brass)
+ // Estimated starboard discharge, normal to the hull beside the berth.
+ ray.set(V(6.84,.235,0),V(0,0,1))
+ const hit=ray.intersectObjects(shell,false)[0]
+ const normal=hit.face.normal.clone()
+ if(normal.z<0)normal.negate()
+ const port=d=>hit.point.clone().addScaledVector(normal,d).toArray()
+ rod(port(-.092),port(.009),.019,brass)
+ rod(port(-.011),port(.008),.034,C,.031).name='ACCoolingOutlet'
+ rod(port(.008),port(.0095),.021,B)
+ rod(port(.0095),port(.01),.014,'11151a')
+ const rim=add(new T.TorusGeometry(.024,.003,10,40),C,...port(.008))
+ rim.quaternion.setFromUnitVectors(V(0,0,1),normal)
+ rod(at(.618,.339,0),at(.662,.339,0),.017,brass)
+ line('ACCoolingDischarge',[at(.648,.339,0),at(.699,.3334,0),
+  [6.782,.315,1.178],[6.8,.261,1.251],port(-.081)],.015,'d5bd95')
  rod(at(.057,.109,-.241),at(.057,.109,-.278),.014,H)
  rod([4.692,-.301,.148],[4.732,-.301,.148],.015,H)
  line('ACCondensateDrain',[at(.057,.109,-.27),at(.057,.106,-.315),
-  [6.728,.111,.226],[6.664,.094,.21],[6.622,.041,.179],[6.383,-.045,.189],[6.173,-.086,.29],
+  [6.699,.119,.279],[6.685,.116,.245],[6.683,.108,.222],[6.683,.075,.222],[6.622,.041,.179],[6.383,-.045,.189],[6.173,-.086,.29],
   [6.093,-.096,.302],[6.036,-.102,.302],[5.916,-.115,.302],[5.103,-.179,.302],
   [5.003,-.186,.302],[4.948,-.192,.287],[4.892,-.206,.205],[4.813,-.245,.154],
   [4.771,-.29,.148],[4.727,-.301,.148]],.011,'f1e6c5')

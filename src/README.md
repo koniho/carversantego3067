@@ -97,12 +97,16 @@ Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The
 Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump in the center gap, then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
 
 ## Forward berth
-Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with a six-inch gap from the starboard grille rim to the intake fins. The remaining space opens to the hull. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
+Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with a six-inch gap from the starboard grille rim to the intake fins. The platform spans the bed walls and hull with an open bilge beneath. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
 
 View #69 shows the forward port couch return and worktop aligned 4 inches outboard of the aisle face of the head partition. The appliance panel is recessed beneath the worktop.
 
-The carpet ends at the berth. The separate wood platform is modeled 1½ inches above the carpet. View #70 traces the blue AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains leading to the existing forward starboard and port outlets. Platform height and concealed hose paths are estimates.
+The carpet ends at the berth. The separate full-width wood platform is modeled 1½ inches above the carpet. View #70 traces the tan AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains leading to the existing forward starboard and port outlets. Platform height and concealed hose paths are estimates.
 
 Expand Layers to browse nine sections. The checkboxes beside section names control every layer in the section, including rows hidden by search. Counts show visible layers out of the total. Search by section or part name and clear the filter to restore the previous sections.
 
 In the sump compartment, the port intake feeds the AC pump. The starboard through-hull is unconnected.
+
+Views #72 and #73 show the Little Giant 3-MD-SC (581503) AC pump and PAR 37202 sump pump. Motor labels follow the photographs. Brackets, fittings and hidden bends are approximate.
+
+View #74 shows the upper coil discharge to a dedicated starboard hull fitting. Its position near the berth is estimated. The pan drains independently to the sump.
