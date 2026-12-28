@@ -2044,3 +2044,66 @@ for(const [i,s] of S.entries()){
  add(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(p=>V(...p))),240,.0085,10),red).name='SelectorFeed'+(i+1)
  rod([.231,.822,post],[.257,.822,post],.011,'942721')
 }
+// Generator seawater circuit. Positive Z is outboard on starboard.
+group('Generator cooling • sea strainer and pump')
+{
+ const x=1.512,z=1.403, bronze='b0884e', shell='b8d6dc', hose='ae4a39'
+ const keel=hull(x)[0][1], slope=.265/.922, bottom=keel+z*slope
+ const axis=(h,r,c)=>rod([x,h[0],z],[x,h[1],z],r,c)
+ // Intake flange follows the deadrise. The riser is vertical.
+ const normal=V(0,1,-slope).normalize()
+ const flange=d=>V(x,bottom,z).addScaledVector(normal,d).toArray()
+ rod(flange(-.009),flange(.008),.042,bronze).name='GeneratorThroughHull'
+ rod(flange(-.01),flange(-.009),.017,B)
+ axis([bottom,-.088],.019,bronze)
+ axis([bottom+.042,bottom+.112],.031,bronze)
+ rod([x,bottom+.078,z],[x-.089,bottom+.078,z],.009,bronze)
+ box(x-.091,bottom+.121,z,.015,.101,.021,R,.005)
+ axis([-.093,.144],.014,K).name='IntakeRiser'
+ for(const y of [-.084,-.066,.113,.131])axis([y,y+.008],.016,C)
+ axis([.137,.183],.025,bronze)
+ // Pale bowl, screened basket and ribbed inspection lid on a mounting bracket.
+ box(x+.075,.263,z,.013,.223,.154,W,.004)
+ box(x+.075,.263,1.318,.013,.223,.024,W,.003)
+ box(x,.162,z,.163,.012,.15,W,.004)
+ axis([.17,.305],.064,shell).name='SeaStrainer'
+ axis([.304,.321],.07,K)
+ axis([.321,.349],.076,C)
+ axis([.349,.352],.065,'85a4af')
+ for(let i=0;i<16;i++){
+  const a=i*P/8,pt=(r,y)=>[x+r*Math.sin(a),y,z+r*Math.cos(a)]
+  rod(pt(.075,.325),pt(.075,.348),.004,H)
+  rod(pt(.021,.353),pt(.063,.353),.0017,C)
+ }
+ axis([.352,.356],.021,C)
+ rod([x-.056,.266,z],[x-.101,.266,z],.022,bronze)
+ // Motor on a narrow tray spanning the 8-inch space between tank faces.
+ const px=1.42,py=.229
+ box(1.514,.143,0,.324,.016,fuelGap,K,.006,'RawWaterPumpTray')
+ for(const s of S){
+  box(1.512,.177,.085*s,.32,.082,.009,C,.003)
+  for(const u of [1.446,1.612]){
+   box(u,.162,.046*s,.035,.026,.044,B,.005)
+   rod([u,.17,.06*s],[u,.184,.06*s],.006,C)
+  }
+ }
+ rod([px+.04,py,0],[1.653,py,0],.056,'304951').name='GeneratorPumpMotor'
+ for(const u of [1.481,1.617,1.633])rod([u,py,0],[u+.008,py,0],.058,C)
+ box(1.555,.284,0,.089,.035,.072,K,.008)
+ rod([px-.04,py,0],[px+.05,py,0],.064,bronze).name='GeneratorPumpHead'
+ rod([px-.056,py,0],[px-.04,py,0],.049,C)
+ rod([px,py,.045],[px,py,.077],.019,bronze)
+ rod([px+.01,py,.074],[px-.049,py,.074],.017,bronze)
+ rod([px-.076,py,0],[px-.055,py,0],.019,bronze)
+ function waterLine(name,points,color){
+  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)))
+  add(new T.TubeGeometry(curve,128,.013,14),color).name=name
+  for(const d of [.014,.032,curve.getLength()-.032,curve.getLength()-.014]){
+   rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),.015,C)
+  }
+ }
+ waterLine('StrainerToPump',[[x-.096,.266,z],[1.335,.266,z],[1.249,.266,1.35],
+  [1.247,.266,1.19],[1.247,.266,.32],[1.255,.25,.157],[1.298,py,.085],[1.33,py,.074],[px-.047,py,.074]],hose)
+ rod([1.088,.123,0],[1.142,.123,0],.022,bronze).name='OnanWaterInlet'
+ waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.218,.164,0],[1.176,.123,0],[1.14,.123,0]],hose)
+}

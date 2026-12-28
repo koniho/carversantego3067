@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,37)
+assert.equal(groups.length,38)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -287,3 +287,17 @@ for(const tank of tanks){
  assert(Math.abs(tank.max.x-1.728)<.00001 && tank.max.x<1.746)
  console.log('Nominal 80 US gal, dimensions in inches',size.toArray())
 }
+const coolingBounds=name=>new Box3().setFromObject(groups[37].getObjectByName(name),true)
+const basket=coolingBounds('SeaStrainer'),intake=coolingBounds('GeneratorThroughHull')
+assert(basket.min.z>tanks[1].max.z && basket.min.y>intake.max.y)
+for(const axis of ['x','z'])assert(Math.abs(basket.getCenter(new Vector3())[axis]-intake.getCenter(new Vector3())[axis])<.001)
+for(const name of ['GeneratorPumpHead','GeneratorPumpMotor']){
+ const b=coolingBounds(name)
+ assert(b.min.z>tanks[0].max.z && b.max.z<tanks[1].min.z)
+}
+for(const name of ['StrainerToPump','PumpToOnan']){
+ const path=boat.children[37].getObjectByName(name).geometry.parameters.path
+ for(const p of path.getSpacedPoints(300))assert(tanks.every(t=>t.distanceToPoint(p)>.013))
+ if(name==='PumpToOnan')assert(coolingBounds('OnanWaterInlet').containsPoint(path.getPoint(1)))
+}
+console.log('Generator cooling intake alignment, pump fit and hose clearances verified')

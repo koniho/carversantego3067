@@ -79,7 +79,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
 'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Five treads follow the rake of the fixed glass.',62],
 'Swim ladder':[[-3.345,1.259,1.168],[-.695,.353,0],[],'Centerline hinge · Click the ladder to fold or deploy it. Travel is approximate.',48],
-'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
+'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
@@ -111,7 +111,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Shore power':[[-.396,1.259,1.6],[.064,1.101,1.417],[],'Starboard transom · Click the inlet cover to open or close it.',53],
 'Starboard coaming':[[-.87,1.79,.66],[.74,1.165,1.369],[],'Aft starboard side · Open the lower hatch to see the battery selector.',39],
 'Bimini hinges':[[2.226,3.12,2.93],[2.174,3.12,1.366],[],'Aft support · Curved stay, fork joints and pivot pins.',53],
-'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:36},(_,i)=>i),'Selector leads run through the engine room, up behind the deck wall and into the starboard locker opening.',48],
+'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==36),'Selector leads run through the engine room, up behind the deck wall and into the starboard locker opening.',48],
 'Water pump':[[3.775,.27,.19],[3.575,-.316,.108],open,'Fresh water · SHURflo diaphragm pump and tank outlet. Estimated placement.',54],
 'Table mounts':[[3.11,.566,.694],[3.065,.12,-.135],[],'Both pedestals mount to the water hatch. Click to lift the assembly.',63],
 'Water hatch':[[3.27,.727,1.014],[3.22,.068,0], [...cabin,9,28], 'Lift the table and hatch together. The angled floor section stays beneath the port couch.',63],
@@ -121,9 +121,11 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Foredeck':[[8.96,2.553,-1.13],[7.233,1.472,0],[],'Click the inset hatch. The clear rail spacing matches the hatch frame width.',58],
 'Spotlight':[[5.893,2.604,-.29],[5.286,2.441,0],[],'Bridge searchlight and antenna mount.',39],
 'Pulpit':[[9.712,2.47,-2.541],[8.476,1.558,0],[],'Level bow rail and molded pulpit transition.',51],
-'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:36},(_,i)=>i).filter(i=>i!==1),'From the engine room · The leads rise between the deck wall and locker.',59],
+'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==1&&i!==36),'From the engine room · The leads rise between the deck wall and locker.',59],
 'Corner shelves':[[3.15,1.849,.12],[1.982,.863,.004],cabin,'Shelves behind the two aft salon corners.',76],
-'Dinette cushions':[[2.485,1.452,.325],[3.302,.659,-1.026],[],'Port dinette · Rounded seat sections, split backrests and side shelf.',70]}
+'Dinette cushions':[[2.485,1.452,.325],[3.302,.659,-1.026],[],'Port dinette · Rounded seat sections, split backrests and side shelf.',70],
+'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard through-hull → sea strainer → pump between tanks → Onan MCCK. Hose bends estimated.',43],
+'Sea strainer':[[.884,.55,1.855],[1.512,.054,1.403],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Starboard intake directly below the strainer. Mounting details estimated.',54]}
 let checks=boat.children.map(o=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,o===pivot?'Swim ladder · center hinge':o.name);document.querySelector('#layers').append(l);i.onchange=()=>{o.visible=i.checked;draw()};return i})
 function draw(){renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
