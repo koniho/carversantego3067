@@ -404,7 +404,7 @@ for(const [side,index] of [['Port',0],['Starboard',32]]){
   assert(end(1).distanceTo(new Vector3().fromBufferAttribute(canvas,row*33+index))<.013)
   if(side==='Port'){
    const p=end(-1)
-   assert(Math.abs(p.x-(1.509+.229*(p.y-.64)/1.313))<.001 && Math.abs(p.z+.766)<.001)
+   assert(Math.abs(p.x-(1.735-.229+Math.tan(14*Math.PI/180)*(p.y-.621)))<.001 && Math.abs(p.z+.766)<.001)
   }
  }
 }
@@ -702,15 +702,23 @@ console.log('Wheel to upper rail along helm centerline (m)',railReach)
 const landing=scene.getObjectByName('BoardingLanding'),lockerLedge=scene.getObjectByName('StarboardLockerStep')
 for(let i=0;i<=100;i++){
  const t=i/100
- const point=new Vector3(.15+Math.max(0,t-.4)*1.71,1.2,.82+Math.min(t,.4)*1.2)
+ const point=new Vector3(.15+Math.max(0,t-.4)*1.71,1.2,.82+Math.min(t,.4)*1.45)
  const hit=new Raycaster(point,new Vector3(0,-1,0)).intersectObjects([landing,lockerLedge])[0]
  assert(hit && Math.abs(hit.point.y-1.059)<1e-5)
 }
 console.log('Continuous level tread from boarding stair to starboard locker')
 for(const side of ['Port','Starboard']){
- const wing=berthBox(side+'WingSoffit'),jamb=berthBox(side+'JambTaper')
+ const wing=berthBox(side+'WingSoffit'),jamb=berthBox(side+'CockpitWall')
+ assert(Math.abs(Math.min(Math.abs(jamb.min.z),Math.abs(jamb.max.z))-1.35)<.00001)
  assert(jamb.max.x-wing.min.x>.28 && Math.abs(jamb.max.y-wing.min.y)<.0001)
  assert(Math.abs(wing.max.z-wing.min.z)>.26)
  assert(Math.abs(berthBox(side+'WingDeck').max.y-wing.min.y-.058)<.0001)
 }
-console.log('Both flybridge returns project past the tapered cockpit jambs')
+console.log('Both flybridge returns project past the flush cockpit walls')
+
+{
+ const pane=berthBox('SlidingPane')
+ const angle=Math.atan2(pane.max.x-pane.min.x,pane.max.y-pane.min.y)*180/Math.PI
+ assert(Math.abs(angle-14)<.01 && Math.abs(pane.min.x-1.719)<.001)
+ console.log('Sliding door rake from vertical (degrees)',angle)
+}

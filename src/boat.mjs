@@ -88,8 +88,11 @@ mould([[.012,.581],[.012,.91],[.092,1.047],[.21,1.047],[.21,.581]],.792,.804).na
 box(.215,.615,.7365,.01,.068,.111,W)
 box(.5815,.615,-.2125,.025,.068,1.787)
 const landingEnd=.22, landingHeight=1.059
-const lockerStep=4*.0254, lockerFace=1.35-lockerStep
-const serviceEdge=lockerFace-.032, halfPanel=(serviceEdge+.004)/2
+// Forward rake from vertical, estimated from the port quarter photograph.
+const doorRake=14*P/180,doorX=y=>1.735+(y-.621)*Math.tan(doorRake)
+const headerShift=doorX(1.94)-1.966
+const lockerStep=4*.0254, lockerFace=1.35, ledgeBack=lockerFace+lockerStep
+const serviceEdge=lockerFace-lockerStep-.032, halfPanel=(serviceEdge+.004)/2
 for(const s of S){
  const outer=1.4555,inner=serviceEdge+.003
  box(1.195,.615,(outer+inner)*s/2,1.203,.068,outer-inner,W,.003)
@@ -266,25 +269,32 @@ const rising=shoulderStations.slice(1).map(([x,y])=>[x,y,cabinWidth(x,y)])
 for(let s of S){
  const profile=[...returnEdge,...rising]
  for(let i=1;i<profile.length;i++){
-  grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*1.416],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+i
+  const inner=1.416
+  grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+i
  }
- const wall=new T.Shape([...profile,[1.996,1.96],[1.824,1.16],[1.789,.653],[.035,.648]].map(([x,y])=>new T.Vector2(x,y)))
- // The shallow ledge ends where the hatch surround rises up the shoulder.
- const aft=s>0?landingEnd:.449
- const shoulder=1.188,forward=1.504
- const shoulderLine=[returnEdge.at(-1),...rising]
- const shoulderHeight=x=>{
-  const i=shoulderLine.findIndex(p=>p[0]>=x),[a,b]=shoulderLine[i-1],[c,d]=shoulderLine[i]
-  return mix(b,d,(x-a)/(c-a))
+ // The hatch faces and door jamb share a plane. Only the low bulwark
+ // above the boarding tread steps outboard, leaving the shoulder flush.
+ const side=s<0?'Port':'Starboard'
+ const heel=1.188
+ const wall=new T.Shape([[.035,.648],[.035,.912+.462*.035/.169],[.169*(landingHeight-.912)/.462,landingHeight],[heel,landingHeight],
+   [heel,1.327],[1.038,1.405],...rising,[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
+ // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
+ const footX=.169*(landingHeight-.912)/.462
+ const low=[[footX,landingHeight],...returnEdge.slice(1),[heel,1.327],[heel,landingHeight]]
+ const back=y=>ledgeBack-.085*Math.max(0,(y-landingHeight)/(1.405-landingHeight))
+ const skin=mould(low,0,.016)
+ const pos=skin.geometry.attributes.position
+ for(let j=0;j<pos.count;j++)pos.setZ(j,s*(back(pos.getY(j))+pos.getZ(j)))
+ skin.geometry.computeVertexNormals()
+ for(const [a,b] of [[low[0],low[1]],[low[1],low[2]],[low[2],low[3]],[low[3],low[4]],[low[4],low[5]]]){
+  grid([a,b].map(([x,y])=>[[x,y,s*1.416],[x,y,s*(back(y)+.016)]]),W)
  }
- const liner=new T.Shape([[aft,.649],[forward,.649],[forward,shoulderHeight(forward)],
-   ...rising.filter(([x])=>x<forward).reverse(),[1.038,1.405],[shoulder,1.334],[shoulder,landingHeight],[aft,landingHeight]].map(p=>new T.Vector2(...p)))
+ const aft=s>0?landingEnd:footX
+ box((aft+heel)/2,landingHeight-.008,s*(lockerFace+lockerStep/2),heel-aft,.016,lockerStep,W,0,side+'LockerStep')
  for(let [x,y,l,h,label] of [[.853,.863,.621,.204,'Lower'],[1.35,1.349,.256,.137,'Upper']]){
   let cut=slot(x,y,l,h)
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
-  const inset=lockerStep
-  liner.holes.push(new T.Path(cut.map(p=>new T.Vector2(...p))))
-  let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,(1.346-inset)*s])
+  let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,(1.346)*s])
   pipe([...outline,outline[0]],.009,W)
   if(s>0&&label==="Lower"){
    mould(slot(x,y,l+.035,h+.035),1.461,1.471,W)
@@ -296,20 +306,14 @@ for(let s of S){
   for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(1.425+j*.012)]),.006,j===0?'446992':A)
   }
   let hinge=y-h/2
-  movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339-inset)*s],'rx',-s*1.53,()=>{
-   mould(slot(x,y,l-.004,h-.004),(1.341-inset)*s-.005,(1.341-inset)*s+.005,G)
-   rod([x,y+.021,s*(1.337-inset)],[x,y+.021,s*(1.321-inset)],.016,C)
-   rod([x,y+.021,s*(1.321-inset)],[x,y+.021,s*(1.319-inset)],.01,B)
+  movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339)*s],'rx',-s*1.53,()=>{
+   mould(slot(x,y,l-.004,h-.004),(1.341)*s-.005,(1.341)*s+.005,G)
+   rod([x,y+.021,s*(1.337)],[x,y+.021,s*(1.321)],.016,C)
+   rod([x,y+.021,s*(1.321)],[x,y+.021,s*(1.319)],.01,B)
   })
-  for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,(1.338-inset)*s],[x+a*l*.26+.023,hinge,(1.338-inset)*s],.01,C)
+  for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,(1.338)*s],[x+a*l*.26+.023,hinge,(1.338)*s],.01,C)
  }
- // Ease the liner into the narrowing door jamb under the projecting wing.
- const jamb=[[forward,shoulderHeight(forward)],[1.681,1.96],[1.681,.649],[forward,.649]]
- const section=jamb.map(([x,y])=>[x,y,s*(x===forward?lockerFace:1.35)])
- grid([[section[0],section[3]],[section[1],section[2]]],W).name=(s<0?'Port':'Starboard')+'JambTaper'
- for(const i of [0,3])face([section[i],[forward,section[i][1],s*1.35],section[i===0?1:2]],W)
- add(new T.ExtrudeGeometry(liner,{depth:lockerStep,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.35,(s<0?'Port':'Starboard')+'LockerStep')
- add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?1.35:-1.416)
+ add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.416,side+'CockpitWall')
 
 }
 // Local +Z points aft and up, normal to the sloped starboard return.
@@ -466,8 +470,8 @@ tread.lineTo(landingEnd-.012,.809)
 tread.lineTo(landingEnd-.012,lockerFace-.023)
 tread.quadraticCurveTo(landingEnd-.012,lockerFace+.012,landingEnd+.023,lockerFace+.012)
 tread.lineTo(1.183,lockerFace+.012)
-tread.lineTo(1.183,1.338)
-tread.lineTo(.099,1.338)
+tread.lineTo(1.183,ledgeBack-.012)
+tread.lineTo(.099,ledgeBack-.012)
 tread.closePath()
 slab(tread,landingHeight+.0008,.0008,'edeadd',0)
 root.children.at(-1).name='BoardingTread'
@@ -813,7 +817,8 @@ for(let i=0;i<2;i++){let x=.473+i*.447,z=s*(hull(x)[4][2]+.006)
  for(let j=-2;j<=2;j++)box(x+j*.058,1.064,z+s*(.017+j*.0043),.009,.059,.006,W)}
 }
 group('Bridge • coaming and ladder')
-const salonCeiling=box((1.91+browStart)/2,1.968,0,browStart-1.91,.091,2.932,W,.022,'SalonCeiling')
+const ceilingAft=1.91+headerShift
+const salonCeiling=box((ceilingAft+browStart)/2,1.968,0,browStart-ceilingAft,.091,2.932,W,.022,'SalonCeiling')
 headLinerSurfaces.push(salonCeiling)
 headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[browStart-.004,2.013,z*.976],[browStart+.914*(x-browStart),2.013,z*.976],[x,y,z],[x-.011,1.924,z*.987],[browStart-.004,1.924,z*.987]]),W))
 // Project the coaming beyond the cabin stripe with one continuous return.
@@ -828,7 +833,7 @@ const sideStations=[[1.485,2.018],[2.02,2.352],[2.75,2.68],[3.037,2.819],[3.22,2
 const wingAft=1.385,wingInner=1.292,wingRadius=.054
 function sideLip(s){
  const w=1.49+overhang,r=wingRadius
- return [[1.925,2.018,s*wingInner],
+ return [[1.925+headerShift,2.018,s*wingInner],
   ...seq(10,t=>[wingAft+r*(1-Math.sin(t*P/2)),2.018,s*(wingInner+r*(1-Math.cos(t*P/2)))]),
   ...seq(10,t=>[wingAft+r*(1-Math.cos(t*P/2)),2.018,s*(w-r+r*Math.sin(t*P/2))]),
   ...sideStations.slice(1,-1).map(([x])=>[x,2.018,s*w])]
@@ -854,10 +859,10 @@ for(const s of S){
   const shape=new T.Shape(points.map(([x,y,z])=>new T.Vector2(x,z)))
   add(new T.ShapeGeometry(shape),W,0,points[0][1],0,side+label).rotation.x=P/2
  }
- cap([...path,[browStart,2.018,s*1.584],[browStart,2.018,s*1.322],[1.925,2.018,s*1.322]],'WingDeck')
- cap([...underside.map(r=>r.at(-1)),[browStart,1.96,s*1.49],[browStart,1.96,s*1.322],[1.925,1.96,s*1.322]],'WingSoffit')
- grid([[1.925,1.322],[browStart,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
- grid(underside[0].map(p=>[p,[1.925,p[1],s*1.322]]),W)
+ cap([...path,[browStart,2.018,s*1.584],[browStart,2.018,s*1.322],[1.925+headerShift,2.018,s*1.322]],'WingDeck')
+ cap([...underside.map(r=>r.at(-1)),[browStart,1.96,s*1.49],[browStart,1.96,s*1.322],[1.925+headerShift,1.96,s*1.322]],'WingSoffit')
+ grid([[1.925+headerShift,1.322],[browStart,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
+ grid(underside[0].map(p=>[p,[1.925+headerShift,p[1],s*1.322]]),W)
  for(const [x,z] of [[wingAft-.01,1.368],[wingAft-.01,1.503],[1.58,wingInner-.01],[1.82,wingInner-.01],[1.61,1.594],[1.88,1.594]]){
   const dx=x<wingAft?-.002:0,dz=dx?0:z<1.4?-.002:.002
   rod([x-dx,1.976,s*(z-dz)],[x+dx,1.976,s*(z+dz)],.0037,C)
@@ -924,9 +929,9 @@ for(const s of S){
        [4.04,2.68,1.36,4.04,2.9,1.406],[screenStart,2.68,1.36,screenStart,2.9005,1.407]]
        .map(([x,y,w,a,b,c])=>[[x,y,w*s],[a,b,c*s]]),glass)
 }
-// Fixed glass runs from x=1.735 to 1.966. Keep a narrow gap along its full rake.
+// Reference the stiles to the same glass plane as the end brackets.
 // The aft tube carries the tall grab loop. The glass-side tube returns just above the landing.
-const ladderX=t=>1.569+.229*t,ladderY=t=>.64+1.313*t
+const ladderY=t=>.64+1.313*t,ladderX=t=>doorX(ladderY(t))-.169
 for(const z of [-1.264,-.801]){
  for(const d of [-.06,.06]){
   const top=[ladderX(1)+d,ladderY(1),z]
@@ -934,8 +939,8 @@ for(const z of [-1.264,-.801]){
   rod([ladderX(.14)+d,ladderY(.14),z],top,.013).name=name+'Stile'
   const bend=d<0?[[1.79,2.212],[1.856,2.342],[1.959,2.389],[2.069,2.346],[2.132,2.221],[2.15,2.013]]:
    [[1.875,2.043],[1.898,2.096],[1.944,2.114],[1.987,2.087],[1.998,2.013]]
-  pipe([top,...bend.map(([x,y])=>[x,y,z])],.013).name=name+'Return'
-  const foot=bend.at(-1)[0]
+  pipe([top,...bend.map(([x,y])=>[x+headerShift,y,z])],.013).name=name+'Return'
+  const foot=bend.at(-1)[0]+headerShift
   rod([foot,2.011,z],[foot,2.022,z],.027)
  }
  for(const t of [.14,.94]){
@@ -1239,10 +1244,16 @@ box(1.869,.058,0,.25,.026,2.88,F);box(1.766,.333,0,.04,.576,2.87,W)
 // The open glass panel is to starboard. Use common stair edges for both returns.
 const stairPort=0,stairStar=.73,stairAft=1.906
 for(let i=0;i<3;i++)box(2.335-i*.221,.16+i*.092,(stairPort+stairStar)/2,.222,.184+i*.184,stairStar-stairPort,F,.012)
-for(let y of [.631,1.929])box(y<1?1.739:1.965,y,0,.069,.046,2.84,C)
-box(1.832,1.262,-.072,.037,.257,.032,K).rotation.z=-.173
-for(let z of [-1.36,-.819,-.036,.761,1.36])box(1.85,1.28,z,.042,1.334,.049,C).rotation.z=-.173
-for(let [a,b] of [[-1.36,-.819],[-.819,-.036],[.761,1.36]])face([[1.735,.621,a],[1.735,.621,b],[1.966,1.94,b],[1.966,1.94,a]],glass)
+function glazing(a,b,offset){
+ return face([[.621,a],[.621,b],[1.94,b],[1.94,a]].map(([y,z])=>[doorX(y)+offset,y,z]),glass)
+}
+function doorBar(y,z,offset,width,rise,depth,color){
+ return box(doorX(y)+offset,y,z,width,rise/Math.cos(doorRake),depth,color).rotateZ(-doorRake)
+}
+for(let y of [.631,1.929])box(doorX(y),y,0,.069,.046,2.84,C)
+doorBar(1.262,-.072,-.016,.037,.253,.032,K)
+for(let z of [-1.36,-.819,-.036,.761,1.36])doorBar(1.2805,z,0,.042,1.319,.049,C)
+for(let [a,b] of [[-1.36,-.819],[-.819,-.036],[.761,1.36]])glazing(a,b,0)
 
 for(let s of S){
 box(3.375,.711,s*1.454,3.19,1.28,.052,W)
@@ -3046,7 +3057,7 @@ group('Cockpit shade • removable')
  const stations=[[.69,2.172,.071],[.705,2.19,.073],[.739,2.197,.073],
   [1.09,2.226,.066],[1.45,2.268,.061],[1.58,2.277,.058],
   [1.632,2.271,.054],[1.674,2.248,.047],[1.706,2.208,.04],
-  [1.807,2.068,.015],[1.898,1.975,0]]
+  [1.807+headerShift*.65,2.068,.015],[1.898+headerShift,1.975,0]]
  const cloth=stations.map(([x,y,c])=>seq(32,u=>[x,y+c*Math.sin(P*u),mix(-.741,1.298,u)]))
  grid(cloth,N).name='CockpitCanvas'
  for(const edge of [0,32]){
@@ -3058,7 +3069,7 @@ group('Cockpit shade • removable')
   const bow=cloth[i].map(([x,y,z])=>[x,y-.012,z])
   pipe(bow,.012,i===9?N:C)
  }
- box(1.905,1.975,.2785,.026,.025,2.065,C,.005).name='ShadeHeaderTrack'
+ box(1.905+headerShift,1.975,.2785,.026,.025,2.065,C,.005).name='ShadeHeaderTrack'
  rod(cloth.at(-1)[0],cloth.at(-1)[32],.009,N)
  function brace(name,foot,end){
   const at=t=>V(...foot).lerp(V(...end),t).toArray()
@@ -3101,10 +3112,10 @@ box(5.843,.218,-.528,.177,.132,.123,W,.029)
 rod([5.879,.294,-.53],[5.879,.342,-.53],.027,K)
 
 group('Sliding glass door')
-movable('SalonDoor',[1.85,1.28,.36],'z',-.783,()=>{
-face([[1.719,.621,-.036],[1.719,.621,.761],[1.95,1.94,.761],[1.95,1.94,-.036]],glass)
-box(1.829,1.25,.021,.033,.211,.024,B).rotation.z=-.173
-for(let z of [-.016,.741])box(1.835,1.28,z,.023,1.314,.022,C).rotation.z=-.173
+movable('SalonDoor',[doorX(1.2805)-.016,1.2805,.36],'z',-.783,()=>{
+ glazing(-.036,.761,-.016).name='SlidingPane'
+ doorBar(1.25,.021,-.016,.033,.208,.024,B)
+ for(let z of [-.016,.741])doorBar(1.2805,z,-.016,.023,1.295,.022,C)
 })
 // Centered swim ladder, local origin at its two hinge pins.
 group('SwimPivot')

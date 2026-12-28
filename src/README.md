@@ -163,3 +163,4 @@ The helm windshield is positioned relative to the wheel and compass independentl
 The starboard four-inch locker ledge meets the upper swim-platform stair in a level L. The molded landing depth and nonskid margin are estimated.
 
 Views 119 and 120 show the aft flybridge wings, wraparound rub strip and faceted cockpit shoulders. The projection and moulding dimensions are estimated from the stern photos.
+The salon glazing and bridge ladder share an estimated 14° forward rake from vertical. The upper and lower cockpit hatches sit flush with the door jamb wall on each side.
