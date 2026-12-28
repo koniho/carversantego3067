@@ -299,7 +299,7 @@ if(typeof Reflector!=='undefined'){
     #include <tonemapping_fragment>`)
  }
  const salonGlass=new Reflector(new T.ShapeGeometry(shapes),{
-  textureWidth:1024,textureHeight:768,color:0xbabdc0,clipBias:.001,shader:silver
+  textureWidth:1024,textureHeight:768,color:0xbabdc0,clipBias:0,shader:silver
  })
  salonGlass.position.copy(port.position)
  salonGlass.position.x-=options.depth+.0007
@@ -310,9 +310,10 @@ if(typeof Reflector!=='undefined'){
  for(const [surface,other] of [[salonGlass,mirror],[mirror,salonGlass]]){
   const reflect=surface.onBeforeRender
   surface.onBeforeRender=function(...args){
-   const visible=other.visible
+   const visible=other.visible,backing=port.visible
    other.visible=false
-   try{reflect.apply(this,args)}finally{other.visible=visible}
+   if(surface===salonGlass)port.visible=false
+   try{reflect.apply(this,args)}finally{other.visible=visible;port.visible=backing}
   }
  }
  syncMirror=()=>{
