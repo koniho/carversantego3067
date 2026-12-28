@@ -175,3 +175,5 @@ Views 122 and 123 show the bow in perspective and plan. Dimensions describe the 
 - The bridge nose and blue band turn more gradually into the sides. The helm, windshield, 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.
 
 The cabin sides now taper from x = 1.038 m to the forward window corner at x = 6.092 m. At the forward end each side moves in 64 mm at the glazing and 34 mm at the roof. The panes remain coplanar on each side. The soffit takes up the difference under the unchanged bridge lip. Sampled lower wire clearance to the cabin skin including the window frames is about 97 mm per side. These are visual estimates pending measurements of the side deck and cabin at both ends of the glass.
+
+View 124 looks down the rounded bridge shoulder. Each return starts 180 mm aft of the old corner. The radius is estimated from photos. The windshield, helm and overall length remain fixed.

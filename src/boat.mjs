@@ -856,7 +856,14 @@ headLinerSurfaces.push(grid(rim.map(([x,y,z])=>[[browStart-.004,2.013,z*.976],[b
 // Project the coaming beyond the cabin stripe with one continuous return.
 // Profile distances in metres, estimated from the underside in the stern photo.
 const overhang=.094
-const bridgeEdge=rim.map(([x,y,z])=>[x+.043*(x-browStart)/crown,2.018,z*((1.49+overhang)/noseWidth)])
+// Begin turning aft of the cabin corner. Each half meets the straight
+// wing tangentially and flattens across the centreline at the old nose.
+const turnX=browStart-.18
+const bridgeEdge=seq(80,t=>{
+ const a=P*(t-.5),v=Math.cos(a)
+ const reach=.288*(1-(1-v)**3.1)+.04*v*v
+ return [turnX+reach,2.018,(1.49+overhang)*Math.sin(a)]
+})
 const sideWidth=y=>1.584-.224*(y-2.018)/.662
 // Keep the windshield tied to the console independently of the salon roof.
 const helmAdvance=.37,screenStart=4.38+helmAdvance
@@ -881,19 +888,20 @@ grid(profile.map(r=>r.slice(2,6)),B).name='Continuous bridge trim'
 grid(profile.map(r=>r.slice(5)),W)
 const count=sideLip(1).length
 grid(bridgeEdge.map(([x,y,z],i)=>[[x,y,z],rim[i]]),W)
-grid(rim.map((p,i)=>[p,profile[count+i].at(-1)]),W)
+ function wingCap(points,label){
+  const shape=new T.Shape(points.map(([x,y,z])=>new T.Vector2(x,z)))
+  add(new T.ShapeGeometry(shape),W,0,points[0][1],0,label).rotation.x=P/2
+ }
+// Triangulate across the two different turning radii without folded strips.
+wingCap([...rim,...profile.slice(count,count+rim.length).reverse().map(r=>r.at(-1))],'BridgeSoffit')
 for(const s of S){
  const side=s<0?'Port':'Starboard'
  const path=sideLip(s)
  const underside=s<0?profile.slice(0,count+1):profile.slice(-count-1).reverse()
  // Triangulate both faces to follow the radiused corners without folded fans.
- function cap(points,label){
-  const shape=new T.Shape(points.map(([x,y,z])=>new T.Vector2(x,z)))
-  add(new T.ShapeGeometry(shape),W,0,points[0][1],0,side+label).rotation.x=P/2
- }
- cap([...path,[browStart,2.018,s*1.584],[browStart,2.018,s*1.322],[1.925+headerShift,2.018,s*1.322]],'WingDeck')
- cap([...underside.map(r=>r.at(-1)),[browStart,1.96,s*noseWidth],[browStart,1.96,s*1.322],[1.925+headerShift,1.96,s*1.322]],'WingSoffit')
- grid([[1.925+headerShift,1.322],[browStart,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
+ wingCap([...path,[turnX,2.018,s*1.584],[turnX,2.018,s*1.322],[1.925+headerShift,2.018,s*1.322]],side+'WingDeck')
+ wingCap([...underside.map(r=>r.at(-1)),[browStart,1.96,s*noseWidth],[browStart,1.96,s*1.322],[1.925+headerShift,1.96,s*1.322]],side+'WingSoffit')
+ grid([[1.925+headerShift,1.322],[turnX,1.322]].map(([x,w])=>[[x,1.96,w*s],[x,2.018,w*s]]),W)
  grid(underside[0].map(p=>[p,[1.925+headerShift,p[1],s*1.322]]),W)
  for(const [x,z] of [[wingAft-.01,1.368],[wingAft-.01,1.503],[1.58,wingInner-.01],[1.82,wingInner-.01],[1.61,1.594],[1.88,1.594]]){
   const dx=x<wingAft?-.002:0,dz=dx?0:z<1.4?-.002:.002
@@ -901,7 +909,7 @@ for(const s of S){
  }
  // Broad sloping end, with a narrow transverse step below the rail foot.
  const row=sideStations.map(([x,y,w],i)=>{
-  const foot=x===screenStart?browStart:x
+  const foot=x===screenStart?turnX:x
   const inside=i===0?1.309:i===1?1.365:w-.065
   return [[foot,2.018,s*1.584],[x,y,w*s],[x,y,s*inside],[foot,2.018,s*(i<2?1.309:1.322)]]
  })
@@ -925,7 +933,7 @@ for(const s of S){
 for(const s of S){
  const h=mix(2.018,2.68,.53)
  const w=s*(sideWidth(h)+.001)
- rod([2.058,h,w],[mix(browStart,screenStart,.53),h,w],.004,K)
+ rod([2.058,h,w],[mix(turnX,screenStart,.53),h,w],.004,K)
 }
 let arc=bridgeEdge.map((b,i)=>{let a=(i/80-.5)*P;return [b,[screenStart+.18*corner(Math.cos(a)),2.68,1.36*corner(Math.sin(a))],[screenStart+.285*corner(Math.cos(a)),2.932,1.407*corner(Math.sin(a))]]})
 // Ease the forebody into the glass and feather the curvature out at the sides.
@@ -933,8 +941,8 @@ function bridgeFace(i,t){
  const [a,b]=arc[i],p=V(...a).lerp(V(...b),t)
  // Broad crown across the face, with tangent returns into both sides.
  const u=Math.sin(P*(i/80-.5))
- p.x+=Math.sin(P*t)*(1-u*u)*(.105-.31*u*u)
- p.z*=1-.067*Math.sin(P*t)*(1-u*u)
+ p.x+=.105*Math.sin(P*t)*(1-u*u)
+ p.z*=1-.018*Math.sin(P*t)*(1-u*u)
  return p
 }
 grid(arc.map((_,i)=>seq(32,t=>bridgeFace(i,t).toArray())),W).name='BridgeForebody' 

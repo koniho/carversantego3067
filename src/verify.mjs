@@ -747,3 +747,20 @@ console.log('Both flybridge returns project past the flush cockpit walls')
   console.log(side,'minimum sampled midrail clearance (mm)',clearance*1000)
  }
 }
+
+// Both returns start nearly parallel to the straight wings and turn
+// continuously into a symmetric face, with the centreline fixed.
+{
+ const points=boat.getObjectByName('BridgeForebody').geometry.attributes.position
+ const at=(i,j)=>new Vector3().fromBufferAttribute(points,i*33+j)
+ assert(Math.abs(at(40,0).x-6.24)<1e-5)
+ for(let j=0;j<=32;j++){
+  for(let i=0;i<40;i++){
+   const p=at(i,j),q=at(80-i,j)
+   assert(Math.abs(p.x-q.x)+Math.abs(p.z+q.z)<1e-5)
+   assert(at(i+1,j).x>=p.x-1e-6&&at(i+1,j).z>p.z)
+  }
+  if(j<=16)assert(at(1,j).sub(at(0,j)).normalize().x>.99)
+ }
+ console.log('Bridge corners and centreline verified')
+}
