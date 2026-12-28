@@ -526,12 +526,12 @@ const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
  return [X,foreY(X)+(deckY(X)-foreY(X))*rise-drop*(Math.max(0,d-.4)/(w-.4))**1.45,Math.sign(u)*d]
 }))
 headLinerSurfaces.push(grid([toe,...sections.slice(0,5)],W))
-grid(sections.slice(6),W)
+const forwardRoof=[headLinerSurfaces.at(-1),grid(sections.slice(6),W)]
 for(const side of S){
- grid(sections.slice(4,7).map(row=>{
+ forwardRoof.push(grid(sections.slice(4,7).map(row=>{
   const x=row[40][0],outer=row.filter(p=>side*p[2]>.4).sort((a,b)=>side*(a[2]-b[2]))
   return [[x,deckY(x),side*.4],...outer.slice(-34)]
- }),W)
+ }),W))
 }
 // Concentric profiles form a rounded molded lip, sloping reveal and a
 // recessed seat. The innermost loop is open through to the berth.
@@ -546,7 +546,10 @@ function hatchLoop(half,r,dy){
  }
  return [...loop,loop[0]]
 }
-grid([[.4,0,0],[.381,.061,0],[.368,.058,-.005],[.34,.043,-.046],[.328,.035,-.052],[.26,.012,-.052],[.26,.012,-.073]].map(a=>hatchLoop(...a)),W).name='BowHatchRecess'
+// Fiberglass stops at the frame perimeter. Only the metal extrusion
+// lines the aperture, including the underside return visible from below.
+const hatchSeat=hatchLoop(hatchWidth/2,.031,-.052)
+grid([...[ [.4,0,0],[.381,.061,0],[.368,.058,-.005],[.34,.043,-.046],[.328,.035,-.052]].map(a=>hatchLoop(...a)),hatchSeat],W).name='BowHatchRecess'
 for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
  let line=edge.map(([x,y,w])=>{let [,h,b]=hull(x)[4];return [x,h+.258*b/1.68,s*Math.max(.001,b-.119)]})
@@ -560,11 +563,22 @@ for(const s of S){
  rod([5.933,deckY(5.933)+.063,z],[6.921,deckY(6.921)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
  for(const x of [5.984,6.384,6.853]){
   const y=deckY(x)
-  rod([x,y-.005,z],[x,y+.063,z],.011,C,.009)
-  rod([x,y-.005,z],[x,y+.01,z],.025,K,.02)
+  // Match the raked deck without projecting any hardware into the berth.
+  const shoe=new T.CylinderGeometry(.02,.025,.01,32,1,true)
+  const v=shoe.attributes.position
+  for(let j=0;j<v.count;j++){
+   const dx=v.getX(j)
+   v.setY(j,v.getY(j)<0?deckY(x+dx)-y:.01)
+  }
+  shoe.computeVertexNormals()
+  add(shoe,K,x,y,z,'GrabRailFoot')
+  add(new T.CircleGeometry(.02,32),K,x,y+.01,z).rotation.x=-P/2
+  rod([x,y+.008,z],[x,y+.063,z],.011,C,.009)
  }
 }
-grid([[hatchWidth/2,.031,-.054],[hatchWidth/2,.031,-.035],[.306,.026,-.03],[.26,.012,-.03],[.26,.012,-.073]].map(a=>hatchLoop(...a)),C)
+grid([hatchSeat,...[[hatchWidth/2,.031,-.035],[.306,.026,-.03],
+ [.264,.016,-.03],[.26,.012,-.034],[.26,.012,-.073],
+ [.265,.017,-.076],[hatchWidth/2,.031,-.076]].map(a=>hatchLoop(...a)),hatchSeat],C).name='BowHatchFrame'
 const hingeX=hatchX-.298,hingeY=deckY(hingeX)-.014
 movable('BowHatch',[hingeX,hingeY,0],'rz',1.35,()=>{
  for(const [dy,l,c] of [[-.018,.582,B],[-.01,.548,G]])box(hatchX,deckY(hatchX)+dy,0,l,.016,l,c,.007).rotation.z=deckRake
@@ -1644,6 +1658,16 @@ for(let y of [.121,.192])rod([6.151,y,.024],[6.151,y,.48],.009,W)
 for(let s of S){
 let flank=[[6.12,1.352],[6.79,1.272],[7.49,1.051],[8.15,.735]]
 grid(flank.map(([x,w])=>[[x,.393,w*s],[x,1.137,w*s],[x,1.421-.12*(x-6.12),w*.916*s]]),H)
+// Close the view of exterior cleats and stanchion bases above the side liner.
+const ceilingRay=new T.Raycaster(V(),V(0,1,0))
+const returns=[]
+for(let i=1;i<flank.length;i++)for(let j=i===1?0:1;j<=70;j++){
+ const [a,b]=flank[i-1],[c,d]=flank[i],x=mix(a,c,j/70),w=mix(b,d,j/70)*s
+ ceilingRay.ray.origin.set(x,1,w*.72)
+ const hit=ceilingRay.intersectObjects(forwardRoof,false)[0]
+ returns.push([[x,1.421-.12*(x-6.12),w*.916],[x,hit.point.y-.0005,w*.72]])
+}
+grid(returns,H)
 pipe(flank.map(([x,w])=>[x,1.053,(w-.015)*s]),.023,A)
 }
 

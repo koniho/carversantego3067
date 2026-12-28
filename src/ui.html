@@ -160,7 +160,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Platform joint':[[-1.714,1.006,2.798],[-.245,.441,1.153],[],'The platform is inset on both sides and tapers aft. The bumper ends inside the hull edge.',42],
 'Generator pump':[[.948,.28,.014],[1.498,-.052,0],boat.children.map((_,i)=>i).filter(i=>![16,37,41].includes(i)),'Raw-water pump on the shared tank platform · 8-inch gap beneath the selectors.',43],
 'Oil filters':[[-.328,-1.754,-.093],[.46,-.13,-.093],boat.children.map((_,i)=>i).filter(i=>![19,21].includes(i)),'Looking up at both V8s · Spin-on filters low on the port side of each block. Mounts estimated.',46],
-'Berth edge':[[5.495,.666,-.177],[6.39,.455,.072],[],'Continuous padded edge and return grille · Click the bedding to inspect the equipment hatch.',56]}
+'Berth edge':[[5.495,.666,-.177],[6.39,.455,.072],[],'Continuous padded edge and return grille · Click the bedding to inspect the equipment hatch.',56],
+'Bow hatch frame':[[8.463,2.534,.846],[7.411,1.543,0],[],'Open foredeck hatch · Click the lid to close it.',44]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -392,6 +393,7 @@ for(let evt of ['pointerup','pointercancel'])canvas.addEventListener(evt,()=>loo
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
 function applyCutaway(k,hide){
+ if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
  if(k==='Berth edge')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
  if(k==='Berth hatch'||k==='Berth'||k==='Berth edge')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)

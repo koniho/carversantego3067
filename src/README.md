@@ -128,3 +128,4 @@ View #77 positions the generator waterlift outboard of the starboard pulley end,
 View #93 isolates both V8s from below. The oil filters assume standard low port-side mounts on both blocks. Remote mounts have not been confirmed.
 
 View #94 looks through the berth doorway at the continuous twin-roll padding. The equipment platform clears the fascia and port wall, and the frame follows the angled hatch corner.
+View #95 opens the bow hatch. The metal extrusion and deck recess meet at the outer seat with a single lining inside the opening.

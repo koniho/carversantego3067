@@ -492,3 +492,18 @@ for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
 const trim=berthBox('BerthEdgePadding')
 assert(trim.min.x<6.14 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
 console.log('Berth plywood and hatch support clear the walls, padding wraps the corner')
+// The fiberglass terminates on the frame seat, never on its inner face.
+const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
+const bowFrame=boat.getObjectByName('BowHatchFrame').geometry.attributes.position
+for(let i=0;i<37;i++)assert(new Vector3().fromBufferAttribute(lip,lip.count-37+i).equals(new Vector3().fromBufferAttribute(bowFrame,i)))
+for(let i=0;i<lip.count;i++)assert(Math.max(Math.abs(lip.getX(i)-7.421),Math.abs(lip.getZ(i)))>.30)
+console.log('Bow hatch recess meets frame around the entire seat')
+const shoes=boat.getObjectsByProperty('name','GrabRailFoot')
+assert.equal(shoes.length,6)
+for(const foot of shoes){
+ const p=foot.geometry.attributes.position
+ for(let j=0;j<p.count;j++){
+  const v=new Vector3().fromBufferAttribute(p,j).add(foot.position)
+  assert(v.y>=1.316+(8.22-v.x)*.143+.0508-.000001)
+ }
+}
