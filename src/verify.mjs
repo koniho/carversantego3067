@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,38)
+assert.equal(loaded.animations.length,36)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -876,7 +876,7 @@ assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
  for(const p of pts.slice(0,49))assert(Math.abs(Math.hypot(p.x,p.y-pts[0].y-r)-r)<1e-6)
  console.log('Verified spherical head basin and matching sill depths')
 }
-for(const name of ['VanityForward','VanityDrawer','VanityAftDoor','VanityBowDoor','HeadAftLocker','HeadForwardLocker']){
+for(const name of ['VanityForward','VanityDrawer','VanityAftDoor','VanityBowDoor']){
  const clip=loaded.animations.find(c=>c.name==='Open '+name)
  const door=scene.getObjectByName(name)
  const front=()=>{const b=new Box3().setFromObject(door,true);return name==="VanityAftDoor"?-b.max.x:name==="VanityBowDoor"?b.min.x:b.max.z}
@@ -889,4 +889,6 @@ for(const name of ['VanityForward','VanityDrawer','VanityAftDoor','VanityBowDoor
  mixer.stopAllAction()
  assert(Math.abs(front()-closed)<1e-5)
 }
-console.log('Checked six opening and closing head cabinet parts')
+assert(!openings.some(a=>/^Head.*Locker/.test(a.g.name)))
+assert(Math.abs(new Box3().setFromObject(scene.getObjectByName('PortLockerBase'),true).max.x-4.771)<1e-5)
+console.log('Checked four vanity parts and port cabinet termination at the head wall')

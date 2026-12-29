@@ -2309,18 +2309,9 @@ let berthPartition
  reveal('HeadRecess',lower,1.046,1.267,1.075,1.233,.034,false)
  box(5.449,.952,-1.39,1.248,.187,.032,W)
  box(5.449,1.265,-1.357,1.248,.004,.139,W)
- // Over-window locker doors lift on a shared top hinge line.
- box(5.449,1.77,-1.389,1.248,.303,.012,'bca88e')
- box(5.449,1.867,-1.305,1.248,.108,.156,W)
- for(const x of [4.835,5.449,6.063])box(x,1.716,-1.305,.018,.194,.156,W)
- for(const s of S){
-  const x=5.449+s*.307
-  movable(s<0?'HeadAftLocker':'HeadForwardLocker',[x,1.807,-1.218],'rx',-1.35,()=>{
-   box(x,1.714,-1.218,.607,.185,.016,'f4efe3',.004)
-   box(x,1.649,-1.204,.607,.033,.017,D,.004)
-   rod([x,1.649,-1.196],[x,1.649,-1.194],.011,'482d20')
-  })
- }
+ // The salon lockers stop at the bulkhead. Continue the flat window
+ // liner up to the sloping headliner on the head side.
+ partition(headWall+.052,upper,berthWall,upper,0,-.012,1.618)
 
 }
 
