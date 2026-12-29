@@ -252,3 +252,11 @@ View 149 shows the shortened starboard foot and the port bench turning inward to
 View 152 shows the starboard wall and sloping headliner meeting at the blue bolster. The port shelf runs beside the mattress below the tambour. The A/C and return grille moved together 250 mm forward and 40 mm to port to clear the starboard cabinet footprint. The model preserves the 60 degree orientation and six-inch gap. These translations and the revised hatch and hose runs are estimates.
 
 The galley grille shares the silver finish of the berth return. For the smaller downloadable GLB archive, run `cd ../outputs && python3 ../src/package_glb.py` after export, then rerun verification from src. The packaging step shares identical binary blocks without changing mesh coordinates or animations.
+
+The port seat, backrest and French doors share the bench angle. The seat ends are fitted to the aft bulkhead. Each wall-colored door has the same wood lip as the drop-down front. Storage runs down behind the backrest to an estimated floor 410 mm above the model waterline.
+
+The two blue rolls at the foot of the mattress meet the light-colored starboard cabinet return. The short lower and tall upper doors pivot forward just aft of the rolls. Their split, depth and finish are inferred from the doorway photograph.
+
+View 153 shows the condensate fitting on the aft starboard pan edge. View 154 shows all three hoses sharing the aft platform cutout. Supply clears the coil and the pumped discharge passes under the board before rising to the starboard outlet. The shape of the cutout and concealed runs are estimates. Hidden routing is estimated.
+
+View 155 shows the navy stripe continuing across the original hull surfaces to the stem on both sides.

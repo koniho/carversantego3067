@@ -294,12 +294,15 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Rumrunner II':[[-2.07,.78,-.85],[-.557,.35,-.85],[],'Port swim step · Brush lettering.'],
 'Port emblem':[[2.32,2.39,-2.21],[2.33,2.149,-1.54],[],'30 Santego · Below the port handrail.'],
 'Starboard emblem':[[2.32,2.39,2.21],[2.33,2.149,1.54],[],'30 Santego · Below the starboard handrail.'],
-'Port berth cabinet':[[6.59,1.092,.36],[6.61,1.135,-.87],[],'Tap either French door above the bench.',53],
-'Starboard berth cabinet':[[6.59,1.12,-.53],[6.325,1.079,.76],[],'Tap the upper or lower door. Both hinge at the forward edge.',56],
+'Port berth cabinet':[[6.378,1.215,.245],[6.592,1.043,-.955],[],'Tap either French door. Storage continues behind the angled backrest.',53],
+'Starboard berth cabinet':[[6.244,.793,-.324],[6.322,.8,.76],[],'Tap the upper or lower door. Both hinge at the forward edge.',76],
 'Berth layout':[[7.105,3.48,-.001],[7.115,.59,0],[3,4,5,6,26,27,31],'Shortened starboard foot with clearance for the tall cabinet.',62],
 'Berth tambour':[[6.923,1.118,-.247],[7.38,.804,-.847],[],'Port bedside shelf · Tap the brown slats to slide the door open.',49],
 'Under-bed cabinet':[[6.202,.478,-.695],[6.56,.325,-.304],[],'Tap the white panel below the bolster to fold it down.',58],
-'Starboard lining':[[6.753,1.116,-.51],[7.412,1.055,1.01],[],'The blue bolster follows the junction of the two tapered panels.',53]}
+'Starboard lining':[[6.753,1.116,-.51],[7.412,1.055,1.01],[],'The blue bolster follows the junction of the two tapered panels.',53],
+'AC pan drain':[[6.118,.458,.845],[6.501,.135,.587],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Aft starboard pan edge · Cream hose drops through the platform to the sump.',41],
+'AC platform cutout':[[6.666,.86,.143],[6.5,.092,.184],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Common aft opening for cooling supply, discharge and condensate.',50],
+'Bow stripe':[[9.86,1.086,-3.44],[8.38,.758,0],[],'Navy band continues around the stem.',37]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -873,12 +876,12 @@ const sheet=$('#sheet'),query=$('#filter'),inspect=$('#inspect'),results=$('#res
 const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.querySelectorAll('#scroll>section')]
 const viewNames=Object.keys(views)
 const areas=[
- ['Exterior',0,[1,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
+ ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
- ['Stateroom',6,[149,147,148,150,151,152,67,68,70,72,74,94,98]],
+ ['Stateroom',6,[149,147,148,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
 ]
