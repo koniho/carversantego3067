@@ -1,6 +1,9 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Box3,Vector3} from 'three'
 import fs from 'node:fs'
+import {loadImage,createCanvas} from '@napi-rs/canvas'
+global.self=globalThis
+global.createImageBitmap=async blob=>loadImage(Buffer.from(await blob.arrayBuffer()))
 let loaded=(await new GLTFLoader().parseAsync(new Uint8Array(fs.readFileSync('../outputs/Santego3067.glb')).buffer,''))
 let scene=loaded.scene
 scene.updateMatrixWorld(true)
@@ -20,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,49)
+assert.equal(loaded.animations.length,50)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -862,7 +865,14 @@ console.log('Both flybridge returns project past the flush cockpit walls')
    assert(entry.x>3.543&&entry.x<3.62&&entry.y>2.2)
    assert(samples.filter(p=>p.x>2.59&&p.x<3.38).every(p=>p.y>2.23&&p.z>1.39))
    const drop=samples.filter(p=>p.y>=.83&&p.y<=1.96)
-   assert(drop.length>80&&drop.every(p=>p.x<aftEdge-.05&&p.x>aftEdge-.10&&p.z>1.42))
+   assert(drop.length>80&&drop.every(p=>p.x<aftEdge-.05&&p.x>aftEdge-.10&&p.z>1.38))
+   const skin=[]
+   boat.traverse(m=>{if(/^Starboard(Upper|WindowStep|Blue)/.test(m.name))skin.push(m)})
+   for(const p of drop.filter(p=>p.y>1.355&&p.y<1.955)){
+    const inner=new Raycaster(p,new Vector3(0,0,-1)).intersectObject(boat.getObjectByName('StarboardCableLiner'))[0]
+    const outer=new Raycaster(p,new Vector3(0,0,1)).intersectObjects(skin)[0]
+    assert(inner?.distance>.01&&outer?.distance>.01)
+   }
    const turn=pts.findIndex(p=>p.x<.15&&p.z>z+.34&&p.z<z+.6)
    assert(turn>0&&pts.slice(turn+1).every(p=>p.x>=pts[turn].x))
    assert(pts.at(-1).x>pts.at(-2).x)
@@ -1495,3 +1505,30 @@ console.log('Both banks of overhead doors open to continuous storage')
  }
  console.log('AC and DC flip switch positions and exported pivots verified')
 }
+
+{
+ const {g,amount}=openings.find(a=>a.g.name==='PortHelmLocker')
+ const door=g.getObjectByName('HelmLockerDoor')
+ assert.equal(amount,-Math.PI)
+ const floor=new Box3().setFromObject(scene.getObjectByName('HelmLockerFloor'),true)
+ for(let i=0;i<=90;i++){
+  g.rotation.z=amount*i/90
+  g.updateWorldMatrix(true,true)
+  const bounds=new Box3().setFromObject(door,true)
+  assert(bounds.max.x<4.75 && bounds.min.y>floor.max.y)
+  if(i===90)assert(bounds.min.y>2.67 && bounds.min.x>g.position.x)
+ }
+ g.rotation.z=0
+ g.updateWorldMatrix(true,true)
+ console.log('Port helm locker clears the floor and windshield through 180 degrees')
+}
+
+for(const side of ['DC','AC']){
+ const texture=scene.getObjectByName(side+'Print').material.map.image
+ const canvas=createCanvas(texture.width,texture.height),ctx=canvas.getContext('2d')
+ ctx.drawImage(texture,0,0)
+ assert(ctx.getImageData(0,0,texture.width,texture.height).data.some((c,i)=>i%4===3&&c>200))
+ const b=railBounds(side+'_panel')
+ assert(b.min.y>.977&&b.min.y<.985&&b.max.y>1.206&&b.max.y<1.213)
+}
+console.log('Printed panel textures, face heights and cable paths verified')

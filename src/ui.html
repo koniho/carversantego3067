@@ -194,9 +194,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
 'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
 'Helm seats':[[4.345,3.343,-.049],[3.596,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
-'Control panel':[[3.13,1.095,.34],[3.13,1.095,1.39],[],'DC left · AC right. Tap a breaker to flip it up or down. Positions are illustrative.',59],
-'DC power':[[3.34,1.095,.984],[3.34,1.095,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
-'AC power':[[2.921,1.095,.984],[2.921,1.095,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41],
+'Control panel':[[3.13,1.095,.34],[3.13,1.095,1.39],[],'DC left · AC right. Tap a breaker to flip it left or right. Positions are illustrative.',59],
+'DC power':[[3.3785,1.095,.94],[3.3785,1.095,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
+'AC power':[[2.8825,1.095,.94],[2.8825,1.095,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41],
 'Bimini':[[2.09,2.93,5.306],[3.18,2.963,1.06],[],'Flybridge · Four bows with pinned braces and bent aft supports.',33],
 'Helm rail':[[2.06,2.641,-4.039],[3.121,2.52,-1.361],[],'Port side · Windscreen rail and returned grab rail.',34],
 'Battery selector':[[.899,.89,.948],[.899,.863,1.444],[],'Aft starboard locker · Perko selector, voltmeter and automatic bilge pump breakers. Static controls.',43],
@@ -311,7 +311,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53],
 'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51],
 'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36],
-'Panel switches':[[3.454,1.118,1.083],[3.453,1.062,1.409],[],'Tap a toggle · Right is on, left is off. Switches and pilot lights are illustrative.',23]}
+'Panel switches':[[3.505,1.119,1.012],[3.505,1.053,1.409],[],'Tap a toggle · Right is on, left is off. Switches and pilot lights are illustrative.',23],
+'Port helm locker':[[3.49,3.109,-.49],[4.22,2.631,-.671],[],'Tap the black door or latch to lift the lid all the way up.',54]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -575,7 +576,7 @@ function pick(e){
  }
  // A ray through the actual hole would otherwise hit the back of the locker.
  for(const a of openings){
-  if(!a.g.name.includes('Locker')||!a.g.parent.visible)continue
+  if(!/^(Port|Starboard)Locker[0-9]+$/.test(a.g.name)||!a.g.parent.visible)continue
   let panel=a.g.children[0],point=new T.Vector3(0,-.145,0).applyMatrix4(panel.matrixWorld)
   if(kept(point)&&ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<hit.distance+.018))return a.g
  }
@@ -919,7 +920,7 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
+ ['Flybridge',14,[165,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],

@@ -1523,13 +1523,52 @@ box(4.31,2.683,.59,.247,.072,.231,W,.025)
 rod([4.31,2.696,.59],[4.31,2.725,.59],.095,K)
 add(new T.SphereGeometry(.069),glass,4.31,2.731,.59,"HelmCompass")
 add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.y=P/2
-box(3.892,2.385,-.638,.245,.529,1.159,W,.027)
-box(3.975,2.486,-.638,.482,.345,1.194,W,.018)
-box(3.717,2.505,-.679,.048,.249,.856,K,.017).rotation.z=-.173
-for(let z of [-.998,-.354])box(3.736,2.631,z,.068,.019,.044,C)
-rod([3.826,2.648,-.149],[3.826,2.667,-.149],.062,C)
-rod([3.826,2.668,-.149],[3.826,2.67,-.149],.052,B)
-
+// Port glove box. The sloping front and horizontal return lift as one bent sheet.
+{
+ const z=-.679,span=.856,hinge=3.935,top=2.659,black='212226'
+ const slope=.173,front=y=>3.718+(y-2.43)*Math.tan(slope)
+ const metal=new T.MeshStandardMaterial({color:'#'+black,metalness:.43,roughness:.54})
+ function section(points,start,width,color,name){
+  const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+  return add(new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}),color,0,0,start,name)
+ }
+ // Leave the top and face open between the molded end cheeks.
+ for(const [a,b] of [[-1.235,z-span/2-.003],[z+span/2+.003,-.041]]){
+  section([[3.724,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[3.724,2.415]],a,b-a,W,'HelmLockerCheek')
+  const u=(a+b)/2
+  rod([3.841,top,u],[3.841,top+.006,u],.052,C)
+  rod([3.841,top+.006,u],[3.841,top+.007,u],.045,B)
+ }
+ box(3.9,2.35,z,.351,.074,span+.006,W,.006,'HelmLockerSill')
+ box(3.905,2.389,z,.325,.005,span,W,.002,'HelmLockerFloor')
+ box(4.006,2.647,z,.139,.024,span+.006,W,.003)
+ for(const u of [z-.32,z+.32]){
+  box(hinge+.021,top+.004,u,.04,.006,.041,black,.002)
+  rod([hinge,top+.010,u-.023],[hinge,top+.010,u+.023],.005,black)
+  for(const s of S)rod([hinge+.026,top+.007,u+s*.011],[hinge+.026,top+.010,u+s*.011],.003,C)
+ }
+ movable('PortHelmLocker',[hinge,top+.010,z],'rz',-P,()=>{
+  const edge=front(top)
+  section([[front(2.393),2.393],[edge,top],[hinge-.002,top],[hinge-.002,top-.005],
+   [edge+.004,top-.005],[front(2.393)+.005,2.393]],z-span/2,span,black,'HelmLockerDoor').material=metal
+  for(const u of [z-.32,z+.32]){
+   box(hinge-.021,top+.004,u,.04,.006,.041,black,.002)
+   for(const s of S)rod([hinge-.026,top+.007,u+s*.011],[hinge-.026,top+.010,u+s*.011],.003,C)
+  }
+  const y=2.448,u=z+span/2-.052
+  for(const [depth,h,w,color] of [[.002,.033,.055,C],[.004,.025,.047,B],[.006,.018,.036,C]]){
+   box(front(y)-depth,y,u,.003,h,w,color,.001,'HelmLockerLatch').rotation.z=-slope
+  }
+  marking('HelmLockerBadge',C,(a,b)=>[front(y+b)-.001,y+b,u-.159+a],stroke=>{
+   for(const [i,ch] of [...'CARVER'].entries())for(const path of glyph[ch].split(' ')){
+    stroke(.003,...[...path].map(c=>{
+     const n=parseInt(c,16)
+     return [i*.018+n%3*.0066,(2-Math.floor(n/3))*.004]
+    }))
+   }
+  })
+ })
+}
 for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 
 // Searchlight shoe aligned with the raked bridge face.
@@ -1871,6 +1910,11 @@ blind.pose=t=>{
 }
 blind.pose(0)
 }
+// Sloped inner skin of the starboard aft pillar, from liner to headliner.
+const cableCover=[[1.34,1.426],[1.39,1.416],[1.96,1.351]]
+grid(cableCover.map(([y,z])=>[[1.801,y,z],[windowAft,y,z]]),W).name='StarboardCableLiner'
+for(const x of [1.801,windowAft])
+ grid(cableCover.map(([y,z])=>[[x,y,z],[x,y,z+.056]]),W)
 group('Dinette • port')
 // Sweep radiused upholstery around the plan curves. End seams follow the local normal.
 function cushion(path,y,h,depth,c,round){
@@ -2198,9 +2242,10 @@ const panelAft=2.29,panelY=1.095, panelZ=1.415, panelX=(3.34+2.921)/2
 }
 // Looking outboard at starboard, left is forward. Panel coordinates are
 // in thousandths of the face width, measured down from the top left.
+export const panelPrinters=[]
 function distribution(dc){
  const battery=dc==="battery"
- const left=battery?1.109:dc?3.548:3.129, unit=battery?.00042:.000416, top=battery?.943:panelY+232*unit
+ const left=battery?1.109:dc?panelX+.494:panelX-.002, unit=battery?.00042:.000492, top=battery?.943:panelY+232*unit
  const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>(battery?1.458:panelZ)-d*unit
  const black='111317',charcoal='26272b',ivory='fffbe7',silver='c2c3bb'
  const plate=(u,v,w,h,d,t,c,r=0)=>box(X(u),Y(v),Z(d+t/2),w*unit,h*unit,t*unit,c,r*unit)
@@ -2217,7 +2262,47 @@ function distribution(dc){
   for(const i of [0,1,2,0,2,3])inks[+dark].push(X(p[i][0]),Y(p[i][1]),Z(d))
  }
 
+ // Pack the legends into a single transparent atlas per board. Each label
+ // samples its own rectangle at the depth of its dial, plate or selector.
+ const legends=[]
  function label(x,y,str,h=6,d=7,dark=false,center=false){
+  if(battery)return batteryLabel(x,y,str,h,d,dark,center)
+  legends.push({x,y,str,h,d,dark,center})
+ }
+ function printPanel(canvas){
+  canvas.width=2048
+  canvas.height=1024
+  const ctx=canvas.getContext('2d'),vertices=[],uv=[],indices=[]
+  let u=0,v=0,row=0
+  ctx.textBaseline='middle'
+  for(const {x,y,str,h,d,dark,center} of legends){
+   const scale=5,pad=4
+   ctx.font=(str==='CARVER'?'900 ':'600 ')+Math.round(h*scale*1.28)+'px Arial, sans-serif'
+   const width=Math.ceil(ctx.measureText(str).width)+2*pad,height=Math.ceil(h*scale*1.65)+2*pad
+   if(u+width>canvas.width){u=0;v+=row;row=0}
+   if(v+height>canvas.height)throw Error('Panel texture overflow')
+   ctx.fillStyle=dark?'#141419':'#fffdeb'
+   ctx.fillText(str,u+pad,v+height/2)
+   const base=vertices.length/3
+   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
+    vertices.push(X(x+(a*width-(center?width/2:pad))/scale),Y(y+(b-.5)*height/scale),Z(d))
+    uv.push((u+a*width)/canvas.width,1-(v+b*height)/canvas.height)
+   }
+   indices.push(base,base+1,base+2,base,base+2,base+3)
+   u+=width;row=Math.max(row,height)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(indices);g.computeVertexNormals()
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}))
+  m.name=dc?'DCPrint':'ACPrint'
+  board.add(m)
+ }
+ const board=root
+ function batteryLabel(x,y,str,h,d,dark,center){
   const step=h*.87
   if(center)x-=step*(str.length-.4)/2
   for(const ch of str){
@@ -2300,14 +2385,14 @@ function distribution(dc){
    const lever=box(0,0,-.009,.008,.0088,.018,color,.0011)
    pivot.add(hub,lever)
    for(const part of [seat,slot,hub,lever])part.userData.breaker=id
-   label(x-42,y,'OFF',5,8,false,true)
-   label(x+40,y,'ON',5,8,false,true)
+   label(x-38,y,'OFF',4.6,8,false,true)
+   label(x+37,y,'ON',4.6,8,false,true)
   }
   if(style==='green')disc(x+58,y,9,6,3,silver)
   const lamp=disc(x+58,y,7,9,3,style==='green'?(on?'209978':'154539'):K)
   if(style==='green')lamp.name=id+'Lamp'
   const rows=title.split('/')
-  rows.forEach((t,i)=>label(x+74,y+(i-(rows.length-1)/2)*8,t,6.2))
+  rows.forEach((t,i)=>label(x+74,y+(i-(rows.length-1)/2)*8,t,6.8))
  }
  function selector(x,y,a,b){
   disc(x,y,14,6,4,black);disc(x,y,10,10,5,K);plate(x,y,4,15,15,6,black)
@@ -2354,6 +2439,10 @@ function distribution(dc){
   disc(656,379,33,14,14,black);plate(669,392,19,100,28,16,K,3).rotation.z=-.785
   disc(656,379,4,44,2,C)
  }
+ }
+ if(!battery){
+  panelPrinters.push(printPanel)
+  if(typeof document!=='undefined')printPanel(document.createElement('canvas'))
  }
  inks.forEach((a,i)=>{
   const g=new T.BufferGeometry()
@@ -4742,8 +4831,8 @@ group('Controls • twin shift and throttle')
     [corner-.022+dy,level,1.396+dy],[corner-.14,level,1.424+dy],
     [3.03,level,1.424+dy],[2.61,level,1.424+dy],
     [drop+.18,level-.018,1.424+dy],[drop+.052,2.181-dz,1.427+dy],
-    [drop,2.045,1.433+dy],[drop,1.874,1.443+dy],[drop,1.608,1.464+dy],
-    [drop,1.36,w],[drop,1.081,w],[drop,.701,w],
+    [drop,2.045,1.402+dy],[drop,1.874,1.410+dy],[drop,1.608,1.444+dy],
+    [drop,1.39,1.47+dy],[drop,1.31,w],[drop,1.081,w],[drop,.701,w],
     [drop-.049,.513-dz,w],[2.047,h+.028,w],[1.91,h,w],[passX,h,w],[1.66,h,w]]
    // Carry the full bundle aft before peeling off at each V8.
    const aft=.123-dy*1.5

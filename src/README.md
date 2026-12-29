@@ -5,7 +5,7 @@ Photo-based visual model. The boat is built in metres with x forward from transo
 Extract into an empty working folder. Use Node 22 or newer and Python 3. From the folder containing this README run
 
     mkdir -p ../outputs
-    npm install --no-save three@0.187.0
+    npm install --no-save three@0.187.0 @napi-rs/canvas@0.1.100
     node export.mjs
     node verify.mjs
     python3 build.py
@@ -56,6 +56,8 @@ Click each salon blind to stack its thin slats or lower it. The single hinged bo
 The blue-capped deck fitting sits on the port cockpit coaming above the vents. Water fill isolates the inferred blue hose, engine room machinery and tanks. The route runs outboard of the port fuel tank and turns toward the centerline tank. The owner identified the inlet at the aft port side of the tank. Its height and exact offset, bends, clearances and hose size are estimates. The forward fittings remain separate. Head partitions follow the underside of the bridge and foredeck.
 
 ## Flybridge moulding
+
+Port helm locker (#165) shows the storage compartment between the cup holders. Tap the black metal door or its latch to fold the entire lid forward through 180 degrees. Tap the raised lid to close it. Dimensions and travel are estimated from the helm photos.
 The upper tier projects beyond the salon stripe on both sides and across the curved brow. The 94 mm projection and 58 mm edge height are estimates from the owner photographs.
 
 ## Controls panel
@@ -75,7 +77,7 @@ Aft bench, Helm bench and Helm seats show the shared triangular side profile. Pi
 
 In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.
 
-Control panel, DC power and AC power show the starboard salon distribution boards. Tap any fitted branch or main toggle to flip it right for on or left for off. View #164 shows the switches close up. Matching green pilot lights follow the toggles. The controls are illustrative and do not energize equipment. Selectors and meters remain static.
+Control panel, DC power and AC power show the starboard salon distribution boards. The legends and meter numbers are printed textures in the viewer and GLB. Tap any fitted branch or main toggle to flip it right for on or left for off. View #164 shows the switches close up. Matching green pilot lights follow the toggles. The controls are illustrative and do not energize equipment. Selectors and meters remain static.
 
 Bimini and Helm rail show the four crowned bows, paired V supports, stays, swept screen rails and returned handrails. Mount stations and tube dimensions are estimated from the photographs.
 
