@@ -247,9 +247,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Oil filters':[[-.328,-1.754,-.093],[.46,-.13,-.093],boat.children.map((_,i)=>i).filter(i=>![19,21].includes(i)),'Looking up at both V8s · Spin-on filters low on the port side of each block. Mounts estimated.',46],
 'Berth edge':[[5.495,.666,-.177],[6.39,.455,.072],[],'Continuous padded edge and return grille · Click the bedding to inspect the equipment hatch.',56],
 'Bow hatch frame':[[8.463,2.534,.846],[7.411,1.543,0],[],'Open foredeck hatch · Click the lid to close it.',44],
-'Salon lights':[[1.974,1.178,0],[4.25,1.352,0],[],'RGBWW · Two port lights and three starboard lights. Choose white or color and brightness in Effects.',104],
+'Salon lights':[[1.974,1.178,0],[4.25,1.352,0],[],'Tap a rocker to switch one light. Effects controls brightness and color for all five.',104],
 'Settee cubbies':[[3.973,1.244,.259],[4.508,.985,1.067],[],'Click the Hue remote for power, brightness or scenes. The AC keypad sits on the galley face beside the couch.',49],
-'Berth light':[[6.203,1.018,0],[7.231,1.415,0],[],'Hatch and RGBWW light on one panel · Wood trim follows the hatch width. Adjust the light in Effects.',60],
+'Berth light':[[6.203,1.018,0],[7.231,1.415,0],[],'Tap the rocker on the port end. Adjust the berth light in Effects.',60],
 'Anchor locker':[[6.912,1.112,.035],[8.1,1.02,0],[],'Mirrored access hatch above the headboard shelf · Click to open or close. Hinge position estimated.',52],
 'Salon mirror':[[3.425,1.345,-.467],[4.749,1.321,-.951],[],'Port salon mirror · Orbit to see the reflection and silver sheen change.',49],
 'Microwave cabinet':[[3.69,1.235,.354],[4.39,.724,-.667],[],'Click the cabinet front to slide the pantry into the aisle.',63],
@@ -306,7 +306,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'AC splitter':[[6.64,1.223,.772],[6.244,1.176,1.041],[],'Upper starboard cabinet · Aft duct through the 7-inch step, stainless clothes rod and sloped hull liner.',94],
 'AC air duct':[[5.65,1.14,-.32],[6.553,.769,.816],boat.children.map((_,i)=>i).filter(i=>![38,45].includes(i)),'Blower to galley splitter and forward stateroom vent · Concealed bends estimated.',57],
 'Stateroom vent':[[7.105,1.221,.713],[6.67,1.358,.941],[],'The beige grille on the forward face of the starboard cabinet directs air over the berth.',45],
-'Vector Compact':[[7.577,.779,.868],[6.908,.255,.554],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Marine Air VCP/M16K · 20.25 × 12 × 13.63 inches plus a 4-inch blower motor projection. Duct hidden for inspection.',49]}
+'Vector Compact':[[7.577,.779,.868],[6.908,.255,.554],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Marine Air VCP/M16K · 20.25 × 12 × 13.63 inches plus a 4-inch blower motor projection. Duct hidden for inspection.',49],
+'Cabin rocker':[[3.04,1.261,.69],[3.11,1.612,1.01],[],'Tap the black rocker to switch this fixture independently. Effects sets group brightness and color.',50]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -543,7 +544,7 @@ function pick(e){
  boat.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
  const hit=ray.intersectObjects(meshes,false).find(h=>kept(h.point))
  let m=hit?.object
- if(m?.name.startsWith("Hue"))return m
+ if(m?.userData.switchFor||m?.name.startsWith("Hue"))return m
  for(const a of openings){
   if(!a.blind||!a.g.parent.visible)continue
   const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-a.g.position.z),new T.Vector3())
@@ -565,6 +566,11 @@ canvas.addEventListener('pointerup',e=>{
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){
   const g=pick(e)
   if(g===pivot)toggleSwimLadder()
+  else if(g?.userData.switchFor){
+   const lens=boat.getObjectByName(g.userData.switchFor)
+   lens.userData.switchedOff=!lens.userData.switchedOff
+   updateSalon()
+  }
   else if(g?.name.startsWith("Hue"))useHue(g.name)
   else if(g)toggle(parts.get(g))
  }
@@ -643,27 +649,32 @@ for(const lens of salonLights){
  beam.position.y-=.013
  beam.target.position.copy(beam.position)
  beam.target.position.y-=1
- beam.target.position.z*=.74
+ beam.target.position.z-=lens.parent.position.z*.26
  lens.parent.add(beam,beam.target)
  lens.userData.beam=beam
 }
 function updateSalon(){
+ let windowLight
  for(const lens of salonLights){
  const prefix=lens.name==='BerthRGBWW'?'berth':'salon'
  const mode=document.querySelector('#'+prefix+'Mode').value||'warm'
  const color=new T.Color(mode==='rgb'?document.querySelector('#'+prefix+'Color').value:mode==='cool'?0xe2eeff:0xffdbab)
- const level=mode==='off'?0:Number(document.querySelector('#'+prefix+'Level').value||70)/100
+ const off=lens.userData.switchedOff
+ lens.parent.getObjectByName(lens.name+'Rocker').rotation.x=off?-.22:.22
+ const level=off||mode==='off'?0:Number(document.querySelector('#'+prefix+'Level').value||70)/100
+  lens.material.emissive.copy(color).multiplyScalar(level*1.65)
+  lens.material.color.set(0xf5f3eb).lerp(color,level)
   const beam=lens.userData.beam
   beam.color.copy(color)
   beam.intensity=level*1.2
-  if(lens.name==='PortRGBWW1'){
+  if(prefix==='salon'&&!off&&!windowLight)windowLight={color,level}
+ }
+ {
+   const {color,level}=windowLight||{color:new T.Color(),level:0}
    for(const pane of lights)if(pane.name==='Salon glazing'){
     if(nightControl.checked)pane.material.emissive.copy(color).multiplyScalar(.46*level)
     else pane.material.emissive.setHex(document.querySelector('#dusk').checked?0xffca78:0)
    }
-  }
-  lens.material.emissive.copy(color).multiplyScalar(level*1.65)
-  lens.material.color.set(0xf5f3eb).lerp(color,level)
  }
  draw()
 }
@@ -885,7 +896,7 @@ const areas=[
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,160,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

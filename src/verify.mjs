@@ -1395,3 +1395,15 @@ console.log('Stove vent and berth return share silver material')
  }
  console.log('Sampled duct edges clear cabinet, liner, deck and AC components')
 }
+{
+ const fixtures=boat.getObjectsByProperty('type','Group').filter(m=>m.name.includes('RGBWW')&&m.name.endsWith('Housing'))
+ assert.equal(fixtures.length,6)
+ for(const fixture of fixtures){
+  const id=fixture.name.slice(0,-7)
+  const rocker=fixture.getObjectByName(id+'Rocker')
+  assert.equal(rocker.userData.switchFor,id)
+  assert(fixture.getObjectByName(id).position.y<-.038)
+  assert(rocker.position.y<-.045)
+ }
+ console.log('All six overhead housings, covers and individual rocker targets verified')
+}

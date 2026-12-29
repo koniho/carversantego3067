@@ -1675,9 +1675,7 @@ function lockerRun(start,finish,count,hingeY,length,back){
   const x=start+fraction*span,z=s*(lockerLip(x)+.218)
   const id=(s<0?'Port':'Starboard')+'RGBWW'+(j+1)
   const len=Math.min(.51,span-.06)
-  box(x,sillY-.034,z,len,.014,.058,C,.005,id+'Bezel')
-  box(x,sillY-.046,z,len-.029,.012,.046,'f5f3eb',.005,id)
-  for(const end of [-1,1])rod([x+end*(len/2-.008),sillY-.042,z],[x+end*(len/2-.008),sillY-.04,z],.0035,F)
+  cabinFixture(id,x,sillY-.027,z,len)
  })
  for(let i=0;i<=count;i++){
   const edge=start+i*pitch
@@ -2768,11 +2766,53 @@ movable('HeadDoor',[5.485,.842,-.381],'ry',P/2,()=>{
  for(let z of [-.427,-.344])rod([4.922,.874,z],[4.984,.874,z],.009,C)
 })
 group('Berth • offset double')
-// Transverse berth fixture immediately aft of the foredeck opening.
+// Shared aluminum overhead with a covered diffuser and a local rocker.
+function cabinFixture(id,x,y,z,len,berth=false){
+ const parent=root,fixture=new T.Group()
+ fixture.name=id+'Housing'
+ fixture.position.set(x,y,z)
+ if(berth)fixture.rotation.set(0,-P/2,deckRake,'ZYX')
+ parent.add(fixture)
+ root=fixture
+ const w=.152,end=len/2-.016,edge='a6afb4'
+ box(0,-.004,0,len,.008,w,edge,.002,berth?'BerthLightBase':id+'Base')
+ box(0,-.023,0,len-.003,.032,w-.005,C,.003,berth?'BerthLightBezel':id+'Bezel')
+ // A frosted cover with shallow lengthwise prismatic ribs.
+ const half=(w-.018)/2
+ const profile=new T.Shape()
+ profile.moveTo(-half,.005)
+ profile.lineTo(half,.005)
+ for(let i=0;i<=80;i++)profile.lineTo(half-i*half/40,i%2?-.006:-.0053)
+ profile.closePath()
+ const length=len-.063
+ const cover=new T.ExtrudeGeometry(profile,{depth:length,bevelEnabled:false})
+ cover.translate(0,0,-length/2).rotateY(P/2)
+ add(cover,'f5f3eb',0,-.039,0,id)
+ for(const side of S){
+  box(0,-.04,side*(w/2-.005),len,.007,.01,C,.0015)
+  box(0,-.028,side*(w/2-.001),len,.003,.002,edge)
+  box(side*end,-.04,0,.032,.008,w-.02,C,.001)
+  for(const u of [-1,1]){
+   const a=[side*(len/2-.062),-.044,u*(w/2-.005)]
+   rod(a,[a[0],-.043,a[2]],.0026,K)
+   rod([a[0],-.0444,a[2]],a,.0019,edge)
+  }
+ }
+ const socket=box(-end,-.045,0,.024,.004,.033,'14171b',.002,id+'Switch')
+ const rocker=box(-end,-.048,0,.017,.008,.025,'303236',.003,id+'Rocker')
+ rocker.rotation.x=.22
+ const mark=box(0,0,0,.008,.0008,.0012,'e8e4de',.0003)
+ rocker.add(mark)
+ mark.position.set(0,-.004,.007)
+ const dot=rod([0,0,0],[0,.001,0],.0021,'b43829')
+ rocker.add(dot)
+ dot.position.set(0,-.0045,-.007)
+ for(const m of [socket,rocker,dot,mark])m.userData.switchFor=id
+ root=parent
+}
 {
  const x=hatchX-.358
- for(const [drop,l,h,w,c,name] of [[.004,.116,.008,.494,W,'BerthLightBase'],[.012,.098,.009,.473,C,'BerthLightBezel'],[.019,.077,.008,.441,'f5f3eb','BerthRGBWW']])
-  box(x,deckY(x)-panelDrop-drop/Math.cos(deckRake),0,l,h,w,c,.003,name).rotation.z=deckRake
+ cabinFixture('BerthRGBWW',x,deckY(x)-panelDrop,0,.494,true)
 }
 // One transverse bulkhead, including the narrow strip over the door.
 berthPartition(-1.408,doorPort,.064)

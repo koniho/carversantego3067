@@ -269,3 +269,5 @@ View #156 opens the upper starboard cabinet. The supply duct passes through a 7-
 
 
 View #159 shows the Vector Compact with the air duct hidden. The standard VCP/M16K in Marine Air Systems’ June 1999 guide (drawing M1020036L, printed page 3) measures 20.25 inches wide by 12 inches deep by 13.63 inches high, plus a 4-inch motor projection. The model uses the 2-inch condensate pan and 7-inch main duct from pages 4–5. The cover illustration guides the component layout. The exact variant, fittings and internal geometry are unverified.
+
+View #160 shows the overhead light and its black rocker. Each of the five salon fixtures and the berth light has an independent switch. Effects and the Hue remote still control their respective groups. The model shows the covers installed. Housing width (152 mm) and depth to the diffuser (45 mm) are estimates from the uncovered fixture photos.
