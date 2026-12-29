@@ -309,36 +309,62 @@ for(let s of S){
  // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
  const footX=stepX
 
- const back=y=>ledgeBack-.085*Math.max(0,(y-landingHeight)/(1.405-landingHeight))
- // Sweep the liner from the step to the cap without a shelf at the jamb.
- const sternXAt=y=>.169*(y-.912)/.462
+ // The grab rail sits on a full-width transom end. Keep the inside
+ // nearly plumb there and open the step gradually toward the cabin.
  const sideY=x=>1.374+.031*(x-.169)/.869
-
- const endY=1.327
- const liner=[[footX,landingHeight],[sternXAt(endY),endY],[.169,1.374],[1.038,1.405],[heel,endY],[heel,landingHeight]]
- const linerMesh=mould(liner,0,.012)
- linerMesh.name=side+'CoamingLiner'
- const pos=linerMesh.geometry.attributes.position
- for(let j=0;j<pos.count;j++)pos.setZ(j,s*(back(pos.getY(j))+pos.getZ(j)))
- linerMesh.geometry.computeVertexNormals()
- grid(liner.slice(4).map(([x,y])=>[[x,y,s*1.35],[x,y,s*(back(y)+.012)]]),W)
+ const sternXAt=y=>.169*(y-.912)/.462
+ const innerAt=(x,y)=>{
+  const t=T.MathUtils.clamp((x-sternXAt(y))/(heelX-sternXAt(y)),0,1)
+  const h=T.MathUtils.clamp((y-landingHeight)/(sideY(x)-landingHeight),0,1)
+  return mix(1.386,1.382,h)+t*mix(.024,-.0114,h)
+ }
  // Outside face turns in above the sheer ledge. The aft end follows
  // the inclined stern face, then blends into the cabin at the forward end.
  const capRow=t=>{
   const x=mix(.169,1.038,t),y=sideY(x),u=mix(stepX,heelX,t)
   const edge=sheer(u),z=halfDeck(u)
-  const width=mix(1.46,heelPoint[2],t)
+  const width=mix(1.471,heelPoint[2],t)
   const radius=.014*(1-t**12)
   const p=(v,w)=>[x-(1-t)*(y-v)*.169/.462,v,s*w]
   return [[u,edge,s*z],[u+.006*(1-t)*.169/.462,edge+.006,s*(z-stepLip(u))],
     p(y-radius,width+.003*(1-t**12)),...seq(6,k=>p(y-radius+radius*Math.sin(k*P/2),width-.011*(1-t**12)+radius*Math.cos(k*P/2))),
-    p(y,back(y)+.012)]
+    p(y,innerAt(x,y)+.008)]
  }
  const cap=seq(36,capRow)
  for(const [i,j,part] of [[0,2,'Reveal'],[1,3,'Flare'],[2,10,'Roll'],[9,11,'Cap']])
   grid(cap.map(r=>r.slice(i,j)),W).name=side+'Coaming'+part
  const aftEdge=cap[0]
- grid(aftEdge.slice(0,-1).map(([x,y,z])=>[[x,y,z],[x,y,s*(back(y)+.012)]]),W)
+ const innerPoint=(x,y)=>[x,y,s*innerAt(x,y)]
+ // A rolled inner lip runs continuously into the liner. Sweep the
+ // same sections down to the step so no extruded triangle crosses it.
+ const lip=cap.map((r,i)=>{
+  const [x,y]=r.at(-1)
+  const radius=.008
+  return seq(6,k=>{
+   const v=y-radius*(1-Math.cos(k*P/2))
+   const u=x-(y-v)*.169/.462*(1-i/36)
+   return [u,v,s*(innerAt(u,v)+radius*(1-Math.sin(k*P/2)))]
+  })
+ })
+ grid(lip,W).name=side+'InnerRoll'
+ const liner=lip.map((r,i)=>{
+  const [x,y]=r.at(-1)
+  return seq(12,k=>innerPoint(mix(mix(footX,heelX,i/36),x,k),mix(landingHeight,y,k)))
+ })
+ grid(liner,W).name=side+'CoamingLiner'
+ // Trace both radii around the flat end, including the actual liner
+ // boundary. A straight chord across the lip would leave a thin fin.
+ const endLoop=[...aftEdge.slice(0,-1),...lip[0],...liner[0].slice(0,-1).reverse()]
+ const hub=[sternXAt(1.21),1.21,s*1.426]
+ grid([...endLoop,endLoop[0]].map(p=>[p,hub]),W).name=side+'GrabFace'
+ const corner=liner.at(-1)
+ const close=corner.map(([,y])=>{
+  const u=mix(heel,heelX,Math.max(0,(y-1.327)/.078))
+  return [innerPoint(u,y),[u,y,s*lockerFace]]
+ })
+ grid(corner.map((p,i)=>[p,close[i][0]]),W)
+ grid(close,W)
+ face([...close.at(-1),[heelX,1.405,s*lockerFace],...lip.at(-1)],W)
  // Raked aft face lands directly on the bench and boarding sill.
  grid([[[0,.912,s*1.49],[0,.912,s*1.35]],
   [aftEdge[0],[footX,landingHeight,s*1.35]]],W).name=side+'SeatReturn'
@@ -393,12 +419,13 @@ for(let s of S){
   box(0,-.05,.041,.033,.012,.013,C,.004)
   box(0,0,.047,.04,.007,.003,C,.001)
  })
+ const grabX=.012
  for(const y of [.134,.323]){
   const z=.011+(y===.134?0:.024)
-  box(0,y,.003,.045,.045,.008,C,.004)
-  rod([0,y,.006],[0,y,z+.032],.011)
+  box(grabX,y,.003,.045,.045,.008,C,.004)
+  rod([grabX,y,.006],[grabX,y,z+.032],.011)
  }
- pipe([[0,.134,.023],[0,.144,.044],[0,.169,.049],[0,.29,.066],[0,.315,.064],[0,.323,.046]],.011)
+ pipe([[0,.134,.023],[0,.144,.044],[0,.169,.049],[0,.29,.066],[0,.315,.064],[0,.323,.046]],.011).position.x=grabX
  root=parent
 }
 // Wall-mounted ship's bell on the starboard cockpit return.
@@ -3608,7 +3635,7 @@ group('Fresh water fill • estimated')
  for(let s of S)rod([s*.042,.006,0],[s*.042,.007,0],.003,K)
  for(let m of root.children.slice(start))cap.add(m)
  root.add(cap)
- const line=[[x+.002,y-.046,z],[.944,1.166,-1.393],[.945,1.04,-1.386],
+ const line=[[x+.002,y-.046,z],[.942,1.25,-1.437],[.944,1.112,-1.444],[.945,1.024,-1.441],[.951,.94,-1.421],
  [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
  [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.31],[2.034,.002,-1.144],
  [2.203,-.017,-.651],[2.314,-.026,-.419],[2.402,-.035,-.229],

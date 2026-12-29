@@ -1016,3 +1016,21 @@ for(const side of ['Port','Starboard']){
  assert(Math.abs(band[1].z)<Math.abs(band[0].z))
 }
 console.log('Seat step, coaming break and window ledge continuity verified')
+for(const side of ['Port','Starboard']){
+ const end=scene.getObjectByName(side+'GrabFace')
+ const liner=scene.getObjectByName(side+'CoamingLiner')
+ const sign=side==='Port'?-1:1
+ for(const h of [.134,.323])for(const dy of [-.0225,.0225])for(const dz of [-.0225,.0225]){
+  const ray=new Raycaster(new Vector3(-.3,1.029+(h+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
+  assert(ray.intersectObject(end).length,'Incomplete grab pad support on '+side)
+ }
+ const v=liner.geometry.attributes.position
+ assert(Math.abs(v.getZ(0)-v.getZ(12))<.006)
+ if(sign<0)for(let i=0;i<pts.count;i++){
+  const p=new Vector3().fromBufferAttribute(pts,i)
+  if(p.y<=1.06)continue
+  const hit=new Raycaster(new Vector3(p.x,p.y,0),new Vector3(0,0,-1)).intersectObject(liner)[0]
+  assert(hit && hit.distance<Math.abs(p.z),'Exposed water hose')
+ }
+}
+console.log('Full stern end faces, grab pads and hidden water fill checked')

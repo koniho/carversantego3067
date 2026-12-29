@@ -226,3 +226,7 @@ View #136 shows the port quarter. Both coamings have a rolled top edge, inward-s
 
 View #137 follows the lower molded edge from the 1.059 m seat landing up to the side deck beneath the aft salon window. The upper cap rises separately and tapers into the window surround. Both profiles are mirrored. Heights and bevels are inferred from photographs.
 The upper shoulder narrows at every station into the recessed blue band below the bridge wing. The ceiling edge follows that taper.
+
+### Stern end faces
+
+The port and starboard returns have nearly plumb inner walls and an 8 mm rolled inner edge. The liner covers part of the four-inch step, leaving a narrower visible tread. The water hose follows the concealed port chase. The shape and routing are inferred from stern and boarding photos.
