@@ -1481,3 +1481,17 @@ console.log('Both banks of overhead doors open to continuous storage')
  door.g.rotation.x=angle
  console.log('Handrail mounts, starboard tread and inlet cover clearance verified')
 }
+
+{
+ const toggles=[]
+ boat.traverse(m=>{if(m.isGroup&&/^(AC|DC)Breaker\d+_\d+$/.test(m.name))toggles.push(m)})
+ assert.equal(toggles.length,33)
+ for(const toggle of toggles){
+  const arm=toggle.children[1]
+  assert.equal(arm.userData.breaker,toggle.name)
+  const tip=arm.position.clone().applyQuaternion(toggle.quaternion)
+  assert(tip.z<0&&Math.sign(tip.y)===Math.sign(toggle.rotation.x))
+  assert(scene.getObjectByName(toggle.name))
+ }
+ console.log('AC and DC flip switch positions and exported pivots verified')
+}

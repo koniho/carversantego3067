@@ -194,7 +194,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
 'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
 'Helm seats':[[4.345,3.343,-.049],[3.596,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
-'Control panel':[[3.13,1.095,.34],[3.13,1.095,1.39],[],'Starboard settee · DC at left and AC at right. Switch positions are illustrative.',59],
+'Control panel':[[3.13,1.095,.34],[3.13,1.095,1.39],[],'DC left · AC right. Tap a breaker to flip it up or down. Positions are illustrative.',59],
 'DC power':[[3.34,1.095,.984],[3.34,1.095,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
 'AC power':[[2.921,1.095,.984],[2.921,1.095,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41],
 'Bimini':[[2.09,2.93,5.306],[3.18,2.963,1.06],[],'Flybridge · Four bows with pinned braces and bent aft supports.',33],
@@ -310,7 +310,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Cabin rocker':[[3.04,1.261,.69],[3.11,1.612,1.01],[],'Tap the black rocker to switch this fixture independently. Effects sets group brightness and color.',50],
 'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53],
 'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51],
-'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36]}
+'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36],
+'Panel switches':[[3.454,1.09,1.274],[3.453,1.062,1.409],[],'Tap a toggle · Up is on, down is off. Switches and pilot lights are illustrative.',48]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -545,6 +546,20 @@ document.querySelector('#mark').onchange=e=>{
  draw()
 }
 document.querySelector('#close').onclick=()=>openings.forEach(a=>toggle(a,0))
+// Panel toggles and pilot lights are local visual controls.
+function flipBreaker(id){
+ const lever=boat.getObjectByName(id)
+ lever.rotation.x*=-1
+ const lamp=boat.getObjectByName(id+'Lamp')
+ if(lamp){
+  if(!lamp.userData.independent){
+   lamp.material=lamp.material.clone()
+   lamp.userData.independent=true
+  }
+  lamp.material.color.setHex(lever.rotation.x>0?0x209978:0x154539)
+ }
+ draw()
+}
 function pick(e){
  let r=canvas.getBoundingClientRect(),meshes=[]
  boat.updateMatrixWorld(true);camera.updateMatrixWorld()
@@ -552,7 +567,7 @@ function pick(e){
  boat.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
  const hit=ray.intersectObjects(meshes,false).find(h=>kept(h.point))
  let m=hit?.object
- if(m?.userData.switchFor||m?.name.startsWith("Hue"))return m
+ if(m?.userData.breaker||m?.userData.switchFor||m?.name.startsWith("Hue"))return m
  for(const a of openings){
   if(!a.blind||!a.g.parent.visible)continue
   const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-a.g.position.z),new T.Vector3())
@@ -574,6 +589,7 @@ canvas.addEventListener('pointerup',e=>{
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){
   const g=pick(e)
   if(g===pivot)toggleSwimLadder()
+  else if(g?.userData.breaker)flipBreaker(g.userData.breaker)
   else if(g?.userData.switchFor){
    const lens=boat.getObjectByName(g.userData.switchFor)
    lens.userData.switchedOff=!lens.userData.switchedOff
@@ -906,7 +922,7 @@ const areas=[
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

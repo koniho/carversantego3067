@@ -75,7 +75,7 @@ Aft bench, Helm bench and Helm seats show the shared triangular side profile. Pi
 
 In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.
 
-Control panel, DC power and AC power show the starboard salon distribution boards. Breakers, selector positions and meter readings are static visual references.
+Control panel, DC power and AC power show the starboard salon distribution boards. Tap any fitted branch or main toggle to flip it up for on or down for off. View #164 shows the switches close up. Matching green pilot lights follow the toggles. The controls are illustrative and do not energize equipment. Selectors and meters remain static.
 
 Bimini and Helm rail show the four crowned bows, paired V supports, stays, swept screen rails and returned handrails. Mount stations and tube dimensions are estimated from the photographs.
 

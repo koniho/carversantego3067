@@ -2282,14 +2282,29 @@ function distribution(dc){
  }
  function breaker(x,y,title,on,style='green'){
   const blank=style==='blank'
-  disc(x,y,13,6,4,black).name=title.replace('/',' ')
+  const id=(dc?'DC':'AC')+'Breaker'+x+'_'+y
+  const seat=blank?disc(x,y,13,6,4,black):plate(x,y,29,34,8,4,black,2)
+  seat.name=title.replace('/',' ')
   for(const dx of [-46,22])disc(x+dx,y,5,6,3,'101114')
   if(!blank){
-   plate(x+(on?6:-6),y,31,12,10,14,style==='black'?K:ivory,2).rotation.z=on?-.08:.08
-   if(style!=='black')label(x,y,on?'ON':'OFF',4,25,true,true)
+   // A narrow toggle rocks about a horizontal pin. Local -Z faces the cabin.
+   const slot=plate(x,y,20,28,12,2,'060708',1)
+   const pivot=new T.Group()
+   pivot.name=id
+   pivot.position.set(X(x),Y(y),Z(14))
+   pivot.rotation.x=on?.49:-.49
+   root.add(pivot)
+   const color=style==='black'?'535961':ivory
+   const hub=rod([-9*unit,0,0],[9*unit,0,0],6*unit,color)
+   const lever=box(0,0,-13*unit,15*unit,10*unit,27*unit,color,1.7*unit)
+   pivot.add(hub,lever)
+   for(const part of [seat,slot,hub,lever])part.userData.breaker=id
+   label(x-26,y-8,'ON',5,8,false,true)
+   label(x-26,y+8,'OFF',5,8,false,true)
   }
   if(style==='green')disc(x+40,y,9,6,3,silver)
-  disc(x+40,y,7,9,3,style==='green'?'147963':K)
+  const lamp=disc(x+40,y,7,9,3,style==='green'?(on?'209978':'154539'):K)
+  if(style==='green')lamp.name=id+'Lamp'
   const rows=title.split('/')
   rows.forEach((t,i)=>label(x+56,y+(i-(rows.length-1)/2)*8,t,6.2))
  }
