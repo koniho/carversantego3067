@@ -594,8 +594,25 @@ for(let z of [-.417,-.139,.139,.417]){
 }
 slab(rack,rackTop,.269,W,.005)
 root.children.at(-1).name='FenderRack'
-rod([-.48,.584,0],[-.496,.584,0],.018,C)
-box(-.497,.563,0,.012,.056,.014,C,.005)
+// The snap hook hangs from the rack and catches an eye on the lower tread.
+const latchY=.604,lowerTreadY=.49,treadThickness=.025
+box(-.488,latchY,0,.007,.033,.048,C,.003,'RackLatchPlate')
+for(const s of S)rod([-.491,latchY,s*.017],[-.494,latchY,s*.017],.003,K)
+rod([-.49,latchY,0],[-.506,latchY,0],.007,C)
+{
+ const parent=root
+ root=new T.Group()
+ root.name='SwimRetainer'
+ root.position.set(-.505,latchY,0)
+ parent.add(root)
+ const d=latchY-lowerTreadY-.0235
+ rod([0,0,0],[-.009,-.028,0],.0035,C)
+ rod([-.009,-.028,0],[-.019,-d+.013,0],.005,C)
+ pipe([[-.019,-d+.013,0],[-.022,-d+.001,0],[-.031,-d-.006,0],
+       [-.039,-d,0],[-.038,-d+.013,0]],.0028,C)
+ rod([-.038,-d+.013,0],[-.017,-d+.026,0],.0016,C)
+ root=parent
+}
 for(const z of swimRails){
  const side=z<0?'Port':'Starboard'
  // Carry each trough through the stern lip over the continuous bumper.
@@ -720,6 +737,7 @@ function mooringCleat(name,origin,run,scale=1,normal=V(0,1,0)){
 const sternInner=y=>1.288+.112*(y-.203)/(railY-.203)
 // Narrow the outer shoulders without moving the center ladder or its hinge pins.
 for(const m of root.children){
+ if(!m.isMesh)continue
  m.updateMatrix()
  const inv=m.matrix.clone().invert(),pos=m.geometry.attributes.position
  for(let i=0;i<pos.count;i++){
@@ -4058,19 +4076,31 @@ movable('SalonDoor',[doorX(1.2805)-.016,1.2805,.36],'z',-.783,()=>{
 group('SwimPivot')
 export const pivot=root
 pivot.position.set(pinX,pinY,0)
-const railRadius=.065,reach=.19
+const railRadius=.13,reach=.264
+const topTreadY=rackTop+.005-pinY-treadThickness/2
 for(const z of swimRails){
- const elbow=seq(12,t=>[reach-railRadius+railRadius*Math.sin(t*P/2),railRadius*(1-Math.cos(t*P/2)),z])
- pipe([[0,0,z],[.08,0,z],...elbow,[reach,.11,z],[reach,.32,z],[reach,.54,z],[reach+.025,.579,z],[reach+.079,.579,z]],.015,C)
+ const elbow=seq(24,t=>[reach-railRadius+railRadius*Math.sin(t*P/2),railRadius*(1-Math.cos(t*P/2)),z])
+ const tube=new T.CurvePath()
+ const points=[[0,0,z],...elbow,[reach,topTreadY,z]]
+ for(let i=1;i<points.length;i++)tube.add(new T.LineCurve3(V(...points[i-1]),V(...points[i])))
+ add(new T.TubeGeometry(tube,108,.014,16),C)
  rod([0,0,z-.017],[0,0,z+.017],.017,'89959e')
- for(const y of [.11,.32,.54])rod([reach,y-.018,z],[reach,y+.018,z],.02,K)
+ for(const y of [lowerTreadY-pinY,topTreadY]){
+  rod([reach,y-.018,z],[reach,y-.012,z],.017,C)
+  rod([reach,y+.012,z],[reach,y+.015,z],.013,'312823')
+ }
 }
-for(const y of [.11,.32,.54]){
- box(reach,y,0,.078,.025,.433,D,.009)
- for(let j=-1;j<=1;j++)box(reach+j*.019,y+.012,0,.005,.002,.38,H)
+for(const [name,y] of [['Lower',lowerTreadY-pinY],['Top',topTreadY]]){
+ box(reach,y,0,.086,treadThickness,.454,D,.004,'SwimTread'+name)
+ for(const j of [-1,0,1])box(reach+j*.019,y-.0125,0,.003,.001,.37,'684125',.0004)
 }
+const eyeY=lowerTreadY-pinY+treadThickness/2
+box(reach,eyeY+.002,0,.025,.004,.034,C,.001)
+add(new T.TorusGeometry(.009,.0025,10,32),C,reach,eyeY+.011,0,'SwimLatchEye').rotation.y=P/2
+// Release the hook before rotating the ladder. Reversing the clip seats it last.
 export const ladderClip=new T.AnimationClip('Deploy swim ladder',1.4,[
- new T.QuaternionKeyframeTrack('SwimPivot.quaternion',[0,.35,.7,1.05,1.4],[0,.146,.5,.854,1].flatMap(t=>new T.Quaternion().setFromAxisAngle(V(0,0,1),P*t).toArray()))
+ new T.QuaternionKeyframeTrack('SwimRetainer.quaternion',[0,.2,1.4],[0,1.48,1.48].flatMap(t=>new T.Quaternion().setFromAxisAngle(V(1,0,0),t).toArray())),
+ new T.QuaternionKeyframeTrack('SwimPivot.quaternion',[0,.2,.5,.8,1.1,1.4],[0,0,.146,.5,.854,1].flatMap(t=>new T.Quaternion().setFromAxisAngle(V(0,0,1),P*t).toArray()))
 ])
 
 group('Navigation • mirrored sidelights')

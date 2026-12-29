@@ -23,6 +23,13 @@ import {AnimationMixer,LoopOnce} from 'three'
 assert.equal(loaded.animations.length,49)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
+const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
+assert.equal(treads.length,2)
+const foldedTop=new Box3().setFromObject(hinge.getObjectByName('SwimTreadTop'),true).max.y
+const foldedRack=new Box3().setFromObject(scene.getObjectByName('FenderRack'),true).max.y
+assert(Math.abs(foldedTop-foldedRack)<.0001)
+const hook=scene.getObjectByName('SwimRetainer')
+assert(new Box3().setFromObject(hook,true).intersectsBox(new Box3().setFromObject(hinge.getObjectByName('SwimLatchEye'),true)))
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
 action.clampWhenFinished=true
 action.setLoop(LoopOnce,1).play()
@@ -31,6 +38,11 @@ for(let j=0;j<=40;j++){
  let b=new Box3().setFromObject(hinge,true)
  for(const name of ['SwimHandrail','StarboardBoardingStep'])assert(b.max.z<new Box3().setFromObject(scene.getObjectByName(name),true).min.z)
  assert(Math.abs(b.min.z+b.max.z)<1e-5)
+ if(j<=5)assert(Math.abs(hinge.rotation.z)<1e-5)
+ if(j>=6){
+  assert(hook.rotation.x>1.47)
+  assert(!new Box3().setFromObject(hook,true).intersectsBox(new Box3().setFromObject(hinge.getObjectByName('SwimLatchEye'),true)))
+ }
  if(j===0)assert(b.min.y>.174 && b.min.y<.19)
  if(j===40)assert(b.min.y<-.28&&b.max.x<-.78)
  for(let m of hinge.children){

@@ -170,7 +170,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Sanitation':[[4.442,.611,-1.824],[5.667,-.012,-.44],[...open.filter(i=>i!==28),0,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Toilet discharge enters the port wall of the holding tank. Concealed routing estimated.',51],
 'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
 'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Two rails per side with tall grab loops and short returns.',62],
-'Swim ladder':[[-2.18,1.26,.245],[-.685,.316,0],[],'Recessed hinges and rails · Tap the ladder to deploy or fold it.',48],
+'Swim ladder':[[-2.18,1.26,.245],[-.685,.316,0],[],'Two teak treads · Tap the clip or ladder to release and deploy. Tap again to fold and secure.',48],
 'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37,38,39],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
@@ -309,7 +309,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Vector Compact':[[7.577,.779,.868],[6.908,.255,.554],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Marine Air VCP/M16K · 20.25 × 12 × 13.63 inches plus a 4-inch blower motor projection. Duct hidden for inspection.',49],
 'Cabin rocker':[[3.04,1.261,.69],[3.11,1.612,1.01],[],'Tap the black rocker to switch this fixture independently. Effects sets group brightness and color.',50],
 'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53],
-'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51]}
+'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51],
+'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -413,16 +414,21 @@ document.querySelector('#clearCuts').onclick=()=>{cuts.forEach(c=>c.reset());upd
 function draw(){syncMirror?.();renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
 let current
-let dest=0,raf=0
+const retainer=boat.getObjectByName('SwimRetainer')
+const ladderTracks=ladderClip.tracks.map(track=>({
+ target:boat.getObjectByName(track.name.split('.')[0]),curve:track.createInterpolant()
+}))
+let dest=0,raf=0,ladderTime=0
 function toggleSwimLadder(){
  checks[30].checked=pivot.visible=true
  syncLayers()
- dest=dest?0:Math.PI
+ dest=dest?0:ladderClip.duration
  cancelAnimationFrame(raf)
- const start=performance.now(),angle=pivot.rotation.z
+ const start=performance.now(),initial=ladderTime
  function move(now){
   let u=Math.max(0,Math.min(1,(now-start)/1250))
-  pivot.rotation.z=angle+(dest-angle)*u*u*(3-2*u)
+  ladderTime=initial+(dest-initial)*u*u*(3-2*u)
+  for(const {target,curve} of ladderTracks)target.quaternion.fromArray(curve.evaluate(ladderTime))
   draw()
   if(u<1)raf=requestAnimationFrame(move)
  }
@@ -559,7 +565,7 @@ function pick(e){
   if(kept(point)&&ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<hit.distance+.018))return a.g
  }
  if(m?.name==='MicrowaveRelease')return boat.getObjectByName('MicrowaveDoor')
- while(m){if(m===pivot||parts.has(m))return m;m=m.parent}
+ while(m){if(m===retainer)return pivot;if(m===pivot||parts.has(m))return m;m=m.parent}
 }
 let down
 canvas.addEventListener('pointerdown',e=>{down=!e.button&&e.isPrimary?[e.clientX,e.clientY]:null})
@@ -899,7 +905,7 @@ const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
- ['Cockpit',13,[18,19,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
+ ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
