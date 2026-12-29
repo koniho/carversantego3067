@@ -206,4 +206,6 @@ View #132 looks into the spherical basin, 6 inches deep from inner rim to drain.
 
 ### Galley storage
 
-Use view #133 to open the black refrigerator on the angled return, the door under the sink and one stack of three drawers. The forward tambour turns behind the rounded end to clear the fridge. View #105 shows the port microwave. Tap its door or release button. Appliance interiors, hinge positions and travel are estimates.
+Use view #133 to open the black refrigerator on the angled return, the shallow drawer above it, the door under the sink and one stack of three half-width drawers. The forward half of the drawer bay is modeled as a fixed panel. The forward tambour turns behind the rounded end to clear the fridge. View #105 shows the port microwave. Tap its door or release button. Appliance interiors, hinge positions and travel are estimates.
+
+The viewer closes the under-sink door before extending the refrigerator drawer and vice versa. Their paths cross in the corner. Play these GLB clips separately.

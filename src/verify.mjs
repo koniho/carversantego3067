@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,42)
+assert.equal(loaded.animations.length,43)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -906,6 +906,25 @@ console.log('Checked four vanity parts and port cabinet termination at the head 
  assert.equal(drawers.length,3)
  assert(drawers.every(a=>a.g.position.x===drawers[0].g.position.x))
  assert(Math.abs(railBounds('FridgeThreshold').min.y-.071)<1e-5)
+ for(const a of drawers)assert(Math.abs(railBounds(a.g.name).getSize(new Vector3()).x-.228)<1e-5)
+ const tray=scene.getObjectByName('FridgeDrawer')
+ const start=tray.getWorldPosition(new Vector3())
+ const testMixer=new AnimationMixer(scene)
+ const run=testMixer.clipAction(loaded.animations.find(c=>c.name==='Open FridgeDrawer'))
+ run.clampWhenFinished=true
+ run.setLoop(LoopOnce,1).play()
+ for(let i=1;i<=15;i++){
+  testMixer.update(.05)
+  const d=tray.getWorldPosition(new Vector3()).sub(start)
+  assert(d.distanceTo(new Vector3(Math.cos(.39),0,-Math.sin(.39)).multiplyScalar(.255*i/15))<1e-5)
+  assert(railBounds('FridgeDrawer').min.y>railBounds('GalleyFridge').max.y)
+  // Compare along the angled counter edge, in the slide frame.
+  const edge=new Vector3(Math.sin(.39),0,Math.cos(.39))
+  const jamb=railBounds('UnderSink').min.sub(tray.parent.getWorldPosition(new Vector3()))
+  assert(jamb.dot(edge)>.199)
+ }
+ testMixer.stopAllAction()
+ assert(tray.getWorldPosition(new Vector3()).distanceTo(start)<1e-5)
  for(const name of ['GalleyFridge','MicrowaveDoor','UnderSink']){
   const node=scene.getObjectByName(name),closed=railBounds(name).getCenter(new Vector3())
   const mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations.find(c=>c.name==='Open '+name))

@@ -2023,8 +2023,21 @@ counterTop(peninsula(.031),.914)
   unit(.242,y,mid,.323,.009,.354,'b7cbce',.002)
   unit(.404,y,mid,.011,.016,.354,C,.002)
  }
- unit(.256,.768,mid,.434,.074,.404,W,.002)
- unit(.466,.786,mid,.018,.035,.403,D,.002)
+ // A local slide axis keeps the shallow tray square to the angled return.
+ const slide=new T.Group(),origin=point(0,mid),galley=root
+ slide.position.set(origin.x,0,origin.y)
+ slide.rotation.y=rake
+ galley.add(slide)
+ root=slide
+ for(const side of S)box(.258,.751,side*.191,.377,.019,.01,C,.001)
+ movable('FridgeDrawer',[.465,.767,0],'x',.255,()=>{
+  box(.465,.767,0,.018,.066,.398,W,.002)
+  box(.479,.783,0,.012,.03,.398,D,.002)
+  box(.277,.741,0,.358,.008,.364,'c6ae88')
+  for(const side of S)box(.277,.771,side*.177,.358,.052,.01,'dcc8a7')
+  box(.103,.771,0,.01,.052,.344,'dcc8a7')
+ })
+ root=galley
  for(const v of [.118,.502])unit(.453,.401,v,.016,.66,.02,black,.002)
  for(const y of [.081,.721])unit(.453,y,mid,.016,.02,.366,black,.002,y<.1?'FridgeThreshold':'FridgeHeader')
  const hinge=point(.478,.115)
@@ -2050,14 +2063,18 @@ counterTop(peninsula(.031),.914)
   box(5.437,.761,.716,.229,.035,.016,D,.003)
   rod([5.356,.761,.709],[5.356,.761,.705],.011,'422819')
  })
+ // The single stack occupies the aft half of the bay under the stove.
+ const drawerWidth=.456/2,drawerX=5.577+drawerWidth/2
+ box(5.922,.477,.752,.232,.656,.018,W,.002,'GalleyFixedPanel')
+ box(5.815,.477,.955,.016,.656,.388,W)
  for(let j=0;j<3;j++){
-  const y=.258+.219*j,x=5.805
+  const y=.258+.219*j,x=drawerX
   movable('GalleyDrawer'+(j+1),[x,y,.733],'z',-.323,()=>{
-   box(x,y,.733,.456,.211,.021,W,.004)
-   box(x,y+.079,.714,.456,.032,.021,D,.004)
-   box(x,y-.084,.943,.426,.011,.4,'c6ae88')
-   for(const s of S)box(x+s*.207,y-.013,.943,.012,.132,.4,'dcc8a7')
-   box(x,y-.013,1.137,.402,.132,.012,'dcc8a7')
+   box(x,y,.733,drawerWidth,.211,.021,W,.004)
+   box(x,y+.079,.714,drawerWidth,.032,.021,D,.004)
+   box(x,y-.084,.943,drawerWidth-.03,.011,.4,'c6ae88')
+   for(const s of S)box(x+s*(drawerWidth/2-.021),y-.013,.943,.012,.132,.4,'dcc8a7')
+   box(x,y-.013,1.137,drawerWidth-.054,.132,.012,'dcc8a7')
   })
  }
  const track=new T.CurvePath()

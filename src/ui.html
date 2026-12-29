@@ -269,7 +269,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Battery charger':[[1.098,.562,-1.198],[.836,.136,-1.227],boat.children.map((_,i)=>i).filter(i=>![0,13,16,19,34,44].includes(i)),'Professional Mariner NEWPRO 20/35 · Port engine bay · 12 V, three banks, 35 A charging, 20 A supply. Lead destinations unknown.',42],
 'Tambour doors':[[4.44,.54,-.365],[4.74,.48,.09],[],'Galley peninsula · Tap either wood door to slide it around the curve. Tap its silver pull to close it.',82],
 'Head basin':[[5.26,1.397,-.77],[5.164,.803,-1.108],[],'Six-inch spherical bowl · Tap the curved doors below the sink to open them.',54],
-'Galley storage':[[5.721,.749,-.276],[5.392,.481,.645],[],'Tap the black fridge, the under-sink door or a drawer to open it.',68]}
+'Galley storage':[[5.721,.749,-.276],[5.392,.481,.645],[],'Tap the shallow drawer above the fridge, the three narrow drawers or either door.',68]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -469,11 +469,21 @@ if(typeof Reflector!=='undefined'){
   mirror.geometry=panel.rotation.z>.001?wall.geometry:closed
  }
 }
+// These two fronts share the inside corner. Clear the swing before extending.
+const cornerParts=openings.filter(a=>['UnderSink','FridgeDrawer'].includes(a.g.name))
 function toggle(a,end=1-a.target){
  cancelAnimationFrame(a.frame||0)
  a.target=end;a.button.classList.toggle('active',!!end)
- const t0=performance.now(),start=a.t
+ const other=end&&cornerParts.includes(a)?cornerParts.find(b=>b!==a):null
+ if(other?.target)toggle(other,0)
+ let t0=performance.now()
+ const start=a.t
  function animate(now){
+  if(other?.t>0){
+   t0=now
+   a.frame=requestAnimationFrame(animate)
+   return
+  }
   let f=Math.min(1,Math.max(0,(now-t0)/650))
   a.t=start+(end-start)*f*f*(3-2*f)
   if(a.pose)a.pose(a.t)
