@@ -526,7 +526,7 @@ console.log('Berth plywood and hatch support clear the walls, padding wraps the 
 // The fiberglass terminates on the frame seat, never on its inner face.
 const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
 const bowFrame=boat.getObjectByName('BowHatchFrame').geometry.attributes.position
-for(let i=0;i<37;i++)assert(new Vector3().fromBufferAttribute(lip,lip.count-37+i).equals(new Vector3().fromBufferAttribute(bowFrame,i)))
+for(let i=0;i<37;i++)assert(new Vector3().fromBufferAttribute(lip,lip.count-37+i).equals(new Vector3().fromBufferAttribute(bowFrame,37+i)))
 const hatchSpan=row=>{
  const pts=Array.from({length:37},(_,i)=>new Vector3().fromBufferAttribute(bowFrame,row*37+i))
  const size=new Box3().setFromPoints(pts).getSize(new Vector3())
@@ -569,7 +569,7 @@ for(const [side,count] of [['Port',2],['Starboard',3]]){
  }
 }
 console.log('Salon RGBWW fixtures verified')
-assert(berthBox('BerthRGBWW').max.x<recessBounds.min.x)
+assert(berthBox('BerthLightBase').max.x<berthBox('BowHatchFrame').min.x)
 assert(berthBox('SetteeACControl').min.z>.69)
 assert(berthBox('StereoCubby').min.x>berthBox('StorageCubby').max.x)
 for(const k of ['HuePower','HueUp','HueDown','HueScene'])assert(boat.getObjectByName(k))
@@ -1276,4 +1276,30 @@ console.log('Stove vent and berth return share silver material')
   assert(!hits.some(h=>h.object!==back&&h.distance<hits[0].distance+.001))
  }
  console.log('Clear head recess backing and direct overboard AC outlet verified')
+}
+{
+ const panel=scene.getObjectByName('BerthHatchPanel')
+ const light=scene.getObjectByName('BerthLightBase')
+ const deck=x=>1.316+.0508+(8.22-x)*.143
+ const trim=['Port','Starboard'].map(s=>berthBox('Berth'+s+'Trim').getCenter(new Vector3()))
+ const width=berthBox('BerthCeilingRecess').getSize(new Vector3()).z
+ assert(Math.abs(width-.56)<1e-5&&Math.abs(trim[1].z-trim[0].z-width)<1e-5)
+ const p=panel.geometry.attributes.position
+ for(let i=0;i<p.count;i++)assert(Math.abs(deck(p.getX(i))-.07-p.getY(i))<1e-5)
+ const mount=light.localToWorld(new Vector3(0,.004,0))
+ assert(Math.abs(mount.y-deck(mount.x)+.07)<1e-5)
+ for(const z of [-.19,0,.19]){
+  const ray=new Raycaster(new Vector3(7.421,1.1,z),new Vector3(0,1,0))
+  assert(!ray.intersectObject(panel).length)
+  assert(ray.intersectObject(scene.getObjectByName('BowHatch'),true).length)
+ }
+ for(const name of ['BowHatchFrame','BowHatchRecess']){
+  const a=scene.getObjectByName(name).geometry.attributes.position
+  for(let i=0;i<a.count;i++){
+   const x=a.getX(i),z=a.getZ(i)
+   if(name==='BowHatchRecess')assert(deck(x)-a.getY(i)<.053)
+   if(Math.abs(z)>.251)assert(deck(x)-a.getY(i)<.069)
+  }
+ }
+ console.log('Shared light and hatch panel, trim spacing and clear hatch opening verified')
 }

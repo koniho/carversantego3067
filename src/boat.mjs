@@ -937,8 +937,8 @@ function hatchLoop(half,r,dy,scale=Math.cos(deckRake)){
 }
 // The outer patch meets the existing foredeck. The seat supports the
 // flange out to its edge and stops at the rounded deck cutout.
-const hatchSeat=hatchLoop(hatchCut/2,.043,-.052)
-grid([hatchLoop(.4,0,0,1),...[ [.348,.072,0],[.335,.068,-.005],[.307,.061,-.046],[.295,.055,-.052]].map(a=>hatchLoop(...a)),hatchSeat],W).name='BowHatchRecess'
+const hatchSeat=hatchLoop(hatchCut/2,.043,-.052),flange=hatchLoop(hatchWidth/2,.057,-.052)
+grid([hatchLoop(.4,0,0,1),...[ [.348,.072,0],[.335,.068,-.005],[.307,.061,-.046],[.295,.055,-.052]].map(a=>hatchLoop(...a)),flange],W).name='BowHatchRecess'
 for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
  const line=edge.map(([x])=>deckFoot(x,s))
@@ -970,9 +970,44 @@ for(const s of S){
   rod([x,y+.008,z],[x,y+.063,z],.011,C,.009)
  }
 }
-grid([hatchSeat,...[[hatchWidth/2,.057,-.052],[hatchWidth/2,.057,-.035],[.271,.052,-.03],
+grid([hatchSeat,flange,...[[hatchWidth/2,.057,-.035],[.271,.052,-.03],
  [hatchClear/2,.037,-.03],[hatchClear/2,.037,-.076],
  [hatchCut/2,.043,-.076]].map(a=>hatchLoop(...a)),hatchSeat],C).name='BowHatchFrame'
+// Interior fascia and the aft recess share the hatch's centerline.
+// Use the same vertical offset from the raked deck for the entire face.
+const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=6.944,panelFore=7.717
+{
+ const outer=hatchLoop(hatchCut/2,.043,-panelDrop)
+ const outline=new T.Shape([[berthPanelAft,-berthHalfWidth],[panelFore,-berthHalfWidth],[panelFore,berthHalfWidth],[berthPanelAft,berthHalfWidth]].map(p=>new T.Vector2(...p)))
+ outline.holes.push(new T.Path(outer.slice(0,-1).map(([x,,z])=>new T.Vector2(x,z))))
+ const geo=new T.ShapeGeometry(outline),p=geo.attributes.position
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),z=p.getY(i)
+  p.setXYZ(i,x,deckY(x)-panelDrop,z)
+ }
+ geo.computeVertexNormals()
+ add(geo,W,0,0,0,'BerthHatchPanel')
+ // The frame projects through the opening. Only the inner lip is
+ // visible from below, with a dark gasket around the metal throat.
+ grid([hatchLoop(.251,.043,-.076),hatchLoop(.264,.055,-.076),
+  hatchLoop(.268,.059,-.073),hatchLoop(.268,.059,-panelDrop)],K).name='BerthHatchGasket'
+ const aft=6.368
+ const section=(x,z,drop)=>[x,deckY(x)-drop,z]
+ for(const s of S){
+  const z=s*berthHalfWidth
+  // Close the space between the panel and the sloping deck shoulders.
+  grid([berthPanelAft,panelFore].map(x=>[section(x,z,panelDrop),section(x,s*.4,0)]),W)
+  grid([aft,berthPanelAft].map(x=>[section(x,z,.012),section(x,z,panelDrop),section(x,s*.4,0)]),W)
+  const x=(aft+berthPanelAft)/2
+  box(x,deckY(x)-panelDrop,z,(berthPanelAft-aft)/Math.cos(deckRake),.019,.018,D,.004,s<0?'BerthPortTrim':'BerthStarboardTrim').rotation.z=deckRake
+ }
+ grid(S.map(s=>[section(berthPanelAft,s*berthHalfWidth,.012),section(berthPanelAft,s*berthHalfWidth,panelDrop)]),W)
+ grid(S.map(s=>[section(aft,s*berthHalfWidth,.012),section(berthPanelAft,s*berthHalfWidth,.012)]),W).name='BerthCeilingRecess'
+ for(const x of [aft,panelFore]){
+  const d=x===aft?.012:panelDrop
+  grid(S.map(s=>[section(x,s*berthHalfWidth,d),section(x,s*.4,0)]),W)
+ }
+}
 const hingeX=hatchX-(lidLength/2+.006)*Math.cos(deckRake),hingeY=deckY(hingeX)-.014
 movable('BowHatch',[hingeX,hingeY,0],'rz',1.35,()=>{
  for(const [dy,inset,c] of [[-.018,0,B],[-.01,.017,G]])
@@ -2735,9 +2770,9 @@ movable('HeadDoor',[5.485,.842,-.381],'ry',P/2,()=>{
 group('Berth • offset double')
 // Transverse berth fixture immediately aft of the foredeck opening.
 {
- const x=hatchX-.474
- for(const [drop,l,h,w,c,name] of [[.009,.128,.016,.61,W,'BerthLightBase'],[.022,.112,.012,.553,C,'BerthLightBezel'],[.033,.09,.013,.515,'f5f3eb','BerthRGBWW']])
-  box(x,deckY(x)-drop,0,l,h,w,c,.005,name).rotation.z=deckRake
+ const x=hatchX-.358
+ for(const [drop,l,h,w,c,name] of [[.004,.116,.008,.494,W,'BerthLightBase'],[.012,.098,.009,.473,C,'BerthLightBezel'],[.019,.077,.008,.441,'f5f3eb','BerthRGBWW']])
+  box(x,deckY(x)-panelDrop-drop/Math.cos(deckRake),0,l,h,w,c,.003,name).rotation.z=deckRake
 }
 // One transverse bulkhead, including the narrow strip over the door.
 berthPartition(-1.408,doorPort,.064)

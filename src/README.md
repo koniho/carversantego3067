@@ -260,3 +260,5 @@ The two blue rolls at the foot of the mattress meet the light-colored starboard 
 View 153 shows the condensate fitting on the aft starboard pan edge. View 154 shows the cooling supply and condensate drain sharing the aft cutout. The outlet hose goes directly from the upper coil to the starboard through-hull above the platform (view 74). Cutout dimensions and hose bends are estimates.
 
 View 155 shows the navy stripe continuing across the original hull surfaces to the stem on both sides.
+
+View 98 shows the berth light and hatch on one raked panel. The longitudinal wood trim follows the 560 mm lid width. The molded surround meets the outside of the frame flange. Light size, setback and recess depth are estimates from the cabin photo.
