@@ -1662,13 +1662,27 @@ box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
 {
  const microwaveStart=root.children.length
  const shell='1c2026',rim='101318',panel='24292e'
- box(4.428,1.13,-1.189,.402,.264,.269,shell,.012,'Microwave')
- box(4.387,1.13,-1.048,.311,.25,.017,rim,.007,'MicrowaveDoor')
- const glassDoor=box(4.387,1.139,-1.039,.279,.185,.007,'202d39',.003,'MicrowaveGlass')
- glassDoor.material=glassDoor.material.clone()
- glassDoor.material.roughness=.14
- glassDoor.material.metalness=.36
- box(4.387,1.025,-1.039,.272,.01,.006,'343a42',.003)
+ // Hollow enamel cavity and turntable. The controls stay on the case.
+ const enamel='d6dbd8'
+ box(4.428,1.254,-1.189,.402,.016,.269,shell,.003,'Microwave')
+ box(4.428,1.008,-1.189,.402,.020,.269,shell,.003)
+ box(4.235,1.132,-1.189,.016,.228,.269,shell,.002)
+ box(4.583,1.132,-1.189,.092,.228,.269,shell,.002)
+ box(4.39,1.132,-1.314,.294,.228,.019,enamel)
+ for(const x of [4.245,4.535])box(x,1.132,-1.183,.004,.228,.244,enamel)
+ for(const y of [1.02,1.244])box(4.39,y,-1.183,.286,.004,.244,enamel)
+ for(let j=0;j<7;j++)box(4.39,1.154+j*.008,-1.304,.098,.003,.002,'646b70')
+ rod([4.39,1.022,-1.181],[4.39,1.03,-1.181],.029,K)
+ rod([4.39,1.03,-1.181],[4.39,1.036,-1.181],.109,'a3b6bb').name='MicrowaveTray'
+ movable('MicrowaveDoor',[4.232,1.13,-1.046],'ry',-1.72,()=>{
+  box(4.387,1.13,-1.048,.311,.25,.017,rim,.007,'MicrowaveFrame')
+  const glassDoor=box(4.387,1.139,-1.039,.279,.185,.007,'202d39',.003,'MicrowaveGlass')
+  glassDoor.material=glassDoor.material.clone()
+  glassDoor.material.roughness=.14
+  glassDoor.material.metalness=.36
+  box(4.387,1.025,-1.039,.272,.01,.006,'343a42',.003)
+  box(4.387,1.135,-1.058,.273,.184,.004,'2e3338',.001)
+ })
  for(let i=0;i<6;i++)box(4.2266,1.064+i*.009,-1.209,.002,.004,.119,rim,.0008)
  const x=4.585
  box(x,1.13,-1.048,.075,.248,.015,panel,.004,'MicrowaveKeypad')
@@ -1971,8 +1985,8 @@ function peninsula(e){
  if(e>0)a.holes.push(new T.Path([[5.484,.78],[6.026,.78],[6.026,1.176],[5.484,1.176]].map(p=>new T.Vector2(...p))))
  return a
 }
-// Two independent tambours follow the nose, then disappear into straight pockets.
-slab(peninsula(0),.148,.073,W)
+// Two independent tambours follow the nose, then slide into separate pockets.
+
 slab(peninsula(0),.873,.068,W)
 counterTop(peninsula(.031),.914)
 {
@@ -1983,18 +1997,69 @@ counterTop(peninsula(.031),.914)
   return p.add(new T.Vector2(-d.y,d.x).multiplyScalar(inset))
  }
  const slabAt=(pts,y,h,c,r=.001)=>slab(new T.Shape(pts),y,h,c,r)
- // Leave channels between the outer skins and the interior liners.
- const shell=[point(0,0),point(.009,0),point(.009,.384),point(width-.009,.384),point(width-.009,0),point(width,0)]
- for(const edge of plan.curves.slice(2,-1))shell.push(...edge.getPoints(24).slice(1))
- const body=new T.Shape(shell)
- body.holes=plan.holes
- slab(body,.805,.657,W,.001)
- for(const x of [.034,width-.045]){
-  slabAt([point(x,0),point(x+.011,0),point(x+.011,.384),point(x,.384)],.803,.653,'d3b998')
+ // Return the forward tambour across the back of the nose, clear of the fridge.
+ const unit=(u,y,v,dx,h,dz,c,r=0,name)=>{
+  const p=point(u,v),m=box(p.x,y,p.y,dx,h,dz,c,r,name)
+  m.rotation.y=rake
+  return m
  }
- const shelf=[...seq(40,u=>pathPoint(u,.047)),point(width-.047,.382),point(.047,.382)]
+ const panel=(a,b,lo,hi)=>unit((a+b)/2,.438,(lo+hi)/2,b-a,.734,hi-lo,W,.001)
+ panel(0,.009,0,1.116)
+ panel(.034,.045,0,.397)
+ panel(width-.009,width,0,.096)
+ panel(.009,width,.096,.108)
+ panel(.009,width,.512,.525)
+ panel(.009,.051,.397,.512)
+ const shelf=[...seq(40,u=>pathPoint(u,.047)),point(width-.047,.028),point(.047,.028)]
  slabAt(shelf,.474,.018,D,.002)
  slabAt(shelf,.154,.004,'c7a982')
+ slabAt([...seq(40,u=>pathPoint(u,0)),point(width,.096),point(0,.096)],.148,.075,W)
+ // Black recessed refrigerator with a floor-level threshold and inner liner.
+ const black='111317',inside='dee3e3',mid=.31
+ unit(.065,.401,mid,.024,.66,.404,inside)
+ for(const v of [.12,.5])unit(.257,.401,v,.378,.66,.024,inside)
+ for(const y of [.083,.719])unit(.257,y,mid,.378,.024,.36,inside)
+ for(const y of [.27,.459,.607]){
+  unit(.242,y,mid,.323,.009,.354,'b7cbce',.002)
+  unit(.404,y,mid,.011,.016,.354,C,.002)
+ }
+ unit(.256,.768,mid,.434,.074,.404,W,.002)
+ unit(.466,.786,mid,.018,.035,.403,D,.002)
+ for(const v of [.118,.502])unit(.453,.401,v,.016,.66,.02,black,.002)
+ for(const y of [.081,.721])unit(.453,y,mid,.016,.02,.366,black,.002,y<.1?'FridgeThreshold':'FridgeHeader')
+ const hinge=point(.478,.115)
+ movable('GalleyFridge',[hinge.x,.401,hinge.y],'ry',1.52,()=>{
+  unit(.471,.402,mid,.021,.633,.376,black,.004)
+  unit(.483,.402,mid,.005,.603,.35,'1c1e21',.002)
+  unit(.49,.674,.433,.017,.035,.088,'07090b',.004)
+  unit(.499,.678,.433,.004,.012,.066,C,.001)
+ })
+ // Separate sink and drawer bays, with a clear route behind the plumbing.
+ const corner=point(width,.525)
+ slabAt([point(0,.525),corner,new T.Vector2(5.33,.743),new T.Vector2(6.065,.743),new T.Vector2(6.065,1.391),new T.Vector2(counterX(1.391),1.391)],.148,.075,W)
+ box(5.568,.477,1.043,.018,.656,.599,W)
+ box(6.05,.477,1.043,.022,.656,.599,W)
+ box(5.557,.477,1.387,1.009,.655,.012,W)
+ box(5.054,.477,1.078,.016,.655,.607,W)
+ const fillet=new T.QuadraticBezierCurve(corner,new T.Vector2(corner.x+(.743-corner.y)*sn/cs,.743),new T.Vector2(5.322,.743))
+ const radiusPanel=fillet.getPoints(18)
+ slabAt([...radiusPanel,...radiusPanel.slice().reverse().map(p=>new T.Vector2(p.x-.014,p.y+.013))],.806,.662,W)
+
+ movable('UnderSink',[5.551,.476,.732],'ry',-1.46,()=>{
+  box(5.437,.476,.732,.229,.648,.019,W,.003)
+  box(5.437,.761,.716,.229,.035,.016,D,.003)
+  rod([5.356,.761,.709],[5.356,.761,.705],.011,'422819')
+ })
+ for(let j=0;j<3;j++){
+  const y=.258+.219*j,x=5.805
+  movable('GalleyDrawer'+(j+1),[x,y,.733],'z',-.323,()=>{
+   box(x,y,.733,.456,.211,.021,W,.004)
+   box(x,y+.079,.714,.456,.032,.021,D,.004)
+   box(x,y-.084,.943,.426,.011,.4,'c6ae88')
+   for(const s of S)box(x+s*.207,y-.013,.943,.012,.132,.4,'dcc8a7')
+   box(x,y-.013,1.137,.402,.132,.012,'dcc8a7')
+  })
+ }
  const track=new T.CurvePath()
  const inset=.021
  const arc=new T.CatmullRomCurve3(seq(80,u=>{const p=pathPoint(u,inset);return V(p.x,0,p.y)}))
@@ -2002,15 +2067,16 @@ counterTop(peninsula(.031),.914)
  const end=x=>{const p=point(x,tail);return V(p.x,0,p.y)}
  track.add(new T.LineCurve3(end(inset),arc.getPoint(0)))
  track.add(arc)
- track.add(new T.LineCurve3(arc.getPoint(1),end(width-inset)))
- const at=s=>track.getPoint(.5+s/track.getLength())
- for(const y of [.153,.800]){
-  const rail=add(new T.TubeGeometry(arc,72,.006,10),K,0,y,0,'TambourTrack')
-  for(const s of S){
-   const a=at(s*half),b=at(s*(half+.36))
-   rod([a.x,y,a.z],[b.x,y,b.z],.006,K)
-  }
- }
+ const radius=.08
+ const turn=seq(40,t=>{
+  const p=point(width-inset-radius*(1-Math.cos(t*P/2)),radius*Math.sin(t*P/2))
+  return V(p.x,0,p.y)
+ })
+ const exit=point(width-inset-radius-(tail-radius*P/2),radius)
+ track.add(new T.CatmullRomCurve3(turn))
+ track.add(new T.LineCurve3(turn.at(-1),V(exit.x,0,exit.y)))
+ const at=s=>track.getPoint((tail+half+s)/track.getLength())
+ for(const y of [.153,.800])add(new T.TubeGeometry(track,144,.006,10),K,0,y,0,'TambourTrack')
  const count=21,pitch=half/count
  for(const s of S){
   const name=s<0?'AftTambour':'ForwardTambour'
@@ -2140,14 +2206,6 @@ counterTop(peninsula(.031),.914)
   box(x,.926,.859,.07,.012,.039,K,.003,'StoveLatch')
  })
 }
-for(let j=0;j<3;j++){
- let y=.236+j*.253
- for(let x of [5.595,5.916]){
-  box(x,y,.733,.313,.238,.041,W,.009)
-  box(x,y+.097,.703,.312,.029,.027,D,.006)
- }
-}
-
 box(5.478,1.201,1.349,.963,.118,.028,G,.014)
 
 // AC keypad on the peninsula beside the last settee cushion.

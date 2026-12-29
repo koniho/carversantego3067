@@ -245,7 +245,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Stern cleat':[[-.752,1.061,2.038],[-.185,.811,1.432],[],'Starboard · Cleat follows the sloping swim platform wing.',34],
 'Bow cleats':[[9.825,2.577,-1.685],[8.397,1.32,0],[],'Bow pair aligned with the deck edges and a centerline pulpit cleat.',52],
 'Spring cleats':[[3.381,2.198,-3.654],[3.565,1.324,-1.562],[],'Port · Aft window and forward spring cleats. Locations estimated from photos.',44],
-'Microwave':[[4.4003,1.226,-.458],[4.5523,1.133,-1.12],[],'Port counter · Green clock and right-hand keypad. The second microwave is a reflection.',34],
+'Microwave':[[4.512,1.249,-.439],[4.491,1.127,-1.12],[],'Tap the door or release button to open the microwave. The second image is a reflection.',43],
 'Danforth':[[10.484,1.883,-1.199],[9.318,1.251,0],[],'Stowed Danforth · Slotted pulpit, twin rollers, guides and tethered keeper pin.',46],
 'Chain cover':[[8.875,1.872,-.144],[8.82,1.321,0],[],'Chain turns once around the cleat and runs beneath the chrome cover into the locker.',57],
 'Anchor stock':[[10.233,.854,-.82],[9.705,1.152,0],[],'Danforth crown, cross stock and flukes beneath the bow rollers.',53],
@@ -268,7 +268,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Helm cable drop':[[3.14,1.726,-1.64],[2.986,1.444,1.324],boat.children.map((_,i)=>i).filter(i=>![5,9,43].includes(i)),'Four cables run aft inside the starboard bridge wall, then descend just aft of the electrical panel. Wall hidden for clarity.',50],
 'Battery charger':[[1.098,.562,-1.198],[.836,.136,-1.227],boat.children.map((_,i)=>i).filter(i=>![0,13,16,19,34,44].includes(i)),'Professional Mariner NEWPRO 20/35 · Port engine bay · 12 V, three banks, 35 A charging, 20 A supply. Lead destinations unknown.',42],
 'Tambour doors':[[4.44,.54,-.365],[4.74,.48,.09],[],'Galley peninsula · Tap either wood door to slide it around the curve. Tap its silver pull to close it.',82],
-'Head basin':[[5.26,1.397,-.77],[5.164,.803,-1.108],[],'Six-inch spherical bowl · Tap the curved doors below the sink to open them.',54]}
+'Head basin':[[5.26,1.397,-.77],[5.164,.803,-1.108],[],'Six-inch spherical bowl · Tap the curved doors below the sink to open them.',54],
+'Galley storage':[[5.721,.749,-.276],[5.392,.481,.645],[],'Tap the black fridge, the under-sink door or a drawer to open it.',68]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -507,6 +508,7 @@ function pick(e){
   let panel=a.g.children[0],point=new T.Vector3(0,-.145,0).applyMatrix4(panel.matrixWorld)
   if(kept(point)&&ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<hit.distance+.018))return a.g
  }
+ if(m?.name==='MicrowaveRelease')return boat.getObjectByName('MicrowaveDoor')
  while(m){if(m===pivot||parts.has(m))return m;m=m.parent}
 }
 let down
@@ -835,7 +837,7 @@ const areas=[
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[15,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[15,133,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

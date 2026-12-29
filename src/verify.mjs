@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,36)
+assert.equal(loaded.animations.length,42)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -598,7 +598,7 @@ for(const side of ['Port','Starboard']){
 }
 assert(boat.getObjectByName('PulpitCleat'))
 const controlsX=scene.getObjectByName('MicrowaveKeypad').position.x
-assert(controlsX>scene.getObjectByName('MicrowaveGlass').position.x)
+assert(controlsX>railBounds('MicrowaveGlass').max.x)
 assert.equal(controlsX,scene.getObjectByName('MicrowaveDisplay').position.x)
 for(let i=0;i<12;i++)assert(scene.getObjectByName('MicrowaveKey'+i))
 for(let i=1;i<=4;i++)assert(Math.abs(scene.getObjectByName('StarboardLocker'+i).position.y-1.882)<1e-5)
@@ -901,3 +901,22 @@ for(const name of ['VanityForward','VanityDrawer','VanityAftDoor','VanityBowDoor
 assert(!openings.some(a=>/^Head.*Locker/.test(a.g.name)))
 assert(Math.abs(new Box3().setFromObject(scene.getObjectByName('PortLockerBase'),true).max.x-4.771)<1e-5)
 console.log('Checked four vanity parts and port cabinet termination at the head wall')
+{
+ const drawers=openings.filter(a=>a.g.name.startsWith('GalleyDrawer'))
+ assert.equal(drawers.length,3)
+ assert(drawers.every(a=>a.g.position.x===drawers[0].g.position.x))
+ assert(Math.abs(railBounds('FridgeThreshold').min.y-.071)<1e-5)
+ for(const name of ['GalleyFridge','MicrowaveDoor','UnderSink']){
+  const node=scene.getObjectByName(name),closed=railBounds(name).getCenter(new Vector3())
+  const mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations.find(c=>c.name==='Open '+name))
+  action.clampWhenFinished=true
+  action.setLoop(LoopOnce,1).play()
+  mixer.update(.76)
+  node.updateWorldMatrix(true,true)
+  assert(railBounds(name).getCenter(new Vector3()).distanceTo(closed)>.12)
+  mixer.stopAllAction()
+  node.updateWorldMatrix(true,true)
+  assert(railBounds(name).getCenter(new Vector3()).distanceTo(closed)<1e-5)
+ }
+ console.log('Galley doors, one drawer stack and floor-level refrigerator verified')
+}

@@ -203,3 +203,7 @@ View 131 looks at the rounded end of the peninsula. Tap either door to open it i
 ### Head cabinetry and basin
 
 View #132 looks into the spherical basin, 6 inches deep from inner rim to drain. In #5, tap either curved vanity door, the angled drawer, or the forward cabinet. In #113, the plain wall meets the headliner above the window. Port overhead cabinets end at the salon partition. The two rounded openings share a 44.9-inch span and the salon's 4-inch sill depth. The lower face sits about 1.6 inches farther outboard. Setback, trim and hinge positions are estimated.
+
+### Galley storage
+
+Use view #133 to open the black refrigerator on the angled return, the door under the sink and one stack of three drawers. The forward tambour turns behind the rounded end to clear the fridge. View #105 shows the port microwave. Tap its door or release button. Appliance interiors, hinge positions and travel are estimates.
