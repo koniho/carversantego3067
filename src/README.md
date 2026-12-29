@@ -45,8 +45,8 @@ The stair edges run from the centerline to 730 mm starboard. Both aft seat retur
 
 The starboard settee turns inward about 22 degrees toward the galley. The peninsula, trim, cabinet and end of the settee share the same angle. The rake is estimated from the companionway view. The shelf behind the angled cushions follows their back edge.
 The port cabinet base and wood-edged top follow the outer dinette curve and taper toward the head. Depth and aisle clearance are photo estimates.
-The Overheads view shows three port lockers to the head partition and four starboard lockers in one level run over the window. Both start at the aft window tip. Door widths and the forward limit are estimated from photos. Each has an actual cutout with trim, its own top hinge and a hollow bay. The 23 degree slope, 30 mm clear hole and hinge travel are estimates.
-Cabin doors shows the head door swinging outward on the forward jamb and the accordion partition stacking to port. The 600 mm leaf, 90 degree swing, berth opening width, 16 folds and footboard dimensions are estimated.
+The Overheads view shows three port lockers to the head partition and four starboard lockers in one level run over the window. Both start at the aft window tip. Door widths and the forward limit are estimated from photos. Each has an actual cutout with trim, its own top hinge and a hollow bay. The 14 degree slope, 30 mm clear hole and hinge travel are estimates.
+Cabin doors shows the head door swinging outward on the forward jamb and the accordion partition stacking to port. The 600 mm leaf, 90 degree swing, berth opening width, 18 folds and footboard dimensions are estimated.
 
 ## Interior controls
 W/S follow the viewing direction, including pitch, at 1.61 m/s. A/D turn left and right at 90 degrees per second. Shift+A/D strafe at walking speed. Shift+W/S retain fast travel. Drag to look, Q/E descend and ascend, and Escape returns to orbit. Movement can pass through geometry.
@@ -209,3 +209,7 @@ View #132 looks into the spherical basin, 6 inches deep from inner rim to drain.
 Use view #133 to open the black refrigerator on the angled return, the shallow drawer above it, the door under the sink and one stack of three half-width drawers. The forward half of the drawer bay is modeled as a fixed panel. The forward tambour turns behind the rounded end to clear the fridge. View #105 shows the port microwave. Tap its door or release button. Appliance interiors, hinge positions and travel are estimates.
 
 The viewer closes the under-sink door before extending the refrigerator drawer and vice versa. Their paths cross in the corner. Play these GLB clips separately.
+
+### Stateroom entrance and galley vent
+
+The clear opening is about 38.5 inches, with a 3-inch return beside the head. The starboard jamb meets the worktop edge and overhead cabinet base. The mirrored cabinet faces converge 28 mm per metre on each side, with the port run ending at the head. The topsides fair in slightly earlier while preserving the hull stations below the chine. View #134 shows the vertical grille above the stove. Taper, vent dimensions, and door height are photo estimates.

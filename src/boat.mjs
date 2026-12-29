@@ -19,7 +19,7 @@ const curve=new T.CatmullRomCurve3(stations.map(([x,w,k])=>V(x,w,k))),xs=[...seq
 // below the chine and keep the original beam, keel and waterline stations.
 function topsides(x,w){
  const t=Math.max(0,Math.min(1,(x-5.6)/3.544))
- return w+.029*Math.exp(-(((x-6.07)/.42)**2))+.104*Math.sin(Math.PI*t)**2+.255*t**4*Math.sqrt(1-t)
+ return w+.013*Math.exp(-(((x-6.07)/.42)**2))+.104*Math.sin(Math.PI*t)**2+.255*t**4*Math.sqrt(1-t)
 }
 function hull(x){let lo=0,hi=1;for(let i=0;i<20;i++){let u=(lo+hi)/2;if(curve.getPoint(u).x<x)lo=u;else hi=u}let {y:w,z:k}=curve.getPoint(hi),h=.91+.23*x/9.144,ch=Math.min(k+w*.265,k+(h-k)*.57);const beam=topsides(x,w);return [[x,k,0],[x,ch,w*.922],[x,Math.max(ch,.045),w*.947],[x,Math.max(.045,h-(.225+.119*Math.sin(1.83*x/9.144)),ch+(h-ch)*.38),beam*.987],[x,h,beam]]}
 group('Hull • V bottom and transom')
@@ -270,7 +270,7 @@ const shoulderStations=[[1.038,1.405],[1.071,1.467],[1.129,1.535],[1.195,1.591],
 const shoulderX=y=>shoulderStations.find(p=>p[1]===y)[0]
 // Keep all three panes coplanar, including the section inside the head.
 const berthWall=6.074,browStart=berthWall+.018, crown=.105
-const taper=x=>.064*Math.min(1,Math.max(0,(x-1.038)/(browStart-1.038)))
+const taper=x=>.074*Math.min(1,Math.max(0,(x-1.038)/(browStart-1.038)))
 const cabinWidth=(x,y)=>1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
 const noseWidth=cabinWidth(browStart,1.96)
 const cornerY=.912+.462*(.095/.169)
@@ -575,6 +575,13 @@ group('Deck • trunk and window surrounds')
 const corner=v=>Math.sign(v)*Math.abs(v)**.79
 const sillDepth=4*.0254
 const windowAft=2.59,headWall=4.771
+// One mirrored plan line, even where the port run stops at the head.
+const counterEdge=.743-.031,lockerSlope=.028
+const lockerLip=x=>counterEdge+(berthWall-x)*lockerSlope
+const lockerTilt=.25,lockerHeight=.211,lockerHinge=1.882
+const headerY=lockerHinge-lockerHeight*Math.cos(lockerTilt)-.027
+const headFace=-.399,portReturn=3*.0254
+const doorPort=headFace+portReturn+.014,doorStar=counterEdge-.014,doorSpan=doorStar-doorPort,doorMid=(doorPort+doorStar)/2
 
 function brow(t,h){
  let a=(t-.5)*P
@@ -1326,16 +1333,26 @@ box(3.375,.711,s*1.454,3.19,1.28,.052,W)
 const aft=windowAft, end=s<0?headWall:berthWall
 const side=s<0?'Port':'Starboard'
 function lockerRun(start,finish,count,hingeY,length,back){
- const hingeZ=1.092,tilt=.4,pitch=(finish-start)/count
- const sillZ=hingeZ+length*Math.sin(tilt),sillY=hingeY-length*Math.cos(tilt)
+ const tilt=lockerTilt,pitch=(finish-start)/count
+ const hingeAt=x=>lockerLip(x)-length*Math.sin(tilt)
+ const sillY=hingeY-length*Math.cos(tilt)
  const center=(start+finish)/2,span=finish-start
- box(center,hingeY+.02,(1.078+back)/2*s,span,.033,back-1.078,W,.007)
- box(center,sillY-.014,(sillZ+back)/2*s,span,.026,back-sillZ,W,.009,side+'LockerBase')
+ function shelf(y,h,front,r,name){
+  const mid=front(center)
+  const m=box(center,y,s*(mid+back)/2,span,h,back-mid,W,r,name)
+  const pos=m.geometry.attributes.position
+  for(let j=0;j<pos.count;j++)if(s*pos.getZ(j)<0)
+   pos.setZ(j,pos.getZ(j)+s*(front(center+pos.getX(j))-mid))
+  m.geometry.computeVertexNormals()
+  m.geometry.computeBoundingSphere()
+ }
+ shelf(hingeY+.02,.033,x=>hingeAt(x)-.014,.007,side+'LockerCrown')
+ shelf(sillY-.014,.026,lockerLip,.009,side+'LockerBase')
  box(center,(hingeY+sillY)/2,(back-.007)*s,span,hingeY-sillY,.014,'574937')
  // Keep all three starboard fixtures under the same level sill.
  const fixtures=s>0?[1/6,.5,5/6]:[.25,.75]
  fixtures.forEach((fraction,j)=>{
-  const x=start+fraction*span,z=s*(sillZ+.038)
+  const x=start+fraction*span,z=s*(lockerLip(x)+.218)
   const id=(s<0?'Port':'Starboard')+'RGBWW'+(j+1)
   const len=Math.min(.51,span-.06)
   box(x,sillY-.034,z,len,.014,.058,C,.005,id+'Bezel')
@@ -1344,14 +1361,14 @@ function lockerRun(start,finish,count,hingeY,length,back){
  })
  for(let i=0;i<=count;i++){
   const edge=start+i*pitch
-  const x=edge+pitch/2
+  const x=edge+pitch/2,hingeZ=hingeAt(edge),sillZ=lockerLip(edge)
   const divider=new T.Shape([[hingeY,hingeZ+.015],[hingeY,back],[sillY,back],[sillY,sillZ+.015]].map(([y,z])=>new T.Vector2(-z*s,y)))
   const dx=i===0?0:i===count?-.012:-.006
   add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,edge+dx,0,0).rotation.y=P/2
   if(i===count)break
-  rod([edge+.007,hingeY,s*hingeZ],[edge+pitch-.007,hingeY,s*hingeZ],.004,C)
+  rod([edge+.007,hingeY,s*hingeAt(edge+.007)],[edge+pitch-.007,hingeY,s*hingeAt(edge+pitch-.007)],.004,C)
   movable((s<0?'Port':'Starboard')+'Locker'+(i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
-   const b=pitch/2-.002,holeY=-.145
+   const b=pitch*Math.hypot(1,lockerSlope)/2-.002,holeY=-.145
    let shape=new T.Shape()
    shape.moveTo(-b,-.004);shape.lineTo(b,-.004);shape.lineTo(b,-length+.003);shape.lineTo(-b,-length+.003);shape.closePath()
    let hole=new T.Path()
@@ -1373,10 +1390,17 @@ function lockerRun(start,finish,count,hingeY,length,back){
     add(ring,'63351f',x,hingeY,s*hingeZ,'Finger pull').rotation.x=-s*tilt
    }
   })
+  // Rotate the hinge axis with the face so the leaf stays on its pins.
+  const mount=new T.Group(),leaf=openings.at(-1).g
+  mount.position.set(x,0,s*hingeAt(x))
+  mount.rotation.y=s*Math.atan(lockerSlope)
+  root.add(mount)
+  mount.add(leaf)
+  leaf.position.set(0,hingeY,0)
  }
- return {underside:sillY-.027,front:sillZ}
+ return {underside:sillY-.027}
 }
-const cabinet=lockerRun(aft,end,s<0?3:4,1.882,.211,1.412)
+const cabinet=lockerRun(aft,end,s<0?3:4,lockerHinge,lockerHeight,1.412)
 // Recessed window shelf. Clear width is measured between the lining and the inside of the lip.
 const rear=1.428, lip=rear-sillDepth, start=aft, stop=s<0?4.7483:berthWall
 const mid=(start+stop)/2, span=stop-start
@@ -1388,10 +1412,10 @@ if(s>0)box((stop+4.97)/2,1.135,1.431,stop-4.97,.432,.009,W)
 // The reveal leans into the salon. Its end returns meet the cabinet corners
 // while the center header leaves space for the under-cabinet light bars.
 const low=1.294,high=cabinet.underside
-const rakeAt=y=>mix(lip,cabinet.front+.087,(y-low)/(high-low))
+const rakeAt=y=>mix(lip,1.261,(y-low)/(high-low))
 for(const [i,x] of [start,stop-.01].entries()){
  const h=high,back=1.513-taper(x+.01)
- const profile=new T.Shape([[lip,low],[back,low],[back,h],[cabinet.front,h]].map(([z,y])=>new T.Vector2(-s*z,y)))
+ const profile=new T.Shape([[lip,low],[back,low],[back,h],[lockerLip(x),h],[lockerLip(x),h-.008],[rakeAt(h),h-.008]].map(([z,y])=>new T.Vector2(-s*z,y)))
  const endWall=add(new T.ExtrudeGeometry(profile,{depth:.01,bevelEnabled:false}),W,x,0,0,side+'SillEnd'+i)
  endWall.rotation.y=P/2
 }
@@ -1541,7 +1565,7 @@ function lounge(paths,blue){
  box((1.858+limit)/2,.939,1.413*sign,limit-1.858,.029,.023,W,.006)
 }
 // Shared aisle edge measured outboard from the finished head partition.
-const headFace=-.399,portEdge=headFace-4*.0254
+const portEdge=headFace-4*.0254
 const dinette=[
  [[stairAft,stairPort,1,0],[stairAft,-.839,1,0]],
  arcRun(stairAft+.58,-.839,.58,P,1.5*P),
@@ -1977,7 +2001,7 @@ function peninsula(e){
  a.bezierCurveTo(u-d*sn,.358-d*cs,v-d*sn,w-d*cs,v,w)
  const end=v+(.541-w)*sn/cs
  a.lineTo(end,.541);a.quadraticCurveTo(end+(.202-e)*sn/cs,.743-e,5.514,.743-e)
- a.lineTo(6.02,.743-e);a.quadraticCurveTo(berthWall-.005,.743-e,berthWall-.005,.812)
+ a.lineTo(berthWall-.005,.743-e)
  a.lineTo(berthWall-.005,1.393);a.closePath()
  const cut=new T.Path()
  cut.absarc(basinX,basinZ,.175,0,2*P,true)
@@ -2430,9 +2454,23 @@ group('Berth • offset double')
   box(x,deckY(x)-drop,0,l,h,w,c,.005,name).rotation.z=deckRake
 }
 // One transverse bulkhead, including the narrow strip over the door.
-berthPartition(-1.408,-.457,.064)
-berthPartition(-.457,.479,1.58)
-berthPartition(.479,1.408,.064)
+berthPartition(-1.408,doorPort,.064)
+berthPartition(doorPort,doorStar,headerY)
+berthPartition(doorStar,1.408,.064)
+// Vertical return-air grille on the salon face of the stateroom bulkhead.
+{
+ const y=1.167,z=1.064,w=.161,h=.354
+ box(berthWall-.002,y,z,.004,h,w,'b7ae9a',.001,'GalleyVent')
+ box(berthWall-.005,y,z,.003,h-.024,w-.024,'343334',.001)
+ for(const s of S){
+  box(berthWall-.007,y,z+s*(w-.014)/2,.011,h,.014,W,.002)
+  box(berthWall-.007,y+s*(h-.014)/2,z,.011,.014,w-.027,W,.002)
+  rod([berthWall-.013,y+s*(h-.014)/2,z],[berthWall-.012,y+s*(h-.014)/2,z],.0024,C)
+ }
+ for(let i=1;i<=8;i++){
+  box(berthWall-.009,y,z+(i-4.5)*(w-.028)/9,.009,h-.027,.006,W,.001,'VentSlat'+i)
+ }
+}
 const jambX=berthWall+.027
 let bed=[[6.16,.021,1.136],[6.24,-.096,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
 // Hollow berth plinth with a framed service opening.
@@ -2609,8 +2647,11 @@ for(let z of [-1.021,-.951,-.881])rod([7.078,.803,z],[7.062,.803,z],.019,B)
 box(7.469,1.043,-.966,.716,.167,.049,D,.021).rotation.y=-.319
 box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
 
-for(let z of [-.457,.479])box(jambX,.817,z,.062,1.502,.028,D)
-box(jambX,1.566,.011,.062,.039,.968,D)
+const railBottom=headerY-.035,doorBottom=.085,doorTop=railBottom-.003
+const doorY=(doorBottom+doorTop)/2
+for(const z of [doorPort,doorStar])box(jambX,(.066+railBottom)/2,z,.062,railBottom-.066,.028,D,.003,z<0?'BerthPortJamb':'BerthStarboardJamb')
+box(jambX,headerY-.015,doorMid,.062,.04,doorSpan+.028,D,.003,'BerthHeader')
+rod([berthWall-.014,headerY-.012,doorPort-.014],[berthWall-.014,headerY-.012,counterEdge],.016,A)
 // Sweep a twin-roll upholstered edge around the fascia and port wall.
 // The shallow groove joins the rolls even when the bedding is lifted.
 {
@@ -2632,19 +2673,19 @@ box(jambX,1.566,.011,.062,.039,.968,D)
  for(const row of [rows[0],rows.at(-1)])face([row[0],row[1],row[33],row[34]],A)
 }
 // Accordion leaves alternate about vertical folds. Negative Z is port.
-const folds=16,leafWidth=.902/folds,anchor=[jambX,.815,-.45]
-box(jambX,1.556,.011,.039,.021,.941,C)
-box(jambX,.816,-.453,.033,1.481,.014,D)
+const folds=18,closedAngle=.07,anchor=[jambX,doorY,doorPort+.014]
+const leafWidth=(doorSpan-.028-.011)/(folds*Math.cos(closedAngle))
+box(jambX,headerY-.026,doorMid,.039,.021,doorSpan,C)
 movable('BerthDoor',anchor,'z',0,()=>{
  for(let i=0;i<folds;i++){
-  box(...anchor,.005,1.457,leafWidth,i%2?'e1dac7':'d2cab6',.002,'Pleat'+i)
+  box(...anchor,.005,doorTop-doorBottom,leafWidth,i%2?'e1dac7':'d2cab6',.002,'Pleat'+i)
  }
- box(...anchor,.024,1.461,.022,D,.004,'LeadingEdge')
+ box(...anchor,.024,doorTop-doorBottom,.022,D,.004,'LeadingEdge')
  box(...anchor,.034,.119,.018,C,.006,'BerthPull')
 })
 const accordion=openings.at(-1)
 accordion.pose=t=>{
- const angle=mix(.07,1.413,t),dz=leafWidth*Math.cos(angle),dx=-leafWidth*Math.sin(angle)
+ const angle=mix(closedAngle,1.45,t),dz=leafWidth*Math.cos(angle),dx=-leafWidth*Math.sin(angle)
  accordion.g.children.forEach((m,i)=>{
   if(i<folds){
    m.position.set(dx/2,0,(i+.5)*dz)

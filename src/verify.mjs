@@ -637,7 +637,7 @@ for(const side of ['Port','Starboard']){
  for(const i of [0,1]){
   const e=railBounds(side+'SillEnd'+i)
   assert(Math.abs(e.max.y-base.min.y)<1e-5)
-  assert(Math.abs((side==='Port'?e.max.z-base.max.z:e.min.z-base.min.z))<1e-5)
+  assert(Math.abs((side==='Port'?-e.max.z:e.min.z)-(.712+(6.074-e.min.x)*.028))<1e-5)
   assert(Math.abs(i?e.max.x-(side==='Port'?4.7483:base.max.x):e.min.x-base.min.x)<1e-5)
  }
  for(let i=1;i<=(side==='Port'?2:3);i++)assert(!wall.intersectsBox(railBounds(side+'RGBWW'+i+'Bezel')))
@@ -938,4 +938,21 @@ console.log('Checked four vanity parts and port cabinet termination at the head 
   assert(railBounds(name).getCenter(new Vector3()).distanceTo(closed)<1e-5)
  }
  console.log('Galley doors, one drawer stack and floor-level refrigerator verified')
+}
+{
+ const star=railBounds('BerthStarboardJamb'),port=railBounds('BerthPortJamb')
+ assert(Math.abs(port.min.z+.399-3*.0254)<1e-5)
+ const base=railBounds('StarboardLockerBase')
+ assert(Math.abs(star.min.z-port.max.z-.9788)<.0001)
+ assert(Math.abs(star.max.z-base.min.z)<.0004)
+ assert(Math.abs(railBounds('BerthHeader').max.y-base.min.y)<.006)
+ assert(Math.abs(railBounds('LeadingEdge').max.z-star.min.z)<.0001)
+ for(const x of [2.65,3.5,4.7]){
+  const distances=['Port','Starboard'].map((side,i)=>new Raycaster(new Vector3(x,base.min.y+.013,0),new Vector3(0,0,i?1:-1)).intersectObject(scene.getObjectByName(side+'LockerBase'))[0].distance)
+  for(const d of distances)assert(Math.abs(d-(.712+(6.074-x)*.028))<.001)
+ }
+ const vent=railBounds('GalleyVent'),stove=railBounds('StoveGlass')
+ assert(vent.min.y>stove.max.y && vent.min.z>stove.min.z && vent.max.z<stove.max.z)
+ assert(vent.max.x<=6.07401 && vent.min.x>stove.max.x)
+ console.log('Stateroom closure, cabinet alignment, mirrored taper and grille verified')
 }
