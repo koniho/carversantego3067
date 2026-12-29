@@ -270,7 +270,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Tambour doors':[[4.44,.54,-.365],[4.74,.48,.09],[],'Galley peninsula · Tap either wood door to slide it around the curve. Tap its silver pull to close it.',82],
 'Head basin':[[5.26,1.397,-.77],[5.164,.803,-1.108],[],'Six-inch spherical bowl · Tap the curved doors below the sink to open them.',54],
 'Galley storage':[[5.721,.749,-.276],[5.392,.481,.645],[],'Tap the shallow drawer above the fridge, the three narrow drawers or either door.',68],
-'Galley vent':[[5.05,1.245,.198],[6.065,1.185,.94],[],'Return grille above the stove · Tap the stateroom door to fold it to port.',51]}
+'Galley vent':[[5.05,1.245,.198],[6.065,1.185,.94],[],'Return grille above the stove · Tap the stateroom door to fold it to port.',51],
+'Hull taper':[[4.46,19.6,0],[4.47,.7,0],[6,26],'Bow up · The side decks and rub rails follow the tapered hull. Canvas hidden.',37]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -844,7 +845,7 @@ const sheet=$('#sheet'),query=$('#filter'),inspect=$('#inspect'),results=$('#res
 const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.querySelectorAll('#scroll>section')]
 const viewNames=Object.keys(views)
 const areas=[
- ['Exterior',0,[1,3,17,23,38,88,90,91,104]],
+ ['Exterior',0,[1,135,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],

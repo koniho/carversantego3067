@@ -15,11 +15,15 @@ function face(ps,c){let a=ps.map(p=>V(...p)),g=new T.BufferGeometry().setFromPoi
 // x from transom toward bow, y above water, positive z starboard
 const stations=[[0,1.49,-.61,.91],[1,1.57,-.626,.93],[3,1.655,-.658,.97],[4.6,1.676,-.64,1],[5.6,1.65,-.593,1.02],[6.55,1.53,-.532,1.045],[7.25,1.32,-.410,1.07],[7.85,1.04,-.220,1.09],[8.32,.732,.13,1.11],[8.8,.34,.66,1.13],[9.144,0,1.14,1.14]]
 const curve=new T.CatmullRomCurve3(stations.map(([x,w,k])=>V(x,w,k))),xs=[...seq(108,t=>curve.getPoint(t).x),6.164,8.98,9.04,9.08,9.11,9.13,9.14,9.143].sort((a,b)=>a-b)
-// Fuller topsides fair into a rounded stem. Preserve the measured layout
-// below the chine and keep the original beam, keel and waterline stations.
+// Bring the topsides in from maximum beam. Fade the adjustment before the
+// pulpit and preserve the original underwater stations and rounded stem.
+function sideInset(x){
+ const t=Math.max(0,Math.min(1,(x-4.45)/(8.65-4.45)))
+ return .061*Math.sin(Math.PI*t**1.65)**2
+}
 function topsides(x,w){
  const t=Math.max(0,Math.min(1,(x-5.6)/3.544))
- return w+.013*Math.exp(-(((x-6.07)/.42)**2))+.104*Math.sin(Math.PI*t)**2+.255*t**4*Math.sqrt(1-t)
+ return w-sideInset(x)+.013*Math.exp(-(((x-6.07)/.42)**2))+.104*Math.sin(Math.PI*t)**2+.255*t**4*Math.sqrt(1-t)
 }
 function hull(x){let lo=0,hi=1;for(let i=0;i<20;i++){let u=(lo+hi)/2;if(curve.getPoint(u).x<x)lo=u;else hi=u}let {y:w,z:k}=curve.getPoint(hi),h=.91+.23*x/9.144,ch=Math.min(k+w*.265,k+(h-k)*.57);const beam=topsides(x,w);return [[x,k,0],[x,ch,w*.922],[x,Math.max(ch,.045),w*.947],[x,Math.max(.045,h-(.225+.119*Math.sin(1.83*x/9.144)),ch+(h-ch)*.38),beam*.987],[x,h,beam]]}
 group('Hull • V bottom and transom')
@@ -651,7 +655,10 @@ const hatchCut=.501,hatchClear=.489,lidLength=.567,lidWidth=.560
 const fore=[[6.164,1.657,1.493-taper(browStart)],[6.46,1.595,1.373],[6.72,1.545,1.316],[6.932,1.497,1.261],
  [7.021,1.484,1.229],[7.445,1.431,1.066],[7.821,1.382,.877],[7.967,1.365,.793],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
-const sections=fore.map(([x,y,w],i)=>seq(80,t=>{
+// Pull the molded shoulder in with the rail shoes while keeping both
+// the cabin joint and the pulpit landing fixed.
+const shoulders=fore.map(([x,y,w],i)=>[x,y,i&&x<8.22?w-sideInset(x):w])
+const sections=shoulders.map(([x,y,w],i)=>seq(80,t=>{
  const u=i===0?corner(Math.sin((t-.5)*P)):Math.sign(t-.5)*Math.abs(Math.sin((t-.5)*P))**.57,z=w*u
  if(i===0){
   const X=x+.204*corner(Math.cos((t-.5)*P))
@@ -841,14 +848,14 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
  }
 }
 for(let s of S){
- let a=[[3.72,deckFoot(3.72,s)[1],1.606],[3.98,1.85,1.615],[4.995,1.887,1.625],[5.68,1.919,1.622],[6.45,1.954,1.61],[7.589,1.991,1.238],[8.583,1.991,.678],[9.154,1.991,.279],[9.36,1.991,.222],[9.477,1.991,.18],[9.54,1.991,.113],[9.563,1.991,.049],[9.565,1.991,0]].map(([x,y,z])=>[x,y,z*s])
+ let a=[[3.72,deckFoot(3.72,s)[1],1.606],[3.98,1.85,1.615],[4.995,1.887,1.625],[5.68,1.919,1.622],[6.45,1.954,1.61],[7.589,1.991,1.238],[8.583,1.991,.678],[9.154,1.991,.279],[9.36,1.991,.222],[9.477,1.991,.18],[9.54,1.991,.113],[9.563,1.991,.049],[9.565,1.991,0]].map(([x,y,z])=>[x,y,(z-.45*sideInset(x))*s])
  // A straight return and short tangent bend avoid spline overshoot.
  let foot=V(...a[0]),elbow=V(...a[1]),next=V(...a[2]),start=elbow.clone().lerp(foot,.068),end=elbow.clone().lerp(next,.058)
  rod(a[0],start.toArray());pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
  rod(end.toArray(),a[2]);pipe(a.slice(2)).name=s<0?'PortBowRail':'StarboardBowRail'
  const middle=[foot.clone().lerp(elbow,.52).toArray()]
  for(let [x,y,z] of a.slice(2,8)){
-  let u=x-.247,[,h,b]=hull(u)[4],base=u>8.78?1.301:h+.27*b/1.68,w=s*(u>8.78?.2:b-.088)
+  let u=x-.247,[,h,b]=hull(u)[4],base=u>8.78?1.301:h+.27*b/1.68,w=s*(u>8.78?.2:b-.088+.007*Math.exp(-(((u-6.2)/.3)**2)))
   middle.push(V(u,base,w).lerp(V(x,y,z),.52).toArray())
   rod([u,base,w],[x,y,z]);rod([u,base-.01,w],[u,base+.012,w],.034)
  }
@@ -1993,6 +2000,7 @@ distribution(true);distribution(false)
 const sinkParts=[]
 group('Galley • wraparound counter')
 const basinX=5.245,basinZ=1.014,basinDepth=12*.0254
+const teakSlat=i=>i%3===1?'945a34':D
 function peninsula(e){
  let a=new T.Shape()
  const u=counterX(.358)-e/cs, v=u+(.473+2*e)*cs,w=.358-(.473+2*e)*sn
@@ -2123,7 +2131,7 @@ counterTop(peninsula(.031),.914)
   const name=s<0?'AftTambour':'ForwardTambour'
   movable(name,[0,0,0],'x',0,()=>{
    for(let i=0;i<count;i++){
-    const slat=box(0,0,0,pitch-.0006,.638,.012,i%3===1?'945a34':D,.0014,name+'Slat'+i)
+    const slat=box(0,0,0,pitch-.0006,.638,.012,teakSlat(i),.0014,name+'Slat'+i)
     if(!i){
      const pull=box(0,0,-.007,.009,.094,.004,C,.0018,name+'Pull')
      slat.add(pull)
@@ -2678,7 +2686,7 @@ const leafWidth=(doorSpan-.028-.011)/(folds*Math.cos(closedAngle))
 box(jambX,headerY-.026,doorMid,.039,.021,doorSpan,C)
 movable('BerthDoor',anchor,'z',0,()=>{
  for(let i=0;i<folds;i++){
-  box(...anchor,.005,doorTop-doorBottom,leafWidth,i%2?'e1dac7':'d2cab6',.002,'Pleat'+i)
+  box(...anchor,.005,doorTop-doorBottom,leafWidth,teakSlat(i),.002,'Pleat'+i)
  }
  box(...anchor,.024,doorTop-doorBottom,.022,D,.004,'LeadingEdge')
  box(...anchor,.034,.119,.018,C,.006,'BerthPull')

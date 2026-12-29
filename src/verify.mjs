@@ -956,3 +956,19 @@ console.log('Checked four vanity parts and port cabinet termination at the head 
  assert(vent.max.x<=6.07401 && vent.min.x>stove.max.x)
  console.log('Stateroom closure, cabinet alignment, mirrored taper and grille verified')
 }
+{
+ const {hull}=await import('./boat.mjs')
+ let previous=hull(4.45)[4][2]
+ for(let i=1;i<=180;i++){
+  const x=4.45+i*.025,section=hull(x)
+  assert(section[4][2]<previous,'Reversed taper at '+x)
+  assert(section[3][2]>section[2][2])
+  previous=section[4][2]
+ }
+ assert(Math.abs(hull(7.2)[4][2]-1.387)<.002)
+ for(let i=0;i<18;i++){
+  const leaf=scene.getObjectByName('Pleat'+i)
+  assert.equal(leaf.material,scene.getObjectByName('AftTambourSlat'+i).material)
+ }
+ console.log('Progressive topside taper and shared teak materials verified')
+}

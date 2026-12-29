@@ -174,7 +174,7 @@ Views 122 and 123 show the bow in perspective and plan. Dimensions describe the 
 - The topsides widen progressively toward the bow with a rounded stem and a molded shoulder below the foredeck. The maximum beam station, chine, bottom and waterline reference remain fixed. The forward window sill now ends at deck height. The side ledge is still narrow beside the glass. Its true width needs a measurement.
 - The bridge nose and blue band turn more gradually into the sides. The helm, windshield, 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.
 
-The cabin sides now taper from x = 1.038 m to the forward window corner at x = 6.092 m. At the forward end each side moves in 64 mm at the glazing and 34 mm at the roof. The panes remain coplanar on each side. The soffit takes up the difference under the unchanged bridge lip. Sampled lower wire clearance to the cabin skin including the window frames is about 97 mm per side. These are visual estimates pending measurements of the side deck and cabin at both ends of the glass.
+The cabin sides now taper from x = 1.038 m to the forward window corner at x = 6.092 m. At the forward end each side moves in 74 mm at the glazing and 39 mm at the roof. The panes remain coplanar on each side. The soffit takes up the difference under the unchanged bridge lip. Sampled lower wire clearance to the cabin skin including the window frames is about 103 mm per side. These are visual estimates pending measurements of the side deck and cabin at both ends of the glass.
 
 View 124 looks down the rounded bridge shoulder. Each return starts 180 mm aft of the old corner. The radius is estimated from photos. The windshield, helm and overall length remain fixed.
 
@@ -213,3 +213,7 @@ The viewer closes the under-sink door before extending the refrigerator drawer a
 ### Stateroom entrance and galley vent
 
 The clear opening is about 38.5 inches, with a 3-inch return beside the head. The starboard jamb meets the worktop edge and overhead cabinet base. The mirrored cabinet faces converge 28 mm per metre on each side, with the port run ending at the head. The topsides fair in slightly earlier while preserving the hull stations below the chine. View #134 shows the vertical grille above the stove. Taper, vent dimensions, and door height are photo estimates.
+
+### Exterior taper and stateroom finish
+
+View #135 looks straight down with the bow up. The topsides taper an additional 61 mm per side at the widest adjustment near the forward hatch. The correction fades into the existing rounded stem. The deck shoulders, rub rails and bow rail follow the new line, with the keel and underwater sections unchanged. The stateroom folds use the same teak finish as the galley tambours.
