@@ -1496,12 +1496,20 @@ console.log('Both banks of overhead doors open to continuous storage')
  const toggles=[]
  boat.traverse(m=>{if(m.isGroup&&/^(AC|DC)Breaker\d+_\d+$/.test(m.name))toggles.push(m)})
  assert.equal(toggles.length,33)
+ const bases=boat.getObjectByName('DC panel').parent.children.filter(m=>m.userData.breaker&&m.name&&!m.name.endsWith('Lamp'))
+ assert.equal(bases.filter(m=>m.geometry.type==='CylinderGeometry').length,29)
  for(const toggle of toggles){
   const arm=toggle.children[1]
   assert.equal(arm.userData.breaker,toggle.name)
   const tip=arm.position.clone().applyQuaternion(toggle.quaternion)
   assert(tip.z<0&&tip.y===0&&Math.sign(tip.x)===-Math.sign(toggle.rotation.y))
-  assert(scene.getObjectByName(toggle.name))
+  const ink=scene.getObjectByName(toggle.name+'Print')
+  assert(ink.material.map && ink.parent.parent.name===toggle.name)
+  const normals=ink.geometry.attributes.normal
+  for(const sign of [-1,1]){
+   const exposed=new Vector3().fromBufferAttribute(normals,sign>0?6:0)
+   assert(exposed.applyAxisAngle(new Vector3(0,1,0),sign*.59).z<-.5)
+  }
  }
  console.log('AC and DC flip switch positions and exported pivots verified')
 }
@@ -1511,6 +1519,8 @@ console.log('Both banks of overhead doors open to continuous storage')
  const door=g.getObjectByName('HelmLockerDoor')
  assert.equal(amount,-Math.PI)
  const floor=new Box3().setFromObject(scene.getObjectByName('HelmLockerFloor'),true)
+ assert(floor.min.x>4.25&&floor.max.x<=railBounds("PortHelmBacking").min.x)
+ for(const end of scene.getObjectsByProperty("name","HelmLockerCheek"))assert(new Box3().setFromObject(end,true).max.z<-.057)
  for(let i=0;i<=90;i++){
   g.rotation.z=amount*i/90
   g.updateWorldMatrix(true,true)

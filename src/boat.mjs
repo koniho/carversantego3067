@@ -1435,7 +1435,10 @@ box(2.338,2.18,.303,.49,.332,1.81,W,.033)
 bench(2.338,2.411,.303,1.827)
 grid(arc.map(([b,p])=>[[4.371+helmAdvance,2.64,p[2]],p]),W)
 const consoleStart=root.children.length
-box(4.246,2.343,0,.341,.6,2.607,W,.022)
+// Recess the port backing with the locker, leaving the helm face fixed.
+const lockerAdvance=.148
+box(4.246,2.343,.62325,.341,.6,1.3605,W,.012)
+box(4.246+lockerAdvance/2,2.343,-.6805,.341-lockerAdvance,.6,1.246,W,.01,'PortHelmBacking')
 
 function gauge(x,y,z,r,angle){
  rod([x,y,z],[x-.019,y,z],r,K)
@@ -1525,6 +1528,7 @@ add(new T.SphereGeometry(.069),glass,4.31,2.731,.59,"HelmCompass")
 add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.y=P/2
 // Port glove box. The sloping front and horizontal return lift as one bent sheet.
 {
+ const lockerStart=root.children.length
  const z=-.679,span=.856,hinge=3.935,top=2.659,black='212226'
  const slope=.173,front=y=>3.718+(y-2.43)*Math.tan(slope)
  const metal=new T.MeshStandardMaterial({color:'#'+black,metalness:.43,roughness:.54})
@@ -1533,7 +1537,7 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
   return add(new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}),color,0,0,start,name)
  }
  // Leave the top and face open between the molded end cheeks.
- for(const [a,b] of [[-1.235,z-span/2-.003],[z+span/2+.003,-.041]]){
+ for(const [a,b] of [[-1.235,z-span/2-.003],[z+span/2+.003,-.058]]){
   section([[3.724,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[3.724,2.415]],a,b-a,W,'HelmLockerCheek')
   const u=(a+b)/2
   rod([3.841,top,u],[3.841,top+.006,u],.052,C)
@@ -1568,6 +1572,7 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
    }
   })
  })
+ for(const part of root.children.slice(lockerStart))part.position.x+=lockerAdvance
 }
 for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 
@@ -2243,6 +2248,39 @@ const panelAft=2.29,panelY=1.095, panelZ=1.415, panelX=(3.34+2.921)/2
 // Looking outboard at starboard, left is forward. Panel coordinates are
 // in thousandths of the face width, measured down from the top left.
 export const panelPrinters=[]
+// The exposed side of a household toggle carries its state. Both faces
+// travel with the lever, so the same artwork also works in the GLB.
+const togglePrints=new Map()
+function printToggle(canvas){
+ canvas.width=256;canvas.height=512
+ const ctx=canvas.getContext('2d')
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 94px Arial, sans-serif'
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ const material=new T.MeshStandardMaterial({map,transparent:true,depthWrite:false})
+ for(const [dark,levers] of togglePrints){
+  const g=new T.BufferGeometry(),points=[],uv=[]
+  for(const side of S){
+   const row=(dark?2:0)+(side>0?0:1)
+   ctx.fillStyle=dark?'#fffbe7':'#161619'
+   ctx.fillText(side>0?'ON':'OFF',128,128*row+64)
+   // Horizontal text axis points up the panel, vertical axis along the arm.
+   for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+    points.push(side*.00403,(u-.5)*.0065,side*(v-.5)*.00325)
+    uv.push(u,1-(row+1-v)/4)
+   }
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.computeVertexNormals()
+  for(const arm of levers){
+   const ink=new T.Mesh(g,material)
+   ink.name=arm.userData.breaker+'Print'
+   ink.userData.breaker=arm.userData.breaker
+   arm.add(ink)
+  }
+ }
+}
 function distribution(dc){
  const battery=dc==="battery"
  const left=battery?1.109:dc?panelX+.494:panelX-.002, unit=battery?.00042:.000492, top=battery?.943:panelY+232*unit
@@ -2370,10 +2408,11 @@ function distribution(dc){
   const id=(dc?'DC':'AC')+'Breaker'+x+'_'+y
   // Standard US toggle opening turned sideways, in panel coordinates.
   const width=.94*.0254/unit,height=.41*.0254/unit
-  const seat=blank?disc(x,y,13,6,4,black):plate(x,y,width+5,height+5,6,5,black,2)
+  const rectangular=['D.C. MAIN','WINDLASS','CROWN/HEAD','A.C. MAIN/LINE 1'].includes(title)
+  const seat=rectangular?plate(x,y,width+10,height+8,6,5,black,2):disc(x,y,14,6,5,black)
   seat.name=title.replace('/',' ')
   if(!blank){
-   const slot=plate(x,y,width,height,11,1,'060708',1)
+   const slot=rectangular?plate(x,y,width,height,11,1,'060708',1):disc(x,y,11,11,1,'060708')
    const pivot=new T.Group()
    pivot.name=id
    pivot.position.set(X(x),Y(y),Z(12))
@@ -2385,8 +2424,9 @@ function distribution(dc){
    const lever=box(0,0,-.009,.008,.0088,.018,color,.0011)
    pivot.add(hub,lever)
    for(const part of [seat,slot,hub,lever])part.userData.breaker=id
-   label(x-38,y,'OFF',4.6,8,false,true)
-   label(x+37,y,'ON',4.6,8,false,true)
+   const dark=style==='black'
+   if(!togglePrints.has(dark))togglePrints.set(dark,[])
+   togglePrints.get(dark).push(lever)
   }
   if(style==='green')disc(x+58,y,9,6,3,silver)
   const lamp=disc(x+58,y,7,9,3,style==='green'?(on?'209978':'154539'):K)
@@ -2451,6 +2491,8 @@ function distribution(dc){
  })
 }
 distribution(true);distribution(false)
+panelPrinters.push(printToggle)
+if(typeof document!=='undefined')printToggle(document.createElement('canvas'))
 // Teak cabinet above the angled settee. Local +X points toward the galley.
 {
  const cabinet=new T.Group()
