@@ -240,3 +240,5 @@ The cockpit cap rolls into a diagonal return above the widening window step. Pho
 The circled port fill lies on the raised shoulder alongside the cabin before the diagonal drop. View 139 centers the cap. The fore-and-aft position and hose bends are inferred from the owner photos.
 
 View 142 follows the shared coaming roll on both sides from the stern to the fill station. The upper ledge merges into the cabin ahead of the port fitting.
+
+View 143 shows the fuel fills, stern light and shore inlet on a continuous transom face. Its rake follows the existing rub rail and boarding step.

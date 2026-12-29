@@ -1008,6 +1008,8 @@ for(const side of ['Port','Starboard']){
  for(let i=0;i<2;i++)assert(base.intersectsBox(berthBox(side+'LouverFrame'+i)))
 }
 console.log('Mirrored aft coamings and paired vent frames verified')
+const fasciaMesh=scene.getObjectByName('TransomFascia')
+const pointsForFascia=i=>new Vector3().fromBufferAttribute(fasciaMesh.geometry.attributes.position,i)
 for(const side of ['Port','Starboard']){
  const points=name=>{
   const a=scene.getObjectByName(side+name).geometry.attributes.position
@@ -1016,7 +1018,7 @@ for(const side of ['Port','Starboard']){
  const lower=points('CoamingReveal'),upper=points('CoamingFlare')
  const step=points('WindowStep0'),slope=points('WindowStep1')
  assert(Math.abs(lower[0].y-berthBox('BoardingLanding').max.y)<1e-5)
- assert(lower[0].equals(points('SeatReturn')[2]))
+ assert(lower[0].equals(pointsForFascia(side==='Port'?2:3)))
  assert(lower.at(-2).equals(step[0]) && lower.at(-1).equals(step[1]))
  assert(upper.at(-1).equals(slope[1]))
  for(let i=2;i<lower.length;i+=2)assert(lower[i].y>lower[i-2].y)
@@ -1084,3 +1086,17 @@ for(let i=0;i<32;i++){
  assert(hit && Math.abs(hit.distance-.02)<.0001,'Unsupported water fill rim')
 }
 console.log('Water fill seated around full rim on raised port step')
+
+const fasciaNormal=new Vector3(-1,(pointsForFascia(2).x-pointsForFascia(0).x)/(1.059-.802),0).normalize()
+const signed=p=>p.clone().sub(pointsForFascia(0)).dot(fasciaNormal)
+for(let i=0;i<4;i++)assert(Math.abs(signed(pointsForFascia(i)))<1e-6)
+for(const name of ['PortFuelBezel','StarboardFuelBezel','SternLightBase']){
+ const m=boat.getObjectByName(name)
+ const axis=new Vector3(0,1,0).applyQuaternion(m.quaternion)
+ assert(axis.dot(fasciaNormal)>.99999)
+ assert(Math.abs(signed(m.position)+m.geometry.parameters.height/2-(name==='SternLightBase'?.014:.002))<1e-5)
+}
+const socket=boat.getObjectByName('ShorePowerInlet')
+assert(Math.abs(signed(socket.position))<1e-6)
+assert(new Vector3(0,0,1).applyQuaternion(socket.quaternion).dot(fasciaNormal)>.99999)
+console.log('Transom fittings share one flush face')
