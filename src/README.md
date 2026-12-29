@@ -234,3 +234,5 @@ The port and starboard returns have nearly plumb inner walls and an 8 mm rolled 
 The aft shoulders and fitting locations are photo estimates. The port water fill sits just aft of the rising shoulder. The paired fuel caps follow the raked transom below the port end of the bench. The shore inlet sits on the lower starboard return below the grab rail.
 
 The stern rub rail center is 29 mm above the nominal fender rack top. Its lower edge meets the rounded rack lip. The rail and navy stripe rise smoothly to the original bow datum. Both aft cleats seat directly on planar fiberglass returns.
+
+The cockpit cap rolls into a diagonal return above the widening window step. Photo-based estimates are mirrored port and starboard. View 141 shows the transition by the port water fill.

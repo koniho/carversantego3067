@@ -276,7 +276,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Coaming levels':[[-.58,1.99,-4.32],[1.73,1.203,-1.41],[],'Port side · Follow the lower edge from the seat step to the window and the raised cap above it.',32],
 'Stern details':[[-5.3,1.82,0],[0,1.04,0],[],'Fuel fills to port, shore power at the starboard boarding step.',25],
 'Port water fill':[[.35,2.05,-2.62],[1.18,1.37,-1.442],[],'Fresh water deck fitting at the forward end of the port coaming.',35],
-'Port stern cleat':[[-.752,1.061,-2.038],[-.185,.811,-1.432],[],'Port · Open-center cleat below the rub rail.',34]}
+'Port stern cleat':[[-.752,1.061,-2.038],[-.185,.811,-1.432],[],'Port · Open-center cleat below the rub rail.',34],
+'Window step':[[.82,2.37,-2.75],[1.99,1.298,-1.52],[],'Port side · Raised cockpit edge and lower walkway beneath the salon window.',31]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -850,7 +851,7 @@ const sheet=$('#sheet'),query=$('#filter'),inspect=$('#inspect'),results=$('#res
 const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.querySelectorAll('#scroll>section')]
 const viewNames=Object.keys(views)
 const areas=[
- ['Exterior',0,[1,138,140,135,137,139,136,3,17,23,38,88,90,91,104]],
+ ['Exterior',0,[1,138,140,135,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],

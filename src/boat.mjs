@@ -289,7 +289,8 @@ const sheer=x=>{
  const [,h,w]=hull(x)[4], t=T.MathUtils.clamp((x-stepX)/(2.59-stepX),0,1)
  return h+.27*w/1.68-(hull(stepX)[4][1]+.27*hull(stepX)[4][2]/1.68-landingHeight)*(1-t)**2
 }
-const halfDeck=x=>hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
+const sillWiden=x=>T.MathUtils.smoothstep(x,1.69,2.14)*(1-T.MathUtils.smoothstep(x,2.94,3.85))
+const halfDeck=x=>.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
 const stepLip=x=>.011*Math.min(1,Math.max(0,(2.59-x)/.68))
 const cabinWidth=(x,y)=>{
  const fair=1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
@@ -332,10 +333,11 @@ for(let s of S){
   const x=mix(.169,heelX,t),y=sideY(x),u=mix(stepX,heelX,t)
   const edge=sheer(u),z=halfDeck(u)
   const width=mix(1.471,heelPoint[2],t)+.008*Math.sin(P*t)
-  const radius=.014*(1-t**12)
+  const radius=.014, extension=.036*t**3
   const p=(v,w)=>[x-(1-t)*(y-v)*.169/.462,v,s*w]
   return [[u,edge,s*z],[u+.006*(1-t)*.169/.462,edge+.006,s*(z-stepLip(u))],
-    p(y-radius,width+.003*(1-t**12)),...seq(6,k=>p(y-radius+radius*Math.sin(k*P/2),width-.011*(1-t**12)+radius*Math.cos(k*P/2))),
+    p(y-radius,width+.003+extension),...seq(5,k=>p(y-radius+radius*Math.sin(k*P/2),width-.011+extension+radius*Math.cos(k*P/2))),
+    p(y,mix(width-.011,width,t**3)),
     p(y,innerAt(x,y)+.008)]
  }
  const cap=seq(36,capRow)
@@ -719,7 +721,7 @@ function deckFoot(x,s){
 for(let s of S){
  // End the side deck at the raked stern and fold its outer skin up
  // to the cockpit cap. Keep the walking surface outside the locker liner.
- const rail=[heelX,...xs.filter(x=>x>heelX&&x<2.59),2.59,...xs.filter(x=>x>2.59)].map(x=>{
+ const rail=[heelX,...seq(64,t=>mix(heelX,windowAft,t)).slice(1,-1),2.59,...xs.filter(x=>x>2.59)].map(x=>{
   const [,y,w]=hull(x)[4],h=sheer(x)
   return [[x,railAt(x),s*w],[x,h,s*halfDeck(x)],[x,h,s*Math.max(0,x<2.3?Math.max(1.417,w-.232):w-.232)]]
  })
@@ -750,29 +752,43 @@ for(let s of S){
  pts.forEach((p,i)=>{rod(p,pts[(i+1)%pts.length],.018,C)})
  for(let x of [3.742,4.741,4.815])rod(f(x,1.37),f(x,1.591),.013)
 
- // Ease the raised face into the window sill. The narrow break fans
- // out to become the side deck while the upper step runs out forward.
+ // The narrow reveal above the vents becomes the tread below the window.
+ // Run the top corner inboard first so the riser ends on a diagonal.
+ const side=s<0?'Port':'Starboard'
+ const sillFoot=(x,y)=>{
+  const p=f(x,y-.002)
+  const inset=.009*sillWiden(x)
+  p[2]-=s*inset
+  return p
+ }
  const shoulder=rail.slice(0,windowIndex+1).map(([,edge])=>{
-  const x=edge[0],t=(x-heelX)/(2.59-heelX),v=T.MathUtils.clamp((x-1.56)/.57,0,1)
-  const lip=stepLip(x),top=f(x,mix(1.405,1.37,t))
-  const ledge=f(x,top[1]-.03*v)
-  ledge[2]+=s*.035*Math.sin(P*t)*(1-v)
-  const foot=f(x,edge[1]-.002)
-  const lower=[x,edge[1]+lip*.006/.011-.002*v,mix(edge[2]-s*lip,foot[2],v)]
-  return [edge,lower,ledge,top]
+  const x=edge[0],t=(x-heelX)/(windowAft-heelX)
+  const ease=(a,b)=>T.MathUtils.smoothstep(x,a,b)
+  const turn=ease(1.55,1.93),spread=ease(1.69,2.14)
+  const top=f(x,mix(1.405,1.37,t))
+  const foot=sillFoot(x,edge[1])
+  const lower=[x,mix(edge[1]+.006,foot[1],spread),mix(edge[2]-s*.011,foot[2],spread)]
+  const rise=mix(capHeight(x),1.34,turn)
+  const reach=(.039-.008*ease(heelX,1.64))*(1-turn)
+  const width=cabinWidth(x,rise)+reach
+  const radius=.014*(1-turn)
+  const roll=seq(5,k=>[x,rise-radius+radius*Math.sin(k*P/2),
+    s*(width-radius+radius*Math.cos(k*P/2))])
+  return [edge,lower,...roll,top]
  })
- for(let j=0;j<3;j++)grid(shoulder.map(r=>r.slice(j,j+2)),W).name=(s<0?'Port':'Starboard')+'WindowStep'+j
+ for(const [i,j,id] of [[0,2,'0'],[1,3,'1'],[2,8,'Roll'],[7,9,'2']])
+  grid(shoulder.map(r=>r.slice(i,j)),W).name=side+'WindowStep'+id
  // Carry the diagonal edge into the clipped end of the glazing.
  const cheek=shoulder.map(r=>{
-  const t=(r[3][0]-heelX)/(windowAft-heelX)
-  return [r[3],f(mix(shoulderX(1.467),windowAft,t),1.467),
+  const t=(r.at(-1)[0]-heelX)/(windowAft-heelX)
+  return [r.at(-1),f(mix(shoulderX(1.467),windowAft,t),1.467),
    ...shoulderStations.slice(2).map(([x,y])=>f(mix(x,y===1.535?windowAft:2.652,t),y))]
  })
  // Keep the clipped corner, molded chine and blue stripe distinct.
  for(const [a,b,material,label] of [[0,4,W,'UpperCheek'],[3,5,W,'UpperBevel'],[4,6,W,'UpperBand'],[5,7,L,'BlueReturn']])
   grid(cheek.map(row=>row.slice(a,b)),material).name=(s<0?'Port':'Starboard')+label
  const sill=rail.slice(windowIndex).filter(row=>row[0][0]<6.164).map(([,edge])=>{
-  const x=edge[0],base=f(x,edge[1]-.002)
+  const x=edge[0],base=sillFoot(x,edge[1])
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
   return [base,f(mix(2.59,browStart,(x-2.59)/(6.164-2.59)),1.34)]
  })

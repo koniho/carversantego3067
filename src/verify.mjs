@@ -1022,7 +1022,17 @@ for(const side of ['Port','Starboard']){
  for(let i=2;i<lower.length;i+=2)assert(lower[i].y>lower[i-2].y)
  for(let i=2;i<step.length;i+=2)assert(step[i].y>step[i-2].y)
  const span=i=>Math.abs(step.at(i).z-step.at(i+1).z)
- assert(span(-2)>4*span(0))
+ assert(span(-2)>.078 && span(0)<.012)
+ const roll=points('WindowStepRoll'),capRoll=points('CoamingRoll'),top=points('WindowStep2')
+ for(let i=0;i<6;i++)assert(roll[i].equals(capRoll.at(i-7)))
+ assert(top[1].equals(capRoll.at(-1)))
+ for(let i=0;i<step.length;i+=2){
+  assert(step[i+1].equals(slope[i]))
+  assert(slope[i+1].equals(roll[3*i]))
+  assert(top[i].equals(roll[3*i+5]))
+  assert(slope[i+1].y>slope[i].y)
+  assert(Math.abs(slope[i].z)>=Math.abs(slope[i+1].z))
+ }
  const band=points('BlueReturn')
  assert(band[1].equals(points('Return9')[3]))
  assert(Math.abs(band[1].z)<Math.abs(band[0].z))
