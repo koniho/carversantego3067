@@ -388,7 +388,12 @@ group('Swim platform • stepped transom')
 // Rounded stern corners and a continuous bumper swept around the landing.
 const cornerPath=s=>seq(16,t=>[-.784-.112*Math.cos(t*P/2),s*(1.369+.112*Math.sin(t*P/2))])
 const perimeter=[[sternX(.173),-1.481],...cornerPath(-1).reverse(),...cornerPath(1),[sternX(.173),1.481]]
-const landing=new T.Shape(perimeter.map(([x,z])=>new T.Vector2(x,z)))
+// Open-ended molded channels. The 6 mm edge roll leaves 50 mm clear.
+const swimRails=[-.206,.206],pinX=-.798,pinY=.194,channelY=.169
+const slots=swimRails.flatMap(z=>[[-.896,z-.031],[-.565,z-.031],[-.565,z+.031],[-.896,z+.031]])
+const deckEdge=perimeter.slice()
+deckEdge.splice(1+cornerPath(-1).length,0,...slots)
+const landing=new T.Shape(deckEdge.map(([x,z])=>new T.Vector2(x,z)))
 // One continuous molded skirt around an open underside. Leave a broader
 // flange under the ladder feet, with a radiused transition into the recess.
 const recess=new T.Path()
@@ -397,9 +402,9 @@ recess.quadraticCurveTo(-.041,-1.402,-.116,-1.402)
 recess.lineTo(-.711,-1.402)
 recess.quadraticCurveTo(-.818,-1.402,-.818,-1.295)
 recess.lineTo(-.818,-.416)
-recess.bezierCurveTo(-.818,-.324,-.733,-.34,-.733,-.258)
-recess.lineTo(-.733,.258)
-recess.bezierCurveTo(-.733,.34,-.818,.324,-.818,.416)
+recess.bezierCurveTo(-.818,-.324,-.529,-.34,-.529,-.258)
+recess.lineTo(-.529,.258)
+recess.bezierCurveTo(-.529,.34,-.818,.324,-.818,.416)
 recess.lineTo(-.818,1.295)
 recess.quadraticCurveTo(-.818,1.402,-.711,1.402)
 recess.lineTo(-.116,1.402)
@@ -467,10 +472,20 @@ for(let z of [-.417,-.139,.139,.417]){
 slab(rack,.773,.269,W,.005)
 rod([-.48,.584,0],[-.496,.584,0],.018,C)
 box(-.497,.563,0,.012,.056,.014,C,.005)
-for(let z of [-.206,.206]){
-box(-.849,.218,z,.16,.018,.082,C,.007)
-rod([-.91,.245,z-.035],[-.91,.245,z+.035],.017,C)
-for(let j of [-1,1])box(-.898,.231,z+.03*j,.046,.053,.008,C,.004)
+for(const z of swimRails){
+ const side=z<0?'Port':'Starboard'
+ // Carry each trough through the stern lip over the continuous bumper.
+ mould([[-.902,.091],[-.902,.16],[-.899,.166],[-.894,channelY],[-.577,channelY],
+  [-.573,.171],[-.57,.176],[-.57,.091],[-.575,.085],[-.896,.085]],z-.025,z+.025,W).name=side+'LadderChannel'
+ box(pinX,.1715,z,.078,.005,.048,C,.002,side+'LadderFoot')
+ for(const j of S){
+  const cheek=z+j*.020
+  mould([[pinX-.027,.174],[pinX-.012,.2],[pinX-.006,.206],[pinX+.006,.206],
+   [pinX+.012,.2],[pinX+.027,.174]],cheek-.002,cheek+.002,C)
+  const x=pinX+j*.032
+  rod([x,.174,z],[x,.176,z],.005,K)
+ }
+ rod([pinX,pinY,z-.024],[pinX,pinY,z+.024],.007,C)
 }
 mould([[0,.63],[0,.915],[.086,landingHeight],[landingEnd,landingHeight],[landingEnd,.649],[.21,.649],[.21,1.047],[.092,1.047],[.012,.91],[.012,.63]],.68,lockerFace+lockerStep).name='BoardingLanding'
 // Inset nonskid follows the L around the inside corner of the stair.
@@ -3284,16 +3299,17 @@ movable('SalonDoor',[doorX(1.2805)-.016,1.2805,.36],'z',-.783,()=>{
 // Centered swim ladder, local origin at its two hinge pins.
 group('SwimPivot')
 export const pivot=root
-pivot.position.set(-.91,.245,0)
-for(let z of [-.206,.206]){
- pipe([[0,0,z],[.217,.019,z],[.282,.079,z],[.282,.492,z],[.308,.546,z],[.363,.546,z]],.016,C)
- rod([0,0,z-.023],[0,0,z+.023],.025,'89959e')
- for(let y of [.076,.306,.541])rod([.282,y-.018,z],[.282,y+.018,z],.02,K)
+pivot.position.set(pinX,pinY,0)
+const railRadius=.065,reach=.19
+for(const z of swimRails){
+ const elbow=seq(12,t=>[reach-railRadius+railRadius*Math.sin(t*P/2),railRadius*(1-Math.cos(t*P/2)),z])
+ pipe([[0,0,z],[.08,0,z],...elbow,[reach,.11,z],[reach,.32,z],[reach,.54,z],[reach+.025,.579,z],[reach+.079,.579,z]],.015,C)
+ rod([0,0,z-.017],[0,0,z+.017],.017,'89959e')
+ for(const y of [.11,.32,.54])rod([reach,y-.018,z],[reach,y+.018,z],.02,K)
 }
-
-for(let y of [.076,.306,.541]){
- box(.282,y,0,.078,.025,.433,D,.009)
- for(let j=-1;j<=1;j++)box(.282+j*.019,y+.012,0,.005,.002,.38,H)
+for(const y of [.11,.32,.54]){
+ box(reach,y,0,.078,.025,.433,D,.009)
+ for(let j=-1;j<=1;j++)box(reach+j*.019,y+.012,0,.005,.002,.38,H)
 }
 export const ladderClip=new T.AnimationClip('Deploy swim ladder',1.4,[
  new T.QuaternionKeyframeTrack('SwimPivot.quaternion',[0,.35,.7,1.05,1.4],[0,.146,.5,.854,1].flatMap(t=>new T.Quaternion().setFromAxisAngle(V(0,0,1),P*t).toArray()))

@@ -24,7 +24,7 @@ Owner photos and descriptions. Nominal hull length 30 ft, nominal beam 11 ft exc
 - The four stern recesses, boarding step depths, rail positions and ladder-to-glass clearance are estimated. The door can be hidden to show the opening.
 
 ## Stern drives and ladder
-The swim ladder is a separate node named SwimPivot. Select Swim ladder and click the ladder itself to deploy or fold it. The GLB includes a deployment clip. Reverse it to stow. The estimated pivot follows the center of the swim platform. The stationary five-tread bridge ladder is at the port glass. The twin stern drives share a Gen I shape. Gear ratio, propeller pitch, rotation, exact mounting height and hydraulic routing are unverified. The mirrored installations are intended for visualization.
+The swim ladder is a separate node named SwimPivot. Select Swim ladder and click the ladder itself to deploy or fold it. The GLB includes a deployment clip. Reverse it to stow. The folded rails and hinge feet sit in two open-ended channels in the swim platform. The 50 mm clear width, 40 mm depth and pivot setback are estimated from the stern photo. The stationary five-tread bridge ladder is at the port glass. The twin stern drives share a Gen I shape. Gear ratio, propeller pitch, rotation, exact mounting height and hydraulic routing are unverified. The mirrored installations are intended for visualization.
 
 Drive shape references
 - https://marinepetrolparts.com.au/pages/mercruiser-alpha-one-gen-1-drive-aftermarket-parts

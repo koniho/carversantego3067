@@ -30,17 +30,26 @@ for(let j=0;j<=40;j++){
  if(j)mixer.update(1.4/40)
  let b=new Box3().setFromObject(hinge,true)
  assert(Math.abs(b.min.z+b.max.z)<1e-5)
- if(j===0)assert(b.min.y>.209)
- if(j===40)assert(b.min.y<-.28&&b.max.x<-.875)
+ if(j===0)assert(b.min.y>.174 && b.min.y<.19)
+ if(j===40)assert(b.min.y<-.28&&b.max.x<-.78)
  for(let m of hinge.children){
   let a=m.geometry.attributes.position
   for(let i=0;i<a.count;i++){
    let q=new Vector3().fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld)
-   assert(q.y>.209||q.x<-.896)
+   if(q.y<=.209 && q.x>=-.925){
+    assert(Math.abs(Math.abs(q.z)-.206)<.025 && q.x<-.577)
+    assert(q.y>(q.x<-.893?.174:.169))
+   }
   }
  }
 }
-console.log('center hinge and deployment checked')
+for(const side of [-1,1]){
+ const down=z=>new Raycaster(new Vector3(-.857,.35,z),new Vector3(0,-1,0)).intersectObject(groups[2])[0]
+ const floor=down(side*.206),lip=down(side*.25)
+ assert(floor.object.name.endsWith('LadderChannel'))
+ assert(Math.abs(lip.point.y-floor.point.y-.04)<1e-5)
+}
+console.log('Twin channels, hinge clearance and ladder travel checked')
 import {openings,boat} from './boat.mjs'
 for(let a of openings){
  let node=scene.getObjectByName(a.g.name),clip=loaded.animations.find(c=>c.name===(a.blind?'Retract ':'Open ')+a.g.name)
