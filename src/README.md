@@ -97,7 +97,7 @@ Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The
 Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump mounted on the shared fuel tank platform in the center gap (view #92), then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
 
 ## Forward berth
-Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with the pan shifted 5 inches forward along the centerline relative to its earlier position. The platform follows the bed walls with an open bilge beneath and at least one inch of clearance to the hull. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
+Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with the pan shifted 5 inches forward along the centerline relative to its earlier position. The platform follows the bed walls with an open bilge beneath and at least one inch of clearance to the hull. Heater dimensions, hinge placement and plumbing are estimated from owner photographs.
 
 View #69 shows the forward port couch return and worktop aligned 4 inches outboard of the aisle face of the head partition. The appliance panel is recessed beneath the worktop.
 
@@ -265,4 +265,7 @@ View 98 shows the berth light and hatch on one raked panel. The longitudinal woo
 
 View 148 shows the stacked starboard locker with two 275 mm wide doors and matching wood pulls on the aft edges. The case and doors are 25 percent wider. The estimated fit moves the foot, grille and A/C forward another 70 mm and cuts the mattress around the wider return. The port bench and French doors are unchanged.
 
-View #156 opens the upper starboard cabinet. The supply duct passes through a 7-inch step to the splitter directly behind the galley grille. View #157 isolates the duct and blower. Duct diameter, hidden bends and box dimensions are estimated. The upper branch runs forward along the cabinet ceiling to the round beige stateroom vent (#158). The grille size and louver angle are estimated.
+View #156 opens the upper starboard cabinet. The supply duct passes through a 7-inch step to the splitter directly behind the galley grille. View #157 isolates the duct and blower. The 7-inch main duct turns aft below the berth, then rises beside the hull liner. The fore-and-aft hanging rail sits below the upper branch. The concealed bends, flattened blower transition and splitter dimensions are estimates. The upper branch runs forward along the cabinet ceiling to the round beige stateroom vent (#158). The grille size and louver angle are estimated.
+
+
+View #159 shows the Vector Compact with the air duct hidden. The standard VCP/M16K in Marine Air Systems’ June 1999 guide (drawing M1020036L, printed page 3) measures 20.25 inches wide by 12 inches deep by 13.63 inches high, plus a 4-inch motor projection. The model uses the 2-inch condensate pan and 7-inch main duct from pages 4–5. The cover illustration guides the component layout. The exact variant, fittings and internal geometry are unverified.

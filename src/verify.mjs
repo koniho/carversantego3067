@@ -346,7 +346,7 @@ assert(Math.abs(frame.max.x-6.478)<.0001 && Math.abs(frame.max.z-.3675)<.0001)
 assert(Math.abs(-.003-rim.x-8.5*.0254)<.0001)
 const intakeGap=Math.hypot(-.003-rim.x,rim.z-.204)
 assert(intakeGap>.23&&intakeGap<.24)
-assert(pan.max.z>1.06 && pan.min.x>frame.max.x)
+assert(pan.max.z>.79 && pan.min.x>frame.max.x)
 const sole=scene.getObjectByName('BerthSole')
 for(let i=0;i<sole.geometry.attributes.position.count;i++){
  const p=planar(sole,i)
@@ -356,7 +356,7 @@ console.log('Starboard intake gap in inches',intakeGap/.0254)
 // Their fore-aft projections overlap. Check separation normal to the pan side.
 const heaterLocal=unit.worldToLocal(heater.getCenter(new Vector3()))
 const heaterRadius=heater.getSize(new Vector3()).x/2
-assert(-heaterLocal.z-.487/2-heaterRadius>.29 && heater.max.x<platform.max.x)
+assert(-heaterLocal.z-20.25*.0254/2-heaterRadius>.27 && heater.max.x<platform.max.x)
 assert(Math.abs(pan.min.y-platform.max.y)<.001)
 assert(new Box3().setFromObject(groups[38],true).max.y<berthBox('BerthHatch').min.y)
 console.log('AC offset, forward heater, equipment base and closed lid clearances verified')
@@ -389,8 +389,8 @@ console.log('Full-width wall mirror meets carpet and headliner')
 assert(platform.min.z<-.65 && Math.abs(platform.max.z-1.438)<.002 && platform.max.x>8.16)
 for(const name of ['LittleGiant3-MD-SC','PAR37202','UnusedStarboardSeacock','ACCoolingOutlet'])assert(scene.getObjectByName(name),name)
 const discharge=boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getSpacedPoints(600)
-assert(discharge.every((p,i)=>p.y>platform.max.y+.015&&p.z>.92&&(!i||p.y<=discharge[i-1].y)))
-assert(boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getLength()<.68)
+assert(discharge.every((p,i)=>p.y>platform.max.y+.015&&p.z>.54&&(!i||p.y<=discharge[i-1].y)))
+assert(boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getLength()<1.00)
 assert(discharge.at(-1).z>1.3 && berthBox('ACCoolingOutlet').distanceToPoint(discharge.at(-1))<.08)
 console.log('Full platform, pumps, unused sump valve and separate AC discharge verified')
 const onanHose=boat.getObjectByName('OnanDischarge').geometry.parameters.path
@@ -1240,7 +1240,7 @@ console.log('Stove vent and berth return share silver material')
  ac.updateWorldMatrix(true,true)
  const drain=boat.getObjectByName('ACCondensateDrain').geometry.parameters.path
  const start=drain.getPoint(0),local=ac.worldToLocal(start.clone())
- assert(local.z>.243&&local.x<.1&&start.x<ac.position.x&&start.z>ac.position.z)
+ assert(local.z>20.25*.0254/2&&local.x<.1&&start.x<ac.position.x&&start.z>ac.position.z)
  for(const [name,hose] of [['ACCoolingSupply',.015],['ACCondensateDrain',.011]]){
   let crossings=0
   const points=boat.getObjectByName(name).geometry.parameters.path.getSpacedPoints(3000)
@@ -1329,18 +1329,25 @@ console.log('Stove vent and berth return share silver material')
  assert(Math.abs(bounds('CabinetStep').max.y-bounds('CabinetStepFace').min.y-7*.0254)<.001)
  const path=part('BlowerDuct').geometry.parameters.path
  assert(path.getPoint(0).distanceTo(center('BlowerOutlet'))<1e-5)
- assert(path.getPoint(1).distanceTo(box.setX(bounds('GalleySplitter').max.x))<1e-5)
- for(const name of ['BerthDeck','RiserBase','CabinetStep']){
+ assert(path.getPoint(1).distanceTo(box.setZ(bounds('GalleySplitter').max.z))<1e-5)
+ for(const name of ['CabinetShelf','CabinetStep']){
   const y=center(name).y
   const p=path.getSpacedPoints(2000).filter(v=>Math.abs(v.y-y)<.001)[0]
   assert(p)
   for(let i=0;i<32;i++){
    const a=i*Math.PI/16
-   const ray=new Raycaster(new Vector3(p.x+.069*Math.cos(a),y+.04,p.z+.069*Math.sin(a)),new Vector3(0,-1,0))
+   const ray=new Raycaster(new Vector3(p.x+.092*Math.cos(a),y+.04,p.z+.092*Math.sin(a)),new Vector3(0,-1,0))
    assert.equal(ray.intersectObject(part(name)).length,0,name)
   }
  }
- console.log('Seven-inch step, three duct openings, blower connection and galley vent alignment verified')
+ const rod=bounds('BerthClothesRod')
+ assert(rod.max.y<bounds('SplitterBranch').min.y && rod.max.z<bounds('SplitterFlange').min.z)
+ assert(!part('BerthCabinetBack'))
+ assert(Math.abs(part('BlowerDuct').geometry.parameters.radius-3.5*.0254)<1e-5)
+ for(const v of path.getSpacedPoints(2000)){
+  if(Math.abs(v.x-6.48)<.004)assert(Math.hypot(v.y-.345,v.z-1.02)<.01)
+ }
+ console.log('Aft riser, hanging rod, step and splitter verified')
 }
 {
  const part=name=>boat.getObjectByName(name)
@@ -1357,4 +1364,34 @@ console.log('Stove vent and berth return share silver material')
  assert.equal(boat.getObjectsByProperty('name','StateroomVane').length,7)
  assert(new Box3().setFromObject(branch,true).max.y<wall.max.y-.017)
  console.log('Forward duct, cabinet opening and beige grille alignment verified')
+}
+
+{
+ const local=name=>new Box3().setFromObject(boat.getObjectByName(name),true)
+ const panMesh=boat.getObjectByName('BerthACPan')
+ panMesh.geometry.computeBoundingBox()
+ const size=panMesh.geometry.boundingBox.getSize(new Vector3())
+ assert(Math.abs(size.z-20.25*.0254)<1e-5 && Math.abs(size.x-12*.0254)<1e-5)
+ assert(Math.abs(local('VectorShroud').max.y-local('BerthACPan').min.y-13.63*.0254)<1e-5)
+ const motor=boat.getObjectByName('BlowerMotor')
+ assert(Math.abs(motor.position.x+motor.geometry.parameters.height/2+.008-size.x-4*.0254)<1e-5)
+ console.log('Vector Compact 16K nominal pan, shroud and motor dimensions verified')
+}
+{
+ // Trace longitudinal edges of the flex across the cutouts and past the machinery.
+ const duct=boat.getObjectByName('BlowerDuct').geometry
+ const stride=duct.parameters.radialSegments+1,p=duct.attributes.position
+ const ray=new Raycaster(),a=new Vector3(),b=new Vector3()
+ const obstacles=['BerthStarboardWall','BerthStarboardSlope','BerthDeck','BerthDuctWall',
+  'CabinetShelf','CabinetStep','BerthACCoil','VectorBlower','BlowerMotor','VectorShroud',
+  'ACCoolingDischarge','BerthClothesRod'].map(name=>boat.getObjectByName(name))
+ for(let i=stride;i<p.count;i+=2){
+  a.fromBufferAttribute(p,i-stride)
+  b.fromBufferAttribute(p,i)
+  ray.far=b.distanceTo(a)
+  ray.set(a,b.sub(a).normalize())
+  const hit=ray.intersectObjects(obstacles,false)[0]
+  assert(!hit,hit?.object.name)
+ }
+ console.log('Sampled duct edges clear cabinet, liner, deck and AC components')
 }
