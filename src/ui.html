@@ -184,7 +184,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Helm bench':[[3.291,3.516,-.394],[2.292,2.581,.253],[26,6],'Matching flybridge bench · Canvas hidden.',77],
 'Looking aft':[[4.732,1.348,.041],[1.824,.839,.214],[],'Companionway and salon looking aft toward the cockpit.',86],
 'Port cabinet':[[3.173,1.561,.205],[4.253,.831,-.694],[],'Angled port cabinet and wood trim behind the dinette.',71],
-'Overheads':[[3.59,1.346,-.908],[3.66,1.615,1.222],[],'Three port cabinets · Four starboard cabinets · Click a door or finger pull to open or close.',66],
+'Overheads':[[3.59,1.346,-.908],[3.66,1.615,1.222],[],'Two continuous lockers · Three port doors and four starboard doors · Click a door or finger pull to open or close.',66],
 'Cabin doors':[[4.546,1.258,-.093],[5.778,.849,-.204],[],'Click the head door to swing it outward or the berth door to fold it toward port.',81],
 'Blinds':[[3.371,1.21,-.24],[3.45,1.476,1.414],[],'Click the slats or rail to raise and lower each blind.',76],
 'Forward hatch':[[7.55,.948,0],[7.327,1.437,0],[],'Click the single bow hatch to open or close it.',85],
@@ -307,7 +307,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'AC air duct':[[5.65,1.14,-.32],[6.553,.769,.816],boat.children.map((_,i)=>i).filter(i=>![38,45].includes(i)),'Blower to galley splitter and forward stateroom vent · Concealed bends estimated.',57],
 'Stateroom vent':[[7.105,1.221,.713],[6.67,1.358,.941],[],'The beige grille on the forward face of the starboard cabinet directs air over the berth.',45],
 'Vector Compact':[[7.577,.779,.868],[6.908,.255,.554],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Marine Air VCP/M16K · 20.25 × 12 × 13.63 inches plus a 4-inch blower motor projection. Duct hidden for inspection.',49],
-'Cabin rocker':[[3.04,1.261,.69],[3.11,1.612,1.01],[],'Tap the black rocker to switch this fixture independently. Effects sets group brightness and color.',50]}
+'Cabin rocker':[[3.04,1.261,.69],[3.11,1.612,1.01],[],'Tap the black rocker to switch this fixture independently. Effects sets group brightness and color.',50],
+'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -859,6 +860,7 @@ for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEven
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
 function applyCutaway(k,hide){
+ if(k==='Inside overheads')for(const a of openings)if(a.g.name.startsWith('StarboardLocker'))toggle(a,1)
  if(k==='AC splitter')toggle(openings.find(a=>a.g.name==='BerthStarboardUpper'),1)
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
  if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
@@ -896,7 +898,7 @@ const areas=[
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,160,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

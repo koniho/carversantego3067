@@ -1292,7 +1292,7 @@ console.log('Stove vent and berth return share silver material')
  assert(Math.abs(width-.56)<1e-5&&Math.abs(trim[1].z-trim[0].z-width)<1e-5)
  const p=panel.geometry.attributes.position
  for(let i=0;i<p.count;i++)assert(Math.abs(deck(p.getX(i))-.07-p.getY(i))<1e-5)
- const mount=light.localToWorld(new Vector3(0,.004,0))
+ const mount=light.parent.localToWorld(new Vector3())
  assert(Math.abs(mount.y-deck(mount.x)+.07)<1e-5)
  for(const z of [-.19,0,.19]){
   const ray=new Raycaster(new Vector3(7.421,1.1,z),new Vector3(0,1,0))
@@ -1402,8 +1402,28 @@ console.log('Stove vent and berth return share silver material')
   const id=fixture.name.slice(0,-7)
   const rocker=fixture.getObjectByName(id+'Rocker')
   assert.equal(rocker.userData.switchFor,id)
-  assert(fixture.getObjectByName(id).position.y<-.038)
-  assert(rocker.position.y<-.045)
+  const flange=fixture.getObjectByName(id+'Flange')
+  assert(Math.abs(flange.position.y+.002)<1e-6)
+  const berth=id==='BerthRGBWW'
+  const panel=boat.getObjectByName(berth?'BerthHatchPanel':id.split('RGBWW')[0]+'LockerBase')
+  const dir=new Vector3(0,1,0).transformDirection(fixture.matrixWorld)
+  const ray=new Raycaster(fixture.localToWorld(new Vector3(0,-.05,0)),dir)
+  assert(!ray.intersectObject(panel).length)
+  ray.ray.origin.copy(fixture.localToWorld(new Vector3(0,-.05,.074)))
+  assert(Math.abs(ray.intersectObject(panel)[0].distance-.05)<.0001)
+  if(!berth){
+   const cover=new Box3().setFromObject(boat.getObjectByName(id+'BumpOut'),true)
+   const base=new Box3().setFromObject(panel,true)
+   assert(Math.abs(cover.min.y-base.max.y)<1e-5)
+   assert(cover.containsBox(new Box3().setFromObject(fixture.getObjectByName(id+'Base'),true)))
+  }
  }
  console.log('All six overhead housings, covers and individual rocker targets verified')
 }
+for(const side of ['Port','Starboard']){
+ const base=railBounds(side+'LockerBase')
+ const ray=new Raycaster(new Vector3(base.min.x+.025,base.max.y+.085,side==='Port'?-1.08:1.08),new Vector3(1,0,0),0,base.max.x-base.min.x-.05)
+ const hit=ray.intersectObject(boat,true)[0]
+ assert(!hit,side+' overhead obstructed by '+hit?.object.name)
+}
+console.log('Both banks of overhead doors open to continuous storage')

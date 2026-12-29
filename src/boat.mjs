@@ -975,11 +975,17 @@ grid([hatchSeat,flange,...[[hatchWidth/2,.057,-.035],[.271,.052,-.03],
  [hatchCut/2,.043,-.076]].map(a=>hatchLoop(...a)),hatchSeat],C).name='BowHatchFrame'
 // Interior fascia and the aft recess share the hatch's centerline.
 // Use the same vertical offset from the raked deck for the entire face.
+// Panel cutouts leave a continuous bearing surface under each trim flange.
+const berthLampX=hatchX-.358,berthLampLength=.494,lampWidth=.152
+function lampOpening(shape,x,z,l,w){
+ shape.holes.push(new T.Path([[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>new T.Vector2(x+a*l/2,z+b*w/2))))
+}
 const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=6.944,panelFore=7.717
 {
  const outer=hatchLoop(hatchCut/2,.043,-panelDrop)
  const outline=new T.Shape([[berthPanelAft,-berthHalfWidth],[panelFore,-berthHalfWidth],[panelFore,berthHalfWidth],[berthPanelAft,berthHalfWidth]].map(p=>new T.Vector2(...p)))
  outline.holes.push(new T.Path(outer.slice(0,-1).map(([x,,z])=>new T.Vector2(x,z))))
+ lampOpening(outline,berthLampX,0,(lampWidth-.012)*Math.cos(deckRake),berthLampLength-.012)
  const geo=new T.ShapeGeometry(outline),p=geo.attributes.position
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),z=p.getY(i)
@@ -1667,7 +1673,8 @@ function lockerRun(start,finish,count,hingeY,length,back){
   m.geometry.computeBoundingSphere()
  }
  shelf(hingeY+.02,.033,x=>hingeAt(x)-.014,.007,side+'LockerCrown')
- shelf(sillY-.014,.026,lockerLip,.009,side+'LockerBase')
+ const baseShape=new T.Shape([[start,lockerLip(start)],[finish,lockerLip(finish)],[finish,back],[start,back]].map(([x,z])=>new T.Vector2(x,s*z)))
+ const underside=sillY-.027
  box(center,(hingeY+sillY)/2,(back-.007)*s,span,hingeY-sillY,.014,'574937')
  // Keep all three starboard fixtures under the same level sill.
  const fixtures=s>0?[1/6,.5,5/6]:[.25,.75]
@@ -1675,14 +1682,33 @@ function lockerRun(start,finish,count,hingeY,length,back){
   const x=start+fraction*span,z=s*(lockerLip(x)+.218)
   const id=(s<0?'Port':'Starboard')+'RGBWW'+(j+1)
   const len=Math.min(.51,span-.06)
-  cabinFixture(id,x,sillY-.027,z,len)
+  lampOpening(baseShape,x,z,len-.012,lampWidth-.012)
+  cabinFixture(id,x,underside,z,len)
+  // Low, enclosed cover over the back of the fixture inside the locker.
+  const floor=underside+.026,l=len+.016,w=lampWidth+.016
+  const cover=new T.Group()
+  cover.name=id+'BumpOut'
+  cover.position.set(x,floor,z)
+  root.add(cover)
+  const parent=root
+  root=cover
+  for(const sign of S){
+   box(0,.009,sign*(w-.008)/2,l,.018,.008,W,.001)
+   box(sign*(l-.008)/2,.009,0,.008,.018,w-.016,W,.001)
+  }
+  box(0,.022,0,l,.008,w,W,.003)
+  root=parent
  })
+ const baseGeo=new T.ExtrudeGeometry(baseShape,{depth:.022,bevelSegments:3,bevelSize:.002,bevelOffset:-.002,bevelThickness:.002})
+ add(baseGeo,W,0,sillY-.003,0,side+'LockerBase').rotation.x=P/2
  for(let i=0;i<=count;i++){
   const edge=start+i*pitch
   const x=edge+pitch/2,hingeZ=hingeAt(edge),sillZ=lockerLip(edge)
-  const divider=new T.Shape([[hingeY,hingeZ+.015],[hingeY,back],[sillY,back],[sillY,sillZ+.015]].map(([y,z])=>new T.Vector2(-z*s,y)))
-  const dx=i===0?0:i===count?-.012:-.006
-  add(new T.ExtrudeGeometry(divider,{depth:.012,bevelEnabled:false}),W,edge+dx,0,0).rotation.y=P/2
+  // One continuous space behind each bank of independently hinged doors.
+  if(i===0||i===count){
+   const endPanel=new T.Shape([[hingeY,hingeZ+.015],[hingeY,back],[sillY,back],[sillY,sillZ+.015]].map(([y,z])=>new T.Vector2(-z*s,y)))
+   add(new T.ExtrudeGeometry(endPanel,{depth:.012,bevelEnabled:false}),W,i===0?edge:edge-.012,0,0,side+'LockerEndPanel'+i).rotation.y=P/2
+  }
   if(i===count)break
   rod([edge+.007,hingeY,s*hingeAt(edge+.007)],[edge+pitch-.007,hingeY,s*hingeAt(edge+pitch-.007)],.004,C)
   movable((s<0?'Port':'Starboard')+'Locker'+(i+1),[x,hingeY,s*hingeZ],'rx',s*1.88,()=>{
@@ -2774,9 +2800,9 @@ function cabinFixture(id,x,y,z,len,berth=false){
  if(berth)fixture.rotation.set(0,-P/2,deckRake,'ZYX')
  parent.add(fixture)
  root=fixture
- const w=.152,end=len/2-.016,edge='a6afb4'
- box(0,-.004,0,len,.008,w,edge,.002,berth?'BerthLightBase':id+'Base')
- box(0,-.023,0,len-.003,.032,w-.005,C,.003,berth?'BerthLightBezel':id+'Bezel')
+ const w=lampWidth,end=len/2-.016,edge='a6afb4'
+ box(0,.035,0,len-.016,.008,w-.016,edge,.002,berth?'BerthLightBase':id+'Base')
+ box(0,.016,0,len-.016,.032,w-.016,C,.003,berth?'BerthLightBezel':id+'Bezel')
  // A frosted cover with shallow lengthwise prismatic ribs.
  const half=(w-.018)/2
  const profile=new T.Shape()
@@ -2787,19 +2813,18 @@ function cabinFixture(id,x,y,z,len,berth=false){
  const length=len-.063
  const cover=new T.ExtrudeGeometry(profile,{depth:length,bevelEnabled:false})
  cover.translate(0,0,-length/2).rotateY(P/2)
- add(cover,'f5f3eb',0,-.039,0,id)
+ add(cover,'f5f3eb',0,.0045,0,id)
  for(const side of S){
-  box(0,-.04,side*(w/2-.005),len,.007,.01,C,.0015)
-  box(0,-.028,side*(w/2-.001),len,.003,.002,edge)
-  box(side*end,-.04,0,.032,.008,w-.02,C,.001)
+  box(0,-.002,side*(w/2-.005),len,.004,.01,C,.001,id+'Flange')
+  box(side*end,-.002,0,.032,.004,w-.02,C,.001)
   for(const u of [-1,1]){
-   const a=[side*(len/2-.062),-.044,u*(w/2-.005)]
-   rod(a,[a[0],-.043,a[2]],.0026,K)
-   rod([a[0],-.0444,a[2]],a,.0019,edge)
+   const a=[side*(len/2-.062),-.0045,u*(w/2-.005)]
+   rod(a,[a[0],-.004,a[2]],.0026,K)
+   rod([a[0],-.0049,a[2]],a,.0019,edge)
   }
  }
- const socket=box(-end,-.045,0,.024,.004,.033,'14171b',.002,id+'Switch')
- const rocker=box(-end,-.048,0,.017,.008,.025,'303236',.003,id+'Rocker')
+ const socket=box(-end,-.005,0,.024,.004,.033,'14171b',.002,id+'Switch')
+ const rocker=box(-end,-.008,0,.017,.008,.025,'303236',.003,id+'Rocker')
  rocker.rotation.x=.22
  const mark=box(0,0,0,.008,.0008,.0012,'e8e4de',.0003)
  rocker.add(mark)
@@ -2811,8 +2836,7 @@ function cabinFixture(id,x,y,z,len,berth=false){
  root=parent
 }
 {
- const x=hatchX-.358
- cabinFixture('BerthRGBWW',x,deckY(x)-panelDrop,0,.494,true)
+ cabinFixture('BerthRGBWW',berthLampX,deckY(berthLampX)-panelDrop,0,berthLampLength,true)
 }
 // One transverse bulkhead, including the narrow strip over the door.
 berthPartition(-1.408,doorPort,.064)
