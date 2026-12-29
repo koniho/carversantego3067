@@ -312,7 +312,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51],
 'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36],
 'Panel switches':[[3.505,1.119,1.012],[3.505,1.053,1.409],[],'Tap a toggle · Right is on, left is off. Switches and pilot lights are illustrative.',23],
-'Port helm locker':[[3.55,3.109,-.355],[4.365,2.626,-.546],[],'Tap the black door or latch to lift the lid all the way up.',54]}
+'Port helm locker':[[3.55,3.109,-.41],[4.365,2.626,-.61],[],'Tap the black door or latch to lift the lid all the way up.',54],
+'Ignition':[[3.595,2.843,-.269],[4.063,2.46,.014],[],'Twin ignition switches beside the port helm locker.',44]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -920,7 +921,7 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[165,2,30,42,46,47,51,78,79,124,125,129]],
+ ['Flybridge',14,[165,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],

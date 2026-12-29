@@ -1517,6 +1517,12 @@ console.log('Both banks of overhead doors open to continuous storage')
 {
  const {g,amount}=openings.find(a=>a.g.name==='PortHelmLocker')
  const door=g.getObjectByName('HelmLockerDoor')
+ const cheek=scene.getObjectsByProperty('name','HelmLockerCheek').find(m=>m.position.z< -1)
+ const edge=cheek.geometry.attributes.position
+ for(let i=0;i<edge.count;i++){
+  const point=cheek.localToWorld(new Vector3().fromBufferAttribute(edge,i))
+  if(point.z< -1.25)assert(Math.abs(point.z+1.322-.027*(point.y-2.018)/.662)<.001)
+ }
  assert.equal(amount,-Math.PI)
  const floor=new Box3().setFromObject(scene.getObjectByName('HelmLockerFloor'),true)
  assert(floor.min.x>4.25&&floor.max.x<=railBounds("PortHelmBacking").min.x)
@@ -1542,3 +1548,13 @@ for(const side of ['DC','AC']){
  assert(b.min.y>.977&&b.min.y<.985&&b.max.y>1.206&&b.max.y<1.213)
 }
 console.log('Printed panel textures, face heights and cable paths verified')
+
+{
+ const fascia=scene.getObjectByName('IgnitionFascia')
+ // Sample the exposed strip alongside the port key and between both keys.
+ for(const z of [-.039,.018,.075])for(let y=2.28;y<2.68;y+=.005){
+  const ray=new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0))
+  assert.equal(ray.intersectObject(fascia.parent)[0]?.object.name,fascia.name)
+ }
+ console.log('Both ignition positions clear of the white dash return')
+}

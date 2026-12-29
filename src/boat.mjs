@@ -1482,16 +1482,17 @@ for(let j=0;j<6;j++){
 }
 for(let z of [.864,.926,.991])rod(ptD(z,2.36,-.008),ptD(z,2.36,-.041),.016,C)
 for(let s of S){
- let z=.59+s*.506,u=z+s*(s<0?.135:.221)
+ let z=.59+s*.506
  face([ptD(z,2.264),ptD(z,2.723),[4.397,2.647,z],[4.397,2.264,z]],W)
- face([ptD(z,2.723),ptD(z,2.264),[3.529,2.264,u],[3.882,2.695,u]],W)
+ // The port ignition moulding already closes this side of the dashboard.
+ if(s>0)face([ptD(z,2.723),ptD(z,2.264),[3.529,2.264,z+.221],[3.882,2.695,z+.221]],W)
 }
 mould([[3.605,2.249],[3.716,2.492],[3.875,2.713],[4.417,2.636],[4.417,2.248]],-.057,.096,W)
-mould([[3.591,2.259],[3.7,2.5],[3.866,2.717],[3.885,2.705],[3.621,2.257]],-.044,.083,K)
+mould([[3.591,2.259],[3.7,2.5],[3.866,2.717],[3.885,2.705],[3.621,2.257]],-.044,.083,K).name='IgnitionFascia'
 for(let z of [-.013,.05]){
  rod([3.643,2.353,z],[3.603,2.353,z],.019,C)
- rod([3.648,2.419,z],[3.636,2.419,z],.011,C)
- pipe([[3.598,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
+ rod([3.674,2.419,z],[3.636,2.419,z],.011,C)
+ pipe([[3.606,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
  box(3.563,2.234,z,.019,.102,.032,z<0?W:'1762b9',.009)
 }
 const shifterAft=3.173
@@ -1529,7 +1530,11 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
 // Port glove box. The sloping front and horizontal return lift as one bent sheet.
 {
  const lockerStart=root.children.length
- const z=-.679,span=.856,hinge=3.935,top=2.659,black='212226'
+ const top=2.659,hinge=3.935,black='212226'
+ const portWall=y=>mix(-1.322,-1.295,(y-2.018)/.662)
+ const outboard=portWall(top)+.128,inboard=-.251
+ const z=(outboard+inboard)/2,span=inboard-outboard
+ const hinges=[outboard+.107,inboard-.107]
  const slope=.173,front=y=>3.718+(y-2.43)*Math.tan(slope)
  const metal=new T.MeshStandardMaterial({color:'#'+black,metalness:.43,roughness:.54})
  function section(points,start,width,color,name){
@@ -1537,8 +1542,13 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
   return add(new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}),color,0,0,start,name)
  }
  // Leave the top and face open between the molded end cheeks.
- for(const [a,b] of [[-1.235,z-span/2-.003],[z+span/2+.003,-.058]]){
-  section([[3.724,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[3.724,2.415]],a,b-a,W,'HelmLockerCheek')
+ for(const [a,b] of [[portWall(top),outboard-.003],[z+span/2+.003,-.058]]){
+  const cheek=section([[3.724,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[3.724,2.415]],a,b-a,W,'HelmLockerCheek')
+  if(a===portWall(top)){
+   const pos=cheek.geometry.attributes.position
+   for(let i=0;i<pos.count;i++)if(pos.getZ(i)===0)pos.setZ(i,portWall(pos.getY(i))-a-.0003)
+   cheek.geometry.computeVertexNormals()
+  }
   const u=(a+b)/2
   rod([3.841,top,u],[3.841,top+.006,u],.052,C)
   rod([3.841,top+.006,u],[3.841,top+.007,u],.045,B)
@@ -1546,7 +1556,7 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
  box(3.9,2.35,z,.351,.074,span+.006,W,.006,'HelmLockerSill')
  box(3.905,2.389,z,.325,.005,span,W,.002,'HelmLockerFloor')
  box(4.006,2.647,z,.139,.024,span+.006,W,.003)
- for(const u of [z-.32,z+.32]){
+ for(const u of hinges){
   box(hinge+.021,top+.004,u,.04,.006,.041,black,.002)
   rod([hinge,top+.010,u-.023],[hinge,top+.010,u+.023],.005,black)
   for(const s of S)rod([hinge+.026,top+.007,u+s*.011],[hinge+.026,top+.010,u+s*.011],.003,C)
@@ -1555,7 +1565,7 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
   const edge=front(top)
   section([[front(2.393),2.393],[edge,top],[hinge-.002,top],[hinge-.002,top-.005],
    [edge+.004,top-.005],[front(2.393)+.005,2.393]],z-span/2,span,black,'HelmLockerDoor').material=metal
-  for(const u of [z-.32,z+.32]){
+  for(const u of hinges){
    box(hinge-.021,top+.004,u,.04,.006,.041,black,.002)
    for(const s of S)rod([hinge-.026,top+.007,u+s*.011],[hinge-.026,top+.010,u+s*.011],.003,C)
   }
