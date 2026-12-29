@@ -2778,9 +2778,10 @@ group('Berth • offset double')
 berthPartition(-1.408,doorPort,.064)
 berthPartition(doorPort,doorStar,headerY)
 berthPartition(doorStar,1.408,.064)
-// Vertical return-air grille on the salon face of the stateroom bulkhead.
+// Supply grille and the splitter on its reverse face share a center.
+const galleyAir={y:1.167,z:1.064,w:.161,h:.354}
 {
- const y=1.167,z=1.064,w=.161,h=.354
+ const {y,z,w,h}=galleyAir
  box(berthWall-.002,y,z,.004,h,w,C,.001,'GalleyVent')
  box(berthWall-.005,y,z,.003,h-.024,w-.024,K,.001)
  for(const s of S){
@@ -2808,7 +2809,15 @@ const bedOutline=[...bed.map(([x,z])=>[x,z]),...bed.map(([x,,z])=>[x,z]).reverse
 const bedShape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
 const hatchOutline=[[6.527,-.118],[6.606,-.21],[7.89,-.21],[7.89,.57],[6.527,.57]]
 bedShape.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
-slab(bedShape,.538,.025,W,.001)
+const riserX=6.566,riserZ=1.039,ductRadius=.066
+function ductHole(shape){
+ const hole=new T.Path()
+ hole.absarc(riserX,riserZ,ductRadius+.010,0,2*P,true)
+ shape.holes.push(hole)
+ return shape
+}
+slab(ductHole(bedShape),.538,.025,W,.001)
+root.children.at(-1).name='BerthDeck'
 for(let i=0;i<bedOutline.length;i++){
  const a=bedOutline[i],b=bedOutline[(i+1)%bedOutline.length]
  const side=p=>[[p[0],p[0]>8?.237:.066,p[1]],[p[0],.514,p[1]]]
@@ -3052,7 +3061,7 @@ if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s])
 // The forward return stands beside the mattress. Keep both hinges aft
 // of the projecting bolster so the full-height fronts open into the aisle.
 {
- const aft=6.131,hinge=aft+.007+.22*1.25,end=aft+.434*1.25,front=.766,back=1.103
+ const aft=6.131,hinge=aft+.007+.22*1.25,end=aft+.434*1.25,front=.766,back=1.174
  const top=1.483,split=(.088+top-.006)/2
  function panel(x0,x1,y0,y1,z0,z1,name,color=W){
   return box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,color,.002,name)
@@ -3060,10 +3069,23 @@ if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s])
  for(const y of [.075,split-.009,top-.017])
   panel(aft,footX-.005,y,y+.017,front,back)
  panel(aft,footX-.005,.092,top-.017,back-.015,back,'BerthCabinetBack')
- panel(footX-.019,footX-.005,.092,top-.017,front,back)
+ panel(footX-.019,footX-.005,.092,split+.008,front,back)
  panel(hinge+.004,footX,.074,top,front-.017,front,'BerthCabinetStile')
  panel(footX,end,.54,top,front-.017,front,'BerthCabinetReturn')
- panel(footX,end,.54,.556,front,back)
+ // Raised outboard step in the upper compartment, with a clear riser chase.
+ const floor=split+.008,step=floor+7*.0254
+ function pierced(x0,x1,z0,z1,y,name){
+  const shape=new T.Shape([[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(p=>new T.Vector2(...p)))
+  slab(ductHole(shape),y,.016,W,.0006)
+  root.children.at(-1).name=name
+ }
+ pierced(footX,end,front,back,.556,'RiserBase')
+ panel(footX,end-.018,.556,floor,front,.904)
+ panel(footX,end-.018,.556,top-.017,back-.015,back)
+ panel(6.375,6.391,floor,step-.016,.904,back-.015)
+ panel(6.391,end-.018,floor,step-.016,.904,.92,'CabinetStepFace')
+ pierced(6.375,end-.018,.904,back-.015,step,'CabinetStep')
+ panel(aft-.003,aft,floor,top-.017,front,back-.015,'SplitterBacking','714738')
  panel(footX,end,top-.017,top,front,back)
  panel(end-.018,end,.54,top,front,back,'BerthCabinetEnd',H)
  // Continue the fabric end panel out to the tapered hull liner.
@@ -4261,7 +4283,7 @@ group('Berth equipment • water heater and AC')
  for(const side of S)box(ac+.035,.263,z+side*.22,.084,.296,.014,W)
  rod([ac+.203,.244,z+.035],[ac+.203,.244,z+.213],.124,W)
  box(ac+.197,.369,z+.126,.163,.102,.172,W,.015)
- box(ac+.197,.42,z+.126,.138,.003,.145,K)
+ box(ac+.197,.42,z+.126,.138,.003,.145,K,0,'BlowerOutlet')
  box(ac+.176,.259,z-.117,.175,.278,.171,enamel,.016)
  for(let j=0;j<4;j++)box(ac+.158+j*.011,.399,z-.117,.005,.002,.089,blue)
  const cx=ac+.47
@@ -4284,8 +4306,8 @@ group('Berth equipment • water heater and AC')
   pipe([[cx,.394,u],[cx-.035,.416,u],[cx-.104,.398,z+side*.117],[cx-.12,.342,z+side*.147]],.008,W)
  }
 
- // Aim the coil aft and inboard. Project the grille's starboard rim
- // onto the fin plane to keep the shortest air gap at six inches.
+ // Keep the original lateral alignment and move the whole tray forward
+ // along the boat axis, independent of the angled coil and fixed grille.
  const angle=P/3,cos=Math.cos(angle),sin=Math.sin(angle)
  const rimX=ventX+.012,rimZ=ventZ+ventWidth/2
  const outerX=6.211+acShift,outerZ=rimZ+(6*inch+.003-(outerX-rimX)*cos)/sin
@@ -4293,7 +4315,7 @@ group('Berth equipment • water heater and AC')
  unit.name='BerthAirConditioner'
  for(const m of root.children.slice(acStart))unit.add(m)
  unit.rotation.y=-angle
- unit.position.set(outerX+.2225*sin,0,outerZ-.2225*cos)
+ unit.position.set(outerX+5*inch+.2225*sin,0,outerZ-.2225*cos)
  root.add(unit)
  for(const m of root.children.slice(equipmentStart))m.position.y+=rise
 
@@ -4310,7 +4332,7 @@ group('Berth equipment • water heater and AC')
   [4.865,-.14,.217],[4.941,-.14,.265],[5.003,-.14,.265],[5.125,-.14,.265],
   [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.324,-.077,.142],
   [6.513,-.019,.102],[6.556,.049,.098],[6.562,.107,.098],
-  [6.606,.158,.099],[6.751,.182,.118],[6.859,.194,.157],
+  [6.606,.158,.099],[6.81,.182,.118],[6.984,.194,.157],
   at(-.072,.188,-.289),at(.05,.191,-.296),at(.275,.185,-.287),
   at(.411,.175,-.271),at(.461,.171,-.24),at(.47,.17,-.196)],.015,'d5bd95')
  rod(at(.47,.17,-.166),at(.47,.17,-.208),.016,brass)
@@ -4329,14 +4351,14 @@ group('Berth equipment • water heater and AC')
  rod(at(.618,.339,0),at(.662,.339,0),.017,brass)
  // The outlet connects directly to the through-hull above the platform.
  line('ACCoolingDischarge',[at(.648,.339,0),at(.699,.3334,0),
-  [7.064,.325,1.084],[6.961,.304,1.161],[6.837,.279,1.222],
+  [7.18,.323,1.095],[7.044,.304,1.158],[6.887,.278,1.21],
   port(-.137),port(-.081)],.015,'d5bd95')
  // Only the cooling supply and the gravity drain use the shared notch.
  rod(at(.085,.121,.238),at(.085,.121,.268),.014,H).name='ACPanDrainFitting'
  rod(at(.085,.121,.244),at(.085,.121,.249),.017,C)
  rod([4.692,-.301,.148],[4.732,-.301,.148],.015,H)
  line('ACCondensateDrain',[at(.085,.121,.261),at(.085,.12,.279),
-  [6.511,.133,.607],[6.502,.131,.568],[6.503,.129,.49],
+  [6.608,.133,.608],[6.564,.131,.57],[6.532,.129,.49],
   [6.522,.126,.397],[6.531,.115,.354],[6.531,.076,.345],
   [6.497,.009,.343],[6.302,-.048,.336],[6.173,-.086,.318],
   [6.093,-.096,.302],[6.036,-.102,.302],[5.916,-.115,.302],[5.103,-.179,.302],
@@ -4608,4 +4630,52 @@ group('Battery charger • Professional Mariner NEWPRO 20/35')
   rod([x-.151,.117,z+d],[x-.161,.117,z+d],.007,K)
   pipe([[x-.16,.117,z+d],[x-.186,.116,z+d],[x-.205,.098,z+d-.007],[x-.218,.07,z+d-.014]],.004,'df702e').name='UntracedLead'
  }
+}
+
+// Upper starboard cabinet. The concealed elbow and branch length are estimates.
+group('AC air supply • blower to galley splitter')
+{
+ const {y,z,w,h}=galleyAir,wall=berthWall+.057,faceX=wall+.138
+ const black='222325',rubber='1b1d20'
+ box(wall+.003,y,z,.006,h+.038,w+.024,black,.002,'SplitterFlange')
+ box((wall+.006+faceX)/2,y,z,faceX-wall-.006,h,w,black,.006,'GalleySplitter')
+ for(const s of S)for(const t of S){
+  const a=y+s*(h/2+.009),b=z+t*(w/2-.006)
+  rod([wall+.006,a,b],[wall+.01,a,b],.0045,C)
+ }
+ for(const dy of [-.086,.086])
+  rod([wall+.074,y+dy,z-w/2],[wall+.074,y+dy,z-w/2-.004],.004,C)
+ // Mold shallow corrugations into the flex itself.
+ function flex(name,points,r){
+  const path=new T.CatmullRomCurve3(points.map(a=>V(...a)))
+  const n=Math.round(path.getLength()/.016)*6,segments=24
+  const geo=new T.TubeGeometry(path,n,r,segments),p=geo.attributes.position
+  for(let i=0;i<=n;i++){
+   const center=path.getPointAt(i/n)
+   for(let j=0;j<=segments;j++){
+    const k=i*(segments+1)+j
+    const v=V().fromBufferAttribute(p,k).sub(center)
+    v.multiplyScalar(1+.0028/r*Math.cos(2*P*(i/6-j/segments))).add(center)
+    p.setXYZ(k,v.x,v.y,v.z)
+   }
+  }
+  geo.computeVertexNormals()
+  add(geo,rubber,0,0,0,name)
+ }
+ const outlet=boat.getObjectByName('BlowerOutlet')
+ const start=outlet.getWorldPosition(V())
+ const boot=box(start.x,start.y+.001,start.z,.145,.146,.151,black,.014,'BlowerElbow')
+ boot.rotation.y=outlet.parent.rotation.y
+ flex('BlowerDuct',[start.toArray(),[6.775,.436,.686],[6.66,.432,.79],
+  [6.581,.431,.919],[riserX,.456,1.017],[riserX,.497,riserZ],[riserX,.549,riserZ],
+  [riserX,.79,riserZ],[riserX,.96,riserZ],[riserX,1.012,riserZ],[6.54,1.102,1.046],
+  [6.456,y,z],[6.345,y,z],[faceX,y,z]],ductRadius)
+ rod([faceX,y,z],[faceX+.022,y,z],ductRadius+.003,black)
+ rod([faceX+.022,y,z],[faceX+.032,y,z],ductRadius+.004,C)
+ // Only show the part of the upper branch visible inside the cabinet.
+ const bx=wall+.073,by=y+h/2
+ flex('SplitterBranch',[[bx,by,z],[bx,1.382,z],[bx+.027,1.407,z],
+  [bx+.098,1.413,z],[6.46,1.413,z],[6.655,1.413,z]],.046)
+ rod([bx,by,z],[bx,by+.012,z],.05,black)
+ rod([bx,by+.012,z],[bx,by+.019,z],.05,C)
 }

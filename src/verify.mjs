@@ -8,7 +8,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,45)
+assert.equal(groups.length,46)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -342,15 +342,21 @@ const berthBox=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
 const pan=berthBox('BerthACPan'),heater=berthBox('BerthWaterHeater'),platform=berthBox('BerthEquipmentBase')
 const frame=berthBox('ReturnFrame'),unit=scene.getObjectByName('BerthAirConditioner')
 const rim=unit.worldToLocal(new Vector3(frame.max.x,.313,frame.max.z))
-assert(Math.abs(-.003-rim.x-6*.0254)<.0001 && Math.abs(rim.z)<.204)
+assert(Math.abs(frame.max.x-6.478)<.0001 && Math.abs(frame.max.z-.3675)<.0001)
+assert(Math.abs(-.003-rim.x-8.5*.0254)<.0001)
+const intakeGap=Math.hypot(-.003-rim.x,rim.z-.204)
+assert(intakeGap>.23&&intakeGap<.24)
 assert(pan.max.z>1.06 && pan.min.x>frame.max.x)
 const sole=scene.getObjectByName('BerthSole')
 for(let i=0;i<sole.geometry.attributes.position.count;i++){
  const p=planar(sole,i)
  if(p.x>6.481)assert(p.z<0)
 }
-console.log('Starboard intake gap in inches',(-.003-rim.x)/.0254)
-assert(heater.min.x>pan.max.x && heater.max.x<platform.max.x)
+console.log('Starboard intake gap in inches',intakeGap/.0254)
+// Their fore-aft projections overlap. Check separation normal to the pan side.
+const heaterLocal=unit.worldToLocal(heater.getCenter(new Vector3()))
+const heaterRadius=heater.getSize(new Vector3()).x/2
+assert(-heaterLocal.z-.487/2-heaterRadius>.29 && heater.max.x<platform.max.x)
 assert(Math.abs(pan.min.y-platform.max.y)<.001)
 assert(new Box3().setFromObject(groups[38],true).max.y<berthBox('BerthHatch').min.y)
 console.log('AC offset, forward heater, equipment base and closed lid clearances verified')
@@ -384,7 +390,7 @@ assert(platform.min.z<-.65 && Math.abs(platform.max.z-1.438)<.002 && platform.ma
 for(const name of ['LittleGiant3-MD-SC','PAR37202','UnusedStarboardSeacock','ACCoolingOutlet'])assert(scene.getObjectByName(name),name)
 const discharge=boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getSpacedPoints(600)
 assert(discharge.every((p,i)=>p.y>platform.max.y+.015&&p.z>.92&&(!i||p.y<=discharge[i-1].y)))
-assert(boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getLength()<.55)
+assert(boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getLength()<.68)
 assert(discharge.at(-1).z>1.3 && berthBox('ACCoolingOutlet').distanceToPoint(discharge.at(-1))<.08)
 console.log('Full platform, pumps, unused sump valve and separate AC discharge verified')
 const onanHose=boat.getObjectByName('OnanDischarge').geometry.parameters.path
@@ -1184,7 +1190,7 @@ console.log('Both cushions clear the starboard cabinet footprint')
   assert(join.equals(new Vector3().fromBufferAttribute(slope,i)))
   assert(join.z>wall.getZ(i)&&join.z>slope.getZ(i+1))
  }
- assert(Math.abs(unit.position.x-frame.max.x-.24569065)<.0001)
+ assert(Math.abs(unit.position.x-frame.max.x-.24569065-5*.0254)<.0001)
  assert(Math.abs(unit.position.z-frame.max.z-.0375909)<.0001)
  unit.traverse(m=>{
   if(!m.isMesh)return
@@ -1313,4 +1319,26 @@ console.log('Stove vent and berth return share silver material')
   assert.equal(pull.material,boat.getObjectByName('BerthDropFront').parent.children[1].material)
  }
  console.log('Stacked starboard doors are 25 percent wider with matching aft wood pulls')
+}
+{
+ const part=name=>boat.getObjectByName(name)
+ const bounds=name=>new Box3().setFromObject(part(name),true)
+ const center=name=>bounds(name).getCenter(new Vector3())
+ const vent=center('GalleyVent'),box=center('GalleySplitter')
+ assert(box.x>vent.x&&Math.hypot(box.y-vent.y,box.z-vent.z)<1e-5)
+ assert(Math.abs(bounds('CabinetStep').max.y-bounds('CabinetStepFace').min.y-7*.0254)<.001)
+ const path=part('BlowerDuct').geometry.parameters.path
+ assert(path.getPoint(0).distanceTo(center('BlowerOutlet'))<1e-5)
+ assert(path.getPoint(1).distanceTo(box.setX(bounds('GalleySplitter').max.x))<1e-5)
+ for(const name of ['BerthDeck','RiserBase','CabinetStep']){
+  const y=center(name).y
+  const p=path.getSpacedPoints(2000).filter(v=>Math.abs(v.y-y)<.001)[0]
+  assert(p)
+  for(let i=0;i<32;i++){
+   const a=i*Math.PI/16
+   const ray=new Raycaster(new Vector3(p.x+.069*Math.cos(a),y+.04,p.z+.069*Math.sin(a)),new Vector3(0,-1,0))
+   assert.equal(ray.intersectObject(part(name)).length,0,name)
+  }
+ }
+ console.log('Seven-inch step, three duct openings, blower connection and galley vent alignment verified')
 }

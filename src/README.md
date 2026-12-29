@@ -97,7 +97,7 @@ Fuel tanks are 80 US gallons each, 24 inches high with an 8-inch center gap. The
 Views #65 and #66 isolate the generator circuit and starboard strainer. The strainer is directly aft of the starboard tank near its outboard end, above the through-hull. The hose runs aft of the starboard tank to the pump mounted on the shared fuel tank platform in the center gap (view #92), then to the Onan. Component shapes, hose paths, fittings and mounts are illustrative.
 
 ## Forward berth
-Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with a six-inch gap from the starboard grille rim to the intake fins. The platform follows the bed walls with an open bilge beneath and at least one inch of clearance to the hull. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
+Click the mattress or select Berth hatch (#67) to reveal the shared platform. Click the lid to restore the bedding. View #68 isolates the AC and water heater. The AC sits on the starboard side at an estimated 60 degrees, with the pan shifted 5 inches forward along the centerline relative to its earlier position. The platform follows the bed walls with an open bilge beneath and at least one inch of clearance to the hull. Equipment dimensions, hinge placement and plumbing are estimated from owner photographs.
 
 View #69 shows the forward port couch return and worktop aligned 4 inches outboard of the aisle face of the head partition. The appliance panel is recessed beneath the worktop.
 
@@ -249,7 +249,7 @@ Views 147 and 148 show the port French doors above the berth bench and two indep
 
 View 149 shows the shortened starboard foot and the port bench turning inward toward the bow. View 150 shows the shelf and recessed brown tambour with a rounded opening. View 151 shows the drop-down cabinet below the blue berth edge. Cabinet depths, slat travel, bench angle and clearances are visual estimates.
 
-View 152 shows the starboard wall and sloping headliner meeting at the blue bolster. The port shelf runs beside the mattress below the tambour. The A/C and return grille moved together 250 mm forward and 40 mm to port to clear the starboard cabinet footprint. The model preserves the 60 degree orientation and six-inch gap. These translations and the revised hatch and hose runs are estimates.
+View 152 shows the starboard wall and sloping headliner meeting at the blue bolster. The port shelf runs beside the mattress below the tambour. The A/C and return grille moved together 250 mm forward and 40 mm to port to clear the starboard cabinet footprint. The subsequent A/C-only shift keeps the 60 degree orientation and increases grille clearance. These translations and the revised hatch and hose runs are estimates.
 
 The galley grille shares the silver finish of the berth return. For the smaller downloadable GLB archive, run `cd ../outputs && python3 ../src/package_glb.py` after export, then rerun verification from src. The packaging step shares identical binary blocks without changing mesh coordinates or animations.
 
@@ -264,3 +264,5 @@ View 155 shows the navy stripe continuing across the original hull surfaces to t
 View 98 shows the berth light and hatch on one raked panel. The longitudinal wood trim follows the 560 mm lid width. The molded surround meets the outside of the frame flange. Light size, setback and recess depth are estimates from the cabin photo.
 
 View 148 shows the stacked starboard locker with two 275 mm wide doors and matching wood pulls on the aft edges. The case and doors are 25 percent wider. The estimated fit moves the foot, grille and A/C forward another 70 mm and cuts the mattress around the wider return. The port bench and French doors are unchanged.
+
+View #156 opens the upper starboard cabinet. The supply duct passes through a 7-inch step to the splitter directly behind the galley grille. View #157 isolates the duct and blower. Duct diameter, hidden bends and box dimensions are estimated. Only the visible section of the upper branch is modeled.

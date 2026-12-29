@@ -219,7 +219,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Generator cooling':[[.003,1.98,.702],[1.236,.15,.68],boat.children.map((_,i)=>i).filter(i=>![16,23,37].includes(i)),'Starboard intake → strainer → pump between tanks → Onan MCCK → aft starboard outlet.',43],
 'Sea strainer':[[.492,.553,1.549],[1.224,.022,1.185],boat.children.map((_,i)=>i).filter(i=>![16,37].includes(i)),'Strainer on the aft face of the starboard tank, directly over the intake.',54],
 'Berth hatch':[[6.43,2.36,-.72],[7.118,.48,.17],boat.children.map((_,i)=>i).filter(i=>![0,12,38,39].includes(i)),'Click the raised hatch to close it, or the mattress to open it.',54],
-'Berth AC and heater':[[6.388,2.639,-.645],[7.179,.154,.376],boat.children.map((_,i)=>i).filter(i=>i!==38),'Angled starboard AC · 6 inches from the starboard grille edge to the coil. Heater forward on a raised wood platform.',46],
+'Berth AC and heater':[[6.388,2.639,-.645],[7.179,.154,.376],boat.children.map((_,i)=>i).filter(i=>i!==38),'Angled starboard AC · Tray moved 5 inches forward of its previous position. Heater forward on a raised wood platform.',46],
 'Port shelf':[[2.88,1.374,-.159],[4.586,1.012,-.791],[],'Full-height mirror around the shelf · Dinette and shelf recessed 4 inches from the head wall.',59],
 'AC plumbing':[[6.131,3.695,.689],[6.138,.013,.343],boat.children.map((_,i)=>i).filter(i=>![14,24,38,39].includes(i)),'Tan cooling lines from pump to AC and overboard · Cream pan drain returns to the sump.',44],
 'Sink drains':[[3.02,-.168,.12],[5.713,.493,0],boat.children.map((_,i)=>i).filter(i=>i!==40),'Head sink to port · Galley sink to starboard. Each drains to its own hull fitting.',53],
@@ -302,7 +302,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Starboard lining':[[6.753,1.116,-.51],[7.412,1.055,1.01],[],'The blue bolster follows the junction of the two tapered panels.',53],
 'AC pan drain':[[6.118,.458,.845],[6.501,.135,.587],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Aft starboard pan edge · Cream hose drops through the platform to the sump.',41],
 'AC platform cutout':[[6.666,.86,.143],[6.5,.092,.184],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Cooling supply and condensate share the aft opening. The outlet runs directly overboard.',50],
-'Bow stripe':[[9.86,1.086,-3.44],[8.38,.758,0],[],'Navy band continues around the stem.',37]}
+'Bow stripe':[[9.86,1.086,-3.44],[8.38,.758,0],[],'Navy band continues around the stem.',37],
+'AC splitter':[[6.309,1.175,.735],[6.374,1.169,1.052],[],'Upper starboard cabinet · The supply duct rises through the 7-inch step into the box behind the galley vent.',94],
+'AC air duct':[[5.65,1.14,-.32],[6.553,.769,.816],boat.children.map((_,i)=>i).filter(i=>![38,45].includes(i)),'Blower to galley splitter · Concealed bends estimated. The upper branch is shown only inside the cabinet.',57]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -314,7 +316,7 @@ for(const [title,ids] of [
  ['Fuel system',[16,41,42,32,33]],
  ['Power and safety',[23,37,36,18,44]],
  ['Water and sanitation',[15,34,40,28,24,25]],
- ['Bilge and climate',[14,38,39]]
+ ['Bilge and climate',[14,38,39,45]]
 ]){
  const section=document.createElement('details'),summary=document.createElement('summary')
  const all=document.createElement('input'),count=document.createElement('span')
@@ -844,6 +846,7 @@ for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEven
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
 function applyCutaway(k,hide){
+ if(k==='AC splitter')toggle(openings.find(a=>a.g.name==='BerthStarboardUpper'),1)
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
  if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
  if(k==='Berth edge'||k==='Starboard berth cabinet')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
@@ -881,7 +884,7 @@ const areas=[
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
- ['Stateroom',6,[149,147,148,150,151,152,153,154,67,68,70,72,74,94,98]],
+ ['Stateroom',6,[149,147,148,156,157,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
 ]
