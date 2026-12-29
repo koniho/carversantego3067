@@ -603,15 +603,15 @@ for(const side of ['Port','Starboard']){
   assert.equal(feet.length,2)
   const run=feet[1].position.clone().sub(feet[0].position).normalize()
   if(place==='Stern'){
-   assert(Math.abs(run.y/run.x-.240/.271)<.001)
-   assert(Math.abs(run.z)>.12)
+   assert(Math.abs(run.y/run.x-.599/.788)<.001)
+   assert(Math.abs(run.z-(side==='Port'?-1:1)*.1118)<.001)
    const land=boat.getObjectByName(side+'SternLand')
    land.updateWorldMatrix(true,false)
-   const normal=new Vector3(-.24,.271,0).normalize()
+   const normal=new Vector3(-.599,.788,0).normalize()
    for(const foot of feet){
     const ray=new Raycaster(foot.position.clone().addScaledVector(normal,.05),normal.clone().negate())
     const hit=ray.intersectObject(land)[0]
-    assert(hit && Math.abs(hit.distance-.05342)<.001,side+' stern cleat seating')
+    assert(hit && Math.abs(hit.distance-.05318)<.001,side+' stern cleat seating')
    }
   }
   if(place==='Bow')assert((side==='Port'?1:-1)*run.z>.4)
@@ -1033,7 +1033,7 @@ for(const side of ['Port','Starboard']){
  const liner=scene.getObjectByName(side+'CoamingLiner')
  const sign=side==='Port'?-1:1
  for(const h of [.134,.323])for(const dy of [-.0225,.0225])for(const dz of [-.0225,.0225]){
-  const ray=new Raycaster(new Vector3(-.3,1.017+(h+.013+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(-.3,.953+(h+.081+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
   assert(ray.intersectObject(end).length,'Incomplete grab pad support on '+side)
  }
  const v=liner.geometry.attributes.position
@@ -1046,3 +1046,13 @@ for(const side of ['Port','Starboard']){
  }
 }
 console.log('Full stern end faces, grab pads and hidden water fill checked')
+
+const sternRail=berthBox('SternRail'),rackTop=berthBox('FenderRack').max.y
+assert(Math.abs(sternRail.min.y-rackTop)<.011)
+for(const side of ['Port','Starboard']){
+ const p=scene.getObjectByName(side+'SternLand').geometry.attributes.position
+ const normal=new Vector3(-.599,.788,0).normalize()
+ const plane=i=>new Vector3().fromBufferAttribute(p,i).dot(normal)
+ for(let i=1;i<p.count;i++)assert(Math.abs(plane(i)-plane(0))<1e-6)
+}
+console.log('Stern rail meets fender rack and both tapered faces are planar')
