@@ -196,11 +196,19 @@ for(const part of ['GrabRail','HelmRail','MainBowLeg0','MainBowLeg3','Stay0','St
 console.log('Hatch widths and mirrored bridge rails and supports checked')
 for(const side of ['Port','Starboard']){
  let end
- for(let i=1;i<=9;i++){
+ for(const part of ['Reveal','Flare','Roll','Cap']){
+  const pos=scene.getObjectByName(side+'Coaming'+part).geometry.attributes.position
+  const width=part==='Roll'?8:2
+  const point=j=>new Vector3().fromBufferAttribute(pos,j)
+  if(end)for(let j=0;j<37;j++)assert(point(j*width).equals(end[j]))
+  end=Array.from({length:37},(_,j)=>point((j+1)*width-1))
+  if(part==='Cap')end=[end.at(-1),point(pos.count-2)]
+ }
+ for(let i=4;i<=9;i++){
   const pos=scene.getObjectByName(side+'Return'+i).geometry.attributes.position
   const point=j=>new Vector3().fromBufferAttribute(pos,j)
   if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
-  assert(Math.abs(point(0).z)>1.415 && Math.abs(point(1).z)>1.48)
+  assert(Math.abs(point(0).z)>(i===4?1.378:1.415) && Math.abs(point(1).z)>1.48)
   end=[point(2),point(3)]
  }
 }
@@ -972,3 +980,18 @@ console.log('Checked four vanity parts and port cabinet termination at the head 
  }
  console.log('Progressive topside taper and shared teak materials verified')
 }
+for(const part of ['Base','Reveal','Flare','Roll','Cap','Liner']){
+ const [a,b]=['Port','Starboard'].map(side=>scene.getObjectByName(side+'Coaming'+part).geometry.attributes.position)
+ assert.equal(a.count,b.count)
+ for(let i=0;i<a.count;i++){
+  assert.equal(a.getX(i),b.getX(i))
+  assert.equal(a.getY(i),b.getY(i))
+  assert(Math.abs(a.getZ(i)+b.getZ(i))<1e-5)
+ }
+}
+for(const side of ['Port','Starboard']){
+ const cap=berthBox(side+'CoamingCap'),base=berthBox(side+'CoamingBase')
+ assert(cap.max.y>base.max.y && cap.max.z-cap.min.z>.1)
+ for(let i=0;i<2;i++)assert(base.intersectsBox(berthBox(side+'LouverFrame'+i)))
+}
+console.log('Mirrored aft coamings and paired vent frames verified')

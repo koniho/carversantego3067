@@ -217,3 +217,7 @@ The clear opening is about 38.5 inches, with a 3-inch return beside the head. Th
 ### Exterior taper and stateroom finish
 
 View #135 looks straight down with the bow up. The topsides taper an additional 61 mm per side at the widest adjustment near the forward hatch. The correction fades into the existing rounded stem. The deck shoulders, rub rails and bow rail follow the new line, with the keel and underwater sections unchanged. The stateroom folds use the same teak finish as the galley tambours.
+
+### Aft coaming
+
+View #136 shows the port quarter. Both coamings have a rolled top edge, inward-sloping upper face and a narrow molded break above the twin louver frames. The cap radius (14 mm) and reveal (about 9 mm at the stern) are estimated from the owner's stern, dockside and quarter photos. The four-inch locker step and boarding landing remain level.

@@ -281,10 +281,10 @@ const cornerY=.912+.462*(.095/.169)
 const returnEdge=[[0,.912,1.49],[.095,cornerY,1.493],[.169,1.374,1.49],[1.038,1.405,cabinWidth(1.038,1.405)]]
 const rising=shoulderStations.slice(1).map(([x,y])=>[x,y,cabinWidth(x,y)])
 for(let s of S){
- const profile=[...returnEdge,...rising]
+ const profile=[returnEdge[3],...rising]
  for(let i=1;i<profile.length;i++){
-  const inner=1.416
-  grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+i
+  const inner=x=>x===1.038?1.3786:1.416
+  grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner(x)],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+(i+3)
  }
  // The hatch faces and door jamb share a plane. Only the low bulwark
  // above the boarding tread steps outboard, leaving the shoulder flush.
@@ -294,15 +294,44 @@ for(let s of S){
    [heel,1.327],[1.038,1.405],...rising,[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
  // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
  const footX=.169*(landingHeight-.912)/.462
- const low=[[footX,landingHeight],...returnEdge.slice(1),[heel,1.327],[heel,landingHeight]]
+
  const back=y=>ledgeBack-.085*Math.max(0,(y-landingHeight)/(1.405-landingHeight))
- const skin=mould(low,0,.016)
- const pos=skin.geometry.attributes.position
+ // Sweep the liner from the step to the cap without a shelf at the jamb.
+ const sternXAt=y=>.169*(y-.912)/.462
+ const sideY=x=>1.374+.031*(x-.169)/.869
+ const innerRow=y=>[sternXAt(y),y,s*(back(y)+.012)]
+ const endY=1.327
+ const liner=[[footX,landingHeight],[.095,cornerY],[sternXAt(endY),endY],[.169,1.374],[1.038,1.405],[heel,endY],[heel,landingHeight]]
+ const linerMesh=mould(liner,0,.012)
+ linerMesh.name=side+'CoamingLiner'
+ const pos=linerMesh.geometry.attributes.position
  for(let j=0;j<pos.count;j++)pos.setZ(j,s*(back(pos.getY(j))+pos.getZ(j)))
- skin.geometry.computeVertexNormals()
- for(const [a,b] of [[low[0],low[1]],[low[1],low[2]],[low[2],low[3]],[low[3],low[4]],[low[4],low[5]]]){
-  grid([a,b].map(([x,y])=>[[x,y,s*1.416],[x,y,s*(back(y)+.016)]]),W)
+ linerMesh.geometry.computeVertexNormals()
+ grid(liner.slice(4).map(([x,y])=>[[x,y,s*1.35],[x,y,s*(back(y)+.012)]]),W)
+ // Outside face turns in above the sheer ledge. The aft end follows
+ // the inclined stern face, then blends into the cabin at the forward end.
+ const capRow=t=>{
+  const x=mix(.169,1.038,t),y=sideY(x),u=mix(.095,1.038,t)
+  const edge=mix(cornerY,hull(1.038)[4][1]+.27*hull(1.038)[4][2]/1.68,t)
+  const z=hull(u)[4][2]*(1-.045/1.68)+.019*(1-t)
+  const width=mix(1.46,1.498,t)+(cabinWidth(1.038,1.405)-1.498)*t**7
+  const radius=.014*(1-t**12)
+  const p=(v,w)=>[x-(1-t)*(y-v)*.169/.462,v,s*w]
+  return [[u,edge,s*z],[u+.002*(1-t),edge+.006*(1-t),s*(z-.009*(1-t))],
+    p(y-radius,width+.003*(1-t**12)),...seq(6,k=>p(y-radius+radius*Math.sin(k*P/2),width-.011*(1-t**12)+radius*Math.cos(k*P/2))),
+    p(y,back(y)+.012)]
  }
+ const cap=seq(36,capRow)
+ for(const [i,j,part] of [[0,2,'Reveal'],[1,3,'Flare'],[2,10,'Roll'],[9,11,'Cap']])
+  grid(cap.map(r=>r.slice(i,j)),W).name=side+'Coaming'+part
+ const aftEdge=cap[0]
+ grid(aftEdge.slice(0,-1).map(([x,y,z])=>[[x,y,z],[x,y,s*(back(y)+.012)]]),W)
+ grid([[ [0,.912,s*1.49],[0,.912,s*1.35] ],
+  [[footX,landingHeight,s*1.47],[footX,landingHeight,s*1.35]]],W)
+ grid([[[footX,landingHeight,s*1.47],innerRow(landingHeight)],[aftEdge[0],innerRow(cornerY)]],W)
+
+ const forward=cap.at(-1)
+ face([forward[0],[1.038,1.34,s*cabinWidth(1.038,1.34)],forward[9]],W)
  const aft=s>0?landingEnd:footX
  box((aft+heel)/2,landingHeight-.008,s*(lockerFace+lockerStep/2),heel-aft,.016,lockerStep,W,0,side+'LockerStep')
  for(let [x,y,l,h,label] of [[.853,.863,.621,.204,'Lower'],[1.35,1.349,.256,.137,'Upper']]){
@@ -611,13 +640,15 @@ for(let s of S){
   const z=aft?mix(1.49,1.493,x/.095):w-.045*w/1.68
   return [[x,y,s*w],[x,h,s*z],[x,h,s*Math.max(0,x<2.3?Math.max(1.417,w-.232):w-.232)]]
  })
- grid(rail.map(a=>a.slice(0,2)),W)
  const join=rail.findIndex(row=>row[0][0]===1.038)
- face([rail[1][1],rail[2][1],[.169,1.374,s*1.49]],W)
- grid(rail.slice(2,join+1).map(row=>{
-  const x=row[0][0],t=(x-.169)/.869
-  return [row[1],[x,mix(1.374,1.405,t),s*mix(1.49,returnEdge[3][2],t)]]
- }),W)
+ const sternSkin=[0,.169*(landingHeight-.912)/.462,.095,...seq(36,t=>mix(.095,1.038,t)).slice(1)].map((x,i)=>{
+  const [,y,w]=hull(x)[4],t=(x-.095)/.943
+  const [,h,z]=rail[join][1]
+  return [[x,y,s*w],[x,i===0?.912:i===1?landingHeight:mix(cornerY,h,t),
+   s*(i===0?1.49:i===1?1.47:w*(1-.045/1.68)+.019*(1-t))]]
+ })
+ grid(sternSkin,W).name=(s<0?'Port':'Starboard')+'CoamingBase'
+ grid(rail.slice(join).map(a=>a.slice(0,2)),W)
  grid(rail.slice(join).map(a=>a.slice(1)),W)
  let f=(x,y)=>[x,y,s*cabinWidth(x,y)]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
@@ -637,7 +668,7 @@ for(let s of S){
  face(pts,G).name='Salon glazing'
  pts.forEach((p,i)=>{rod(p,pts[(i+1)%pts.length],.018,C)})
  for(let x of [3.742,4.741,4.815])rod(f(x,1.37),f(x,1.591),.013)
- face([rail[join][1],f(1.038,1.34),f(1.038,1.405)],W)
+
  const sill=rail.slice(join).filter(row=>row[0][0]<6.164).map(([,edge])=>{
   const x=edge[0],base=f(x,edge[1]-.002)
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
@@ -869,11 +900,31 @@ for(let s of S){
   mooringCleat((s<0?'Port':'Starboard')+station+'Cleat',deckPoint(x),deckPoint(x+.06).sub(deckPoint(x-.06)),station==='AftWindow'?.88:1)
  }
 
-for(let i=0;i<2;i++){let x=.473+i*.447,z=s*(hull(x)[4][2]+.006)
- const yaw=-s*.074
- box(x,1.064,z,.375,.079,.021,W,.006).rotation.y=yaw
- for(let j=-1;j<=1;j++)box(x,1.064+j*.017,z+s*.012,.347,.011,.009,K).rotation.y=yaw
- for(let j=-2;j<=2;j++)box(x+j*.058,1.064,z+s*(.017+j*.0043),.009,.059,.006,W)}
+ // Seat both louver frames on the same flared face as the vents.
+ for(let i=0;i<2;i++){
+  const x=.473+i*.447, start=root.children.length
+  const surface=(u,y)=>{
+   const [,h,w]=hull(u)[4],t=(u-.095)/.943
+   return w+(.019*(1-t)-.045*w/1.68)*(y-h)/(mix(cornerY,railHeight,t)-h)
+  }
+  const railHeight=hull(1.038)[4][1]+.27*hull(1.038)[4][2]/1.68
+  box(0,0,0,.375,.071,.008,W,.003,(s<0?'Port':'Starboard')+'LouverFrame'+i)
+  box(0,0,.004,.349,.049,.003,K)
+  for(let j=-1;j<=1;j++)box(0,j*.014,.008,.351,.005,.01,W,.001).rotation.x=-.36
+  for(let j=-2;j<=2;j++)box(j*.058,0,.009,.006,.053,.009,W,.001)
+  for(let j of S)rod([j*.181,0,.004],[j*.181,0,.006],.003,C)
+  for(const m of root.children.slice(start)){
+   m.updateMatrix()
+   m.geometry.applyMatrix4(m.matrix)
+   m.position.setScalar(0);m.rotation.set(0,0,0)
+   const p=m.geometry.attributes.position
+   for(let k=0;k<p.count;k++){
+    const u=x+p.getX(k),y=1.041+.025*u+p.getY(k)
+    p.setXYZ(k,u,y,s*(surface(u,y)+p.getZ(k)))
+   }
+   m.geometry.computeVertexNormals()
+  }
+ }
 }
 group('Bridge • coaming and ladder')
 const ceilingAft=1.91+headerShift
