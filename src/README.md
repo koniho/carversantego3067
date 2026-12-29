@@ -257,6 +257,6 @@ The port seat, backrest and French doors share the bench angle. The seat ends ar
 
 The two blue rolls at the foot of the mattress meet the light-colored starboard cabinet return. The short lower and tall upper doors pivot forward just aft of the rolls. Their split, depth and finish are inferred from the doorway photograph.
 
-View 153 shows the condensate fitting on the aft starboard pan edge. View 154 shows all three hoses sharing the aft platform cutout. Supply clears the coil and the pumped discharge passes under the board before rising to the starboard outlet. The shape of the cutout and concealed runs are estimates. Hidden routing is estimated.
+View 153 shows the condensate fitting on the aft starboard pan edge. View 154 shows the cooling supply and condensate drain sharing the aft cutout. The outlet hose goes directly from the upper coil to the starboard through-hull above the platform (view 74). Cutout dimensions and hose bends are estimates.
 
 View 155 shows the navy stripe continuing across the original hull surfaces to the stem on both sides.

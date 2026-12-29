@@ -1609,7 +1609,9 @@ for(let z of [-1.36,-.819,-.036,.761,1.36])doorBar(1.2805,z,0,.042,1.319,.049,C)
 for(let [a,b] of [[-1.36,-.819],[-.819,-.036],[.761,1.36]])glazing(a,b,0)
 
 for(let s of S){
-box(3.375,.711,s*1.454,3.19,1.28,.052,W)
+// Stop the port liner inside the partition, clear of the recess backing.
+const linerEnd=s<0?headWall+.05:4.97
+box((1.78+linerEnd)/2,.711,s*1.454,linerEnd-1.78,1.28,.052,W,0,s<0?'PortSalonLiner':'StarboardSalonLiner')
 
 // Aft end panels align to the furthest aft vertex of each salon light.
 // Keep both runs level and end the port side at the head.
@@ -2696,7 +2698,7 @@ let berthPartition
   const rim=cut.getPoints(10).map(p=>V(p.x,p.y,front))
   rim.pop()
   add(new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),400,.003,8,true),'e8e0cf',0,0,0,name+'Trim')
-  if(!glazed)box(5.449,(hi+lo)/2,front-sillDepth-.004,1.165,hi-lo+.02,.008,'b9ab92')
+  if(!glazed)box(5.449,(hi+lo)/2,front-sillDepth-.004,1.165,hi-lo+.02,.008,'b9ab92',0,'HeadRecessBack')
   else{
    const back=front-sillDepth
    for(const y of [lo-.006,hi+.006])box(5.449,y,back-.048,1.168,.012,.096,W)
@@ -4158,8 +4160,7 @@ group('Berth equipment • water heater and AC')
  const stations=[...new Set([...bed.slice(2).map(p=>p[0]),...seq(440,t=>mix(aft,8.36,t))])].sort((a,b)=>a-b)
  const pad=[]
  for(const x of stations){
-  // Leave room for the overboard hose to rise around the outboard edge.
-  const w=edge(x,1)-.054*Math.exp(-(((x-6.836)/.105)**2))
+  const w=edge(x,1)
   if(w<.015)break
   pad.push([x,w]);pad.unshift([x,Math.max(edge(x,-1),inside(x))])
  }
@@ -4290,15 +4291,11 @@ group('Berth equipment • water heater and AC')
  const rim=add(new T.TorusGeometry(.024,.003,10,40),C,...port(.008))
  rim.quaternion.setFromUnitVectors(V(0,0,1),normal)
  rod(at(.618,.339,0),at(.662,.339,0),.017,brass)
+ // The outlet connects directly to the through-hull above the platform.
  line('ACCoolingDischarge',[at(.648,.339,0),at(.699,.3334,0),
-  at(.751,.321,-.065),at(.753,.305,-.196),at(.656,.292,-.283),
-  at(.35,.278,-.317),at(.049,.267,-.326),[6.76,.268,.203],
-  [6.602,.229,.227],[6.54,.177,.231],[6.523,.096,.232],
-  [6.55,.032,.276],[6.674,.015,.523],[6.771,.014,.938],
-  [6.828,.022,1.252],[6.835,.052,1.328],[6.835,.111,1.344],
-  [6.814,.194,1.311],port(-.081)],.015,'d5bd95')
- // The drain exits the aft starboard edge, skirts the coil, then
- // drops through the same notch as the two pumped water hoses.
+  [7.004,.325,1.084],[6.928,.304,1.161],[6.837,.279,1.222],
+  port(-.137),port(-.081)],.015,'d5bd95')
+ // Only the cooling supply and the gravity drain use the shared notch.
  rod(at(.085,.121,.238),at(.085,.121,.268),.014,H).name='ACPanDrainFitting'
  rod(at(.085,.121,.244),at(.085,.121,.249),.017,C)
  rod([4.692,-.301,.148],[4.732,-.301,.148],.015,H)

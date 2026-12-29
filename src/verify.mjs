@@ -383,7 +383,8 @@ console.log('Full-width wall mirror meets carpet and headliner')
 assert(platform.min.z<-.65 && platform.max.z>1.45 && platform.max.x>8.16)
 for(const name of ['LittleGiant3-MD-SC','PAR37202','UnusedStarboardSeacock','ACCoolingOutlet'])assert(scene.getObjectByName(name),name)
 const discharge=boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getSpacedPoints(600)
-assert(discharge.some(p=>p.y<platform.min.y)&&discharge.at(-1).y>platform.max.y)
+assert(discharge.every((p,i)=>p.y>platform.max.y+.015&&p.z>.92&&(!i||p.y<=discharge[i-1].y)))
+assert(boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getLength()<.55)
 assert(discharge.at(-1).z>1.3 && berthBox('ACCoolingOutlet').distanceToPoint(discharge.at(-1))<.08)
 console.log('Full platform, pumps, unused sump valve and separate AC discharge verified')
 const onanHose=boat.getObjectByName('OnanDischarge').geometry.parameters.path
@@ -1234,12 +1235,11 @@ console.log('Stove vent and berth return share silver material')
  const drain=boat.getObjectByName('ACCondensateDrain').geometry.parameters.path
  const start=drain.getPoint(0),local=ac.worldToLocal(start.clone())
  assert(local.z>.243&&local.x<.1&&start.x<ac.position.x&&start.z>ac.position.z)
- for(const [name,hose] of [['ACCoolingSupply',.015],['ACCondensateDrain',.011],['ACCoolingDischarge',.015]]){
+ for(const [name,hose] of [['ACCoolingSupply',.015],['ACCondensateDrain',.011]]){
   let crossings=0
   const points=boat.getObjectByName(name).geometry.parameters.path.getSpacedPoints(3000)
   for(const p of points){
    if(p.y>=platform.min.y&&p.y<=platform.max.y){
-    if(p.z>1.3&&name==='ACCoolingDischarge')continue
     assert(p.x-hose>6.413&&p.x+hose<6.568&&p.z-hose>-.112&&p.z+hose<.407,name)
     crossings++
    }
@@ -1250,7 +1250,7 @@ console.log('Stove vent and berth return share silver material')
   }
   assert(crossings>10)
  }
- console.log('Pan drain on aft starboard edge, shared three-hose cutout and coil clearance verified')
+ console.log('Pan drain on aft starboard edge, shared supply and drain cutout and coil clearance verified')
 }
 {
  const board=scene.getObjectByName('BerthEquipmentBase')
@@ -1266,4 +1266,14 @@ console.log('Stove vent and berth return share silver material')
   assert(new Box3().setFromObject(stripe,true).max.x>9.143)
  }
  console.log('Continuous aft platform cutout and both navy stem faces verified')
+}
+{
+ const liner=berthBox('PortSalonLiner'),back=scene.getObjectByName('HeadRecessBack')
+ assert(liner.max.x<berthBox('HeadRecessBack').min.x)
+ for(const x of [4.899,4.92,4.95,4.97,5.04,5.5,5.98])for(const y of [1.10,1.15,1.21]){
+  const hits=new Raycaster(new Vector3(x,y,-1.33),new Vector3(0,0,-1)).intersectObject(scene,true)
+  assert.equal(hits[0].object.name,back.name)
+  assert(!hits.some(h=>h.object!==back&&h.distance<hits[0].distance+.001))
+ }
+ console.log('Clear head recess backing and direct overboard AC outlet verified')
 }
