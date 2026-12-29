@@ -290,7 +290,8 @@ const sheer=x=>{
  return h+.27*w/1.68-(hull(stepX)[4][1]+.27*hull(stepX)[4][2]/1.68-landingHeight)*(1-t)**2
 }
 const sillWiden=x=>T.MathUtils.smoothstep(x,1.69,2.14)*(1-T.MathUtils.smoothstep(x,2.94,3.85))
-const halfDeck=x=>.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
+const stepShoulder=x=>T.MathUtils.smoothstep(x,heelX,1.59)*(1-T.MathUtils.smoothstep(x,1.74,2.14))
+const halfDeck=x=>.016*stepShoulder(x)+.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
 const stepLip=x=>.011*Math.min(1,Math.max(0,(2.59-x)/.68))
 const cabinWidth=(x,y)=>{
  const fair=1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
@@ -391,8 +392,9 @@ for(let s of S){
    distribution("battery")
    batteryParts.push(...root.children.slice(plateStart))
   }else{
-  mould(slot(x,y,l+.035,h+.035),1.466*s-.009,1.466*s+.009,B)
-  for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(1.425+j*.012)]),.006,j===0?'446992':A)
+  const back=label==="Upper"?1.441:1.466
+  mould(slot(x,y,l+.035,h+.035),back*s-.009,back*s+.009,B)
+  for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(back-.041+j*.012)]),.006,j===0?'446992':A)
   }
   let hinge=y-h/2
   movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339)*s],'rx',-s*1.53,()=>{
@@ -738,7 +740,7 @@ for(let s of S){
  const outline=[[windowAft+.23,1.37],[windowAft,1.535],[windowAft+.062,1.591],[berthWall-.286,1.591],[berthWall,1.37]]
  const panels=[
 
-  [[2.59,1.34],[2.59,1.37],[browStart,1.37],[browStart,1.34]],
+  [[2.59,1.37],[browStart,1.37],[browStart,1.34]],
   [[2.59,1.37],outline[1],outline[0]],
 
   [[2.652,1.591],[2.652,1.657],[browStart,1.657],[browStart,1.591]],
@@ -764,13 +766,15 @@ for(let s of S){
  const shoulder=rail.slice(0,windowIndex+1).map(([,edge])=>{
   const x=edge[0],t=(x-heelX)/(windowAft-heelX)
   const ease=(a,b)=>T.MathUtils.smoothstep(x,a,b)
-  const turn=ease(1.55,1.93),spread=ease(1.69,2.14)
-  const top=f(x,mix(1.405,1.37,t))
+  const turn=ease(1.75,2.08),spread=ease(1.91,2.31)
+  // The high tread passes the cabin corner before rolling into the sill.
+  const fullness=stepShoulder(x)
+  const rise=mix(capHeight(x),1.37,turn)
+  const top=f(x,rise)
+  top[2]=mix(top[2],s*mix(1.483,1.444,ease(1.54,1.632)),fullness)
   const foot=sillFoot(x,edge[1])
   const lower=[x,mix(edge[1]+.006,foot[1],spread),mix(edge[2]-s*.011,foot[2],spread)]
-  const rise=mix(capHeight(x),1.34,turn)
-  const reach=(.039-.008*ease(heelX,1.64))*(1-turn)
-  const width=cabinWidth(x,rise)+reach
+  const width=mix(cabinWidth(x,rise)+.039*(1-turn),1.569,fullness)
   const radius=.014*(1-turn)
   const roll=seq(5,k=>[x,rise-radius+radius*Math.sin(k*P/2),
     s*(width-radius+radius*Math.cos(k*P/2))])
@@ -781,8 +785,16 @@ for(let s of S){
  // Carry the diagonal edge into the clipped end of the glazing.
  const cheek=shoulder.map(r=>{
   const t=(r.at(-1)[0]-heelX)/(windowAft-heelX)
-  return [r.at(-1),f(mix(shoulderX(1.467),windowAft,t),1.467),
-   ...shoulderStations.slice(2).map(([x,y])=>f(mix(x,y===1.535?windowAft:2.652,t),y))]
+  // Fair the wall above the fill into the aft rake and leave the locker behind fiberglass.
+  const inset=(x,y)=>{
+   const p=f(x,y)
+   if(y===1.96)return p
+   const fade=T.MathUtils.smoothstep(x,shoulderX(y),1.69+(y-1.467)*.9)*(1-T.MathUtils.smoothstep(x,1.735,2.32))
+   p[2]=mix(p[2],s*(1.439-.034*(y-1.467)),fade)
+   return p
+  }
+  return [r.at(-1),inset(mix(shoulderX(1.467),windowAft,t),1.467),
+   ...shoulderStations.slice(2).map(([x,y])=>inset(mix(x,y===1.535?windowAft:2.652,t),y))]
  })
  // Keep the clipped corner, molded chine and blue stripe distinct.
  for(const [a,b,material,label] of [[0,4,W,'UpperCheek'],[3,5,W,'UpperBevel'],[4,6,W,'UpperBand'],[5,7,L,'BlueReturn']])
@@ -790,7 +802,7 @@ for(let s of S){
  const sill=rail.slice(windowIndex).filter(row=>row[0][0]<6.164).map(([,edge])=>{
   const x=edge[0],base=sillFoot(x,edge[1])
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
-  return [base,f(mix(2.59,browStart,(x-2.59)/(6.164-2.59)),1.34)]
+  return [base,f(mix(2.59,browStart,(x-2.59)/(6.164-2.59)),mix(1.37,1.34,(x-windowAft)/(6.164-windowAft)))]
  })
  grid([...sill,[deckFoot(6.164,s),f(browStart,1.34)]],W)
 
@@ -3695,7 +3707,7 @@ for(let s of S){
 // Owner marked the port coaming. The tank inlet and concealed bends are inferred.
 group('Fresh water fill • estimated')
 {
- const x=heelX-.092,y=capHeight(x),z=-1.434
+ const x=1.68,y=capHeight(x),z=-1.498
  const cap=new T.Group()
  cap.name='Water deck fill'
  cap.position.set(x,y,z)
@@ -3710,7 +3722,7 @@ group('Fresh water fill • estimated')
  for(let s of S)rod([s*.042,.006,0],[s*.042,.007,0],.003,K)
  for(let m of root.children.slice(start))cap.add(m)
  root.add(cap)
- const line=[[x+.002,y-.046,z],[1.146,1.25,-1.444],[1.135,1.112,-1.448],[1.108,1.024,-1.446],[1.055,.94,-1.431],
+ const line=[[x+.002,y-.046,z],[1.68,1.26,-1.496],[1.635,1.153,-1.48],[1.464,1.074,-1.46],[1.22,.985,-1.442],
  [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
  [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.31],[2.034,.002,-1.144],
  [2.203,-.017,-.651],[2.314,-.026,-.419],[2.402,-.035,-.229],

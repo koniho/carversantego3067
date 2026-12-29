@@ -112,7 +112,7 @@ for(const step of steps){
 }
 console.log('Salon stair edges meet both aft seat returns')
 const fill=groups[34].children[1],pts=fill.geometry.attributes.position
-for(const [index,target] of [[0,new Vector3(1.145,1.356,-1.434)],[pts.count-11,new Vector3(box.min.x,-.041,-.197)]]){
+for(const [index,target] of [[0,new Vector3(1.682,1.372,-1.498)],[pts.count-11,new Vector3(box.min.x,-.041,-.197)]]){
  const p=new Vector3()
  for(let j=0;j<10;j++)p.add(new Vector3().fromBufferAttribute(pts,index+j))
  assert(p.multiplyScalar(.1).distanceTo(target)<.008)
@@ -1051,7 +1051,7 @@ for(const side of ['Port','Starboard']){
  if(sign<0)for(let i=0;i<pts.count;i++){
   const p=new Vector3().fromBufferAttribute(pts,i)
   if(p.y<=1.06)continue
-  const hit=new Raycaster(new Vector3(p.x,p.y,0),new Vector3(0,0,-1)).intersectObject(liner)[0]
+  const hit=new Raycaster(new Vector3(p.x,p.y,0),new Vector3(0,0,-1)).intersectObjects([liner,scene.getObjectByName('PortCockpitWall')])[0]
   assert(hit && hit.distance<Math.abs(p.z),'Exposed water hose')
  }
 }
@@ -1066,3 +1066,15 @@ for(const side of ['Port','Starboard']){
  for(let i=1;i<p.count;i++)assert(Math.abs(plane(i)-plane(0))<1e-6)
 }
 console.log('Stern rail meets fender rack and both tapered faces are planar')
+
+const deckFill=boat.getObjectByName('Water deck fill')
+deckFill.updateWorldMatrix(true,true)
+const treadMesh=boat.getObjectByName('PortWindowStep2')
+treadMesh.updateWorldMatrix(true,false)
+for(let i=0;i<32;i++){
+ const a=i*Math.PI/16
+ const rim=deckFill.localToWorld(new Vector3(.049*Math.cos(a),.02,.049*Math.sin(a)))
+ const hit=new Raycaster(rim,new Vector3(0,-1,0)).intersectObject(treadMesh)[0]
+ assert(hit && Math.abs(hit.distance-.02)<.0001,'Unsupported water fill rim')
+}
+console.log('Water fill seated around full rim on raised port step')

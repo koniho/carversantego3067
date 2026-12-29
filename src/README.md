@@ -236,3 +236,5 @@ The aft shoulders and fitting locations are photo estimates. The port water fill
 The stern rub rail center is 29 mm above the nominal fender rack top. Its lower edge meets the rounded rack lip. The rail and navy stripe rise smoothly to the original bow datum. Both aft cleats seat directly on planar fiberglass returns.
 
 The cockpit cap rolls into a diagonal return above the widening window step. Photo-based estimates are mirrored port and starboard. View 141 shows the transition by the port water fill.
+
+The circled port fill lies on the raised shoulder alongside the cabin before the diagonal drop. View 139 centers the cap. The fore-and-aft position and hose bends are inferred from the owner photos.
