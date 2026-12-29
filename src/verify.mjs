@@ -85,7 +85,8 @@ for(let i of [32,33]){
  let m=boat.children[i].children.find(m=>m.name.includes('hose'))
  let p=m.geometry.parameters.path
  let start=p.getPoint(0),end=p.getPoint(1)
- assert(start.z<-1.15&&start.x<.1)
+ const bezel=boat.getObjectByName(i===32?'PortFuelBezel':'StarboardFuelBezel')
+ assert(start.z< -1.12&&start.x<.1&&new Box3().setFromObject(bezel,true).containsPoint(start))
  assert(new Box3().setFromObject(boat.getObjectByName(i===32?'PortFuelTank':'StarboardFuelTank')).containsPoint(end))
 }
 console.log(openings.length,'access animations and both tank connections checked')
@@ -111,7 +112,7 @@ for(const step of steps){
 }
 console.log('Salon stair edges meet both aft seat returns')
 const fill=groups[34].children[1],pts=fill.geometry.attributes.position
-for(const [index,target] of [[0,new Vector3(.932,1.355,-1.422)],[pts.count-11,new Vector3(box.min.x,-.041,-.197)]]){
+for(const [index,target] of [[0,new Vector3(1.145,1.356,-1.434)],[pts.count-11,new Vector3(box.min.x,-.041,-.197)]]){
  const p=new Vector3()
  for(let j=0;j<10;j++)p.add(new Vector3().fromBufferAttribute(pts,index+j))
  assert(p.multiplyScalar(.1).distanceTo(target)<.008)
@@ -208,7 +209,7 @@ for(const side of ['Port','Starboard']){
   const pos=scene.getObjectByName(side+'Return'+i).geometry.attributes.position
   const point=j=>new Vector3().fromBufferAttribute(pos,j)
   if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
-  assert(Math.abs(point(0).z)>(i===4?1.378:1.415))
+  assert(Math.abs(point(0).z)>1.378)
   assert(Math.abs(point(3).z-point(2).z)>.02 && Math.abs(point(3).z)<Math.abs(point(1).z))
   end=[point(2),point(3)]
  }
@@ -601,7 +602,18 @@ for(const side of ['Port','Starboard']){
   const feet=bar.parent.children.filter(m=>m.name===name+'Foot')
   assert.equal(feet.length,2)
   const run=feet[1].position.clone().sub(feet[0].position).normalize()
-  if(place==='Stern')assert(Math.abs(run.y/run.x-.240/.271)<.001)
+  if(place==='Stern'){
+   assert(Math.abs(run.y/run.x-.240/.271)<.001)
+   assert(Math.abs(run.z)>.12)
+   const land=boat.getObjectByName(side+'SternLand')
+   land.updateWorldMatrix(true,false)
+   const normal=new Vector3(-.24,.271,0).normalize()
+   for(const foot of feet){
+    const ray=new Raycaster(foot.position.clone().addScaledVector(normal,.05),normal.clone().negate())
+    const hit=ray.intersectObject(land)[0]
+    assert(hit && Math.abs(hit.distance-.05342)<.001,side+' stern cleat seating')
+   }
+  }
   if(place==='Bow')assert((side==='Port'?1:-1)*run.z>.4)
  }
 }
@@ -1021,7 +1033,7 @@ for(const side of ['Port','Starboard']){
  const liner=scene.getObjectByName(side+'CoamingLiner')
  const sign=side==='Port'?-1:1
  for(const h of [.134,.323])for(const dy of [-.0225,.0225])for(const dz of [-.0225,.0225]){
-  const ray=new Raycaster(new Vector3(-.3,1.029+(h+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(-.3,1.017+(h+.013+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
   assert(ray.intersectObject(end).length,'Incomplete grab pad support on '+side)
  }
  const v=liner.geometry.attributes.position

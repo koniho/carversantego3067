@@ -230,3 +230,5 @@ The upper shoulder narrows at every station into the recessed blue band below th
 ### Stern end faces
 
 The port and starboard returns have nearly plumb inner walls and an 8 mm rolled inner edge. The liner covers part of the four-inch step, leaving a narrower visible tread. The water hose follows the concealed port chase. The shape and routing are inferred from stern and boarding photos.
+
+The aft shoulders and fitting locations are photo estimates. The port water fill sits just aft of the rising shoulder. The paired fuel caps follow the raked transom below the port end of the bench. The shore inlet sits on the lower starboard return below the grab rail.
