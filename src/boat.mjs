@@ -2728,19 +2728,20 @@ berthPartition(doorStar,1.408,.064)
 // Vertical return-air grille on the salon face of the stateroom bulkhead.
 {
  const y=1.167,z=1.064,w=.161,h=.354
- box(berthWall-.002,y,z,.004,h,w,'b7ae9a',.001,'GalleyVent')
- box(berthWall-.005,y,z,.003,h-.024,w-.024,'343334',.001)
+ box(berthWall-.002,y,z,.004,h,w,C,.001,'GalleyVent')
+ box(berthWall-.005,y,z,.003,h-.024,w-.024,K,.001)
  for(const s of S){
-  box(berthWall-.007,y,z+s*(w-.014)/2,.011,h,.014,W,.002)
-  box(berthWall-.007,y+s*(h-.014)/2,z,.011,.014,w-.027,W,.002)
+  box(berthWall-.007,y,z+s*(w-.014)/2,.011,h,.014,C,.002)
+  box(berthWall-.007,y+s*(h-.014)/2,z,.011,.014,w-.027,C,.002)
   rod([berthWall-.013,y+s*(h-.014)/2,z],[berthWall-.012,y+s*(h-.014)/2,z],.0024,C)
  }
  for(let i=1;i<=8;i++){
-  box(berthWall-.009,y,z+(i-4.5)*(w-.028)/9,.009,h-.027,.006,W,.001,'VentSlat'+i)
+  box(berthWall-.009,y,z+(i-4.5)*(w-.028)/9,.009,h-.027,.006,C,.001,'VentSlat'+i)
  }
 }
 const jambX=berthWall+.027
-let bed=[[6.16,.021,1.136],[6.24,-.096,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
+const footX=6.41,acShift=footX-6.16,ventZ=.203
+let bed=[[footX,-.045,1.136],[footX,-.174,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
 // Hollow berth plinth with a framed service opening.
 // End the sole at the berth fascia. Leave the bilge open below the bed.
 const berthRoot=root
@@ -2748,11 +2749,11 @@ root=boat.children[7]
 const floorEnd=7.125
 const floorEdge=bed.filter(([x])=>x<floorEnd).map(([x,a])=>[x,a])
 floorEdge.push([floorEnd,mix(bed[2][1],bed[3][1],(floorEnd-bed[2][0])/(bed[3][0]-bed[2][0]))])
-carpetPanel([[6.117,-1.18],[6.117,1.18],[6.16,1.18],...floorEdge,[floorEnd,-1.18]]).name='BerthSole'
+carpetPanel([[6.117,-1.18],[6.117,1.18],[footX,1.18],...floorEdge,[floorEnd,-1.18]]).name='BerthSole'
 root=berthRoot
 const bedOutline=[...bed.map(([x,z])=>[x,z]),...bed.map(([x,,z])=>[x,z]).reverse()]
 const bedShape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
-const hatchOutline=[[6.36,-.123],[6.52,-.21],[7.89,-.21],[7.89,.57],[6.36,.57]]
+const hatchOutline=[[6.457,-.118],[6.536,-.21],[7.89,-.21],[7.89,.57],[6.457,.57]]
 bedShape.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
 slab(bedShape,.538,.025,W,.001)
 for(let i=0;i<bedOutline.length;i++){
@@ -2760,12 +2761,35 @@ for(let i=0;i<bedOutline.length;i++){
  const side=p=>[[p[0],p[0]>8?.237:.066,p[1]],[p[0],.514,p[1]]]
  if(i===bedOutline.length-1){
   // Opening behind the grille in the aft fascia.
-  for(const [lo,hi,y0,y1] of [[b[1],.093,.066,.514],[.393,a[1],.066,.514],[.093,.393,.066,.181],[.093,.393,.445,.514]])
-   box(6.16,(y0+y1)/2,(lo+hi)/2,.006,y1-y0,hi-lo,W)
+  for(const [lo,hi,y0,y1] of [[b[1],ventZ-.15,.066,.514],[ventZ+.15,a[1],.066,.514],[ventZ-.15,ventZ+.15,.066,.181],[ventZ-.15,ventZ+.15,.445,.514]])
+   box(footX,(y0+y1)/2,(lo+hi)/2,.006,y1-y0,hi-lo,W)
+ }else if(i===1){
+  // Work in the plane of the angled port fascia. Local -Z faces the aisle.
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1])
+  const fascia=new T.Group()
+  fascia.name='BerthStorage'
+  fascia.position.set(a[0],0,a[1])
+  fascia.rotation.y=Math.atan2(a[1]-b[1],b[0]-a[0])
+  root.add(fascia)
+  root=fascia
+  const panel=(x0,x1,y0,y1,z,d,color=W)=>box((x0+x1)/2,(y0+y1)/2,z,x1-x0,y1-y0,d,color,.001)
+  panel(0,length,.066,.193,.007,.014)
+  panel(0,length,.456,.514,.007,.014)
+  panel(0,.063,.193,.456,.007,.014)
+  panel(.335,length,.193,.456,.007,.014)
+  for(const x of [.057,.341])box(x,.3245,.101,.012,.263,.174,W)
+  for(const y of [.187,.462])box(.199,y,.101,.296,.012,.174,W)
+  box(.199,.3245,.194,.296,.287,.012,'b9a58e')
+  movable('UnderBedDoor',[.199,.179,-.019],'rx',-P/2,()=>{
+   box(.199,.325,-.01,.304,.292,.018,W,.004,'BerthDropFront')
+   box(.199,.472,-.012,.306,.019,.025,D,.003)
+   for(const x of [.101,.297])rod([x-.026,.179,-.019],[x+.026,.179,-.019],.005,C)
+  })
+  root=berthRoot
  }else if(i<bed.length-1)grid([side(a),side(b)],W)
 }
 // Follow the clipped hatch corner so the support stays behind the port wall.
-const berthRim=new T.Shape([[6.334,-.134],[6.513,-.236],[7.916,-.236],[7.916,.596],[6.334,.596]].map(p=>new T.Vector2(...p)))
+const berthRim=new T.Shape([[6.431,-.13],[6.513,-.236],[7.916,-.236],[7.916,.596],[6.431,.596]].map(p=>new T.Vector2(...p)))
 berthRim.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
 slab(berthRim,.513,.029,H,.0005)
 root.children.at(-1).name='BerthHatchSupport'
@@ -2781,7 +2805,10 @@ for(const x of [6.58,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
 const beddingStart=root.children.length
 // Round the perimeter inward so the bedding stays inside the upholstered edge.
 for(const [name,base,height,r,color] of [['MattressBase',.54,.09,.018,A],['Mattress',.63,.146,.032,'e2dfd6']]){
- const shape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
+ // Cut the starboard foot of both cushions around the locker.
+ const outline=[...bedOutline.slice(0,-2),[6.69,1.12],[6.61,1.04],
+  [6.61,.72],[6.58,.66],[6.49,.635],[footX,.565]]
+ const shape=new T.Shape(outline.map(p=>new T.Vector2(...p)))
  const geometry=new T.ExtrudeGeometry(shape,{depth:height-2*r,bevelSize:r,bevelOffset:-r,bevelThickness:r,bevelSegments:7})
  const cushion=add(geometry,color,0,base+height-r,0,name)
  cushion.rotation.x=P/2
@@ -2887,34 +2914,148 @@ berthHatch.pose=t=>{
  for(const z of [-.217,.217])rod([wall-.004,1.02,z-.035],[wall-.004,1.02,z+.035],.007,C)
 }
 
-box(6.671,.32,-.936,.831,.478,.437,W,.045);box(6.671,.61,-.936,.825,.123,.441,A,.054)
-
+// Keep all three pieces on one axis, turning in as the hull narrows.
+{
+ const angle=.186
+ function benchPart(u,y,d,l,h,w,color,r,name){
+  const x=6.661+u*Math.cos(angle)-d*Math.sin(angle)
+  const z=-.967+u*Math.sin(angle)+d*Math.cos(angle)
+  box(x,y,z,l,h,w,color,r,name).rotation.y=-angle
+ }
+ benchPart(0,.32,0,.815,.478,.437,W,.045,'BowBenchBase')
+ benchPart(0,.61,0,.812,.123,.441,A,.054,'BowBenchSeat')
+ benchPart(-.01,.809,-.187,.791,.39,.106,A,.052,'BowBenchBack')
+}
 box(6.839,.181,-.63,.254,.217,.312,W,.012)
 box(6.833,.296,-.63,.264,.022,.32,D,.007)
-for(let y of [.121,.192])rod([6.151,y,.024],[6.151,y,.48],.009,W)
+for(let y of [.121,.192])rod([footX-.009,y,.024],[footX-.009,y,.48],.009,W)
 
 for(let s of S){
 let flank=[[6.12,1.352],[6.79,1.272],[7.49,1.051],[8.15,.735]]
-grid(flank.map(([x,w])=>[[x,.393,w*s],[x,1.137,w*s],[x,1.421-.12*(x-6.12),w*.916*s]]),H)
+if(s>0){
+ // Both upholstered surfaces terminate on the same curved seam.
+ const curve=new T.CatmullRomCurve3(flank.map(([x,w])=>V(x,1.053,w)))
+ const seam=curve.getPoints(96)
+ grid(seam.map(({x,y,z})=>[[x,.393,z-.113],[x,y,z]]),H).name='BerthStarboardWall'
+ grid(seam.map(({x,y,z})=>[[x,y,z],[x,1.421-.12*(x-6.12),z*.845]]),H).name='BerthStarboardSlope'
+ pipe(seam.map(({x,y,z})=>[x,y,z-.021]),.03,A).name='BerthBlueBolster'
+ for(const i of [23,37,51,65,79,93]){
+  const {x,y,z}=seam[i]
+  rod([x,y,z-.047],[x,y,z-.053],.0065,C)
+ }
+ flank=seam.map(p=>[p.x,p.z])
+}else grid(flank.map(([x,w])=>[[x,.393,w*s],[x,1.137,w*s],[x,1.421-.12*(x-6.12),w*.916*s]]),H)
 // Close the view of exterior cleats and stanchion bases above the side liner.
 const ceilingRay=new T.Raycaster(V(),V(0,1,0))
 const returns=[]
-for(let i=1;i<flank.length;i++)for(let j=i===1?0:1;j<=70;j++){
- const [a,b]=flank[i-1],[c,d]=flank[i],x=mix(a,c,j/70),w=mix(b,d,j/70)*s
+for(let i=1;i<flank.length;i++)for(let j=i===1?0:1,n=s>0?2:70;j<=n;j++){
+ const [a,b]=flank[i-1],[c,d]=flank[i],x=mix(a,c,j/n),w=mix(b,d,j/n)*s
  ceilingRay.ray.origin.set(x,1,w*.72)
  const hit=ceilingRay.intersectObjects([...forwardRoof,...headLinerSurfaces],false)[0]
- returns.push([[x,1.421-.12*(x-6.12),w*.916],[x,hit.point.y-.0005,w*.72]])
+ returns.push([[x,1.421-.12*(x-6.12),w*(s>0?.845:.916)],[x,hit.point.y-.0005,w*.72]])
 }
 grid(returns,H)
-pipe(flank.map(([x,w])=>[x,1.053,(w-.015)*s]),.023,A)
+if(s<0)pipe(flank.map(([x,w])=>[x,1.053,(w-.015)*s]),.023,A)
 }
 
-box(6.687,.809,-1.134,.818,.39,.106,A,.052)
-box(7.196,.503,-.929,.236,.819,.408,W,.028)
-for(let z of [-1.021,-.951,-.881])rod([7.078,.803,z],[7.062,.803,z],.019,B)
-box(7.469,1.043,-.966,.716,.167,.049,D,.021).rotation.y=-.319
-box(7.374,1.046,-.911,.355,.141,.043,G,.02).rotation.y=-.319
+// Forward cabin joinery. The starboard locker stands on the equipment
+// deck. Its raised sill leaves the door swing clear of the mattress.
+{
+ function cabinet(s,a,b,front,back,base,top,shelves){
+  const mid=(a+b)/2,z=s*(front+back)/2,d=back-front,h=top-base
+  for(const x of [a+.009,b-.009])box(x,base+h/2,z,.018,h,d,W,.002)
+  box(mid,base+h/2,s*(back-.006),b-a-.036,h,.012,'b89e7f')
+  for(const y of [base+.009,...shelves,top-.009]){
+   box(mid,y,z-s*.006,b-a-.036,.018,d-.012,W,.002)
+   box(mid,y,s*(front-.002),b-a,.019,.008,D,.002)
+  }
+ }
+ function leaf(name,s,x,span,lo,hi,front){
+  const z=s*(front-.023),mid=x+span/2,w=Math.abs(span)-.007,y=(lo+hi)/2,h=hi-lo
+  movable(name,[x,y,z],'ry',s*Math.sign(span)*1.52,()=>{
+   box(mid,y,z+s*.01,w,h,.016,'724329',.003)
+   box(mid,y,z+s*.003,w-.063,h-.063,.009,'a86d44',.004)
+   for(const k of S){
+    box(mid+k*(w-.029)/2,y,z,.029,h,.011,D,.003)
+    box(mid,y+k*(h-.029)/2,z,w-.058,.029,.011,D,.003)
+    rod([x,y+k*h*.31-.022,z],[x,y+k*h*.31+.022,z],.005,C)
+   }
+   const pull=x+span-Math.sign(span)*.046
+   rod([pull,y,z],[pull,y,z-s*.012],.018,C)
+   rod([pull,y,z-s*.012],[pull,y,z-s*.013],.014,B)
+   rod([pull,y,z-s*.013],[pull,y,z-s*.023],.009,C,.012)
+  })
+ }
+ cabinet(-1,6.17,7.05,.866,1.035,1.068,1.349,[])
+ leaf('BerthPortAft',-1,6.184,.426,1.089,1.328,.866)
+ leaf('BerthPortForward',-1,7.036,-.426,1.089,1.328,.866)
+ box(6.269,.302,.774,.281,.474,.019,W,.003,"BerthToePanel")
+ cabinet(1,6.135,6.515,.766,1.034,.54,1.456,[.782,1.119])
+ box(6.325,.665,.758,.378,.215,.016,W,.002,'BerthCabinetPlinth')
+ leaf('BerthStarboardLower',1,6.501,-.352,.796,1.105,.766)
+ leaf('BerthStarboardUpper',1,6.501,-.352,1.133,1.435,.766)
+ // Scribe the upper fillers to the changing deck height.
+ const ray=new T.Raycaster(V(),V(0,1,0))
+ for(const [a,b] of [[[6.135,.766],[6.515,.766]],[[6.515,.766],[6.515,1.034]],[[6.515,1.034],[6.135,1.034]]]){
+  grid(seq(40,t=>{
+   const x=mix(a[0],b[0],t),z=mix(a[1],b[1],t)
+   ray.ray.origin.set(x,1,z)
+   const hit=ray.intersectObjects([...forwardRoof,...headLinerSurfaces],false)[0]
+   return [[x,1.456,z],[x,hit.point.y,z]]
+  }),W)
+ }
+}
 
+
+// Port nightstand and tambour follow the narrowing bow.
+{
+ const angle=.33,c=Math.cos(angle),s=Math.sin(angle)
+ const at=(u,y,d)=>[7.086+c*u-s*d,y,-.965+s*u+c*d]
+ const panel=(u,y,d,l,h,w,color,name)=>{const m=box(...at(u,y,d),l,h,w,color,.002,name);m.rotation.y=-angle;return m}
+ const shelf=[[7.114,-1.142],[7.343,-1.063],[7.705,-.895],[7.72,-.654],[7.44,-.671],[7.017,-.611]]
+ slab(new T.Shape(shelf.map(p=>new T.Vector2(...p))),.631,.021,W,.004)
+ root.children.at(-1).name='BerthNightstand'
+ box(7.079,.345,-.88,.021,.526,.51,W,.004).rotation.y=-.186
+ box(7.258,.348,-.654,.326,.522,.017,W,.004).rotation.y=.17
+ // A level ledge fills the wedge between the bed and the tambour.
+ const bedside=[[7.033,-.944],[7.719,-.707],[7.813,-.662],[7.813,-.623],
+  [7.44,-.669],[7.17,-.622],[7.028,-.6]]
+ slab(new T.Shape(bedside.map(p=>new T.Vector2(...p))),.707,.021,W,.003)
+ root.children.at(-1).name='PortBedsideShelf'
+ box(7.04,.669,-.77,.018,.072,.332,W,.002)
+ const frame=new T.Shape([ [0,.636],[.69,.636],[.69,.996],[0,.996] ].map(p=>new T.Vector2(...p)))
+ const cut=new T.Path(),r=.072
+ for(const [i,[u,y]] of [[.513,.805],[.513,.851],[.181,.851],[.181,.805]].entries())
+  cut.absarc(u,y,r,(i-1)*P/2,i*P/2,false)
+ cut.closePath()
+ frame.holes.push(cut)
+ const geo=new T.ExtrudeGeometry(frame,{depth:.014,bevelSize:.003,bevelThickness:.003,bevelSegments:4,curveSegments:16})
+ add(geo,W,...at(0,0,-.014),'BerthTambourFrame').rotation.y=-angle
+ panel(.345,.998,-.083,.695,.018,.198,W,'BerthSideShelf')
+ panel(.345,.815,-.175,.69,.354,.01,'61432e')
+ for(const u of [.007,.682])panel(u,.81,-.09,.013,.349,.156,W)
+ panel(.345,.645,-.09,.67,.012,.153,'bd956d')
+ // The vertical strips turn around the aft end and park along the back.
+ const pitch=.016,count=33,R=.055
+ movable('BerthTambour',[0,0,0],'x',0,()=>{
+  for(let i=0;i<count;i++){
+   const slat=box(0,0,0,pitch-.00045,.247,.008,['75432e','804c36','784632','834d36'][i%4],.001,'BerthSlat'+i)
+   if(i===2){
+    for(const [z,w,color] of [[.006,.018,'ad865c'],[.009,.014,'34231c']])
+     slat.add(rod([0,0,z],[0,0,z+.003],w,color))
+   }
+  }
+ })
+ const door=openings.at(-1)
+ door.tambour=true
+ door.pose=t=>door.g.children.forEach((m,i)=>{
+  const travel=i*pitch+.486*t-.501,turn=T.MathUtils.clamp(travel/R,0,P)
+  const u=.101-Math.min(0,travel)-R*Math.sin(turn)+Math.max(0,travel-P*R)
+  m.position.set(...at(u,.828,-.029-R*(1-Math.cos(turn))))
+  m.rotation.y=-angle-turn
+ })
+ door.pose(0)
+}
 const railBottom=headerY-.035,doorBottom=.085,doorTop=railBottom-.003
 const doorY=(doorBottom+doorTop)/2
 for(const z of [doorPort,doorStar])box(jambX,(.066+railBottom)/2,z,.062,railBottom-.066,.028,D,.003,z<0?'BerthPortJamb':'BerthStarboardJamb')
@@ -2923,7 +3064,7 @@ rod([berthWall-.014,headerY-.012,doorPort-.014],[berthWall-.014,headerY-.012,cou
 // Sweep a twin-roll upholstered edge around the fascia and port wall.
 // The shallow groove joins the rolls even when the bedding is lifted.
 {
- const edge=[new T.Vector2(6.16,.488),...bed.map(([x,z])=>new T.Vector2(x,z))]
+ const edge=[new T.Vector2(footX,.576),...bed.map(([x,z])=>new T.Vector2(x,z))]
  const path=[edge[0]]
  for(let i=1;i<edge.length-1;i++){
   const p=edge[i],toward=q=>p.clone().lerp(q,.038/p.distanceTo(q))
@@ -3928,10 +4069,10 @@ group('Generator cooling • sea strainer and pump')
 group('Berth equipment • water heater and AC')
 {
  const base=.092, ac=0, z=0, hx=7.55,hz=.11
- const ventX=6.146,ventZ=.243,ventWidth=.329
+ const ventX=footX-.014,ventWidth=.329
  box(ventX,.313,ventZ,.024,.291,ventWidth,C).name='ReturnFrame'
- box(6.132,.313,ventZ,.009,.264,.3,K).name='BerthReturn'
- for(let i=0;i<16;i++)box(6.125,.192+i*.016,ventZ,.009,.006,.295,C)
+ box(ventX-.014,.313,ventZ,.009,.264,.3,K).name='BerthReturn'
+ for(let i=0;i<16;i++)box(ventX-.021,.192+i*.016,ventZ,.009,.006,.295,C)
  const enamel='e1e4e3',blue='3277a4',dark='25292b'
  // Offset from the triangulated skin in 3D. A lateral inset alone
  // would leave too little room for the plywood at the rising bow.
@@ -3966,12 +4107,12 @@ group('Berth equipment • water heater and AC')
  const portAt=x=>{
   const i=bed.findIndex(p=>p[0]>=x)
   if(i<0)return bed.at(-1)[1]
-  if(!i)return bed[0][1]
+  if(!i)return bed[1][1]
   const [a,b]=bed[i-1],[u,v]=bed[i]
   return mix(b,v,(x-a)/(u-a))
  }
  const aft=bed[0][0]+.006,inside=x=>portAt(x)+.006
- const stations=[...new Set([...bed.slice(1).map(p=>p[0]),...seq(440,t=>mix(aft,8.36,t))])].sort((a,b)=>a-b)
+ const stations=[...new Set([...bed.slice(2).map(p=>p[0]),...seq(440,t=>mix(aft,8.36,t))])].sort((a,b)=>a-b)
  const pad=[]
  for(const x of stations){
   const w=edge(x,1)
@@ -3979,7 +4120,7 @@ group('Berth equipment • water heater and AC')
   pad.push([x,w]);pad.unshift([x,Math.max(edge(x,-1),inside(x))])
  }
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
- const holes=[[6.418,.238,.037],[6.683,.231,.035],[7.23,-.147,.022],[7.774,.456,.022]]
+ const holes=[[6.668,.198,.037],[6.933,.191,.035],[7.23,-.147,.022],[7.774,.456,.022]]
  for(const [x,z,r] of holes){
   const cut=new T.Path()
   cut.absarc(x,z,r,0,2*P,true)
@@ -4062,7 +4203,7 @@ group('Berth equipment • water heater and AC')
  // onto the fin plane to keep the shortest air gap at six inches.
  const angle=P/3,cos=Math.cos(angle),sin=Math.sin(angle)
  const rimX=ventX+.012,rimZ=ventZ+ventWidth/2
- const outerX=6.211,outerZ=rimZ+(6*inch+.003-(outerX-rimX)*cos)/sin
+ const outerX=6.211+acShift,outerZ=rimZ+(6*inch+.003-(outerX-rimX)*cos)/sin
  const unit=new T.Group()
  unit.name='BerthAirConditioner'
  for(const m of root.children.slice(acStart))unit.add(m)
@@ -4082,8 +4223,8 @@ group('Berth equipment • water heater and AC')
  }
  line('ACCoolingSupply',[[4.856,-.242,-.075],[4.856,-.242,-.026],[4.86,-.229,.079],
   [4.865,-.14,.217],[4.941,-.14,.265],[5.003,-.14,.265],[5.125,-.14,.265],
-  [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.318,-.066,.217],
-  [6.414,.089,.235],[6.487,.169,.294],at(.119,.189,-.227),at(.282,.182,-.223),
+  [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.568,-.066,.177],
+  [6.664,.089,.195],[6.737,.169,.254],at(.119,.189,-.227),at(.282,.182,-.223),
   at(.398,.17,-.206),at(.47,.17,-.166)],.015,'d5bd95')
  rod(at(.47,.17,-.166),at(.47,.17,-.204),.016,brass)
  // Estimated starboard discharge, normal to the hull beside the berth.
@@ -4104,7 +4245,7 @@ group('Berth equipment • water heater and AC')
  rod(at(.057,.109,-.241),at(.057,.109,-.278),.014,H)
  rod([4.692,-.301,.148],[4.732,-.301,.148],.015,H)
  line('ACCondensateDrain',[at(.057,.109,-.27),at(.057,.106,-.315),
-  [6.699,.119,.279],[6.685,.116,.245],[6.683,.108,.222],[6.683,.075,.222],[6.622,.041,.179],[6.383,-.045,.189],[6.173,-.086,.29],
+  [6.949,.119,.239],[6.935,.116,.205],[6.933,.108,.182],[6.933,.075,.182],[6.872,.041,.139],[6.383,-.045,.189],[6.173,-.086,.29],
   [6.093,-.096,.302],[6.036,-.102,.302],[5.916,-.115,.302],[5.103,-.179,.302],
   [5.003,-.186,.302],[4.948,-.192,.287],[4.892,-.206,.205],[4.813,-.245,.154],
   [4.771,-.29,.148],[4.727,-.301,.148]],.011,'f1e6c5')

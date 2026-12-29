@@ -293,7 +293,13 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Transom fittings':[[-3.5,2.37,2.12],[0,.97,0],[],'Fuel fills, stern light and shore power on the same raked face.',29],
 'Rumrunner II':[[-2.07,.78,-.85],[-.557,.35,-.85],[],'Port swim step · Brush lettering.'],
 'Port emblem':[[2.32,2.39,-2.21],[2.33,2.149,-1.54],[],'30 Santego · Below the port handrail.'],
-'Starboard emblem':[[2.32,2.39,2.21],[2.33,2.149,1.54],[],'30 Santego · Below the starboard handrail.']}
+'Starboard emblem':[[2.32,2.39,2.21],[2.33,2.149,1.54],[],'30 Santego · Below the starboard handrail.'],
+'Port berth cabinet':[[6.59,1.092,.36],[6.61,1.135,-.87],[],'Tap either French door above the bench.',53],
+'Starboard berth cabinet':[[6.59,1.12,-.53],[6.325,1.079,.76],[],'Tap the upper or lower door. Both hinge at the forward edge.',56],
+'Berth layout':[[7.105,3.48,-.001],[7.115,.59,0],[3,4,5,6,26,27,31],'Shortened starboard foot with clearance for the tall cabinet.',62],
+'Berth tambour':[[6.923,1.118,-.247],[7.38,.804,-.847],[],'Port bedside shelf · Tap the brown slats to slide the door open.',49],
+'Under-bed cabinet':[[6.202,.478,-.695],[6.56,.325,-.304],[],'Tap the white panel below the bolster to fold it down.',58],
+'Starboard lining':[[6.753,1.116,-.51],[7.412,1.055,1.01],[],'The blue bolster follows the junction of the two tapered panels.',53]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -838,7 +844,7 @@ function applyCutaway(k,hide){
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
  if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
  if(k==='Berth edge')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
- if(k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light'||k==='Anchor locker')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
+ if(k==='Berth tambour'||k==='Berth layout'||k.endsWith('berth cabinet')||k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light'||k==='Anchor locker')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Battery selector')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
@@ -872,7 +878,7 @@ const areas=[
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
- ['Stateroom',6,[67,68,70,72,74,94,98]],
+ ['Stateroom',6,[149,147,148,150,151,152,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
 ]

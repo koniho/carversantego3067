@@ -244,3 +244,11 @@ View 142 follows the shared coaming roll on both sides from the stern to the fil
 View 143 shows the fuel fills, stern light and shore inlet on a continuous transom face. Its rake follows the existing rub rail and boarding step.
 
 Views 144–146 show the hand-drawn Rumrunner II lettering and the two 30 Santego emblems. The viewer compresses highlights above 0.61 linear RGB and uses less ambient and camera light to retain cabin detail.
+
+Views 147 and 148 show the port French doors above the berth bench and two independently opening starboard compartments. Both starboard doors hinge forward. The stacked split, dimensions, teak finish and hardware are estimates. The tall cabinet extends from the equipment deck to the headliner, with the lower door above the notched mattress.
+
+View 149 shows the shortened starboard foot and the port bench turning inward toward the bow. View 150 shows the shelf and recessed brown tambour with a rounded opening. View 151 shows the drop-down cabinet below the blue berth edge. Cabinet depths, slat travel, bench angle and clearances are visual estimates.
+
+View 152 shows the starboard wall and sloping headliner meeting at the blue bolster. The port shelf runs beside the mattress below the tambour. The A/C and return grille moved together 250 mm forward and 40 mm to port to clear the starboard cabinet footprint. The model preserves the 60 degree orientation and six-inch gap. These translations and the revised hatch and hose runs are estimates.
+
+The galley grille shares the silver finish of the berth return. For the smaller downloadable GLB archive, run `cd ../outputs && python3 ../src/package_glb.py` after export, then rerun verification from src. The packaging step shares identical binary blocks without changing mesh coordinates or animations.

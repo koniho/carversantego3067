@@ -20,7 +20,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,43)
+assert.equal(loaded.animations.length,49)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 let mixer=new AnimationMixer(scene),action=mixer.clipAction(loaded.animations[0])
@@ -64,7 +64,7 @@ for(let a of openings){
  }else if(a.bedding){
   assert(scene.getObjectByName("BerthBedding").scale.y===0 && Math.abs(node.rotation.x-a.amount)<.001)
  }else if(a.tambour){
-  assert.equal(node.children.length,21)
+  assert.equal(node.children.length,a.g.name==="BerthTambour"?33:21)
   a.pose(1)
   node.children.forEach((m,i)=>{
    assert(m.position.distanceTo(a.g.children[i].position)<1e-5)
@@ -343,11 +343,11 @@ const pan=berthBox('BerthACPan'),heater=berthBox('BerthWaterHeater'),platform=be
 const frame=berthBox('ReturnFrame'),unit=scene.getObjectByName('BerthAirConditioner')
 const rim=unit.worldToLocal(new Vector3(frame.max.x,.313,frame.max.z))
 assert(Math.abs(-.003-rim.x-6*.0254)<.0001 && Math.abs(rim.z)<.204)
-assert(pan.max.z>1.09 && pan.min.x>frame.max.x)
+assert(pan.max.z>1.06 && pan.min.x>frame.max.x)
 const sole=scene.getObjectByName('BerthSole')
 for(let i=0;i<sole.geometry.attributes.position.count;i++){
  const p=planar(sole,i)
- if(p.x>6.161)assert(p.z<0)
+ if(p.x>6.411)assert(p.z<0)
 }
 console.log('Starboard intake gap in inches',(-.003-rim.x)/.0254)
 assert(heater.min.x>pan.max.x && heater.max.x<platform.max.x)
@@ -507,7 +507,7 @@ for(const [side,z] of [['Port',-.713],['Starboard',.713]]){
  assert(filter.max.z<z && filter.max.y<-.19 && filter.max.x<.45)
  assert(filter.min.y>-.62+.265/.922*Math.max(Math.abs(filter.min.z),Math.abs(filter.max.z)))
 }
-const portWall=[[6.16,.021],[6.24,-.096],[6.85,-.558],[7.44,-.66],[7.952,-.597],[8.16,-.472]]
+const portWall=[[6.41,-.174],[6.85,-.558],[7.44,-.66],[7.952,-.597],[8.16,-.472]]
 for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
  const mesh=scene.getObjectByName(part),positions=mesh.geometry.attributes.position
  for(let i=0;i<positions.count;i++){
@@ -520,7 +520,7 @@ for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
  }
 }
 const trim=berthBox('BerthEdgePadding')
-assert(trim.min.x<6.14 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
+assert(Math.abs(trim.min.x-6.379)<.002 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
 console.log('Berth plywood and hatch support clear the walls, padding wraps the corner')
 // The fiberglass terminates on the frame seat, never on its inner face.
 const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
@@ -730,7 +730,7 @@ console.log('All three underwater intake screens face outward below the waterlin
    const v=new Vector3().fromBufferAttribute(a,i).applyMatrix4(mesh.matrixWorld)
    v.y=.5
    if(!new Raycaster(v,new Vector3(0,-1,0)).intersectObject(board).length)
-    assert([[6.418,.238,.037],[6.683,.231,.035],[7.23,-.147,.022],[7.774,.456,.022]].some(([x,z,r])=>Math.hypot(v.x-x,v.z-z)<=r+.001))
+    assert([[6.668,.198,.037],[6.933,.191,.035],[7.23,-.147,.022],[7.774,.456,.022]].some(([x,z,r])=>Math.hypot(v.x-x,v.z-z)<=r+.001))
   }
  }
 }
@@ -876,7 +876,7 @@ assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
 }
 
 {
- const doors=openings.filter(a=>a.tambour)
+ const doors=openings.filter(a=>a.tambour&&a.g.name!=="BerthTambour")
  assert.equal(doors.length,2)
  const gap=()=>doors[0].g.children[0].position.distanceTo(doors[1].g.children[0].position)
  const pitch=gap()
@@ -1119,3 +1119,71 @@ for(const name of ['RumrunnerII','Port30Santego','Starboard30Santego']){
  if(name!=='RumrunnerII')assert(s*(a.getX(a.count-1)-a.getX(0))>.25)
 }
 console.log('Stern vinyl and both bridge emblems verified')
+{
+ const aft=boat.getObjectByName('BerthPortAft'),fore=boat.getObjectByName('BerthPortForward')
+ const lower=boat.getObjectByName('BerthStarboardLower'),upper=boat.getObjectByName('BerthStarboardUpper')
+ const bounds=m=>new Box3().setFromObject(m,true)
+ assert(bounds(aft).max.x<bounds(fore).min.x)
+ assert(bounds(lower).max.y<bounds(upper).min.y)
+ assert(bounds(lower).min.y>bounds(boat.getObjectByName('Mattress')).max.y)
+ for(const door of [aft,fore,lower,upper]){
+  const sign=door===aft||door===fore?1:-1
+  const angle=openings.find(o=>o.g===door).amount
+  const center=door.children[0].position
+  assert.equal(Math.sign(center.x),door===aft?1:-1)
+  assert(sign*center.clone().applyAxisAngle(new Vector3(0,1,0),angle).z>.15)
+ }
+ console.log('Berth door swings, forward hinges and mattress clearance checked')
+}
+for(const name of ['Mattress','MattressBase']){
+ const cushion=boat.getObjectByName(name),vertex=new Vector3()
+ cushion.updateWorldMatrix(true,false)
+ const positions=cushion.geometry.attributes.position
+ for(let i=0;i<positions.count;i++){
+  vertex.fromBufferAttribute(positions,i).applyMatrix4(cushion.matrixWorld)
+  assert(vertex.x>6.59||vertex.z<.685)
+ }
+}
+console.log('Both cushions clear the starboard cabinet footprint')
+{
+ const seat=boat.getObjectByName('BowBenchSeat'),door=boat.getObjectByName('UnderBedDoor')
+ for(const name of ['BowBenchBase','BowBenchBack'])assert.equal(boat.getObjectByName(name).rotation.y,seat.rotation.y)
+ assert(seat.localToWorld(new Vector3(.4,0,0)).z>seat.localToWorld(new Vector3(-.4,0,0)).z+.13)
+ const step=new Box3(new Vector3(6.7,.07,-.79),new Vector3(6.97,.308,-.47))
+ for(let i=0;i<=36;i++){
+  door.rotation.x=-Math.PI*i/72
+  door.updateWorldMatrix(true,true)
+  const bounds=new Box3().setFromObject(door,true)
+  assert(bounds.min.z>-.71)
+  for(const part of door.children){
+   const p=part.geometry.attributes.position
+   for(let j=0;j<p.count;j++)assert(!step.containsPoint(new Vector3().fromBufferAttribute(p,j).applyMatrix4(part.matrixWorld)))
+  }
+ }
+ assert(new Box3().setFromObject(door,true).max.y<.21)
+ door.rotation.x=0
+ console.log('Angled bench and bottom-hinged under-bed door travel checked')
+}
+{
+ const wall=boat.getObjectByName('BerthStarboardWall').geometry.attributes.position
+ const slope=boat.getObjectByName('BerthStarboardSlope').geometry.attributes.position
+ for(let i=0;i<wall.count;i+=2){
+  const join=new Vector3().fromBufferAttribute(wall,i+1)
+  assert(join.equals(new Vector3().fromBufferAttribute(slope,i)))
+  assert(join.z>wall.getZ(i)&&join.z>slope.getZ(i+1))
+ }
+ assert(Math.abs(unit.position.x-frame.max.x-.24569065)<.0001)
+ assert(Math.abs(unit.position.z-frame.max.z-.0375909)<.0001)
+ unit.traverse(m=>{
+  if(!m.isMesh)return
+  const p=m.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const q=new Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)
+   assert(q.z<.74||q.x>6.515)
+  }
+ })
+ console.log('Starboard liner seam, AC position relative to grille and cabinet footprint verified')
+}
+for(const name of ['GalleyVent',...Array.from({length:8},(_,i)=>'VentSlat'+(i+1))])
+ assert.equal(scene.getObjectByName(name).material,scene.getObjectByName('ReturnFrame').material)
+console.log('Stove vent and berth return share silver material')
