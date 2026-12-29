@@ -238,3 +238,5 @@ The stern rub rail center is 29 mm above the nominal fender rack top. Its lower 
 The cockpit cap rolls into a diagonal return above the widening window step. Photo-based estimates are mirrored port and starboard. View 141 shows the transition by the port water fill.
 
 The circled port fill lies on the raised shoulder alongside the cabin before the diagonal drop. View 139 centers the cap. The fore-and-aft position and hose bends are inferred from the owner photos.
+
+View 142 follows the shared coaming roll on both sides from the stern to the fill station. The upper ledge merges into the cabin ahead of the port fitting.

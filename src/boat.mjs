@@ -290,8 +290,8 @@ const sheer=x=>{
  return h+.27*w/1.68-(hull(stepX)[4][1]+.27*hull(stepX)[4][2]/1.68-landingHeight)*(1-t)**2
 }
 const sillWiden=x=>T.MathUtils.smoothstep(x,1.69,2.14)*(1-T.MathUtils.smoothstep(x,2.94,3.85))
-const stepShoulder=x=>T.MathUtils.smoothstep(x,heelX,1.59)*(1-T.MathUtils.smoothstep(x,1.74,2.14))
-const halfDeck=x=>.016*stepShoulder(x)+.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
+const stepShoulder=x=>T.MathUtils.smoothstep(x,.32,1.69)*(1-T.MathUtils.smoothstep(x,1.74,2.14))
+const halfDeck=x=>.020*stepShoulder(x)+.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
 const stepLip=x=>.011*Math.min(1,Math.max(0,(2.59-x)/.68))
 const cabinWidth=(x,y)=>{
  const fair=1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
@@ -302,6 +302,11 @@ const cabinWidth=(x,y)=>{
 }
 const noseWidth=cabinWidth(browStart,1.96)
 const capHeight=x=>1.374+.031*(x-.169)/(heelX-.169)
+// The roll above the vents and the ledge under the fill are one molding.
+const capBreadth=x=>{
+ const d=x-.169
+ return 1.474+d*(.057+.005*d)
+}
 const heelPoint=[heelX,1.405,cabinWidth(heelX,1.405)]
 const rising=shoulderStations.slice(1).map(([x,y])=>[x,y,cabinWidth(x,y)])
 for(let s of S){
@@ -333,12 +338,12 @@ for(let s of S){
  const capRow=t=>{
   const x=mix(.169,heelX,t),y=sideY(x),u=mix(stepX,heelX,t)
   const edge=sheer(u),z=halfDeck(u)
-  const width=mix(1.471,heelPoint[2],t)+.008*Math.sin(P*t)
-  const radius=.014, extension=.036*t**3
+  const width=capBreadth(x)
+  const radius=.014
   const p=(v,w)=>[x-(1-t)*(y-v)*.169/.462,v,s*w]
   return [[u,edge,s*z],[u+.006*(1-t)*.169/.462,edge+.006,s*(z-stepLip(u))],
-    p(y-radius,width+.003+extension),...seq(5,k=>p(y-radius+radius*Math.sin(k*P/2),width-.011+extension+radius*Math.cos(k*P/2))),
-    p(y,mix(width-.011,width,t**3)),
+    p(y-radius,width),...seq(5,k=>p(y-radius+radius*Math.sin(k*P/2),width-radius+radius*Math.cos(k*P/2))),
+    p(y,width-radius-(capBreadth(heelX)-radius-heelPoint[2])*t**2),
     p(y,innerAt(x,y)+.008)]
  }
  const cap=seq(36,capRow)
@@ -392,7 +397,7 @@ for(let s of S){
    distribution("battery")
    batteryParts.push(...root.children.slice(plateStart))
   }else{
-  const back=label==="Upper"?1.441:1.466
+  const back=label==="Upper"?1.434:1.466
   mould(slot(x,y,l+.035,h+.035),back*s-.009,back*s+.009,B)
   for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(back-.041+j*.012)]),.006,j===0?'446992':A)
   }
@@ -764,17 +769,18 @@ for(let s of S){
   return p
  }
  const shoulder=rail.slice(0,windowIndex+1).map(([,edge])=>{
-  const x=edge[0],t=(x-heelX)/(windowAft-heelX)
+  const x=edge[0]
   const ease=(a,b)=>T.MathUtils.smoothstep(x,a,b)
-  const turn=ease(1.75,2.08),spread=ease(1.91,2.31)
+  const turn=ease(1.75,2.11),spread=ease(1.91,2.31)
   // The high tread passes the cabin corner before rolling into the sill.
-  const fullness=stepShoulder(x)
-  const rise=mix(capHeight(x),1.37,turn)
+  // Let the cap disappear into the wall before the window sill descends.
+  const rise=mix(capHeight(x),1.37,ease(2.11,windowAft))
   const top=f(x,rise)
-  top[2]=mix(top[2],s*mix(1.483,1.444,ease(1.54,1.632)),fullness)
+  const inside=mix(heelPoint[2],1.444,ease(heelX,1.62))
+  top[2]=mix(s*inside,top[2],turn)
   const foot=sillFoot(x,edge[1])
   const lower=[x,mix(edge[1]+.006,foot[1],spread),mix(edge[2]-s*.011,foot[2],spread)]
-  const width=mix(cabinWidth(x,rise)+.039*(1-turn),1.569,fullness)
+  const width=mix(capBreadth(x),cabinWidth(x,rise),turn)
   const radius=.014*(1-turn)
   const roll=seq(5,k=>[x,rise-radius+radius*Math.sin(k*P/2),
     s*(width-radius+radius*Math.cos(k*P/2))])

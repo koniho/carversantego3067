@@ -1033,6 +1033,12 @@ for(const side of ['Port','Starboard']){
   assert(slope[i+1].y>slope[i].y)
   assert(Math.abs(slope[i].z)>=Math.abs(slope[i+1].z))
  }
+ // Check the actual roll edge across the mesh boundary, up to the fill.
+ const edge=upper.filter((_,i)=>i%2).concat(slope.filter((v,i)=>i>1 && i%2 && v.x<1.75))
+ for(let i=2;i<edge.length;i++){
+  const direction=j=>edge[j].clone().sub(edge[j-1]).normalize()
+  assert(direction(i).angleTo(direction(i-1))<.001,side+' cap tangent break')
+ }
  const band=points('BlueReturn')
  assert(band[1].equals(points('Return9')[3]))
  assert(Math.abs(band[1].z)<Math.abs(band[0].z))
