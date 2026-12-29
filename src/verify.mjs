@@ -1100,3 +1100,22 @@ const socket=boat.getObjectByName('ShorePowerInlet')
 assert(Math.abs(signed(socket.position))<1e-6)
 assert(new Vector3(0,0,1).applyQuaternion(socket.quaternion).dot(fasciaNormal)>.99999)
 console.log('Transom fittings share one flush face')
+
+// The lettering follows the mouldings, including the opposite reading
+// directions on the bridge sides. Check the exported vertices.
+for(const name of ['RumrunnerII','Port30Santego','Starboard30Santego']){
+ const a=scene.getObjectByName(name).geometry.attributes.position
+ const s=name.startsWith('Port')?-1:1
+ for(let i=0;i<a.count;i++){
+  const x=a.getX(i),y=a.getY(i),z=a.getZ(i)
+  if(name==='RumrunnerII'){
+   assert(y>.207&&y<.489&&z> -1.383&&z<-.247)
+   assert(Math.abs(x+.5705-.023*(y-.207)/.282)<1e-6)
+  }else{
+   assert(y>2.018&&y<2.26&&x>2.02&&x<2.75)
+   assert(Math.abs(s*z-1.5855+.224*(y-2.018)/.662)<1e-6)
+  }
+ }
+ if(name!=='RumrunnerII')assert(s*(a.getX(a.count-1)-a.getX(0))>.25)
+}
+console.log('Stern vinyl and both bridge emblems verified')

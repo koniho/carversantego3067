@@ -133,11 +133,22 @@ import {Reflector} from 'reflector'
 import {boat,pivot,ladderClip,openings} from 'boat'
 import {OrbitControls} from 'orbit'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.009,110),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+// Compress only highlights in linear space. A common RGB scale preserves
+// the cream gelcoat hue and leaves the dark woods and navy stripe alone.
+T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(
+ 'vec3 CustomToneMapping( vec3 color ) { return color; }',
+ `vec3 CustomToneMapping( vec3 color ) {
+   float peak = max(color.r, max(color.g, color.b));
+   if (peak <= 0.61) return color;
+   float excess = peak - 0.61;
+   return color * ((0.61 + 0.39 * excess / (0.39 + excess)) / peak);
+ }`)
+renderer.toneMapping=T.CustomToneMapping
 document.body.append(renderer.domElement)
 let controls=new OrbitControls(camera,renderer.domElement)
-scene.add(boat,camera,new T.HemisphereLight(0xf6fbff,0xffeddd,1.68))
+scene.add(boat,camera,new T.HemisphereLight(0xf6fbff,0xffeddd,1.39))
 let sun=new T.DirectionalLight(0xfff7e9,2.11);sun.position.set(5,9,-4);scene.add(sun)
-let fill=new T.DirectionalLight(0xc1dfff,.85);fill.position.set(-4,3,4);scene.add(fill)
+let fill=new T.DirectionalLight(0xc1dfff,.85);fill.position.set(-4,1.7,4);scene.add(fill)
 let lamp=new T.PointLight(0xfff5de,0,5,1.4);camera.add(lamp)
 const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Exterior':[[9.55,5.89,-11.45],[4.48,1.53,0],[],'30 ft nominal hull · 11 ft beam · Photo reconstruction with estimated hull sections.'],
@@ -279,7 +290,10 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Port stern cleat':[[-.752,1.061,-2.038],[-.185,.811,-1.432],[],'Port · Open-center cleat below the rub rail.',34],
 'Window step':[[.82,2.37,-2.75],[1.99,1.298,-1.52],[],'Port side · Raised cockpit edge and lower walkway beneath the salon window.',31],
 'Coaming cap':[[.2,2.13,-3.94],[1.14,1.27,-1.49],[],'Port side · Continuous cap from the stern to the water fill.',28],
-'Transom fittings':[[-3.5,2.37,2.12],[0,.97,0],[],'Fuel fills, stern light and shore power on the same raked face.',29]}
+'Transom fittings':[[-3.5,2.37,2.12],[0,.97,0],[],'Fuel fills, stern light and shore power on the same raked face.',29],
+'Rumrunner II':[[-2.07,.78,-.85],[-.557,.35,-.85],[],'Port swim step · Brush lettering.'],
+'Port emblem':[[2.32,2.39,-2.21],[2.33,2.149,-1.54],[],'30 Santego · Below the port handrail.'],
+'Starboard emblem':[[2.32,2.39,2.21],[2.33,2.149,1.54],[],'30 Santego · Below the starboard handrail.']}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -662,7 +676,7 @@ const duskControl=document.querySelector('#dusk')
 const cameraLight=document.querySelector('#lamp')
 const cameraOnly=document.querySelector('#cameraOnly')
 const markControl=document.querySelector('#mark')
-cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked&&!nightControl.checked?.57:0;draw()}
+cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked&&!nightControl.checked?.34:0;draw()}
 function setLighting(){
  const night=nightControl.checked,dusk=duskControl.checked
  scene.background=dusk?new T.Color(0x394965):null
@@ -671,10 +685,10 @@ function setLighting(){
  // Cool diffuse moonlight on surfaces facing away from the moon.
  sky.color.setHex(night?0x86a7e6:0xf6fbff)
  sky.groundColor.setHex(night?0x40577d:0xffeddd)
- sky.intensity=night?.24:dusk?.68:1.68
+ sky.intensity=night?.24:dusk?.68:1.39
  sun.intensity=night?0:dusk?.45:2.11
  fill.intensity=night?0:dusk?.28:.85
- lamp.intensity=!night&&cameraLight.checked?.57:0
+ lamp.intensity=!night&&cameraLight.checked?.34:0
  cameraLight.disabled=markControl.disabled=!!night
  if(markControl.checked)markControl.onchange({target:{checked:!night}})
  for(const lens of lights){
@@ -853,7 +867,7 @@ const sheet=$('#sheet'),query=$('#filter'),inspect=$('#inspect'),results=$('#res
 const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.querySelectorAll('#scroll>section')]
 const viewNames=Object.keys(views)
 const areas=[
- ['Exterior',0,[1,138,143,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
+ ['Exterior',0,[1,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],

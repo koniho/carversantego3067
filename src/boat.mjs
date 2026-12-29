@@ -616,25 +616,69 @@ for(const s of S){
  pipe([[.045,railAt(.045),s*1.512],[.002,railY,s*1.509],[-.014,railY,s*1.504],[-.019,railY,s*1.49]],.009,C)
 }
 
-// Angled lettering on the flat port riser. Local horizontal follows starboard.
-const letters={
- R:[[[0,0],[0,1],[.43,1],[.55,.92],[.55,.68],[.4,.55],[0,.55]],[[.277,.55],[.58,0]]],
- u:[[[0,.692],[0,.115],[.083,.029],[.24,.029],[.393,.18]],[[.393,.692],[.393,0]]],
- m:[[[0,0],[0,.692]],[[0,.539],[.154,.68],[.277,.68],[.354,.588],[.354,0]],[[.354,.539],[.514,.68],[.629,.68],[.706,.588],[.706,0]]],
- r:[[[0,0],[0,.692]],[[0,.427],[.123,.622],[.282,.692]]],
- n:[[[0,0],[0,.692]],[[0,.511],[.171,.69],[.314,.69],[.409,.581],[.409,0]]],
- e:[[[0,.341],[.401,.341],[.401,.55],[.293,.69],[.116,.69],[0,.526],[0,.128],[.121,.022],[.284,.022],[.39,.114]]],
- I:[[[0,0],[0,1]]]}
-let cursor=-1.381
-for(let ch of 'Rumrunner II'){
- if(ch===' '){cursor+=.049;continue}
- let strokes=letters[ch]
- for(let line of strokes){
- let points=line.map(([u,v])=>[-.572+.014*v,.268+.19*v,cursor+.109*u+.023*v])
- for(let i=1;i<points.length;i++)rod(points[i-1],points[i],.009,N)
+// Flat, hand-drawn vinyl. Sweep each stroke with a variable nib width and
+// round its ends. Batch all the strokes in each marking into a single mesh.
+function marking(name,color,project,draw){
+ const vertices=[],indices=[]
+ const point=(x,y)=>{vertices.push(...project(x,y));return vertices.length/3-1}
+ function stroke(width,...nodes){
+  const curve=new T.CatmullRomCurve3(nodes.map(([x,y,k=1])=>V(x,y,k*width/2)))
+  const samples=curve.getPoints((nodes.length-1)*8)
+  samples.forEach(({x,y,z:r},i)=>{
+   const d=samples[Math.min(i+1,samples.length-1)].clone().sub(samples[Math.max(0,i-1)])
+   const a=Math.atan2(d.y,d.x)+P/2
+   const edge=t=>point(x+r*Math.cos(t),y+r*Math.sin(t))
+   const j=edge(a)
+   edge(a+P)
+   if(i)indices.push(j-2,j-1,j,j,j-1,j+1)
+  })
+  for(const {x,y,z:r} of [samples[0],samples.at(-1)]){
+   const j=point(x,y)
+   for(let i=0;i<=16;i++){
+    point(x+r*Math.cos(i*P/8),y+r*Math.sin(i*P/8))
+    if(i)indices.push(j,j+i,j+i+1)
+   }
+  }
  }
- cursor+=Math.max(...strokes.flat().map(a=>a[0]))*.109+.026
+ draw(stroke)
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ g.setIndex(indices)
+ g.computeVertexNormals()
+ add(g,color,0,0,0,name)
 }
+marking('RumrunnerII','111421',(u,v)=>{
+ const y=.246+.002*v
+ return [-.5705+.023*(y-.207)/.282,y,-1.346+.00191*u+.00050*v]
+},stroke=>{
+ let x=0
+ const pen=(w,...p)=>stroke(w*1.13,...p.map(([a,b,k])=>[x+a,b,k]))
+ // Broad loop, swept leg and two individually brushed Roman numerals.
+ pen(15,[8,5],[7,52],[9,90])
+ pen(16,[6,86],[17,94],[39,92],[47,80],[44,62],[29,49],[9,45,.82])
+ pen(14,[10,42],[25,23],[46,9,.91])
+ x=69
+ for(const c of 'umrunner II'){
+  if(c===' '){x+=24;continue}
+  if(c==='I'){pen(14,[1,6],[0,46],[2,94,1.07]);x+=26;continue}
+  if(c==='u'){
+   pen(11,[2,64],[0,27],[3,6],[14,12],[24,40],[26,65])
+   pen(10,[26,65],[25,30],[26,5,.87]);x+=44
+  }else if(c==='e'){
+   pen(11,[2,32,.8],[19,37],[26,50],[21,65],[10,61],[1,40],[2,13],[13,5],[28,17,.86]);x+=46
+  }else{
+   pen(11,[1,5],[0,35],[1,67,.78])
+   if(c==='r'){
+    pen(11,[1,34,.78],[8,54],[18,65],[21,51,.88]);x+=38
+   }else for(let i=0;i<(c==='m'?2:1);i++){
+    pen(11,[1,31,.8],[10,56],[21,65],[25,45],[24,6])
+    x+=24
+    if(i===0&&c==='m')pen(10,[0,31],[0,60])
+    else x+=18
+   }
+  }
+ }
+})
 // Open-centre cleat. Local X follows the gunwale and Y is the mounting normal.
 function mooringCleat(name,origin,run,scale=1,normal=V(0,1,0)){
  const start=root.children.length
@@ -1146,6 +1190,28 @@ for(const s of S){
   grid(section,W).name=side+'WingFacet'+i+'_'+j
  }
  face(row.at(-1),W)
+ // The photographed 30 Santego script sits below the aft rail foot.
+ // Reverse the longitudinal basis on port so both badges read left to right.
+ marking(side+'30Santego','737b80',(u,v)=>{
+  const y=2.108+.00132*v
+  return [2.329+s*.00136*(u+.32*v-127),y,s*(sideWidth(y)+.0015)]
+ },stroke=>{
+  const digit=(...p)=>stroke(4,...p.map(([x,y])=>[x-.32*y,y+5]))
+  digit([0,23],[14,23],[18,18],[15,13],[7,12],[16,11],[19,6],[15,1],[0,1])
+  digit([33,1],[25,3],[25,21],[34,23],[42,21],[42,3],[33,1])
+  stroke(2.6,[75,56,.55],[80,69],[71,78],[58,71],[57,56,1.5],[75,28,1.65],[74,9],[58,0],[43,5,.5])
+  const oval=x=>stroke(2.5,[x+18,26],[x+14,32],[x+4,26,1.45],[x,9,1.35],[x+5,2],[x+16,12],[x+18,27])
+  oval(84)
+  stroke(3,[103,32],[102,3],[113,11,.45])
+  stroke(3,[114,31],[113,2],[120,23],[131,31,.7],[132,3],[144,13,.45])
+  stroke(3,[146,53,.5],[145,3],[160,12,.45])
+  stroke(1.8,[137,32],[158,32])
+  stroke(2.5,[159,14],[174,25],[171,32],[161,26,1.5],[158,9,1.35],[165,2],[182,13,.5])
+  oval(182)
+  stroke(3,[201,32],[200,-16],[194,-30],[181,-33,.6],[195,-12,.55],[215,10,.55])
+  oval(214)
+  stroke(1.6,[230,27],[235,17],[247,25,.45])
+ })
  // The grab rail curves back into the moulding at both ends.
  const at=(x,z)=>[x,2.292,z*s]
  pipe([at(2.268,1.435),at(2.268,1.531),at(2.279,1.565),at(2.308,1.584),

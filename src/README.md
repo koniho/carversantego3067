@@ -242,3 +242,5 @@ The circled port fill lies on the raised shoulder alongside the cabin before the
 View 142 follows the shared coaming roll on both sides from the stern to the fill station. The upper ledge merges into the cabin ahead of the port fitting.
 
 View 143 shows the fuel fills, stern light and shore inlet on a continuous transom face. Its rake follows the existing rub rail and boarding step.
+
+Views 144–146 show the hand-drawn Rumrunner II lettering and the two 30 Santego emblems. The viewer compresses highlights above 0.61 linear RGB and uses less ambient and camera light to retain cabin detail.
