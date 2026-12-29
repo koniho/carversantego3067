@@ -1490,7 +1490,7 @@ console.log('Both banks of overhead doors open to continuous storage')
   const arm=toggle.children[1]
   assert.equal(arm.userData.breaker,toggle.name)
   const tip=arm.position.clone().applyQuaternion(toggle.quaternion)
-  assert(tip.z<0&&Math.sign(tip.y)===Math.sign(toggle.rotation.x))
+  assert(tip.z<0&&tip.y===0&&Math.sign(tip.x)===-Math.sign(toggle.rotation.y))
   assert(scene.getObjectByName(toggle.name))
  }
  console.log('AC and DC flip switch positions and exported pivots verified')

@@ -311,7 +311,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53],
 'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51],
 'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36],
-'Panel switches':[[3.454,1.09,1.274],[3.453,1.062,1.409],[],'Tap a toggle · Up is on, down is off. Switches and pilot lights are illustrative.',48]}
+'Panel switches':[[3.454,1.118,1.083],[3.453,1.062,1.409],[],'Tap a toggle · Right is on, left is off. Switches and pilot lights are illustrative.',23]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -549,14 +549,14 @@ document.querySelector('#close').onclick=()=>openings.forEach(a=>toggle(a,0))
 // Panel toggles and pilot lights are local visual controls.
 function flipBreaker(id){
  const lever=boat.getObjectByName(id)
- lever.rotation.x*=-1
+ lever.rotation.y*=-1
  const lamp=boat.getObjectByName(id+'Lamp')
  if(lamp){
   if(!lamp.userData.independent){
    lamp.material=lamp.material.clone()
    lamp.userData.independent=true
   }
-  lamp.material.color.setHex(lever.rotation.x>0?0x209978:0x154539)
+  lamp.material.color.setHex(lever.rotation.y>0?0x209978:0x154539)
  }
  draw()
 }

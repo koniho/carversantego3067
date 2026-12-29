@@ -2283,30 +2283,31 @@ function distribution(dc){
  function breaker(x,y,title,on,style='green'){
   const blank=style==='blank'
   const id=(dc?'DC':'AC')+'Breaker'+x+'_'+y
-  const seat=blank?disc(x,y,13,6,4,black):plate(x,y,29,34,8,4,black,2)
+  // Standard US toggle opening turned sideways, in panel coordinates.
+  const width=.94*.0254/unit,height=.41*.0254/unit
+  const seat=blank?disc(x,y,13,6,4,black):plate(x,y,width+5,height+5,6,5,black,2)
   seat.name=title.replace('/',' ')
-  for(const dx of [-46,22])disc(x+dx,y,5,6,3,'101114')
   if(!blank){
-   // A narrow toggle rocks about a horizontal pin. Local -Z faces the cabin.
-   const slot=plate(x,y,20,28,12,2,'060708',1)
+   const slot=plate(x,y,width,height,11,1,'060708',1)
    const pivot=new T.Group()
    pivot.name=id
-   pivot.position.set(X(x),Y(y),Z(14))
-   pivot.rotation.x=on?.49:-.49
+   pivot.position.set(X(x),Y(y),Z(12))
+   // Looking at the board, -X is right and -Z points into the salon.
+   pivot.rotation.y=on ? .59 : -.59
    root.add(pivot)
    const color=style==='black'?'535961':ivory
-   const hub=rod([-9*unit,0,0],[9*unit,0,0],6*unit,color)
-   const lever=box(0,0,-13*unit,15*unit,10*unit,27*unit,color,1.7*unit)
+   const hub=rod([0,-.0046,0],[0,.0046,0],.0048,color)
+   const lever=box(0,0,-.009,.008,.0088,.018,color,.0011)
    pivot.add(hub,lever)
    for(const part of [seat,slot,hub,lever])part.userData.breaker=id
-   label(x-26,y-8,'ON',5,8,false,true)
-   label(x-26,y+8,'OFF',5,8,false,true)
+   label(x-42,y,'OFF',5,8,false,true)
+   label(x+40,y,'ON',5,8,false,true)
   }
-  if(style==='green')disc(x+40,y,9,6,3,silver)
-  const lamp=disc(x+40,y,7,9,3,style==='green'?(on?'209978':'154539'):K)
+  if(style==='green')disc(x+58,y,9,6,3,silver)
+  const lamp=disc(x+58,y,7,9,3,style==='green'?(on?'209978':'154539'):K)
   if(style==='green')lamp.name=id+'Lamp'
   const rows=title.split('/')
-  rows.forEach((t,i)=>label(x+56,y+(i-(rows.length-1)/2)*8,t,6.2))
+  rows.forEach((t,i)=>label(x+74,y+(i-(rows.length-1)/2)*8,t,6.2))
  }
  function selector(x,y,a,b){
   disc(x,y,14,6,4,black);disc(x,y,10,10,5,K);plate(x,y,4,15,15,6,black)
@@ -2317,7 +2318,7 @@ function distribution(dc){
   meter(420,100,'D-C AMPERES');meter(797,15,'D-C VOLTS')
   selector(606,122,'BATTERY 1','BATTERY 2');label(606,146,'TEST',6,7,false,true)
   for(const [y,name] of [[108,'D.C. MAIN'],[162,'WINDLASS']]){
-   plate(84,y,72,35,6,3,black);breaker(84,y,name,y===108)
+   breaker(84,y,name,y===108)
   }
   const columns=[
    ['FORWARD/BILGE PUMP','AFT/BILGE PUMP','WATER/PRESSURE PUMP','SHOWER/PUMP','WASTE/PUMP','COCKPIT/WASHDOWN PUMP'],
