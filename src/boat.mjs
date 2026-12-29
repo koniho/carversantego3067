@@ -418,15 +418,16 @@ for(let s of S){
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
   let outline=slot(x,y,l+.025,h+.025).map(([a,b])=>[a,b,(1.346)*s])
   pipe([...outline,outline[0]],.009,W)
-  if(s>0&&label==="Lower"){
-   mould(slot(x,y,l+.035,h+.035),1.461,1.471,W)
+  // Carry the molded white liner from the hatch reveal to the back.
+  const battery=s>0&&label==='Lower'
+  const back=battery?1.461:label==='Upper'?1.425:1.457
+  grid([...cut,cut[0]].map(([u,v])=>[[u,v,s*1.416],[u,v,s*back]]),W).name=side+label+'Liner'
+  const ends=[s*back,s*(back+(battery?.01:.018))].sort((a,b)=>a-b)
+  mould(slot(x,y,l+.035,h+.035),ends[0],ends[1],W).name=side+label+'Back'
+  if(battery){
    const plateStart=root.children.length
    distribution("battery")
    batteryParts.push(...root.children.slice(plateStart))
-  }else{
-  const back=label==="Upper"?1.434:1.466
-  mould(slot(x,y,l+.035,h+.035),back*s-.009,back*s+.009,B)
-  for(let j=0;j<3;j++)pipe(seq(32,t=>[x+l*.25*Math.cos(2*P*t),y+h*.31*Math.sin(2*P*t),s*(back-.041+j*.012)]),.006,j===0?'446992':A)
   }
   let hinge=y-h/2
   movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339)*s],'rx',-s*1.53,()=>{
@@ -445,7 +446,7 @@ for(let s of S){
  root=new T.Group()
  root.name='ShorePowerInlet'
  root.rotation.set(0,-P/2,-fasciaAngle,'ZYX')
- root.position.set(...fasciaPoint(.953,1.411))
+ root.position.set(...fasciaPoint(landingHeight-.072,1.418))
  parent.add(root)
  const puck=(z,r,h,c)=>add(new T.CylinderGeometry(r,r,h,48),c,0,0,z).rotateX(P/2)
  box(0,0,.002,.119,.122,.006,B,.003)
@@ -623,9 +624,6 @@ tread.lineTo(.099,ledgeBack-.012)
 tread.closePath()
 slab(tread,landingHeight+.0008,.0008,'edeadd',0)
 root.children.at(-1).name='BoardingTread'
-rod([.142,1.056,.744],[.142,1.066,.744],.04,C)
-rod([-.49,.501,.744],[-.49,.519,.744],.046,C)
-pipe([[-.494,.511,.744],[-.484,.942,.744],[-.189,1.278,.744],[-.093,1.277,.744],[.142,1.063,.744]],.019)
 rod([0,railY,-1.49],[0,railY,1.49],.024,B).name='SternRail'
 rod([-.019,railY,-1.49],[-.019,railY,1.49],.009,C)
 for(const s of S){
@@ -742,6 +740,55 @@ for(const m of root.children){
   pos.setXYZ(i,p.x,p.y,p.z)
  }
  m.geometry.computeVertexNormals()
+}
+// A full-width tread between the starboard fender well and the cleat wing.
+{
+ const step=mould([[-.302,.5],[-.292,.514],[-.268,.751],[-.265,.761],[-.257,.767],
+  [-.03,.767],[-.012,.784],[-.012,.5]],.577,1.39)
+ step.name='StarboardBoardingStep'
+ const p=step.geometry.attributes.position
+ for(let i=0;i<p.count;i++)if(p.getZ(i)>0)
+  p.setZ(i,sternInner(p.getY(i))+.001-step.position.z)
+ step.geometry.computeVertexNormals()
+ const pad=new T.Shape(slot(0,0,.735,.187).map(([u,v])=>new T.Vector2(-.146+v,.976+u)))
+ slab(pad,.768,.001,'eeebe0',0)
+ root.children.at(-1).name='StarboardStepTread'
+
+ // The lower socket bolts through the side of the rack. A short horizontal
+ // return clears the well before the tube rises beside the boarding path.
+ const x=-.389,z=.715,y=.58,foot=.137
+ box(x,y,.589,.069,.056,.008,C,.004,'LadderRailSidePlate')
+ box(foot,landingHeight+.004,z,.073,.008,.054,C,.004,'LadderRailFoot')
+ for(const s of S)for(const t of S){
+  rod([x+s*.025,y+t*.019,.593],[x+s*.025,y+t*.019,.595],.003,K)
+  rod([foot+s*.026,landingHeight+.008,z+t*.017],[foot+s*.026,landingHeight+.01,z+t*.017],.003,K)
+ }
+ rod([x,y,.593],[x,y,.61],.018,C)
+ rod([foot,landingHeight+.008,z],[foot,landingHeight+.026,z],.018,C)
+ const path=new T.CurvePath()
+ let last=V(x,y,.593)
+ function straight(q){path.add(new T.LineCurve3(last,q));last=q}
+ function bend(c,q){path.add(new T.QuadraticBezierCurve3(last,c,q));last=q}
+ straight(V(x,y,z-.056))
+ bend(V(x,y,z),V(x,y+.056,z))
+ straight(V(x,.855,z))
+ bend(V(x,.892,z),V(-.368,.926,z))
+ straight(V(-.152,1.302,z))
+ bend(V(-.094,1.401,z),V(-.015,1.323,z))
+ straight(V(.114,1.196,z))
+ bend(V(foot,1.173,z),V(foot,1.14,z))
+ straight(V(foot,landingHeight+.008,z))
+ add(new T.TubeGeometry(path,180,.013,20),C,0,0,0,'SwimHandrail')
+ // Removable gate cable shown latched to the grab rail.
+ const grab=boat.getObjectByName('BoardingGrabRail').localToWorld(V(.018,.226,.057))
+ const hook=V(.069,1.24,z)
+ for(const point of [hook,grab]){
+  const eye=add(new T.TorusGeometry(.016,.003,8,24),C,...point.toArray())
+  eye.rotation.y=P/2
+ }
+ const cable=new T.QuadraticBezierCurve3(hook,V(.067,1.189,1.065),grab)
+ add(new T.TubeGeometry(cable,36,.0035,10),'d5d5ce',0,0,0,'BoardingCable')
+ for(const t of [.025,.88])rod(cable.getPoint(t).toArray(),cable.getPoint(t+.087).toArray(),.006,C)
 }
 // One planar return from each platform corner to the rub rail.
 // Only the outboard skin carries the blue stripe. No separate cap or pad.
@@ -4128,8 +4175,10 @@ group('Fresh water fill • estimated')
  for(let s of S)rod([s*.042,.006,0],[s*.042,.007,0],.003,K)
  for(let m of root.children.slice(start))cap.add(m)
  root.add(cap)
- const line=[[x+.002,y-.046,z],[1.68,1.26,-1.496],[1.635,1.153,-1.48],[1.464,1.074,-1.46],[1.22,.985,-1.442],
- [.969,.71,-1.388],[1.037,.499,-1.395],[1.197,.354,-1.398],
+ // Stay forward of both port bins until below the lower liner.
+ const line=[[x+.002,y-.046,z],[1.68,1.26,-1.496],[1.634,1.151,-1.49],
+ [1.542,1.043,-1.488],[1.395,.868,-1.483],[1.316,.701,-1.49],
+ [1.302,.506,-1.481],[1.368,.337,-1.432],
  [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.31],[2.034,.002,-1.144],
  [2.203,-.017,-.651],[2.314,-.026,-.419],[2.402,-.035,-.229],
  [tankAft-.1,-.041,-.197],[tankAft+.006,-.041,-.197]]

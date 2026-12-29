@@ -271,3 +271,7 @@ View #156 opens the upper starboard cabinet. The supply duct passes through a 7-
 View #159 shows the Vector Compact with the air duct hidden. The standard VCP/M16K in Marine Air Systems’ June 1999 guide (drawing M1020036L, printed page 3) measures 20.25 inches wide by 12 inches deep by 13.63 inches high, plus a 4-inch motor projection. The model uses the 2-inch condensate pan and 7-inch main duct from pages 4–5. The cover illustration guides the component layout. The exact variant, fittings and internal geometry are unverified.
 
 View #160 shows the overhead light and its black rocker. Each of the five salon fixtures and the berth light has an independent switch. Effects and the Hue remote still control their respective groups. The model shows the covers installed. The recessed fixtures have a 152 mm width and a 4 mm projecting flange, estimated from the photos. View #161 looks along the continuous starboard locker. Each salon light has a separate protective cover rising an estimated 26 mm above the locker floor. Only the end panels remain behind the doors on both sides.
+
+View #24 opens the white-lined port cockpit compartments. The estimated freshwater fill hose in #37 passes forward of the compartments and outboard of the cockpit sole before turning toward the tank.
+
+View #162 shows the stainless handrail from the starboard fender rack to the cockpit landing, the latched gate cable and the intermediate tread below the rub rail. Rail bends, tread dimensions and the raised shore power inlet position are estimated from the stern photos.

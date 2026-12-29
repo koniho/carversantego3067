@@ -29,6 +29,7 @@ action.setLoop(LoopOnce,1).play()
 for(let j=0;j<=40;j++){
  if(j)mixer.update(1.4/40)
  let b=new Box3().setFromObject(hinge,true)
+ for(const name of ['SwimHandrail','StarboardBoardingStep'])assert(b.max.z<new Box3().setFromObject(scene.getObjectByName(name),true).min.z)
  assert(Math.abs(b.min.z+b.max.z)<1e-5)
  if(j===0)assert(b.min.y>.174 && b.min.y<.19)
  if(j===40)assert(b.min.y<-.28&&b.max.x<-.78)
@@ -1427,3 +1428,44 @@ for(const side of ['Port','Starboard']){
  assert(!hit,side+' overhead obstructed by '+hit?.object.name)
 }
 console.log('Both banks of overhead doors open to continuous storage')
+{
+ const white=boat.getObjectByName('PortCockpitWall').material
+ const bins=[]
+ for(const side of ['Port','Starboard'])for(const lid of ['Lower','Upper']){
+  const back=boat.getObjectByName(side+lid+'Back')
+  const liner=boat.getObjectByName(side+lid+'Liner')
+  assert.equal(back.material,white)
+  assert.equal(liner.material,white)
+  if(side==='Port'){
+   const bounds=new Box3().setFromObject(back,true)
+   bounds.max.z=-1.35
+   bins.push(bounds)
+  }
+ }
+ const hose=boat.getObjectByName('Freshwater supply from deck').geometry.parameters.path
+ for(const point of hose.getSpacedPoints(1500)){
+  for(const bin of bins)assert(bin.distanceToPoint(point)>.021)
+  if(point.y>.49&&point.y<.67)assert(point.z< -1.452-.021)
+ }
+ console.log('White cockpit bins and freshwater hose clearance verified')
+}
+{
+ const foot=berthBox('LadderRailFoot'),plate=berthBox('LadderRailSidePlate')
+ assert(Math.abs(foot.min.y-berthBox('BoardingLanding').max.y)<.0001)
+ const rackHit=new Raycaster(plate.getCenter(new Vector3()),new Vector3(0,0,-1)).intersectObject(scene.getObjectByName('FenderRack'))[0]
+ assert(Math.abs(rackHit.point.z-plate.min.z)<.001)
+ const step=berthBox('StarboardStepTread')
+ assert(step.max.y<sternRail.min.y && step.max.z<berthBox('StarboardSternCleat').min.z)
+ assert(step.min.z>berthBox('FenderRack').max.z)
+ const grab=berthBox('BoardingGrabRail'),inlet=berthBox('ShorePowerInlet')
+ assert(grab.min.y-inlet.max.y<.1)
+ const door=openings.find(a=>a.g.name==='ShorePowerCover')
+ const angle=door.g.rotation.x
+ for(let i=0;i<=40;i++){
+  door.g.rotation.x=door.amount*i/40
+  door.g.updateWorldMatrix(true,true)
+  assert(!new Box3().setFromObject(door.g,true).intersectsBox(grab))
+ }
+ door.g.rotation.x=angle
+ console.log('Handrail mounts, starboard tread and inlet cover clearance verified')
+}

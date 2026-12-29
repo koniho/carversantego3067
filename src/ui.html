@@ -175,7 +175,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
-'Aft hatches':[[.83,1.45,.18],[1.048,1.11,-1.245],[26],'Upper and lower lids share a plane on each side · Click a lid to open it.',62],
+'Aft hatches':[[.83,1.45,.18],[1.048,1.11,-1.245],[26],'Port cockpit lockers · Tap either lid to inspect the white liner.',62],
 'Service':[[.485,3.931,0],[.966,.59,0],[4,5,6,26,27],'Click the inset aft hatch or either forward panel. The port panel slides clear of the ladder.',55],
 'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,41,42,32,33].includes(i)),'Two 80 US gal tanks · 24 in deep · 8 in center gap · Hose routes estimated.',56],
 'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
@@ -188,7 +188,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Cabin doors':[[4.546,1.258,-.093],[5.778,.849,-.204],[],'Click the head door to swing it outward or the berth door to fold it toward port.',81],
 'Blinds':[[3.371,1.21,-.24],[3.45,1.476,1.414],[],'Click the slats or rail to raise and lower each blind.',76],
 'Forward hatch':[[7.55,.948,0],[7.327,1.437,0],[],'Click the single bow hatch to open or close it.',85],
-'Water fill':[[2.05,2.92,-3.67],[2.18,.29,-.35],boat.children.map((_,i)=>i).filter(i=>![15,16,19,21,23,34].includes(i)),'Port deck cap → engine room → aft port inlet on the 45 gal centerline tank · Blue hose route estimated.',43],
+'Water fill':[[2.05,2.92,-3.67],[2.18,.29,-.35],boat.children.map((_,i)=>i).filter(i=>![15,16,19,21,23,34].includes(i)),'Estimated route forward of the port lockers and outboard of the cockpit sole to the 45 gal tank.',43],
 'Trim tabs':[[-.96,.029,-.969],[-.077,-.198,-1.061],[1,2,30],'Port trim tab · The hinge follows the hull bottom. Platform hidden for inspection.',39],
 'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Click the slats to fade the shelf to 5%. Click again to restore it.',54],
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
@@ -308,7 +308,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Stateroom vent':[[7.105,1.221,.713],[6.67,1.358,.941],[],'The beige grille on the forward face of the starboard cabinet directs air over the berth.',45],
 'Vector Compact':[[7.577,.779,.868],[6.908,.255,.554],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Marine Air VCP/M16K · 20.25 × 12 × 13.63 inches plus a 4-inch blower motor projection. Duct hidden for inspection.',49],
 'Cabin rocker':[[3.04,1.261,.69],[3.11,1.612,1.01],[],'Tap the black rocker to switch this fixture independently. Effects sets group brightness and color.',50],
-'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53]}
+'Inside overheads':[[2.655,1.831,.872],[3.85,1.641,1.056],[],'Continuous starboard locker · The three raised covers enclose the recessed lights.',53],
+'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -860,6 +861,7 @@ for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEven
 
 function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
 function applyCutaway(k,hide){
+ if(k==='Aft hatches')for(const a of openings)if(/^Port(Upper|Lower)$/.test(a.g.name))toggle(a,1)
  if(k==='Inside overheads')for(const a of openings)if(a.g.name.startsWith('StarboardLocker'))toggle(a,1)
  if(k==='AC splitter')toggle(openings.find(a=>a.g.name==='BerthStarboardUpper'),1)
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
@@ -897,7 +899,7 @@ const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
- ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
+ ['Cockpit',13,[18,19,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
