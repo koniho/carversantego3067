@@ -3058,10 +3058,11 @@ grid(returns,H)
 if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s]),.023,A)
 }
 
+const cabinOutlet={x:6.131+.434*1.25,y:1.392,z:.932,r:.046,depth:.018}
 // The forward return stands beside the mattress. Keep both hinges aft
 // of the projecting bolster so the full-height fronts open into the aisle.
 {
- const aft=6.131,hinge=aft+.007+.22*1.25,end=aft+.434*1.25,front=.766,back=1.174
+ const aft=6.131,hinge=aft+.007+.22*1.25,end=cabinOutlet.x,front=.766,back=1.174
  const top=1.483,split=(.088+top-.006)/2
  function panel(x0,x1,y0,y1,z0,z1,name,color=W){
   return box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,color,.002,name)
@@ -3087,7 +3088,13 @@ if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s])
  pierced(6.375,end-.018,.904,back-.015,step,'CabinetStep')
  panel(aft-.003,aft,floor,top-.017,front,back-.015,'SplitterBacking','714738')
  panel(footX,end,top-.017,top,front,back)
- panel(end-.018,end,.54,top,front,back,'BerthCabinetEnd',H)
+ // Bore the forward face for the stateroom supply neck.
+ const opening=new T.Path()
+ opening.absarc(cabinOutlet.z,cabinOutlet.y,cabinOutlet.r+.005,0,2*P,true)
+ const faceShape=new T.Shape([[front,.54],[back,.54],[back,top],[front,top]].map(p=>new T.Vector2(...p)))
+ faceShape.holes.push(opening)
+ add(new T.ExtrudeGeometry(faceShape,{depth:cabinOutlet.depth,curveSegments:36,bevelEnabled:false}),
+  H,end,0,0,'BerthCabinetEnd').rotation.y=-P/2
  // Continue the fabric end panel out to the tapered hull liner.
  grid([[.54,1.24],[1.053,1.302],[1.363,1.1]].map(([y,z])=>[[end,y,back-.003],[end,y,z]]),H)
  for(const [name,lo,hi] of [['BerthStarboardLower',.088,split-.003],['BerthStarboardUpper',split+.003,top-.006]]){
@@ -4672,10 +4679,25 @@ group('AC air supply • blower to galley splitter')
   [6.456,y,z],[6.345,y,z],[faceX,y,z]],ductRadius)
  rod([faceX,y,z],[faceX+.022,y,z],ductRadius+.003,black)
  rod([faceX+.022,y,z],[faceX+.032,y,z],ductRadius+.004,C)
- // Only show the part of the upper branch visible inside the cabinet.
+ // Turn forward and move inboard to clear the sloping headliner.
  const bx=wall+.073,by=y+h/2
- flex('SplitterBranch',[[bx,by,z],[bx,1.382,z],[bx+.027,1.407,z],
-  [bx+.098,1.413,z],[6.46,1.413,z],[6.655,1.413,z]],.046)
+ const {x:fx,y:fy,z:fz,r,depth}=cabinOutlet
+ flex('SplitterBranch',[[bx,by,z],[bx,by+.029,z],[bx+.026,1.407,z-.026],
+  [6.335,1.41,.982],[6.474,fy,fz],[6.57,fy,fz],[fx-depth,fy,fz]],r)
  rod([bx,by,z],[bx,by+.012,z],.05,black)
  rod([bx,by+.012,z],[bx,by+.019,z],.05,C)
+ // Revolve a stepped plastic flange and socket around the forward axis.
+ const beige='dfcba7',lip='c6af8b'
+ function ring(profile,color,name){
+  const shape=profile.map(([radius,offset])=>new T.Vector2(radius,offset))
+  add(new T.LatheGeometry([...shape,shape[0]],64),color,fx,fy,fz,name).rotation.z=-P/2
+ }
+ ring([[.043,-.035],[.049,-.035],[.049,.001],[.066,.001],[.067,.004],
+  [.066,.008],[.063,.011],[.052,.011],[.048,.008],[.043,.008]],beige,'StateroomVent')
+ ring([[.043,.007],[.049,.007],[.049,.012],[.047,.015],[.043,.015]],lip,'VentLouverRing')
+ rod([fx-depth,fy,fz],[fx-depth+.001,fy,fz],.044,'242221')
+ for(let i=-3;i<=3;i++){
+  const h=i*.011,half=Math.sqrt(.044**2-h**2)
+  box(fx+.007,fy+h,fz,.015,.0035,2*half,beige,.0015,'StateroomVane').rotation.z=-.32
+ }
 }

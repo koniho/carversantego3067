@@ -265,4 +265,4 @@ View 98 shows the berth light and hatch on one raked panel. The longitudinal woo
 
 View 148 shows the stacked starboard locker with two 275 mm wide doors and matching wood pulls on the aft edges. The case and doors are 25 percent wider. The estimated fit moves the foot, grille and A/C forward another 70 mm and cuts the mattress around the wider return. The port bench and French doors are unchanged.
 
-View #156 opens the upper starboard cabinet. The supply duct passes through a 7-inch step to the splitter directly behind the galley grille. View #157 isolates the duct and blower. Duct diameter, hidden bends and box dimensions are estimated. Only the visible section of the upper branch is modeled.
+View #156 opens the upper starboard cabinet. The supply duct passes through a 7-inch step to the splitter directly behind the galley grille. View #157 isolates the duct and blower. Duct diameter, hidden bends and box dimensions are estimated. The upper branch runs forward along the cabinet ceiling to the round beige stateroom vent (#158). The grille size and louver angle are estimated.

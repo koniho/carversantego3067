@@ -304,7 +304,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'AC platform cutout':[[6.666,.86,.143],[6.5,.092,.184],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Cooling supply and condensate share the aft opening. The outlet runs directly overboard.',50],
 'Bow stripe':[[9.86,1.086,-3.44],[8.38,.758,0],[],'Navy band continues around the stem.',37],
 'AC splitter':[[6.309,1.175,.735],[6.374,1.169,1.052],[],'Upper starboard cabinet · The supply duct rises through the 7-inch step into the box behind the galley vent.',94],
-'AC air duct':[[5.65,1.14,-.32],[6.553,.769,.816],boat.children.map((_,i)=>i).filter(i=>![38,45].includes(i)),'Blower to galley splitter · Concealed bends estimated. The upper branch is shown only inside the cabinet.',57]}
+'AC air duct':[[5.65,1.14,-.32],[6.553,.769,.816],boat.children.map((_,i)=>i).filter(i=>![38,45].includes(i)),'Blower to galley splitter and forward stateroom vent · Concealed bends estimated.',57],
+'Stateroom vent':[[7.105,1.221,.713],[6.67,1.358,.941],[],'The beige grille on the forward face of the starboard cabinet directs air over the berth.',45]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -884,7 +885,7 @@ const areas=[
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,44,45,54,63,64,69,96,97,100,101,105,109,110,111,112]],
- ['Stateroom',6,[149,147,148,156,157,150,151,152,153,154,67,68,70,72,74,94,98]],
+ ['Stateroom',6,[149,147,148,156,157,158,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
 ]

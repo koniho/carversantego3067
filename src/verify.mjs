@@ -1342,3 +1342,19 @@ console.log('Stove vent and berth return share silver material')
  }
  console.log('Seven-inch step, three duct openings, blower connection and galley vent alignment verified')
 }
+{
+ const part=name=>boat.getObjectByName(name)
+ const branch=part('SplitterBranch'),path=branch.geometry.parameters.path
+ const vent=part('StateroomVent'),panel=part('BerthCabinetEnd')
+ const splitter=new Box3().setFromObject(part('GalleySplitter'),true)
+ const wall=new Box3().setFromObject(panel,true)
+ assert(Math.abs(path.getPoint(0).y-splitter.max.y)<1e-5)
+ assert(path.getPoint(1).distanceTo(vent.position.clone().setX(wall.min.x))<1e-5)
+ assert(Math.abs(wall.max.x-vent.position.x)<1e-5)
+ const ray=new Raycaster(vent.position.clone(),new Vector3(-1,0,0))
+ ray.ray.origin.x+=.05
+ assert.equal(ray.intersectObject(panel).length,0)
+ assert.equal(boat.getObjectsByProperty('name','StateroomVane').length,7)
+ assert(new Box3().setFromObject(branch,true).max.y<wall.max.y-.017)
+ console.log('Forward duct, cabinet opening and beige grille alignment verified')
+}
