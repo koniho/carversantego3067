@@ -295,7 +295,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Port emblem':[[2.32,2.39,-2.21],[2.33,2.149,-1.54],[],'30 Santego · Below the port handrail.'],
 'Starboard emblem':[[2.32,2.39,2.21],[2.33,2.149,1.54],[],'30 Santego · Below the starboard handrail.'],
 'Port berth cabinet':[[6.378,1.215,.245],[6.592,1.043,-.955],[],'Tap either French door. Storage continues behind the angled backrest.',53],
-'Starboard berth cabinet':[[6.244,.793,-.324],[6.322,.8,.76],[],'Tap the upper or lower door. Both hinge at the forward edge.',76],
+'Starboard berth cabinet':[[6.244,.793,-.324],[6.322,.8,.76],[],'Equal compartments · Tap the wood pulls on the aft edges. Both doors hinge forward.',76],
 'Berth layout':[[7.105,3.48,-.001],[7.115,.59,0],[3,4,5,6,26,27,31],'Shortened starboard foot with clearance for the tall cabinet.',62],
 'Berth tambour':[[6.923,1.118,-.247],[7.38,.804,-.847],[],'Port bedside shelf · Tap the brown slats to slide the door open.',49],
 'Under-bed cabinet':[[6.202,.478,-.695],[6.56,.325,-.304],[],'Tap the white panel below the bolster to fold it down.',58],
@@ -846,7 +846,7 @@ function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.ta
 function applyCutaway(k,hide){
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
  if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
- if(k==='Berth edge')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
+ if(k==='Berth edge'||k==='Starboard berth cabinet')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
  if(k==='Berth tambour'||k==='Berth layout'||k.endsWith('berth cabinet')||k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light'||k==='Anchor locker')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Battery selector')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)

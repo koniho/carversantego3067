@@ -255,10 +255,12 @@ The galley grille shares the silver finish of the berth return. For the smaller 
 
 The port seat, backrest and French doors share the bench angle. The seat ends are fitted to the aft bulkhead. Each wall-colored door has the same wood lip as the drop-down front. Storage runs down behind the backrest to an estimated floor 410 mm above the model waterline.
 
-The two blue rolls at the foot of the mattress meet the light-colored starboard cabinet return. The short lower and tall upper doors pivot forward just aft of the rolls. Their split, depth and finish are inferred from the doorway photograph.
+The two blue rolls at the foot of the mattress meet the light-colored starboard cabinet return. The equal-height lower and upper doors pivot forward just aft of the rolls. Their split, depth and finish are inferred from the doorway photograph.
 
 View 153 shows the condensate fitting on the aft starboard pan edge. View 154 shows the cooling supply and condensate drain sharing the aft cutout. The outlet hose goes directly from the upper coil to the starboard through-hull above the platform (view 74). Cutout dimensions and hose bends are estimates.
 
 View 155 shows the navy stripe continuing across the original hull surfaces to the stem on both sides.
 
 View 98 shows the berth light and hatch on one raked panel. The longitudinal wood trim follows the 560 mm lid width. The molded surround meets the outside of the frame flange. Light size, setback and recess depth are estimates from the cabin photo.
+
+View 148 shows the stacked starboard locker with two 275 mm wide doors and matching wood pulls on the aft edges. The case and doors are 25 percent wider. The estimated fit moves the foot, grille and A/C forward another 70 mm and cuts the mattress around the wider return. The port bench and French doors are unchanged.

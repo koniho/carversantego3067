@@ -347,7 +347,7 @@ assert(pan.max.z>1.06 && pan.min.x>frame.max.x)
 const sole=scene.getObjectByName('BerthSole')
 for(let i=0;i<sole.geometry.attributes.position.count;i++){
  const p=planar(sole,i)
- if(p.x>6.411)assert(p.z<0)
+ if(p.x>6.481)assert(p.z<0)
 }
 console.log('Starboard intake gap in inches',(-.003-rim.x)/.0254)
 assert(heater.min.x>pan.max.x && heater.max.x<platform.max.x)
@@ -380,7 +380,7 @@ const mirrorBounds=new Box3().setFromObject(scene.getObjectByName('PortWallMirro
 assert(Math.abs(mirrorBounds.min.y-berthCarpet.max.y)<.001 && mirrorBounds.max.y>1.85)
 assert(Math.abs(mirrorBounds.min.z+1.439)<.001 && Math.abs(mirrorBounds.max.z+.409)<.001)
 console.log('Full-width wall mirror meets carpet and headliner')
-assert(platform.min.z<-.65 && platform.max.z>1.45 && platform.max.x>8.16)
+assert(platform.min.z<-.65 && Math.abs(platform.max.z-1.438)<.002 && platform.max.x>8.16)
 for(const name of ['LittleGiant3-MD-SC','PAR37202','UnusedStarboardSeacock','ACCoolingOutlet'])assert(scene.getObjectByName(name),name)
 const discharge=boat.getObjectByName('ACCoolingDischarge').geometry.parameters.path.getSpacedPoints(600)
 assert(discharge.every((p,i)=>p.y>platform.max.y+.015&&p.z>.92&&(!i||p.y<=discharge[i-1].y)))
@@ -521,7 +521,7 @@ for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
  }
 }
 const trim=berthBox('BerthEdgePadding')
-assert(Math.abs(trim.min.x-6.379)<.002 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
+assert(Math.abs(trim.min.x-6.39)<.002 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
 console.log('Berth plywood and hatch support clear the walls, padding wraps the corner')
 // The fiberglass terminates on the frame seat, never on its inner face.
 const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
@@ -1126,13 +1126,13 @@ console.log('Stern vinyl and both bridge emblems verified')
  const bounds=m=>new Box3().setFromObject(m,true)
  assert(bounds(aft).max.x<bounds(fore).min.x)
  assert(bounds(lower).max.y<bounds(upper).min.y)
- assert(bounds(lower).min.y<.1&&bounds(lower).max.y<bounds(boat.getObjectByName('BerthEdgePadding')).min.y)
+ assert(bounds(lower).min.y<.1&&Math.abs(bounds(lower).getSize(new Vector3()).y-bounds(upper).getSize(new Vector3()).y)<1e-5)
  for(const door of [lower,upper]){
   assert.equal(door.children[0].material,boat.getObjectByName('BerthDropFront').material)
   for(let i=0;i<=32;i++){
    door.rotation.y=-1.52*i/32
    door.updateWorldMatrix(true,true)
-   assert(bounds(door).max.x<6.379)
+   assert(bounds(door).max.x<6.449)
   }
   door.rotation.y=0
  }
@@ -1153,7 +1153,7 @@ for(const name of ['Mattress','MattressBase']){
  const positions=cushion.geometry.attributes.position
  for(let i=0;i<positions.count;i++){
   vertex.fromBufferAttribute(positions,i).applyMatrix4(cushion.matrixWorld)
-  assert(vertex.x>6.565||vertex.z<.749)
+  assert(vertex.x>6.6735||vertex.z<.749)
  }
 }
 console.log('Both cushions clear the starboard cabinet footprint')
@@ -1191,7 +1191,7 @@ console.log('Both cushions clear the starboard cabinet footprint')
   const p=m.geometry.attributes.position
   for(let i=0;i<p.count;i++){
    const q=new Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)
-   assert(q.z<.74||q.x>6.565)
+   assert(q.z<.74||q.x>6.6735)
   }
  })
  console.log('Starboard liner seam, AC position relative to grille and cabinet footprint verified')
@@ -1240,7 +1240,7 @@ console.log('Stove vent and berth return share silver material')
   const points=boat.getObjectByName(name).geometry.parameters.path.getSpacedPoints(3000)
   for(const p of points){
    if(p.y>=platform.min.y&&p.y<=platform.max.y){
-    assert(p.x-hose>6.413&&p.x+hose<6.568&&p.z-hose>-.112&&p.z+hose<.407,name)
+    assert(p.x-hose>6.483&&p.x+hose<6.638&&p.z-hose>-.112&&p.z+hose<.407,name)
     crossings++
    }
    if(p.y>.11){
@@ -1256,10 +1256,10 @@ console.log('Stove vent and berth return share silver material')
  const board=scene.getObjectByName('BerthEquipmentBase')
  const blocked=(x,z)=>new Raycaster(new Vector3(x,.4,z),new Vector3(0,-1,0)).intersectObject(board).length>0
  for(const z of [-.07,.098,.232,.345,.369]){
-  for(const x of [6.42,6.461,6.492,6.523,6.55])assert(!blocked(x,z))
-  assert(blocked(6.58,z))
+  for(const x of [6.49,6.531,6.562,6.593,6.62])assert(!blocked(x,z))
+  assert(blocked(6.65,z))
  }
- assert(blocked(6.778,.154)&&blocked(6.454,.616))
+ assert(blocked(6.778,.154)&&blocked(6.524,.616))
  for(const side of ['Port','Starboard']){
   const stripe=scene.getObjectByName(side+'BowStripe0')
   assert.equal(stripe.material.color.getHex(),0x111e41)
@@ -1302,4 +1302,15 @@ console.log('Stove vent and berth return share silver material')
   }
  }
  console.log('Shared light and hatch panel, trim spacing and clear hatch opening verified')
+}
+{
+ const dims=m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.getSize(new Vector3())}
+ for(const name of ['BerthStarboardLower','BerthStarboardUpper']){
+  const door=boat.getObjectByName(name),panel=door.getObjectByName(name+'Panel'),pull=door.getObjectByName(name+'Trim')
+  assert(Math.abs(dims(panel).x-.22*1.25)<1e-6)
+  assert(Math.abs(dims(pull).y-dims(panel).y)<1e-6)
+  assert(Math.abs(pull.position.x-(panel.position.x-dims(panel).x/2+.01))<1e-6)
+  assert.equal(pull.material,boat.getObjectByName('BerthDropFront').parent.children[1].material)
+ }
+ console.log('Stacked starboard doors are 25 percent wider with matching aft wood pulls')
 }

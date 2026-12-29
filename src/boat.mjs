@@ -2793,8 +2793,8 @@ berthPartition(doorStar,1.408,.064)
  }
 }
 const jambX=berthWall+.027
-const footX=6.41,acShift=footX-6.16,ventZ=.203
-let bed=[[footX,-.045,1.136],[footX,-.174,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
+const footX=6.48,acShift=footX-6.16,ventZ=.203
+let bed=[[footX,-.045,1.136],[6.41,-.174,1.162],[6.85,-.558,1.155],[7.44,-.66,1.001],[7.952,-.597,.707],[8.16,-.472,.502]]
 // Hollow berth plinth with a framed service opening.
 // End the sole at the berth fascia. Leave the bilge open below the bed.
 const berthRoot=root
@@ -2806,7 +2806,7 @@ carpetPanel([[6.117,-1.18],[6.117,1.18],[footX,1.18],...floorEdge,[floorEnd,-1.1
 root=berthRoot
 const bedOutline=[...bed.map(([x,z])=>[x,z]),...bed.map(([x,,z])=>[x,z]).reverse()]
 const bedShape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
-const hatchOutline=[[6.457,-.118],[6.536,-.21],[7.89,-.21],[7.89,.57],[6.457,.57]]
+const hatchOutline=[[6.527,-.118],[6.606,-.21],[7.89,-.21],[7.89,.57],[6.527,.57]]
 bedShape.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
 slab(bedShape,.538,.025,W,.001)
 for(let i=0;i<bedOutline.length;i++){
@@ -2842,7 +2842,7 @@ for(let i=0;i<bedOutline.length;i++){
  }else if(i<bed.length-1)grid([side(a),side(b)],W)
 }
 // Follow the clipped hatch corner so the support stays behind the port wall.
-const berthRim=new T.Shape([[6.431,-.13],[6.513,-.236],[7.916,-.236],[7.916,.596],[6.431,.596]].map(p=>new T.Vector2(...p)))
+const berthRim=new T.Shape([[6.501,-.13],[6.583,-.236],[7.916,-.236],[7.916,.596],[6.501,.596]].map(p=>new T.Vector2(...p)))
 berthRim.holes.push(new T.Path(hatchOutline.map(p=>new T.Vector2(...p))))
 slab(berthRim,.513,.029,H,.0005)
 root.children.at(-1).name='BerthHatchSupport'
@@ -2854,13 +2854,13 @@ movable('BerthHatch',[7.125,.54,.57],'rx',1.46,()=>{
  }
 })
 const berthHatch=openings.at(-1)
-for(const x of [6.58,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
+for(const x of [6.62,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
 const beddingStart=root.children.length
 // Round the perimeter inward so the bedding stays inside the upholstered edge.
 for(const [name,base,height,r,color] of [['MattressBase',.54,.09,.018,A],['Mattress',.63,.146,.032,'e2dfd6']]){
  // Cut the starboard foot of both cushions around the locker.
- const outline=[...bedOutline.slice(0,-2),[6.669,1.128],[6.58,1.051],
-  [6.58,.788],[6.559,.74],[6.45,.74],[footX,.714]]
+ const outline=[...bedOutline.slice(0,-2),[6.769,1.128],[6.688,1.051],
+  [6.688,.788],[6.665,.74],[6.52,.74],[footX,.714]]
  const shape=new T.Shape(outline.map(p=>new T.Vector2(...p)))
  const geometry=new T.ExtrudeGeometry(shape,{depth:height-2*r,bevelSize:r,bevelOffset:-r,bevelThickness:r,bevelSegments:7})
  const cushion=add(geometry,color,0,base+height-r,0,name)
@@ -3052,8 +3052,8 @@ if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s])
 // The forward return stands beside the mattress. Keep both hinges aft
 // of the projecting bolster so the full-height fronts open into the aisle.
 {
- const aft=6.131,hinge=footX-.052,end=6.565,front=.766,back=1.103
- const split=.486,top=1.483
+ const aft=6.131,hinge=aft+.007+.22*1.25,end=aft+.434*1.25,front=.766,back=1.103
+ const top=1.483,split=(.088+top-.006)/2
  function panel(x0,x1,y0,y1,z0,z1,name,color=W){
   return box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,color,.002,name)
  }
@@ -3072,6 +3072,7 @@ if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s])
   const y=(lo+hi)/2
   movable(name,[hinge,y,front-.019],'ry',-1.52,()=>{
    panel(aft+.005,hinge-.002,lo,hi,front-.019,front-.001,name+'Panel')
+   box(aft+.015,y,front-.019,.019,hi-lo,.025,D,.003,name+'Trim')
    for(const cy of [lo+.056,hi-.056])
     rod([hinge,cy-.018,front-.019],[hinge,cy+.018,front-.019],.0035,C)
   })
@@ -4201,8 +4202,8 @@ group('Berth equipment • water heater and AC')
  }
  // One open-sided service notch in the aft edge, including the grain lines.
  const round=(x,z,a)=>seq(12,t=>[x+.03*Math.cos(a+t*P/2),z+.03*Math.sin(a+t*P/2)])
- pad.splice(pad.length/2,0,[aft,-.112],...round(6.538,-.082,-P/2),
-  ...round(6.538,.377,0),[aft,.407])
+ pad.splice(pad.length/2,0,[aft,-.112],...round(aft+.122,-.082,-P/2),
+  ...round(aft+.122,.377,0),[aft,.407])
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
  const holes=[[7.23,-.147,.022],[7.774,.456,.022]]
  for(const [x,z,r] of holes){
@@ -4308,8 +4309,8 @@ group('Berth equipment • water heater and AC')
  line('ACCoolingSupply',[[4.856,-.242,-.075],[4.856,-.242,-.026],[4.86,-.229,.079],
   [4.865,-.14,.217],[4.941,-.14,.265],[5.003,-.14,.265],[5.125,-.14,.265],
   [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.324,-.077,.142],
-  [6.443,-.019,.102],[6.486,.049,.098],[6.492,.107,.098],
-  [6.536,.158,.099],[6.681,.182,.118],[6.789,.194,.157],
+  [6.513,-.019,.102],[6.556,.049,.098],[6.562,.107,.098],
+  [6.606,.158,.099],[6.751,.182,.118],[6.859,.194,.157],
   at(-.072,.188,-.289),at(.05,.191,-.296),at(.275,.185,-.287),
   at(.411,.175,-.271),at(.461,.171,-.24),at(.47,.17,-.196)],.015,'d5bd95')
  rod(at(.47,.17,-.166),at(.47,.17,-.208),.016,brass)
@@ -4328,16 +4329,16 @@ group('Berth equipment • water heater and AC')
  rod(at(.618,.339,0),at(.662,.339,0),.017,brass)
  // The outlet connects directly to the through-hull above the platform.
  line('ACCoolingDischarge',[at(.648,.339,0),at(.699,.3334,0),
-  [7.004,.325,1.084],[6.928,.304,1.161],[6.837,.279,1.222],
+  [7.064,.325,1.084],[6.961,.304,1.161],[6.837,.279,1.222],
   port(-.137),port(-.081)],.015,'d5bd95')
  // Only the cooling supply and the gravity drain use the shared notch.
  rod(at(.085,.121,.238),at(.085,.121,.268),.014,H).name='ACPanDrainFitting'
  rod(at(.085,.121,.244),at(.085,.121,.249),.017,C)
  rod([4.692,-.301,.148],[4.732,-.301,.148],.015,H)
  line('ACCondensateDrain',[at(.085,.121,.261),at(.085,.12,.279),
-  [6.441,.133,.607],[6.432,.131,.568],[6.433,.129,.49],
-  [6.452,.126,.397],[6.461,.115,.354],[6.461,.076,.345],
-  [6.427,.009,.343],[6.302,-.048,.336],[6.173,-.086,.318],
+  [6.511,.133,.607],[6.502,.131,.568],[6.503,.129,.49],
+  [6.522,.126,.397],[6.531,.115,.354],[6.531,.076,.345],
+  [6.497,.009,.343],[6.302,-.048,.336],[6.173,-.086,.318],
   [6.093,-.096,.302],[6.036,-.102,.302],[5.916,-.115,.302],[5.103,-.179,.302],
   [5.003,-.186,.302],[4.948,-.192,.287],[4.892,-.206,.205],[4.813,-.245,.154],
   [4.771,-.29,.148],[4.727,-.301,.148]],.011,'f1e6c5')
