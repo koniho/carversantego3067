@@ -275,13 +275,27 @@ const shoulderX=y=>shoulderStations.find(p=>p[1]===y)[0]
 // Keep all three panes coplanar, including the section inside the head.
 const berthWall=6.074,browStart=berthWall+.018, crown=.105
 const taper=x=>.074*Math.min(1,Math.max(0,(x-1.038)/(browStart-1.038)))
-const cabinWidth=(x,y)=>1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
+// The step around the seat continues into the sheer below the windows.
+// Match the original deck and its tangent before the aft window cleat.
+const heelX=1.038,stepX=.169*(landingHeight-.912)/.462
+const sheer=x=>{
+ const [,h,w]=hull(x)[4], t=T.MathUtils.clamp((x-stepX)/(2.59-stepX),0,1)
+ return h+.27*w/1.68-(hull(stepX)[4][1]+.27*hull(stepX)[4][2]/1.68-landingHeight)*(1-t)**2
+}
+const halfDeck=x=>hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
+const stepLip=x=>.011*Math.min(1,Math.max(0,(2.59-x)/.68))
+const cabinWidth=(x,y)=>{
+ const fair=1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
+ // Tuck the aft corner under the wing, fading into the full window frame.
+ const end=y<=1.535?2.59:2.652
+ const u=T.MathUtils.clamp((end-x)/(end-heelX),0,1)
+ return fair-.055*u*(2-u)
+}
 const noseWidth=cabinWidth(browStart,1.96)
-const cornerY=.912+.462*(.095/.169)
-const returnEdge=[[0,.912,1.49],[.095,cornerY,1.493],[.169,1.374,1.49],[1.038,1.405,cabinWidth(1.038,1.405)]]
+const heelPoint=[heelX,1.405,cabinWidth(heelX,1.405)]
 const rising=shoulderStations.slice(1).map(([x,y])=>[x,y,cabinWidth(x,y)])
 for(let s of S){
- const profile=[returnEdge[3],...rising]
+ const profile=[heelPoint,...rising]
  for(let i=1;i<profile.length;i++){
   const inner=x=>x===1.038?1.3786:1.416
   grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner(x)],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+(i+3)
@@ -293,15 +307,15 @@ for(let s of S){
  const wall=new T.Shape([[.035,.648],[.035,.912+.462*.035/.169],[.169*(landingHeight-.912)/.462,landingHeight],[heel,landingHeight],
    [heel,1.327],[1.038,1.405],...rising,[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
  // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
- const footX=.169*(landingHeight-.912)/.462
+ const footX=stepX
 
  const back=y=>ledgeBack-.085*Math.max(0,(y-landingHeight)/(1.405-landingHeight))
  // Sweep the liner from the step to the cap without a shelf at the jamb.
  const sternXAt=y=>.169*(y-.912)/.462
  const sideY=x=>1.374+.031*(x-.169)/.869
- const innerRow=y=>[sternXAt(y),y,s*(back(y)+.012)]
+
  const endY=1.327
- const liner=[[footX,landingHeight],[.095,cornerY],[sternXAt(endY),endY],[.169,1.374],[1.038,1.405],[heel,endY],[heel,landingHeight]]
+ const liner=[[footX,landingHeight],[sternXAt(endY),endY],[.169,1.374],[1.038,1.405],[heel,endY],[heel,landingHeight]]
  const linerMesh=mould(liner,0,.012)
  linerMesh.name=side+'CoamingLiner'
  const pos=linerMesh.geometry.attributes.position
@@ -311,13 +325,12 @@ for(let s of S){
  // Outside face turns in above the sheer ledge. The aft end follows
  // the inclined stern face, then blends into the cabin at the forward end.
  const capRow=t=>{
-  const x=mix(.169,1.038,t),y=sideY(x),u=mix(.095,1.038,t)
-  const edge=mix(cornerY,hull(1.038)[4][1]+.27*hull(1.038)[4][2]/1.68,t)
-  const z=hull(u)[4][2]*(1-.045/1.68)+.019*(1-t)
-  const width=mix(1.46,1.498,t)+(cabinWidth(1.038,1.405)-1.498)*t**7
+  const x=mix(.169,1.038,t),y=sideY(x),u=mix(stepX,heelX,t)
+  const edge=sheer(u),z=halfDeck(u)
+  const width=mix(1.46,heelPoint[2],t)
   const radius=.014*(1-t**12)
   const p=(v,w)=>[x-(1-t)*(y-v)*.169/.462,v,s*w]
-  return [[u,edge,s*z],[u+.002*(1-t),edge+.006*(1-t),s*(z-.009*(1-t))],
+  return [[u,edge,s*z],[u+.006*(1-t)*.169/.462,edge+.006,s*(z-stepLip(u))],
     p(y-radius,width+.003*(1-t**12)),...seq(6,k=>p(y-radius+radius*Math.sin(k*P/2),width-.011*(1-t**12)+radius*Math.cos(k*P/2))),
     p(y,back(y)+.012)]
  }
@@ -326,12 +339,9 @@ for(let s of S){
   grid(cap.map(r=>r.slice(i,j)),W).name=side+'Coaming'+part
  const aftEdge=cap[0]
  grid(aftEdge.slice(0,-1).map(([x,y,z])=>[[x,y,z],[x,y,s*(back(y)+.012)]]),W)
- grid([[ [0,.912,s*1.49],[0,.912,s*1.35] ],
-  [[footX,landingHeight,s*1.47],[footX,landingHeight,s*1.35]]],W)
- grid([[[footX,landingHeight,s*1.47],innerRow(landingHeight)],[aftEdge[0],innerRow(cornerY)]],W)
-
- const forward=cap.at(-1)
- face([forward[0],[1.038,1.34,s*cabinWidth(1.038,1.34)],forward[9]],W)
+ // Raked aft face lands directly on the bench and boarding sill.
+ grid([[[0,.912,s*1.49],[0,.912,s*1.35]],
+  [aftEdge[0],[footX,landingHeight,s*1.35]]],W).name=side+'SeatReturn'
  const aft=s>0?landingEnd:footX
  box((aft+heel)/2,landingHeight-.008,s*(lockerFace+lockerStep/2),heel-aft,.016,lockerStep,W,0,side+'LockerStep')
  for(let [x,y,l,h,label] of [[.853,.863,.621,.204,'Lower'],[1.35,1.349,.256,.137,'Upper']]){
@@ -633,35 +643,30 @@ function deckFoot(x,s){
 for(let s of S){
  // End the side deck at the raked stern and fold its outer skin up
  // to the cockpit cap. Keep the walking surface outside the locker liner.
- const rail=[0,.095,.169,...xs.filter(x=>x>.169&&x<1.038),1.038,...xs.filter(x=>x>1.038)].map(x=>{
-  const [,y,w]=hull(x)[4]
-  const aft=x<=.095
-  const h=aft?mix(.912,cornerY,x/.095):y+.27*w/1.68
-  const z=aft?mix(1.49,1.493,x/.095):w-.045*w/1.68
-  return [[x,y,s*w],[x,h,s*z],[x,h,s*Math.max(0,x<2.3?Math.max(1.417,w-.232):w-.232)]]
+ const rail=[heelX,...xs.filter(x=>x>heelX&&x<2.59),2.59,...xs.filter(x=>x>2.59)].map(x=>{
+  const [,y,w]=hull(x)[4],h=sheer(x)
+  return [[x,y,s*w],[x,h,s*halfDeck(x)],[x,h,s*Math.max(0,x<2.3?Math.max(1.417,w-.232):w-.232)]]
  })
- const join=rail.findIndex(row=>row[0][0]===1.038)
- const sternSkin=[0,.169*(landingHeight-.912)/.462,.095,...seq(36,t=>mix(.095,1.038,t)).slice(1)].map((x,i)=>{
-  const [,y,w]=hull(x)[4],t=(x-.095)/.943
-  const [,h,z]=rail[join][1]
-  return [[x,y,s*w],[x,i===0?.912:i===1?landingHeight:mix(cornerY,h,t),
-   s*(i===0?1.49:i===1?1.47:w*(1-.045/1.68)+.019*(1-t))]]
+ const sternSkin=[0,...seq(36,t=>mix(stepX,heelX,t))].map(x=>{
+  const [,y,w]=hull(x)[4]
+  return [[x,y,s*w],x===0?[0,.912,s*1.49]:[x,sheer(x),s*halfDeck(x)]]
  })
  grid(sternSkin,W).name=(s<0?'Port':'Starboard')+'CoamingBase'
- grid(rail.slice(join).map(a=>a.slice(0,2)),W)
- grid(rail.slice(join).map(a=>a.slice(1)),W)
+ grid(rail.map(a=>a.slice(0,2)),W)
+ const windowIndex=rail.findIndex(row=>row[0][0]===2.59)
+ grid(rail.slice(windowIndex).map(a=>a.slice(1)),W)
  let f=(x,y)=>[x,y,s*cabinWidth(x,y)]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
  const outline=[[windowAft+.23,1.37],[windowAft,1.535],[windowAft+.062,1.591],[berthWall-.286,1.591],[berthWall,1.37]]
  const panels=[
 
-  [[1.038,1.34],[1.038,1.37],[browStart,1.37],[browStart,1.34]],
-  [[1.038,1.37],[1.038,1.405],[shoulderX(1.467),1.467],[shoulderX(1.535),1.535],outline[1],outline[0]],
-  [[shoulderX(1.535),1.535],[shoulderX(1.591),1.591],outline[2],outline[1]],
-  [[shoulderX(1.591),1.591],[shoulderX(1.657),1.657],[browStart,1.657],[browStart,1.591]],
+  [[2.59,1.34],[2.59,1.37],[browStart,1.37],[browStart,1.34]],
+  [[2.59,1.37],outline[1],outline[0]],
+
+  [[2.652,1.591],[2.652,1.657],[browStart,1.657],[browStart,1.591]],
   [outline[3],[browStart,1.591],[browStart,1.37],outline[4]],
-  [[shoulderX(1.657),1.657],[shoulderX(1.813),1.813],[browStart,1.813],[browStart,1.657]],
-  [[shoulderX(1.813),1.813],[shoulderX(1.96),1.96],[browStart,1.96],[browStart,1.813]]]
+  [[2.652,1.657],[2.652,1.813],[browStart,1.813],[browStart,1.657]],
+  [[2.652,1.813],[2.652,1.96],[browStart,1.96],[browStart,1.813]]]
 
  panels.forEach((a,i)=>face(a.map(p=>f(...p)),i===panels.length-1?L:W))
  const pts=outline.map(p=>f(...p))
@@ -669,10 +674,31 @@ for(let s of S){
  pts.forEach((p,i)=>{rod(p,pts[(i+1)%pts.length],.018,C)})
  for(let x of [3.742,4.741,4.815])rod(f(x,1.37),f(x,1.591),.013)
 
- const sill=rail.slice(join).filter(row=>row[0][0]<6.164).map(([,edge])=>{
+ // Ease the raised face into the window sill. The narrow break fans
+ // out to become the side deck while the upper step runs out forward.
+ const shoulder=rail.slice(0,windowIndex+1).map(([,edge])=>{
+  const x=edge[0],t=(x-heelX)/(2.59-heelX),v=T.MathUtils.clamp((x-1.34)/.83,0,1)
+  const lip=stepLip(x),top=f(x,mix(1.405,1.37,t))
+  const ledge=f(x,top[1]-.03*v)
+  ledge[2]+=s*.022*Math.sin(P*t)
+  const foot=f(x,edge[1]-.002)
+  const lower=[x,edge[1]+lip*.006/.011-.002*v,mix(edge[2]-s*lip,foot[2],v)]
+  return [edge,lower,ledge,top]
+ })
+ for(let j=0;j<3;j++)grid(shoulder.map(r=>r.slice(j,j+2)),W).name=(s<0?'Port':'Starboard')+'WindowStep'+j
+ // Carry the diagonal edge into the clipped end of the glazing.
+ const cheek=shoulder.map(r=>{
+  const t=(r[3][0]-heelX)/(windowAft-heelX)
+  return [r[3],f(mix(shoulderX(1.467),windowAft,t),1.467),
+   ...shoulderStations.slice(2).map(([x,y])=>f(mix(x,y===1.535?windowAft:2.652,t),y))]
+ })
+ // Keep the clipped corner, molded chine and blue stripe distinct.
+ for(const [a,b,material,label] of [[0,4,W,'UpperCheek'],[3,5,W,'UpperBevel'],[4,6,W,'UpperBand'],[5,7,L,'BlueReturn']])
+  grid(cheek.map(row=>row.slice(a,b)),material).name=(s<0?'Port':'Starboard')+label
+ const sill=rail.slice(windowIndex).filter(row=>row[0][0]<6.164).map(([,edge])=>{
   const x=edge[0],base=f(x,edge[1]-.002)
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
-  return [x===1.038?edge:base,f(mix(1.038,browStart,(x-1.038)/(6.164-1.038)),1.34)]
+  return [base,f(mix(2.59,browStart,(x-2.59)/(6.164-2.59)),1.34)]
  })
  grid([...sill,[deckFoot(6.164,s),f(browStart,1.34)]],W)
 
@@ -904,10 +930,9 @@ for(let s of S){
  for(let i=0;i<2;i++){
   const x=.473+i*.447, start=root.children.length
   const surface=(u,y)=>{
-   const [,h,w]=hull(u)[4],t=(u-.095)/.943
-   return w+(.019*(1-t)-.045*w/1.68)*(y-h)/(mix(cornerY,railHeight,t)-h)
+   const [,h,w]=hull(u)[4]
+   return mix(w,halfDeck(u),(y-h)/(sheer(u)-h))
   }
-  const railHeight=hull(1.038)[4][1]+.27*hull(1.038)[4][2]/1.68
   box(0,0,0,.375,.071,.008,W,.003,(s<0?'Port':'Starboard')+'LouverFrame'+i)
   box(0,0,.004,.349,.049,.003,K)
   for(let j=-1;j<=1;j++)box(0,j*.014,.008,.351,.005,.01,W,.001).rotation.x=-.36
@@ -919,7 +944,7 @@ for(let s of S){
    m.position.setScalar(0);m.rotation.set(0,0,0)
    const p=m.geometry.attributes.position
    for(let k=0;k<p.count;k++){
-    const u=x+p.getX(k),y=1.041+.025*u+p.getY(k)
+    const u=x+p.getX(k),y=.985+.037*u+p.getY(k)*.89
     p.setXYZ(k,u,y,s*(surface(u,y)+p.getZ(k)))
    }
    m.geometry.computeVertexNormals()
@@ -932,7 +957,7 @@ const salonCeiling=box((ceilingAft+browStart)/2,1.968,0,browStart-ceilingAft,.09
 const ceilingVertices=salonCeiling.geometry.attributes.position
 for(let i=0;i<ceilingVertices.count;i++){
  const x=salonCeiling.position.x+ceilingVertices.getX(i)
- ceilingVertices.setZ(i,ceilingVertices.getZ(i)*(1-.53*taper(x)/1.485))
+ ceilingVertices.setZ(i,ceilingVertices.getZ(i)*(cabinWidth(x,1.96)-.005)/1.485)
 }
 salonCeiling.geometry.computeVertexNormals()
 headLinerSurfaces.push(salonCeiling)

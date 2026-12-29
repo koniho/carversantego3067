@@ -208,7 +208,8 @@ for(const side of ['Port','Starboard']){
   const pos=scene.getObjectByName(side+'Return'+i).geometry.attributes.position
   const point=j=>new Vector3().fromBufferAttribute(pos,j)
   if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
-  assert(Math.abs(point(0).z)>(i===4?1.378:1.415) && Math.abs(point(1).z)>1.48)
+  assert(Math.abs(point(0).z)>(i===4?1.378:1.415))
+  assert(Math.abs(point(3).z-point(2).z)>.02 && Math.abs(point(3).z)<Math.abs(point(1).z))
   end=[point(2),point(3)]
  }
 }
@@ -995,3 +996,23 @@ for(const side of ['Port','Starboard']){
  for(let i=0;i<2;i++)assert(base.intersectsBox(berthBox(side+'LouverFrame'+i)))
 }
 console.log('Mirrored aft coamings and paired vent frames verified')
+for(const side of ['Port','Starboard']){
+ const points=name=>{
+  const a=scene.getObjectByName(side+name).geometry.attributes.position
+  return Array.from({length:a.count},(_,i)=>new Vector3().fromBufferAttribute(a,i))
+ }
+ const lower=points('CoamingReveal'),upper=points('CoamingFlare')
+ const step=points('WindowStep0'),slope=points('WindowStep1')
+ assert(Math.abs(lower[0].y-berthBox('BoardingLanding').max.y)<1e-5)
+ assert(lower[0].equals(points('SeatReturn')[2]))
+ assert(lower.at(-2).equals(step[0]) && lower.at(-1).equals(step[1]))
+ assert(upper.at(-1).equals(slope[1]))
+ for(let i=2;i<lower.length;i+=2)assert(lower[i].y>lower[i-2].y)
+ for(let i=2;i<step.length;i+=2)assert(step[i].y>step[i-2].y)
+ const span=i=>Math.abs(step.at(i).z-step.at(i+1).z)
+ assert(span(-2)>4*span(0))
+ const band=points('BlueReturn')
+ assert(band[1].equals(points('Return9')[3]))
+ assert(Math.abs(band[1].z)<Math.abs(band[0].z))
+}
+console.log('Seat step, coaming break and window ledge continuity verified')

@@ -221,3 +221,8 @@ View #135 looks straight down with the bow up. The topsides taper an additional 
 ### Aft coaming
 
 View #136 shows the port quarter. Both coamings have a rolled top edge, inward-sloping upper face and a narrow molded break above the twin louver frames. The cap radius (14 mm) and reveal (about 9 mm at the stern) are estimated from the owner's stern, dockside and quarter photos. The four-inch locker step and boarding landing remain level.
+
+### Coaming levels
+
+View #137 follows the lower molded edge from the 1.059 m seat landing up to the side deck beneath the aft salon window. The upper cap rises separately and tapers into the window surround. Both profiles are mirrored. Heights and bevels are inferred from photographs.
+The upper shoulder narrows at every station into the recessed blue band below the bridge wing. The ceiling edge follows that taper.
