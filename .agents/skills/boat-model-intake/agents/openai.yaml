@@ -1,0 +1,4 @@
+interface:
+  display_name: "Boat Model Intake"
+  short_description: "Gather owner photos, measurements and model requirements"
+  default_prompt: "Use $boat-model-intake to turn my boat photos into a modeling brief and ask for the most useful missing views."

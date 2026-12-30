@@ -1,0 +1,4 @@
+interface:
+  display_name: "Boat Model Geometry"
+  short_description: "Build and check hulls, interiors and moving parts"
+  default_prompt: "Use $boat-model-geometry to refine my boat model against the photos and verify the fit from multiple views."

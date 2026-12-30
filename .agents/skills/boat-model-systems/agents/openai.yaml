@@ -1,0 +1,4 @@
+interface:
+  display_name: "Boat Model Systems"
+  short_description: "Model machinery, tanks, plumbing and wiring in 3D"
+  default_prompt: "Use $boat-model-systems to trace the installed equipment and flag uncertain routes in my boat model."
