@@ -1279,19 +1279,59 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
   m.rotateX(i%2*P/2)
  }
 }
-for(let s of S){
- let a=[[3.72,deckFoot(3.72,s)[1],1.606],[3.98,1.85,1.615],[4.995,1.887,1.625],[5.68,1.919,1.622],[6.45,1.954,1.61],[7.589,1.991,1.238],[8.583,1.991,.678],[9.154,1.991,.279],[9.36,1.991,.222],[9.477,1.991,.18],[9.54,1.991,.113],[9.563,1.991,.049],[9.565,1.991,0]].map(([x,y,z])=>[x,y,(z-.45*sideInset(x))*s])
- // A straight return and short tangent bend avoid spline overshoot.
- let foot=V(...a[0]),elbow=V(...a[1]),next=V(...a[2]),start=elbow.clone().lerp(foot,.068),end=elbow.clone().lerp(next,.058)
- rod(a[0],start.toArray());pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
- rod(end.toArray(),a[2]);pipe(a.slice(2)).name=s<0?'PortBowRail':'StarboardBowRail'
- const middle=[foot.clone().lerp(elbow,.52).toArray()]
- for(let [x,y,z] of a.slice(2,8)){
-  let u=x-.247,[,h,b]=hull(u)[4],base=u>8.78?1.301:h+.27*b/1.68,w=s*(u>8.78?.2:b-.088+.007*Math.exp(-(((u-6.2)/.3)**2)))
-  middle.push(V(u,base,w).lerp(V(x,y,z),.52).toArray())
-  rod([u,base,w],[x,y,z]);rod([u,base-.01,w],[u,base+.012,w],.034)
+// Five deck landings and one pulpit landing per side. Align each
+// four-screw shoe with the local deck tangent and pitch.
+for(const s of S){
+ const side=s<0?'Port':'Starboard'
+ const landing=x=>{
+  if(x>8.8)return V(x,1.312-(x-8.594)*.014/.441,s*.196)
+  const [,h,b]=hull(x)[4]
+  return V(x,h+.27*b/1.68,s*(b-(x<6.16?.06:.078)))
  }
- pipe([...middle,[9.325,1.66,s*.219],[9.468,1.66,s*.153],[9.535,1.66,s*.081],[9.55,1.66,0]],.005,C).name=(s<0?'Port':'Starboard')+'BowMidRail' 
+ const stations=[3.72,4.748,5.824,6.855,7.77,8.91]
+ const feet=stations.map(landing)
+ const tops=[[3.934,1.85,1.627],[4.983,1.893,1.64],[6.066,1.936,1.599],
+  [7.125,1.973,1.395],[8.07,1.991,.949],[9.226,1.991,.196]].map(([x,y,z])=>V(x,y,s*z))
+ const wire=[]
+ for(const [i,foot] of feet.entries()){
+  const id=side+'BowPost'+i,top=tops[i],x=foot.x
+  const along=landing(x+.012).sub(landing(x-.012)).normalize()
+  const across=V(-along.z,0,along.x).normalize()
+  const up=across.clone().cross(along)
+  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(along,up,across))
+  const local=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(foot).toArray()
+  const shoe=new T.Shape()
+  for(const [j,[a,b]] of [[.029,.017],[-.029,.017],[-.029,-.017],[.029,-.017]].entries())
+   shoe.absarc(a,b,.012,j*P/2,(j+1)*P/2)
+  shoe.closePath()
+  const g=new T.ExtrudeGeometry(shoe,{depth:.007,bevelThickness:.001,bevelSize:.001,bevelSegments:2,curveSegments:5})
+  g.rotateX(-P/2)
+  add(g,C,...local(0,-.001,0),id+'Base').quaternion.copy(q)
+  for(const a of S)for(const b of S){
+   const screw=local(a*.027,.008,b*.017)
+   rod(local(a*.027,.006,b*.017),screw,.004,C).name=id+'Screw'
+   box(...screw,.005,.0006,.001,K).quaternion.copy(q)
+  }
+  rod(local(0,.006,0),local(.003,.015,0),.021,C,.015)
+  const end=i?top:top.clone().lerp(foot,.068)
+  rod(foot.clone().lerp(top,.013).toArray(),end.toArray(),.013,C).name=id
+  wire.push(foot.clone().lerp(top,.52))
+ }
+ const elbow=tops[0],start=elbow.clone().lerp(feet[0],.068),end=elbow.clone().lerp(tops[1],.046)
+ pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
+ // Sweep inward, turn sharply forward, then round the two nose corners.
+ // Include the exact post intersections as spline knots on both tubes.
+ for(const lower of [false,true]){
+  const points=lower?wire:tops,y=lower?wire[5].y:1.991
+  const neck=lower?8.60:8.778,tip=lower?9.568:9.75
+  const at=(x,z)=>V(x,y,s*z)
+  const run=[...(lower?[points[0]]:[end]),...points.slice(1,5),
+   at(neck-.32,.615),at(neck-.097,.342),at(neck-.017,.239),
+   at(neck,.207),at(neck+.019,.196),at(neck+.096,.196),points[5],at(tip-.19,.196),
+   ...seq(12,t=>at(tip-.136+.136*Math.sin(t*P/2),.06+.136*Math.cos(t*P/2))),at(tip,0)]
+  const path=new T.CatmullRomCurve3(run)
+  add(new T.TubeGeometry(path,(run.length-1)*8,lower?.005:.013,12),C,0,0,0,side+(lower?'BowMidRail':'BowRail'))
+ }
  // Follow the changing sheer and bow tangent, clear of the rail shoes.
  for(const [station,x,inset] of [['AftWindow',2.67,.059],['Spring',4.51,.079],['Bow',7.97,.096]]){
   const deckPoint=t=>{
@@ -6075,18 +6115,20 @@ group('Controls • twin shift and throttle')
   for(const x of [.594,.503])rod(p(x,.379,-.175),p(x,.379,-.151),.008,bronze)
   for(const t of S){
    const shift=t===1,col=shift?(s>0?'3576ae':ink):red,dy=s*.008,dz=t*.008
-   // Stay inside the shifter pedestal up to its aft corner. Turn
-   // outboard into the bridge wing before dropping abaft the panel.
+   // Descend at the Morse ferrules, sweep aft at the helm sole,
+   // then enter the starboard wing and drop behind the panel.
    const corner=shifterAft+helmAdvance,drop=panelAft-.075+dz
-   const h=passY-dz,w=passZ+dy,level=2.264-dz
+   const h=passY-dz,w=passZ+dy,level=2.041-dz
    const start=rakePoint(V(...socket(s,t)),mountPivot).toArray()
-   const trunk=[start,[start[0]+.017,start[1]-.025-dz,start[2]],[3.855,level+.014,start[2]],
-    [corner+.283,level-.025,1.213+dy+t*.006],[corner+.175,level-.058,1.228+dy],
-    [corner+.094+dy,level-.055,1.269+dy],[corner+.047+dy,level,1.333],
+   const trunk=[start,[start[0]+.027,start[1]-.032,start[2]],
+    [3.971+dz,2.21,start[2]],[3.957+dz,2.125-dz,start[2]],
+    [3.916,level+.026,1.213+dy],[3.85,level+.003,1.213+dy],
+    [3.725,level,1.213+dy],[corner+.175,level,1.228+dy],
+    [corner+.094+dy,level,1.269+dy],[corner+.047+dy,level,1.333],
     [corner-.022+dy,level,1.396+dy],[corner-.14,level,1.424+dy],
     [3.03,level,1.424+dy],[2.61,level,1.424+dy],
-    [drop+.18,level-.018,1.424+dy],[drop+.052,2.181-dz,1.427+dy],
-    [drop,2.045,1.402+dy],[drop,1.874,1.410+dy],[drop,1.608,1.444+dy],
+    [drop+.15,level,1.424+dy],[drop+.062,level-.01,1.42+dy],
+    [drop+.012,1.993,1.412+dy],[drop,1.874,1.410+dy],[drop,1.608,1.444+dy],
     [drop,1.39,1.47+dy],[drop,1.31,w],[drop,1.081,w],[drop,.701,w],
     [drop-.049,.513-dz,w],[2.047,h+.028,w],[1.91,h,w],[passX,h,w],[1.66,h,w]]
    // Carry the full bundle aft before peeling off at each V8.

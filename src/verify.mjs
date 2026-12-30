@@ -893,8 +893,9 @@ console.log('Both flybridge returns project past the flush cockpit walls')
    const path=controls.getObjectByName(side+type).geometry.parameters.path
    const samples=path.getSpacedPoints(1000)
    const entry=samples.find(p=>p.z>=1.333)
-   assert(entry.x>3.543-helmSetback&&entry.x<3.62-helmSetback&&entry.y>2.2)
-   assert(samples.filter(p=>p.x>2.59&&p.x<3.38-helmSetback).every(p=>p.y>2.23&&p.z>1.39))
+   assert(entry.x>3.543-helmSetback&&entry.x<3.62-helmSetback&&entry.y>2.023&&entry.y<2.056)
+   assert(samples.filter(p=>p.x>2.59&&p.x<3.38-helmSetback).every(p=>p.y>2.023&&p.y<2.056&&p.z>1.39))
+   assert(samples.some(p=>p.x>3.83&&p.y<2.056&&p.z<1.27))
    const drop=samples.filter(p=>p.y>=.83&&p.y<=1.96)
    assert(drop.length>80&&drop.every(p=>p.x<aftEdge-.05&&p.x>aftEdge-.10&&p.z>1.38))
    const skin=[]
@@ -2401,3 +2402,21 @@ console.log('All four controls clear the lowered cup well')
  assert(gap>.037,'Water hoses overlap '+gap)
  console.log('Estimated vent joins port fitting, minimum hose center spacing (m)',gap)
 }
+
+for(const side of ['Port','Starboard']){
+ const rail=boat.getObjectByName(side+'BowRail').geometry.parameters.path
+ const wire=boat.getObjectByName(side+'BowMidRail').geometry.parameters.path
+ const posts=boat.children[3].children.filter(o=>o.name.startsWith(side+'BowPost'))
+ assert.equal(posts.filter(o=>o.name.endsWith('Base')).length,6)
+ assert.equal(posts.filter(o=>o.name.endsWith('Screw')).length,24)
+ for(let i=0;i<6;i++){
+  const id=side+'BowPost'+i,m=boat.getObjectByName(id)
+  const axis=new Vector3(0,1,0).applyQuaternion(m.quaternion)
+  assert(axis.x/axis.y>.34&&axis.x/axis.y<.49)
+  assert(railBounds(id).intersectsBox(railBounds(id+'Base'))||railBounds(id).min.y-railBounds(id+'Base').max.y<.006)
+  if(i)assert(rail.points.some(p=>p.distanceTo(m.localToWorld(new Vector3(0,m.geometry.parameters.height/2,0)))<1e-5))
+  assert(wire.points.some(p=>p.clone().sub(m.position).cross(axis).length()<1e-5))
+ }
+ assert(Math.abs(rail.getPoint(1).z)<1e-6)
+}
+console.log('Five side deck shoes and one pulpit shoe per side, forward rake and both rail runs verified')

@@ -410,6 +410,9 @@ views['Bench hinge']=[[1.45,1.147,.392],[.501,.981,-.764],[26,4,5,6],
  'Recessed cockpit bench · Tap the cushion to fold it forward over the hinge pins.',48]
 views['Head mirror']=[[5.638,1.345,-.713],[4.849,1.298,-.943],[],'Aft vanity mirror · Orbit to inspect the reflection.',59]
 views['Helm pedestal']=[[2.972,2.47,.798],[3.657,2.374,1.197],[],'Starboard console · The cup shelf and sloping controls share a floor-mounted base.',62]
+views['Bow rail nose']=[[5.699,2.999,-.297],[8.69,1.66,0],[],'Five deck posts and one pulpit post per side. The narrow nose and forward rake follow the owner photos.',54]
+views['Bow rail profile']=[[6.641,1.91,-6.8],[6.656,1.604,0],[],'Forward-raked posts on rounded rectangular shoes. Spacing estimated from photographs.',53]
+views['Helm cable run']=[[3.136,2.242,.498],[3.655,2.219,1.303],boat.children.map((_,i)=>i).filter(i=>![4,43].includes(i)),'Four controls drop to the helm sole before turning aft inside the starboard wing.',58]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1114,8 +1117,8 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[178,174,175,176,225,222,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
- ['Foredeck',59,[202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
+ ['Flybridge',14,[178,174,175,176,225,222,228,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
+ ['Foredeck',59,[226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
