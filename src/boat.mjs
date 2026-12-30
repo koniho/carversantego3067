@@ -1422,14 +1422,15 @@ for(let i=1;i<=5;i++){
 
 group('Helm • starboard console and lounges')
 // Two pedestal seats, cockpit-style arm bolsters, aft bench facing the bow.
+const seatDrop=.12,dashLift=.065
 for(let z of [-.663,.59]){
  let x=3.316+helmAdvance
  rod([x,2.02,z],[x,2.045,z],.139,C)
- rod([x,2.045,z],[x,2.427,z],.049,C)
- rod([x,2.385,z],[x,2.43,z],.109,K)
+ rod([x,2.045,z],[x,2.427-seatDrop,z],.049,C)
+ rod([x,2.385-seatDrop,z],[x,2.43-seatDrop,z],.109,K)
  for(let i=0;i<6;i++)rod([x+.108*Math.cos(i*P/3),2.045,z+.108*Math.sin(i*P/3)],[x+.108*Math.cos(i*P/3),2.051,z+.108*Math.sin(i*P/3)],.007,K)
- box(x,2.427,z,.413,.033,.46,K,.015)
- bench(x,2.516,z,.63,false,true)
+ box(x,2.427-seatDrop,z,.413,.033,.46,K,.015)
+ bench(x,2.516-seatDrop,z,.63,false,true)
 }
 box(2.338,2.18,.303,.49,.332,1.81,W,.033)
 bench(2.338,2.411,.303,1.827)
@@ -1437,19 +1438,81 @@ grid(arc.map(([b,p])=>[[4.371+helmAdvance,2.64,p[2]],p]),W)
 const consoleStart=root.children.length
 // Recess the port backing with the locker, leaving the helm face fixed.
 const lockerAdvance=.148
-box(4.246,2.343,.62325,.341,.6,1.3605,W,.012)
-box(4.246+lockerAdvance/2,2.343,-.6805,.341-lockerAdvance,.6,1.246,W,.01,'PortHelmBacking')
+box(4.281,2.4535,.62325,.271,.379,1.3605,W,.012)
+box(4.246+lockerAdvance/2,2.4785,-.6805,.341-lockerAdvance,.329,1.246,W,.01,'PortHelmBacking')
 
-function gauge(x,y,z,r,angle){
- rod([x,y,z],[x-.019,y,z],r,K)
- rod([x-.019,y,z],[x-.023,y,z],.915*r,C)
- rod([x-.023,y,z],[x-.025,y,z],.835*r,G)
- for(let j=0;j<=10;j++){
- let a=j*.453-.68
- rod([x-.026,y+Math.sin(a)*r*.731,z+Math.cos(a)*r*.731],[x-.026,y+Math.sin(a)*r*.612,z+Math.cos(a)*r*.612],.0012,W)
+export const panelPrinters=[]
+// Canvas legends remain embedded in the downloadable model as PNGs.
+function helmPrint(mesh,w,h,paint,overlay=false){
+ const print=canvas=>{
+  canvas.width=w;canvas.height=h
+  const c=canvas.getContext('2d')
+  c.textAlign='center';c.textBaseline='middle'
+  const text=(str,x,y,size,max=w,color='#e6e5de')=>{
+   c.fillStyle=color;c.font='600 '+size+'px Arial, sans-serif';c.fillText(str,x,y,max)
+  }
+  paint(c,text)
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+  mesh.material=new T.MeshStandardMaterial({map,roughness:.57,transparent:overlay,depthWrite:!overlay,side:T.DoubleSide})
  }
- rod([x-.028,y,z],[x-.028,y+r*.688*Math.sin(angle),z+r*.688*Math.cos(angle)],.00165,W)
+ panelPrinters.push(print)
+ if(typeof document!=='undefined')print(document.createElement('canvas'))
 }
+// Four corner projection for silk-screening sloped and angled surfaces.
+function legend(name,project,paint,w=1024,h=512){
+ const g=new T.PlaneGeometry(1,1),p=g.attributes.position
+ for(let i=0;i<4;i++)p.setXYZ(i,...project(i%2,Math.floor(i/2)))
+ g.computeVertexNormals()
+ const mesh=add(g,'25262a',0,0,0,name)
+ helmPrint(mesh,w,h,paint,true)
+}
+function dialArt(key,c,text){
+ c.fillStyle='#121920';c.fillRect(0,0,512,512)
+ if(key==='HOURS'){
+  c.strokeStyle='#4383ac';c.lineWidth=5;c.strokeRect(52,214,408,80)
+  text('ELAPSED TIME',256,158,36);text('–  –  –  –  –  –',256,255,44);text('HOURS     ¹⁄₁₀',256,346,36)
+  return
+ }
+ const rpm=key==='RPM',sync=key==='SYNC',trim=key==='TRIM'
+ const scale={RPM:['0','10','20','30','40','50','60'],OIL:['0','40','80'],TEMP:['100','160','240'],VOLTS:['10','12','14','16'],FUEL:['E','1/2','F'],SYNC:['PORT','','STBD'],TRIM:['UP','','DN']}[key]
+ const count=rpm?60:12,cy=rpm?256:299
+ for(let i=0;i<=count;i++){
+  const a=trim?P/2+(i/count-.5)*1.8:(i/count-.5)*(rpm?4.73:1.93)
+  const major=i%(count/(scale.length-1))===0
+  const place=r=>[256+Math.sin(a)*r,cy-Math.cos(a)*r]
+  c.strokeStyle=major?'#e6e8e9':'#9ca5b2';c.lineWidth=major?4:2
+  c.beginPath();c.moveTo(...place(204));c.lineTo(...place(major?177:191));c.stroke()
+  if(major){
+   text(scale[Math.round(i*(scale.length-1)/count)],...place(rpm?222:144),rpm?24:32,97)
+   c.fillStyle='#288fd0';c.beginPath();c.arc(...place(rpm?157:186),7,0,2*P);c.fill()
+  }
+ }
+ text(rpm?'RPM x 100':sync?'ENGINE':key,trim?141:256,rpm?391:359,rpm?24:40)
+ if(sync)text('SYNC',256,399,37)
+}
+function instrument(panel,y,z,r,key,angle){
+ const hole=new T.Path()
+ hole.absarc(z,y,r,0,2*P,true);panel.holes.push(hole)
+ // Local X increases into the dashboard. Lens and dial sit behind the rim.
+ const ring=add(new T.TorusGeometry(r,.0026,10,56),'101114',0,y,z,'GaugeBezel')
+ ring.rotation.y=P/2
+ const sleeve=add(new T.CylinderGeometry(r,r,.014,56,1,true),'191b20',.006,y,z,'GaugeWell')
+ sleeve.rotation.z=P/2
+ const dial=add(new T.CircleGeometry(r,56),'17202b',.013,y,z,'Dial'+key)
+ dial.rotation.y=-P/2
+ helmPrint(dial,512,512,(c,text)=>dialArt(key,c,text))
+ if(key!=='HOURS'){
+  const cy=y-(key==='RPM'?0:.17*r)
+  const at=d=>[.009,cy+Math.cos(angle)*r*d,z+Math.sin(angle)*r*d]
+  rod(at(-.16),at(.79),.0016,'ece8dd',.00065)
+  rod([.008,cy,z],[.011,cy,z],.003,C)
+ }
+ const lens=add(new T.CircleGeometry(r*.99,56),glass,.002,y,z,'GaugeLens')
+ lens.rotation.y=-P/2
+ lens.material=new T.MeshStandardMaterial({color:0x93adc2,roughness:.12,transparent:true,opacity:.15,depthWrite:false})
+}
+const dashStart=root.children.length
 // One continuous three-facet dashboard, including the lower switch and wheel panels.
 let shapeX=(z,y)=>4.058-.68*Math.max(0,Math.abs(z-.59)-.186)+.414*(y-2.61)
 const ptD=(z,y,offset=0)=>[shapeX(z,y)+offset,y,z]
@@ -1457,7 +1520,7 @@ let cuts=[.084,.404,.776,1.096]
 for(let i=0;i<3;i++){
  let a=cuts[i],b=cuts[i+1],z=(a+b)/2
  let panel=(l,h,m,d,c)=>face([ptD(a+m,l,d),ptD(b-m,l,d),ptD(b-m,h,d),ptD(a+m,h,d)],c)
- panel(2.264,2.723,0,0,W);panel(2.498,2.71,.006,-.005,B);panel(2.282,2.437,.012,-.006,'22242b')
+ panel(2.264,2.498,0,0,W);panel(2.71,2.723,0,0,W);panel(2.282,2.437,.012,-.006,'22242b')
  face([ptD(a,2.723),ptD(b,2.723),[4.397,2.647,b],[4.397,2.647,a]],W)
  face([ptD(a,2.264),ptD(b,2.264),[4.397,2.264,b],[4.397,2.264,a]],W)
  rod(ptD(a,2.723,-.012),ptD(b,2.723,-.012),.008,K)
@@ -1466,26 +1529,72 @@ for(let i=0;i<3;i++){
  let normal=V(1,-.414,-slope).normalize(),lateral=V(slope,0,1).normalize(),vertical=lateral.clone().cross(normal)
  let q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(normal,vertical,lateral))
  let start=root.children.length
- if(i===1){
-  for(let d of [-.107,.107])gauge(0,.02,d,.062,1.826+d)
-  gauge(0,.049,0,.034,1.44)
- }else{
-  for(let j=0;j<5;j++)gauge(0,j<3?.046:-.049,j<3?(j-1)*.111:(j-3.5)*.121,.039,1.02+j*.433)
+ const origin=V(...ptD(z,2.602,-.005))
+ const corner2=(u,v)=>{
+  const p=V(...ptD(u,v,-.005)).sub(origin).applyQuaternion(q.clone().invert())
+  return new T.Vector2(p.z,p.y)
  }
- for(let m of root.children.slice(start)){m.position.applyQuaternion(q).add(V(...ptD(z,2.602,-.009)));m.quaternion.premultiply(q)}
+ const plate=new T.Shape([corner2(a,2.498),corner2(b,2.498),corner2(b,2.71),corner2(a,2.71)])
+ if(i===1){
+  for(const d of [-.107,.107])instrument(plate,.025,d,.062,'RPM',-.77+d)
+  instrument(plate,.048,0,.034,'SYNC',-.18)
+  legend('CarverDash',(u,v)=>[-.0005,-.061-.023*v,(u-.5)*.132],(c,t)=>t('CARVER',384,65,123,742),768,128)
+ }else{
+  const names=i===0?['VOLTS','TEMP','OIL','TRIM','HOURS']:['OIL','TEMP','FUEL','HOURS','TRIM']
+  const heads=i===0?['VOLTMETER','WATER TEMP','ENGINE OIL']:['ENGINE OIL','WATER TEMP','FUEL TANK']
+  for(let j=0;j<5;j++){
+   const u=j<3?(j-1)*.105:(j-3.5)*.113
+   instrument(plate,j<3?.038:-.054,u,.036,names[j],names[j]==='TRIM'?1.9:[-.55,.08,.45,0,.4][j])
+  }
+  legend('GaugeTitles'+i,(u,v)=>[-.0006,.099-.014*v,(u-.5)*.315],(c,t)=>heads.forEach((s,j)=>t(s,180+j*360,25,25,319)),1080,48)
+ }
+ const shell=new T.ExtrudeGeometry(plate,{depth:.006,bevelEnabled:false,curveSegments:32})
+ shell.rotateY(-P/2)
+ add(shell,'26272c',.006,0,0,'InstrumentPanel'+i)
+ for(const m of root.children.slice(start)){m.position.applyQuaternion(q).add(origin);m.quaternion.premultiply(q)}
+ const hood=face([ptD(a,2.724,-.063),ptD(b,2.724,-.063),ptD(b,2.727,.035),ptD(a,2.727,.035)],glass)
+ hood.material=new T.MeshStandardMaterial({color:0x493e37,opacity:.64,transparent:true,side:T.DoubleSide})
+ rod(ptD(a,2.724,-.063),ptD(b,2.724,-.063),.004,'16161b')
 }
-for(let j=0;j<6;j++){
- let z=.131+j*.043
- rod(ptD(z,2.332,-.006),ptD(z,2.332,-.021),.012,K)
- rod(ptD(z,2.332,-.018),ptD(z,2.348,-.051),.004,C)
- rod(ptD(z,2.385,-.006),ptD(z,2.385,-.015),.006,j<3?'428d72':C)
+// Print the switch legends in the same projected coordinates as the fittings.
+function dashLabel(name,z,y,w,h,lines,d=.009){
+ legend(name,(u,v)=>ptD(z+w*(u-.5),y+h*(.5-v),-d),(c,t)=>{
+  lines.forEach((s,i)=>t(s,256,128*(i+.5)/lines.length,104/lines.length,490))
+ },512,128)
 }
-for(let z of [.864,.926,.991])rod(ptD(z,2.36,-.008),ptD(z,2.36,-.041),.016,C)
+function toggleAt(z,y){
+ rod(ptD(z,y,-.006),ptD(z,y,-.016),.010,C)
+ rod(ptD(z,y,-.016),ptD(z,y,-.018),.008,'111215')
+ rod(ptD(z,y,-.018),ptD(z,y-.007,-.042),.0035,C)
+}
+for(const [j,name] of ['HORN','BILGE BLOWER','NAV LIGHTS','PANEL LIGHTS','CONTINUOUS','CONTINUOUS'].entries()){
+ const z=.126+j*.047
+ toggleAt(z,2.323)
+ dashLabel('HelmSwitch'+j,z,2.348,.043,.015,name.split(' '))
+ if(j===2)dashLabel('AnchorLights',z,2.298,.038,.007,['ANCHOR'])
+}
+for(const [z,title,left,right] of [[.188,'BATTERY TEST','BATTERY ONE','BATTERY TWO'],[.313,'FUEL LEVEL','PORT TANK','STBD TANK']]){
+ toggleAt(z,2.391)
+ dashLabel(title,z,2.416,.084,.01,[title])
+ for(const s of S)dashLabel(title+s,z+s*.035,2.391,.043,.008,[s<0?left:right])
+}
+for(const z of [.306,.351])rod(ptD(z,2.367,-.006),ptD(z,2.367,-.011),.006,'328467')
+dashLabel('BilgePumpLabel',.33,2.367,.026,.011,['BILGE','PUMPS'])
+toggleAt(.95,2.356)
+rod(ptD(1.009,2.356,-.007),ptD(1.009,2.356,-.029),.009,C)
+dashLabel('SpotlightLabel',.95,2.327,.056,.009,['SPOTLIGHT'])
+dashLabel('SpotlightOn',.95,2.377,.024,.008,['ON'])
+dashLabel('SpotlightOff',.936,2.343,.018,.007,['OFF'])
+dashLabel('DirectionLabel',1.009,2.38,.045,.016,['DIRECTION','CONTROL'])
+dashLabel('GuestLabel',1.009,2.33,.04,.012,['GUEST'])
+rod(ptD(.86,2.374,-.008),ptD(.86,2.374,-.019),.032,'14151a')
+dashLabel('FirePanel',.86,2.374,.048,.027,['AUTOMATIC','FIRE SYSTEM'],.022)
+rod(ptD(.86,2.316,-.008),ptD(.86,2.316,-.026),.018,'b97630')
 for(let s of S){
  let z=.59+s*.506
  face([ptD(z,2.264),ptD(z,2.723),[4.397,2.647,z],[4.397,2.264,z]],W)
  // The port ignition moulding already closes this side of the dashboard.
- if(s>0)face([ptD(z,2.723),ptD(z,2.264),[3.529,2.264,z+.221],[3.882,2.695,z+.221]],W)
+
 }
 mould([[3.605,2.249],[3.716,2.492],[3.875,2.713],[4.417,2.636],[4.417,2.248]],-.057,.096,W)
 mould([[3.591,2.259],[3.7,2.5],[3.866,2.717],[3.885,2.705],[3.621,2.257]],-.044,.083,K).name='IgnitionFascia'
@@ -1493,14 +1602,25 @@ for(let z of [-.013,.05]){
  rod([3.643,2.353,z],[3.603,2.353,z],.019,C)
  rod([3.674,2.419,z],[3.636,2.419,z],.011,C)
  pipe([[3.606,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
- box(3.563,2.234,z,.019,.102,.032,z<0?W:'1762b9',.009)
+ box(3.563,2.234,z,.019,.102,.032,z<0?'e48028':W,.009)
 }
+legend('IgnitionWarning',(u,v)=>[3.70+.166*(.51-v*.45)-.001,2.50+.217*(.51-v*.45),-.039+.117*u],(c,t)=>{
+ const lines=['WARNING','GASOLINE VAPORS CAN EXPLODE','BEFORE STARTING ENGINE','OPERATE BLOWER 4 MIN. AND CHECK','ENGINE COMPARTMENT FOR GASOLINE','VAPORS. RUN BLOWER BELOW','CRUISING SPEED.','','FOR SAFE AND PROPER OPERATION','READ YOUR OWNER’S MANUAL.']
+ lines.forEach((s,i)=>t(s,256,48+i*46,i?25:42,486))
+},512,512)
+for(const [z,key] of [[-.013,'PORT'],[.05,'STBD']])
+ legend('Ignition'+key,(u,v)=>[3.591+.452*(.133-.01*v)-.001,2.392-.01*v,z+.039*(u-.5)],(c,t)=>t(key,128,32,45),256,64)
 const shifterAft=3.173
 mould([[shifterAft,2.143],[shifterAft,2.41],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
-mould([[3.188,2.404],[3.647,2.452],[3.878,2.708],[3.901,2.718],[3.658,2.481],[3.19,2.424]],1.095,1.315,B)
-for(let z of [1.167,1.226])for(let j=0;j<5;j++){
- let x=3.704+.03*j,y=2.533+.031*j
- rod([x,y,z],[x-.013,y+.012,z],.012,K)
+mould([[3.188,2.404],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3.658,2.481],[3.19,2.424]],1.095,1.315,B)
+const trimPoint=(h,z,d=0)=>[3.641+.235*h-.018*d,2.456+.259*h+.016*d,z]
+for(const [j,h] of [.25,.37,.57,.69,.81].entries())for(const s of S){
+ const z=1.205+s*(j<2?.023:.039)
+ rod(trimPoint(h,z,-.18),trimPoint(h,z,.25),.014,'101117')
+ rod(trimPoint(h,z,.25),trimPoint(h,z,.37),.011,'282b31')
+}
+for(const [h,title] of [[.94,'POWER TRIM'],[.88,'PORT            STBD'],[.81,'UP'],[.69,'UP / OUT'],[.57,'IN'],[.49,'TRIM TABS'],[.43,'DOWN'],[.18,'UP']]){
+ legend('Trim'+title,(u,v)=>trimPoint(h+.033*(.5-v),1.205+(u-.5)*.115,.08),(c,t)=>t(title,256,32,37,492),512,64)
 }
 box(3.571,2.499,1.213,.141,.105,.126,K,.024)
 for(let s of S){
@@ -1509,24 +1629,65 @@ for(let s of S){
  rod([3.474,2.623,z],[3.474,2.623,z+s*.078],.026,K)
  rod([3.326,2.425,z],[3.326,2.453,z],.035,B)
 }
+legend('ShifterNeutral',(u,v)=>[3.499,2.536-v*.019,1.213+(u-.5)*.112],(c,t)=>{c.fillStyle='#eeeeea';c.fillRect(0,0,512,96);t('NEUTRAL  →',256,48,64,487,'#222328')},512,96)
 let nw=root.children.length
-rod([0,0,0],[.265,0,0],.047,K)
-add(new T.TorusGeometry(.186,.016,12,64),B,0,0,0,"SteeringWheel").rotation.y=P/2
-for(let i=0;i<3;i++){
- let a=i*2*P/3-P/2
- box(0,.106*Math.sin(a),.106*Math.cos(a),.013,.039,.151,K,.006).rotation.x=-a
- box(-.008,.111*Math.sin(a),.111*Math.cos(a),.004,.009,.09,C,.002).rotation.x=-a
+const leather='17181c',alloy='34353b'
+rod([.013,0,0],[.311,0,0],.063,leather,.076)
+add(new T.TorusGeometry(.186,.018,20,112),leather,0,0,0,'SteeringWheel').rotation.y=P/2
+const stitches=[],triangles=[]
+for(let i=0;i<196;i++){
+ const a=i*P/98,j=i*4
+ for(const k of [-1,1])for(const edge of [-1,1]){
+  const x=-.006+k*.0015+edge*.00055,r=.186-Math.sqrt(.018**2-x*x)-.00025
+  stitches.push(x,r*Math.sin(a+k*.011),r*Math.cos(a+k*.011))
+ }
+ triangles.push(j,j+1,j+2,j+2,j+1,j+3)
 }
-rod([.021,0,0],[-.022,0,0],.052,B)
-for(let i=0;i<8;i++)rod([-.022,.042*Math.sin(i*P/4),.042*Math.cos(i*P/4)],[-.026,.042*Math.sin(i*P/4),.042*Math.cos(i*P/4)],.004,C)
-for(let m of root.children.slice(nw)){let q=new T.Quaternion().setFromAxisAngle(V(0,0,1),-.424);m.position.applyQuaternion(q).add(V(3.733,2.498,.59));m.quaternion.premultiply(q)}
+const seam=new T.BufferGeometry()
+seam.setAttribute('position',new T.Float32BufferAttribute(stitches,3))
+seam.setIndex(triangles);seam.computeVertexNormals()
+add(seam,'504e4c',0,0,0,'RimStitching')
+for(let i=0;i<3;i++){
+ const a=i*2*P/3-P/2
+ const spoke=new T.Shape([[.036,-.021],[.158,-.018],[.158,.018],[.036,.021]].map(p=>new T.Vector2(...p)))
+ spoke.holes.push(new T.Path(slot(.1,0,.068,.010).map(p=>new T.Vector2(...p))))
+ const g=new T.ExtrudeGeometry(spoke,{depth:.005,bevelSize:.0008,bevelThickness:.0008,bevelSegments:2})
+ g.translate(0,0,-.0025);g.rotateY(-P/2);g.rotateX(-a)
+ add(g,alloy,0,0,0,'SlottedSpoke')
+ box(0,.16*Math.sin(a),.16*Math.cos(a),.026,.052,.048,leather,.009).rotation.x=-a
+}
+rod([.017,0,0],[-.01,0,0],.061,alloy)
+rod([-.01,0,0],[-.024,0,0],.044,leather,.037)
+rod([-.024,0,0],[-.026,0,0],.026,alloy)
+add(new T.TorusGeometry(.026,.0016,8,48),leather,-.026,0,0).rotation.y=P/2
+// Embossed T on the wheel centre.
+const emblem=new T.Shape([[-17,12],[17,12],[17,5],[4,5],[4,-16],[-4,-16],[-4,5],[-17,5]].map(([x,y])=>new T.Vector2(x*.001,y*.001)))
+const logo=new T.ExtrudeGeometry(emblem,{depth:.0015,bevelSize:.0006,bevelThickness:.0005,bevelSegments:3})
+logo.rotateY(-P/2)
+add(logo,'67686a',-.026,0,0,'CarverWheelT')
+for(let i=0;i<8;i++){
+ const y=.052*Math.sin(i*P/4),z=.052*Math.cos(i*P/4)
+ rod([-.01,y,z],[-.014,y,z],.005,C,.0044)
+ rod([-.014,y,z],[-.0145,y,z],.002,leather)
+}
+for(let m of root.children.slice(nw)){let q=new T.Quaternion().setFromAxisAngle(V(0,0,1),-.68);m.position.applyQuaternion(q).add(V(3.733,2.608,.59));m.quaternion.premultiply(q)}
 box(4.144,2.723,.957,.053,.084,.154,W,.011)
 box(4.113,2.73,.943,.011,.053,.107,B)
 for(let y of [2.71,2.735,2.76])box(4.11,y,1.019,.014,.012,.019,K)
+legend('DepthSounder',(u,v)=>[4.102,2.763-.077*v,.884+.145*u],(c,t)=>{
+ t('STANDARD',206,21,27);t('DEPTH',306,227,38);t('DEPTH',448,51,20);t('ON ▲',448,128,20);t('OFF ▼',448,201,20)
+},512,256)
 box(4.31,2.683,.59,.247,.072,.231,W,.025)
+legend('CompassCard',(u,v)=>[4.31+(1-2*v)*.061,2.73,.59+(2*u-1)*.061],(c,t)=>{
+ for(let i=0;i<36;i++){
+  const a=i*P/18
+  t(i%9?String(i*10):'NESW'[i/9],256+201*Math.sin(a),256-201*Math.cos(a),i%9?15:32)
+ }
+},512,512)
 rod([4.31,2.696,.59],[4.31,2.725,.59],.095,K)
 add(new T.SphereGeometry(.069),glass,4.31,2.731,.59,"HelmCompass")
 add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.y=P/2
+for(const part of root.children.slice(dashStart))part.position.y+=dashLift
 // Port glove box. The sloping front and horizontal return lift as one bent sheet.
 {
  const lockerStart=root.children.length
@@ -1582,10 +1743,100 @@ add(new T.SphereGeometry(.084,28,16,0,P,P*.01,P*.52),B,4.31,2.725,.59).rotation.
    }
   })
  })
+ legend('Inclinometer',(u,v)=>{
+  const y=2.623-.058*v
+  return [front(y)+.005,y,-.217+.122*u]
+ },(c,t)=>{
+  c.translate(256,-112)
+  c.fillStyle='#17181c';c.beginPath();c.arc(0,0,345,.26*P,.74*P);c.lineTo(-175,124);c.lineTo(175,124);c.fill()
+  c.strokeStyle='#819658';c.lineWidth=22;c.beginPath();c.arc(0,0,320,.30*P,.70*P);c.stroke()
+  for(let i=-9;i<=9;i++){
+   c.save();c.rotate(i*.076);c.fillStyle='#eee';c.fillRect(-2,301,4,i%3?-15:-26)
+   if(i%3===0)t(String(Math.abs(i*5)),0,253,29)
+   c.restore()
+  }
+  t('Lev-O-Gage',0,166,27)
+ },512,244)
  for(const part of root.children.slice(lockerStart))part.position.x+=lockerAdvance
+}
+// The lower console is one recessed fascia. Its starboard half is the
+// landing for the sliding acrylic panel, clear of the ignition and shifters.
+{
+ const front=4.083,back=4.695,base=2.0135,port=-.666,y=2.132
+ const width=1.084,height=.199,travel=1.116
+ const wall=h=>mix(1.322,1.295,(h-2.018)/.662)
+ // Shape X maps to starboard, extrusion runs aft.
+ function panel(shape,x,depth,c,name){
+  const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:12})
+  g.rotateY(-P/2)
+  return add(g,c,x,0,0,name)
+ }
+ function outline(w,h,r){
+  const path=new T.Shape(),a=w/2-r,b=h/2-r
+  for(const [i,[u,v]] of [[a,b],[-a,b],[-a,-b],[a,-b]].entries())
+   path.absarc(port+u,y+v,r,i*P/2,(i+1)*P/2)
+  path.closePath()
+  return path
+ }
+ const faceShape=new T.Shape([[-wall(base),base],[wall(base),base],[wall(2.143+dashLift),2.143+dashLift],
+  [1.082,2.143+dashLift],[1.082,2.264+dashLift],[.096,2.264+dashLift],[.096,2.248+dashLift],[-.057,2.248+dashLift],
+  [-.057,2.314],[-wall(2.314),2.314]].map(p=>new T.Vector2(...p)))
+ faceShape.holes.push(outline(width-.028,height-.024,.038))
+ panel(faceShape,front+.016,.016,W,'LowerHelmFront')
+ const lining='d6d1c3',depth=back-front-.016,mid=back-depth/2
+ box(mid,2.022,-.091,depth,.015,2.404,lining,.003,'HelmStorageFloor')
+ box(mid,2.241,-.091,depth,.012,2.404,lining,.002,'HelmStorageCeiling')
+ box(back,2.131,-.091,.015,.211,2.404,lining,.002,'HelmStorageBack')
+ for(const z of [-1.293,1.111])box(mid,2.131,z,depth,.211,.014,lining,.002)
+ box(4.159,2.28,-.68,.13,.068,1.247,W,.002)
+ for(const s of S){
+  const railY=y+s*(height/2+.005)
+  box(front-.009,railY,port+travel/2,.019,.008,width+travel+.02,B,.002,'HelmSliderTrack')
+  box(front-.018,railY-s*.003,port+travel/2,.003,.011,width+travel+.02,K,.001)
+ }
+ movable('HelmStorage',[front-.005,y,port],'z',travel,()=>{
+  const door=panel(outline(width,height,.05),front-.005,.008,B,'SmokedPlexiglass')
+  door.material=new T.MeshStandardMaterial({color:0x172333,roughness:.17,transparent:true,opacity:.86,side:T.DoubleSide})
+  const pull=port-width/2+.047
+  box(front-.016,y,pull,.007,.083,.032,K,.003)
+  box(front-.020,y,pull,.003,.071,.022,'090f17',.001)
+  box(front-.024,y,pull-.011,.009,.077,.006,C,.002,'HelmSliderPull')
+ })
 }
 for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 
+// A second independent sliding panel along the port wing. A liner follows
+// the slope of the existing wing skin.
+{
+ const aft=2.748,end=4.211,z=-1.175,x=3.117,y=2.337,travel=.714
+ const w=.697,h=.484,low=2.047,high=2.629
+ function profile(width,height,r){
+  const path=new T.Shape(),a=width/2-r,b=height/2-r
+  for(const [i,[u,v]] of [[a,b],[-a,b],[-a,-b],[a,-b]].entries())
+   path.absarc(x+u,y+v,r,i*P/2,(i+1)*P/2)
+  path.closePath()
+  return path
+ }
+ const liner=box((aft+end)/2,y,-1.299,end-aft-.016,high-low-.014,.006,'a7a49d',.002,'WingLockerLiner')
+ liner.rotation.x=.041
+ box((aft+end)/2,y-h/2+.009,z-.065,end-aft-.016,.012,.111,'d8d4ca',.002,'WingLockerShelf')
+ const frame=new T.Shape([[aft,low],[end,low],[end,high],[aft,high]].map(p=>new T.Vector2(...p)))
+ frame.holes.push(profile(w-.034,h-.034,.049))
+ add(new T.ExtrudeGeometry(frame,{depth:.014,bevelEnabled:false}),W,0,0,z-.014,'PortWingFrame')
+ for(const u of [aft,end])box(u,(low+high)/2,z-.068,.015,high-low,.135,W,.003)
+ for(const v of [low,high])box((aft+end)/2,v,z-.068,end-aft,.016,.135,W,.003)
+ for(const s of S){
+  box((aft+end)/2,y+s*(h/2+.006),z+.009,end-aft,.01,.019,B,.002)
+  box((aft+end)/2,y+s*(h/2+.003),z+.018,end-aft,.012,.003,K,.001)
+ }
+ movable('PortWingStorage',[x,y,z+.005],'x',travel,()=>{
+  const acrylic=add(new T.ExtrudeGeometry(profile(w,h,.064),{depth:.008,bevelEnabled:false}),B,0,0,z+.005,'PortWingSlider')
+  acrylic.material=boat.getObjectByName('SmokedPlexiglass').material
+  box(x-w/2+.048,y,z+.016,.034,.112,.007,K,.003)
+  box(x-w/2+.048,y,z+.020,.023,.101,.003,'090f17',.001)
+  box(x-w/2+.036,y,z+.023,.006,.106,.009,C,.002)
+ })
+}
 // Searchlight shoe aligned with the raked bridge face.
 {
  const mount=bridgeFace(40,.39)
@@ -2257,7 +2508,6 @@ const panelAft=2.29,panelY=1.095, panelZ=1.415, panelX=(3.34+2.921)/2
 }
 // Looking outboard at starboard, left is forward. Panel coordinates are
 // in thousandths of the face width, measured down from the top left.
-export const panelPrinters=[]
 // The exposed side of a household toggle carries its state. Both faces
 // travel with the lever, so the same artwork also works in the GLB.
 const togglePrints=new Map()
@@ -4875,8 +5125,8 @@ group('Controls • twin shift and throttle')
    // outboard into the bridge wing before dropping abaft the panel.
    const corner=shifterAft+helmAdvance,drop=panelAft-.075+dz
    const h=passY-dz,w=passZ+dy,level=2.264-dz
-   const start=[3.571+helmAdvance+dz*2,2.465,1.213+s*.031]
-   rod(start,[start[0],2.505,start[2]],.011,C)
+   const start=[3.571+helmAdvance+dz*2,2.465+dashLift,1.213+s*.031]
+   rod(start,[start[0],2.505+dashLift,start[2]],.011,C)
    const trunk=[start,[start[0]-.019,2.36-dz,1.213+dy*2],
     [corner+.283,level+.02,1.213+dy],[corner+.175,level,1.228+dy],
     [corner+.094+dy,level,1.269+dy],[corner+.047+dy,level,1.333],

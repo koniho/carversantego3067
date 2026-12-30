@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,50)
+assert.equal(loaded.animations.length,52)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -1552,9 +1552,41 @@ console.log('Printed panel textures, face heights and cable paths verified')
 {
  const fascia=scene.getObjectByName('IgnitionFascia')
  // Sample the exposed strip alongside the port key and between both keys.
- for(const z of [-.039,.018,.075])for(let y=2.28;y<2.68;y+=.005){
+ for(const z of [-.039,.018,.075])for(let y=2.345;y<2.745;y+=.005){
   const ray=new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0))
-  assert.equal(ray.intersectObject(fascia.parent)[0]?.object.name,fascia.name)
+  assert.equal(ray.intersectObject(fascia.parent).find(h=>h.object.name!=='IgnitionWarning')?.object.name,fascia.name)
  }
  console.log('Both ignition positions clear of the white dash return')
+}
+
+{
+ for(const [id,p,d,door,back] of [
+  ['HelmStorage',[4.36,2.132,-.666],[1,0,0],'SmokedPlexiglass','HelmStorageBack'],
+  ['PortWingStorage',[3.117,2.337,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
+ ]){
+  const {g,axis,amount}=openings.find(a=>a.g.name===id)
+  const ray=new Raycaster(new Vector3(...p),new Vector3(...d))
+  const first=()=>{boat.updateMatrixWorld(true);return ray.intersectObject(boat,true)[0]?.object.name}
+  assert.equal(first(),door)
+  g.position[axis]+=amount
+  assert.equal(first(),back)
+  g.position[axis]-=amount
+  assert.equal(first(),door)
+ }
+ const dials=[],plates=[]
+ scene.traverse(m=>{
+  if(/^Dial(RPM|SYNC|VOLTS|TEMP|OIL|HOURS|TRIM|FUEL)/.test(m.name))dials.push(m)
+  if(/^(InstrumentPanel|GaugeLens)/.test(m.name))plates.push(m)
+ })
+ assert.equal(dials.length,13)
+ for(const dial of dials){
+  assert(dial.material.map)
+  const n=new Vector3(0,0,1).transformDirection(dial.matrixWorld)
+  const origin=dial.getWorldPosition(new Vector3()).addScaledVector(n,.04)
+  const hit=new Raycaster(origin,n.negate(),0,.04).intersectObjects(plates)[0]
+  assert(hit.object.name.startsWith('GaugeLens')&&Math.abs(hit.distance-.029)<.0001)
+ }
+ assert.equal(boat.getObjectsByProperty('name','SlottedSpoke').length,3)
+ assert(scene.getObjectByName('CarverWheelT'))
+ console.log('Both sliding lockers, 13 recessed textured gauges and steering wheel verified')
 }

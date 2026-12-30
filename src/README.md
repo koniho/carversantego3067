@@ -58,6 +58,10 @@ The blue-capped deck fitting sits on the port cockpit coaming above the vents. W
 ## Flybridge moulding
 
 Port helm locker (#165) shows the storage compartment between the cup holders. Tap the black metal door or its latch to fold the entire lid forward through 180 degrees. Tap the raised lid to close it. Dimensions and travel are estimated from the helm photos.
+Helm storage (#167) slides to starboard under the instruments. The port wing locker (#168) slides forward independently. Tap either smoked acrylic door to open or close it.
+
+Views #169 through #172 show the recessed instruments, wheel and controls. The printed legends and dial textures are embedded in the GLB. Gauge readings are illustrative and hour counters are blank. View #173 shows the relative heights estimated from the seated reference photo. The two pedestals are 120 mm shorter, the instrument console is 65 mm higher and the wheel hub sits 110 mm higher relative to the console.
+
 The upper tier projects beyond the salon stripe on both sides and across the curved brow. The 94 mm projection and 58 mm edge height are estimates from the owner photographs.
 
 ## Controls panel
