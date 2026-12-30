@@ -3603,13 +3603,28 @@ movable('BerthHatch',[7.125,.54,.57],'rx',1.46,()=>{
 })
 const berthHatch=openings.at(-1)
 for(const x of [6.62,7.12,7.67])rod([x-.05,.54,.57],[x+.05,.54,.57],.008,C)
+// One plane for the full-height headboard and the ends of both cushions.
+const headX=z=>7.977+.205*z
+function trimAtHead(outline){
+ const result=[]
+ for(let i=0;i<outline.length;i++){
+  const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length]
+  const a=headX(z)-x-.001,b=headX(v)-u-.001
+  if(a>=0)result.push([x,z])
+  if((a>=0)!==(b>=0)){
+   const t=a/(a-b)
+   result.push([mix(x,u,t),mix(z,v,t)])
+  }
+ }
+ return result
+}
 const beddingStart=root.children.length
 // Round the perimeter inward so the bedding stays inside the upholstered edge.
 for(const [name,base,height,r,color] of [['MattressBase',.54,.09,.018,A],['Mattress',.63,.146,.032,'e2dfd6']]){
  // Cut the starboard foot of both cushions around the locker.
  const outline=[...bedOutline.slice(0,-2),[6.769,1.128],[6.688,1.051],
   [6.688,.788],[6.665,.74],[6.52,.74],[footX,.714]]
- const shape=new T.Shape(outline.map(p=>new T.Vector2(...p)))
+ const shape=new T.Shape(trimAtHead(outline).map(p=>new T.Vector2(...p)))
  const geometry=new T.ExtrudeGeometry(shape,{depth:height-2*r,bevelSize:r,bevelOffset:-r,bevelThickness:r,bevelSegments:7})
  const cushion=add(geometry,color,0,base+height-r,0,name)
  cushion.rotation.x=P/2
@@ -3675,12 +3690,15 @@ berthHatch.pose=t=>{
 }
 // The angled headboard supports a wedge-shaped ledge behind the pillows.
 {
- const wall=8.146,run=z=>7.977+.205*z
+ const wall=8.146,run=headX
  const ledge=[[-.799,run(-.799)],[-.715,wall],[.715,wall],[.728,run(.728)]]
  slab(new T.Shape(ledge.map(([z,x])=>new T.Vector2(x,z))),.998,.024,W,.003)
  root.children.at(-1).name='BerthHeadShelf'
  const angle=Math.atan(.205)
- box(run(-.035)+.013,.875,-.035,.027,.202,1.55,W,.006,'HeadboardBacking').rotation.y=angle
+ // Bed platform tops out at .539 including its bevel. Seat the bottom
+ // rounding into the fixed platform so no light passes under the panel.
+ const bottom=.533,top=.976
+ box(run(-.035)+.013,(bottom+top)/2,-.035,.027,top-bottom,1.55,W,.005,'HeadboardBacking').rotation.y=angle
  for(const [i,z] of [-.405,.33].entries()){
   box(run(z)-.034,.877,z,.069,.204,.747,A,.029,'Headrest'+i).rotation.y=angle
  }
@@ -3947,7 +3965,7 @@ rod([berthWall-.014,headerY-.012,doorPort-.014],[berthWall-.014,headerY-.012,cou
 // Sweep a twin-roll upholstered edge around the fascia and port wall.
 // The shallow groove joins the rolls even when the bedding is lifted.
 {
- const edge=[new T.Vector2(footX,.749),...bed.map(([x,z])=>new T.Vector2(x,z))]
+ const edge=[new T.Vector2(footX,.749),...trimAtHead(bed.map(([x,z])=>[x,z])).slice(0,-1).map(p=>new T.Vector2(...p))]
  const path=[edge[0]]
  for(let i=1;i<edge.length-1;i++){
   const p=edge[i],toward=q=>p.clone().lerp(q,.038/p.distanceTo(q))

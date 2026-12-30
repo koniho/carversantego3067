@@ -543,7 +543,7 @@ for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
  }
 }
 const trim=berthBox('BerthEdgePadding')
-assert(Math.abs(trim.min.x-6.39)<.002 && trim.max.x>8.15 && trim.max.z>.47 && trim.min.z<-.66)
+assert(Math.abs(trim.min.x-6.39)<.002 && trim.max.x>7.84 && trim.max.x<7.88 && trim.max.z>.47 && trim.min.z<-.66)
 console.log('Berth plywood and hatch support clear the walls, padding wraps the corner')
 // The fiberglass terminates on the frame seat, never on its inner face.
 const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
@@ -1728,4 +1728,34 @@ console.log('Forward stripe and lower tier match the forward window rake')
  })
  assert(gap<.022)
  console.log('Port head window minimum shell clearance (mm)',gap*1000)
+}
+
+{
+ const head=scene.getObjectByName('HeadboardBacking'),deck=scene.getObjectByName('BerthDeck')
+ for(let i=0;i<=40;i++){
+  const z=-.56+i*.028,x=7.977+.205*z
+  const platform=new Raycaster(new Vector3(x+.006,.7,z),new Vector3(0,-1,0)).intersectObject(deck)[0]
+  for(const y of [platform.point.y+.0001,.6,.72,.775,.85,.969]){
+   const hit=new Raycaster(new Vector3(x-.1,y,z),new Vector3(1,0,0)).intersectObject(head)[0]
+   assert(hit && Math.abs(hit.point.x-x)<.002)
+  }
+ }
+ for(const name of ['Mattress','MattressBase']){
+  const m=scene.getObjectByName(name),p=m.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)
+   assert(v.x<=7.977+.205*v.z+.0001)
+  }
+ }
+ const hatch=boat.getObjectByName('BerthHatch')
+ const {amount}=openings.find(a=>a.g===hatch)
+ for(let i=0;i<=40;i++){
+  hatch.rotation.x=amount*i/40
+  hatch.updateWorldMatrix(true,true)
+  const b=new Box3().setFromObject(hatch,true)
+  assert(b.max.x+.03<7.977+.205*b.min.z)
+ }
+ hatch.rotation.x=0
+ hatch.updateWorldMatrix(true,true)
+ console.log('Headboard meets the fixed berth deck with both cushions fitted to its face')
 }
