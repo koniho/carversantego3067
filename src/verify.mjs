@@ -440,7 +440,7 @@ assert.equal(groups[18].children.length,4,"Fire bottle body, neck and two straps
 for(const index of [21,18]){
  for(const obj of boat.children[index].children){
   const params=obj.geometry.parameters, bounds=new Box3().setFromObject(obj,true)
-  const samples=params.path?.getSpacedPoints(200)
+  const samples=params?.path?.getSpacedPoints(200)
   for(const p of run){
    if(bounds.distanceToPoint(p)>.026)continue
    assert(samples && samples.every(v=>v.distanceTo(p)>.026+params.radius),'MCCK outlet hose interference')
@@ -2079,3 +2079,14 @@ console.log('Forward stripe and lower tier match the forward window rake')
  assert.equal(count,8)
  console.log('Eight brass cooling-water plugs seated and visible from the four engine views')
 }
+for(const [index,id] of [[19,'Port'],[21,'Starboard']]){
+ const engine=groups[index],part=n=>engine.getObjectByName(id+n)
+ assert(part('Alternator') && part('FlameCoverBadge').material.map)
+ for(const key of ['SteeringPump','SteeringBelt'])assert.equal(!!part(key),index===21)
+ for(const belt of engine.children.filter(m=>m.name.endsWith('Belt'))){
+  const pos=belt.geometry.attributes.position
+  assert.deepEqual(new Vector3().fromBufferAttribute(pos,0),new Vector3().fromBufferAttribute(pos,pos.count-5))
+ }
+ assert(part('AlternatorBelt'))
+}
+console.log('Twin alternators, closed belts, starboard-only steering and both V8 badges verified')

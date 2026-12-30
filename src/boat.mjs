@@ -4451,15 +4451,106 @@ group('Fire bottle')
 rod([.113,.36,-.078],[.113,.36,.393],.072,R)
 for(let z of [.009,.285])rod([.113,.36,z],[.113,.36,z+.03],.074,C)
 rod([.113,.36,-.079],[.113,.36,-.139],.07,R,.017)
+// External common tangents in the transverse plane. Each row is a V-section
+// with its narrow edge seated in the groove. Pulley order is counterclockwise.
+function vBelt(id,x,z,wheels){
+ const normals=wheels.map(([d,y,r],i)=>{
+  const [a,b,c]=wheels[(i+1)%wheels.length]
+  return Math.atan2(b-y,a-d)-Math.acos((r-c)/Math.hypot(a-d,b-y))
+ })
+ const rows=[]
+ wheels.forEach(([d,y,r],i)=>{
+  const start=normals.at(i-1),wrap=(normals[i]-start+2*P)%(2*P)
+  const n=Math.ceil(wrap*16)
+  for(let j=0;j<=n;j++){
+   const a=start+wrap*j/n
+   rows.push([[-.004,-.003],[-.0065,.005],[.0065,.005],[.004,-.003],[-.004,-.003]]
+    .map(([dx,h])=>[x+dx,y+(r+h)*Math.sin(a),z+d+(r+h)*Math.cos(a)]))
+  }
+ })
+ grid([...rows,rows[0]],'151519').name=id
+}
+function accessories(s,z){
+ const id=s<0?'Port':'Starboard', black='11151b',cast='82898b'
+ const crank=[0,-.06,.081],water=[0,.115,.069],alt=[-.268,-.048,.033],pump=[-.246,.159,.075]
+ const shaft=([d,y],x,end,r,c,r2=r)=>rod([x,y,z+d],[end,y,z+d],r,c,r2)
+ const inner=1.055,outer=1.079
+ function sheave(p,x){
+  const r=p[2]
+  shaft(p,x-.011,x-.005,r+.002,K,r-.003)
+  shaft(p,x-.005,x+.005,r-.003,black)
+  shaft(p,x+.005,x+.011,r-.003,K,r+.002)
+ }
+ for(const p of [crank,water]){
+  shaft(p,.96,1.017,p[2]*.93,K)
+  shaft(p,1.017,1.045,p[2]*.69,black,p[2])
+  sheave(p,inner)
+  if(s>0){shaft(p,1.065,1.069,p[2]-.008,black);sheave(p,outer)}
+  const face=(s>0?outer:inner)+.011
+  shaft(p,face,face+.004,p[2]*.79,B)
+  shaft(p,face+.004,face+.013,.018,F)
+  for(let j=0;j<4;j++)shaft([.034*Math.cos(j*P/2),p[1]+.034*Math.sin(j*P/2)],face+.004,face+.011,.007,C)
+ }
+ // Low alternator with two cast end bells, winding vents and stamped fan.
+ const [d,y]=alt
+ box(.966,-.097,z-.224,.036,.043,.108,K,.006)
+ rod([1.017,.082,z-.14],[1.017,y+.056,z+d],.011,F)
+ shaft(alt,.907,1.016,.065,'523727').name=id+'Alternator'
+ shaft(alt,.896,.91,.052,cast,.068)
+ shaft(alt,.946,.965,.068,K)
+ shaft(alt,1.014,1.022,.069,cast,.05)
+ shaft(alt,1.022,1.045,.021,F)
+ shaft(alt,1.024,1.027,.058,F)
+ for(let j=0;j<16;j++){
+  const a=j*P/8,rad=(x,r,l,h,w,c)=>box(x,y+r*Math.cos(a),z+d+r*Math.sin(a),l,h,w,c).rotation.x=a
+  rad(.962,.065,.106,.008,.014,cast)
+  rad(1.034,.042,.014,.032,.003,C)
+ }
+ sheave(alt,inner)
+ shaft(alt,1.066,1.08,.012,C)
+ vBelt(id+'AlternatorBelt',inner,z,[crank,water,alt])
+ if(s<0)return
+ // Only the starboard engine drives the transom assist.
+ const [u,h]=pump
+ shaft(pump,.911,1.016,.069,black).name='StarboardSteeringPump'
+ shaft(pump,1.016,1.068,.032,K)
+ box(.956,h+.043,z+u,.087,.087,.096,black,.018)
+ rod([.956,h+.084,z+u],[.956,h+.115,z+u],.022,K)
+ rod([.956,h+.11,z+u],[.956,h+.124,z+u],.029,B)
+ rod([1.013,.108,z-.15],[1.013,h,z+u],.017,K)
+ shaft(pump,1.049,1.069,.042,B,.074)
+ sheave(pump,outer)
+ shaft(pump,1.09,1.094,.06,black)
+ shaft(pump,1.094,1.104,.017,F)
+ vBelt(id+'SteeringBelt',outer,z,[crank,water,pump])
+}
+function motorBadge(id,z){
+ const plate=add(new T.PlaneGeometry(.248,.214),B,.607,.413,z,id+'FlameCoverBadge')
+ plate.rotation.order='YXZ';plate.rotation.x=-P/2;plate.rotation.y=P/2
+ helmPrint(plate,580,500,(c,text)=>{
+  c.fillStyle='#10151b';c.fillRect(0,0,580,500)
+  c.strokeStyle='#b9bfc2';c.lineWidth=5;c.strokeRect(6,6,568,488)
+  for(const [y,h,color] of [[60,9,'#b4b9be'],[75,18,'#dd392a'],[207,17,'#dd392a'],[230,6,'#b4b9be']]){
+   c.fillStyle=color;c.fillRect(12,y,556,h)
+  }
+  c.save();c.transform(1,0,-.19,1,29,0);text('MERCRUISER',290,152,82,515);c.restore()
+  text('5.7 L',290,317,134,490);text('350   •   V8',290,432,49,480,'#c1c9cd')
+ })
+}
 // Cooling-water drain bosses, brass shoulders and chamfered hex heads.
 function coolingDrain(name,seat,axis){
  const at=d=>seat.clone().addScaledVector(axis,d)
  rod(at(-.004).toArray(),at(.008).toArray(),.018,K,.015).name=name+'Boss'
- rod(at(.008).toArray(),at(.012).toArray(),.013,brass)
- const head=add(new T.CylinderGeometry(.0115,.0115,.012,6),brass,...at(.018).toArray(),name)
+ const nut=(r,h,d,c)=>{const m=add(new T.CylinderGeometry(r,r,h,6),c,...at(d).toArray());m.quaternion.setFromUnitVectors(V(0,1,0),axis);return m}
+ nut(.015,.006,.01,brass).name=name+'Bushing'
+ rod(at(.013).toArray(),at(.016).toArray(),.009,'855722')
+ for(const d of [.0135,.015])rod(at(d).toArray(),at(d+.0007).toArray(),.0096,brass)
+ const head=add(new T.CylinderGeometry(.0115,.0115,.01,6),brass,...at(.021).toArray(),name)
  head.quaternion.setFromUnitVectors(V(0,1,0),axis)
- const bevel=add(new T.CylinderGeometry(.0098,.0115,.0017,6),brass,...at(.02485).toArray())
+ const bevel=add(new T.CylinderGeometry(.0098,.0115,.0017,6),brass,...at(.02685).toArray())
  bevel.quaternion.copy(head.quaternion)
+ rod(at(.02766).toArray(),at(.0278).toArray(),.0056,'60421e',.005)
+ rod(at(.0278).toArray(),at(.0279).toArray(),.0047,'2c2118')
 }
 for(let s of S){
 let z=.713*s
@@ -4487,23 +4578,40 @@ for(let t of S){
 let u=z+t*.171,v=z+t*.316
 box(.615,.134,u,.639,.213,.174,K,.02).rotation.x=t*.6
 box(.612,.265,u,.559,.091,.142,B,.03)
-for(let j=-2;j<=2;j++)rod([.376,.31,u+.018*j],[.842,.31,u+.018*j],.0055,F)
+box(.612,.228,u,.582,.014,.158,F,.006)
+for(let j=-2;j<=2;j++)rod([.376,.31,u+.018*j],[.842,.31,u+.018*j],.004,K)
+for(let x of [.42,.54,.68,.8])rod([x,.304,u],[x,.319,u],.008,C)
+if(t>0)rod([.849,.304,u],[.849,.334,u],.028,K)
 const drainId=(s<0?'Port':'Starboard')+'Engine'+(t<0?'Port':'Starboard')
 coolingDrain(drainId+'BlockDrain',V(.558,-.098,z+t*.201),V(0,0,t))
 coolingDrain(drainId+'ManifoldDrain',V(.612,.053,v),V(0,-1,0))
 box(.605,.124,v,.587,.142,.124,B,.03)
-pipe([[.736,.17,v],[.611,.247,v],[.472,.338,v],[.288,.338,v],[.196,.181,v],[.19,.012,z+t*.117]],.061,K)
-for(let x of [.315,.349,.471])rod([x,.338,v],[x+.014,.338,v],.063,C)
-pipe([[.65,.255,v],[.909,.233,v],[.994,.227,u],[.963,.24,z]],.021,B)
+// Cast manifold, rectangular riser joint, elbow and clamped wet exhaust.
+for(let x of [.38,.515,.69,.829]){
+ box(x,.139,v,.026,.117,.132,K,.01)
+ rod([x,.147,v+.065*t],[x,.147,v+.072*t],.009,F)
+}
+for(let [y,h,w,c] of [[.214,.07,.117,B],[.25,.014,.148,K],[.261,.008,.145,F],[.273,.016,.148,K]])
+ box(.605,y,v,w,h,w,c,.004)
+for(let dx of S)for(let dz of S)rod([.605+.058*dx,.279,v+.058*dz],[.605+.058*dx,.29,v+.058*dz],.008,C)
+pipe([[.605,.275,v],[.599,.322,v],[.55,.353,v],[.473,.353,v]],.059,B)
+rod([.482,.353,v],[.299,.353,v],.062,'16191e')
+pipe([[.309,.353,v],[.238,.325,v],[.196,.181,v],[.19,.012,z+t*.117]],.058,K)
+for(let x of [.315,.339,.432,.456])rod([x,.353,v],[x+.012,.353,v],.064,C)
+pipe([[.654,.191,v],[.745,.25,v],[.884,.242,v],[.927,.25,z+t*.122],[.902,.252,z]],.019,'101419')
+if(t>0)rod([.902,.18,z],[.902,.27,z],.043,K)
+if(t>0)rod([.902,.27,z],[.902,.277,z],.036,C)
 for(let j=0;j<4;j++){let x=.401+.128*j;pipe([[.308,.317,z+j*.012*t],[.36,.355+j*.008,u],[x,.305,u+t*.085],[x,.144,u+t*.092]],.006,'484954');rod([x,.315,u-.052*t],[x,.327,u-.052*t],.009,C)}
 for(let x of [.386,.839])box(x,-.12,z+.289*t,.113,.135,.138,K,.012)
 }
 rod([.312,.211,z],[.312,.335,z],.07,B)
-rod([.619,.164,z],[.619,.366,z],.124,K)
+box(.62,.221,z,.449,.08,.224,K,.02)
+box(.619,.283,z,.168,.082,.155,F,.01)
+rod([.619,.323,z],[.619,.357,z],.121,'888989')
+for(let i=0;i<4;i++)rod([.619,.323+i*.008,z],[.619,.326+i*.008,z],.123,K)
 box(.607,.374,z,.282,.056,.255,B,.023);box(.607,.404,z,.265,.006,.237,C);box(.607,.409,z,.253,.005,.228,K)
-for(let [x,l,w,c] of [[.532,.011,.16,R],[.562,.017,.179,W],[.625,.05,.196,Y],[.685,.009,.182,C],[.704,.005,.194,R]])box(x,.413,z,l,.003,w,c)
-for(let [y,d,r] of [[-.06,0,.084],[.102,-.182,.064],[.083,.177,.074],[.104,0,.065]]){rod([.929,y,z+d],[1.056,y,z+d],r,K);rod([1.056,y,z+d],[1.081,y,z+d],r*.69,B);rod([1.081,y,z+d],[1.089,y,z+d],.018,C)}
-pipe([[1.05,-.133,z],[1.05,.071,z-.241],[1.05,.158,z-.183],[1.05,.154,z+.17],[1.05,.076,z+.241],[1.05,-.133,z]],.012,B)
+motorBadge(s<0?'Port':'Starboard',z)
+accessories(s,z)
 // Steering arm on each transom shield, shared assist shown on starboard.
 rod([.065,.162,z],[.065,.238,z],.021,K)
 rod([.065,.232,z],[.147,.232,z],.015,B)

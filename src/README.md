@@ -310,3 +310,5 @@ The pulpit has one centerline brace from the stem to a flange approximately 50 m
 Bow paint follows the hull across the chine and stem. The bottom paint rises to just below the bow eye and the navy stripe levels out above it. Paint heights are photo estimates. See Foredeck → Bow paint.
 
 Engine room views 203–206 isolate both banks of the two MerCruisers. Each has a block cooling-water drain and a downward-facing exhaust manifold drain per bank. Brass plug shapes and exact locations are estimates.
+
+Engine room views 207–208 compare the two accessory drives. The model assumes a common short alternator/circulation pump belt and an additional steering belt on starboard. Casting shapes, badges, brass drain fittings and pulley positions are visual approximations.
