@@ -285,3 +285,5 @@ View #160 shows the overhead light and its black rocker. Each of the five salon 
 View #24 opens the white-lined port cockpit compartments. The estimated freshwater fill hose in #37 passes forward of the compartments and outboard of the cockpit sole before turning toward the tank.
 
 View #162 shows the stainless handrail from the starboard fender rack to the cockpit landing, the latched gate cable and the intermediate tread below the rub rail. Rail bends, tread dimensions and the raised shore power inlet position are estimated from the stern photos.
+
+- View 183 shows the fitted teak step, continuous port nightstand and upholstered berth edge.

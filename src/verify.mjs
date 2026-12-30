@@ -543,7 +543,7 @@ for(const part of ['BerthEquipmentBase','BerthHatchSupport']){
  }
 }
 const trim=berthBox('BerthEdgePadding')
-assert(Math.abs(trim.min.x-6.39)<.002 && trim.max.x>7.84 && trim.max.x<7.88 && trim.max.z>.47 && trim.min.z<-.66)
+assert(Math.abs(trim.min.x-6.39)<.002 && trim.max.x>7.01 && trim.max.x<7.03 && trim.max.z>.47 && trim.min.z<-.61)
 console.log('Berth plywood and hatch support clear the walls, padding wraps the corner')
 // The fiberglass terminates on the frame seat, never on its inner face.
 const lip=boat.getObjectByName('BowHatchRecess').geometry.attributes.position
@@ -1758,4 +1758,23 @@ console.log('Forward stripe and lower tier match the forward window rake')
  hatch.rotation.x=0
  hatch.updateWorldMatrix(true,true)
  console.log('Headboard meets the fixed berth deck with both cushions fitted to its face')
+}
+{
+ const stand=scene.getObjectByName('BerthNightstand')
+ const tread=scene.getObjectByName('BerthStepTread')
+ for(let i=0;i<=12;i++){
+  const z=-.671+.005*i
+  const x=6.661+.417/Math.cos(.186)-Math.tan(.186)*(z+.967)
+  for(const y of [.311,.43,.537,.618,.68]){
+   const hit=new Raycaster(new Vector3(6.9,y,z),new Vector3(1,0,0)).intersectObject(stand)[0]
+   assert(hit && Math.abs(hit.point.x-x)<.0001)
+  }
+  const top=new Raycaster(new Vector3(x-.006,.5,z),new Vector3(0,-1,0)).intersectObject(tread)[0]
+  assert(top && Math.abs(top.point.y-.308)<.0001)
+ }
+ const shelf=railBounds('BerthNightstand')
+ assert(Math.abs(shelf.max.y-.689)<.0001)
+ for(const slat of scene.getObjectByName('BerthTambour').children)
+  assert(new Box3().setFromObject(slat,true).min.y>shelf.max.y+.01)
+ console.log('Continuous bedside return, teak tread and tambour clearance verified')
 }

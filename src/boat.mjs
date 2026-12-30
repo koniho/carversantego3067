@@ -3574,10 +3574,11 @@ for(let i=0;i<bedOutline.length;i++){
   root.add(fascia)
   root=fascia
   const panel=(x0,x1,y0,y1,z,d,color=W)=>box((x0+x1)/2,(y0+y1)/2,z,x1-x0,y1-y0,d,color,.001)
-  panel(0,length,.066,.193,.007,.014)
-  panel(0,length,.456,.514,.007,.014)
-  panel(0,.063,.193,.456,.007,.014)
-  panel(.335,length,.193,.456,.007,.014)
+  // Cut the opening from one sheet so there are no beveled seams across the face.
+  const rect=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(v=>new T.Vector2(...v))
+  const sheet=new T.Shape(rect(0,length,.066,.514))
+  sheet.holes.push(new T.Path(rect(.063,.335,.193,.456)))
+  add(new T.ExtrudeGeometry(sheet,{depth:.014,bevelEnabled:false}),W,0,0,0,'BerthFascia')
   for(const x of [.057,.341])box(x,.3245,.101,.012,.263,.174,W)
   for(const y of [.187,.462])box(.199,y,.101,.296,.012,.174,W)
   box(.199,.3245,.194,.296,.287,.012,'b9a58e')
@@ -3805,8 +3806,21 @@ berthHatch.pose=t=>{
  }
  root=berthRoot
 }
-box(6.839,.181,-.63,.254,.217,.312,W,.012)
-box(6.833,.296,-.63,.264,.022,.32,D,.007)
+// Scribe the tread and the nightstand to the same angled bench and berth.
+const bedEdge=(x,i=2)=>mix(bed[i][1],bed[i+1][1],(x-bed[i][0])/(bed[i+1][0]-bed[i][0]))
+const benchEdge=x=>-.967+Math.tan(.186)*(x-6.661)+.2185/Math.cos(.186)
+const standX=z=>6.661+.417/Math.cos(.186)-Math.tan(.186)*(z+.967)
+const standCornerX=7+(standX(bedEdge(7))-7)/(1-Math.tan(.186)*(bedEdge(7)-bedEdge(8)))
+const standCorner=[standCornerX,bedEdge(standCornerX)]
+function fittedSlab(name,points,top,bottom,color,r){
+ const shape=new T.Shape(points.map(v=>new T.Vector2(...v)))
+ const geo=new T.ExtrudeGeometry(shape,{depth:top-bottom-2*r,bevelOffset:-r,bevelSize:r,bevelThickness:r,bevelSegments:5})
+ add(geo,color,0,top-r,0,name).rotation.x=P/2
+}
+for(const [name,x,top,bottom,color] of [['BerthStepBase',6.732,.284,.066,W],['BerthStepTread',6.708,.308,.284,D]]){
+ const z=benchEdge(standX(benchEdge(7.04)))
+ fittedSlab(name,[[x,benchEdge(x)],[standX(z),z],standCorner,bed[2].slice(0,2),[x,bedEdge(x,1)]],top,bottom,color,.003)
+}
 for(let y of [.121,.192])rod([footX-.009,y,.024],[footX-.009,y,.48],.009,W)
 
 for(let s of S){
@@ -3913,18 +3927,12 @@ const cabinOutlet={x:6.131+.434*1.25,y:1.392,z:.932,r:.046,depth:.018}
  const angle=.33,c=Math.cos(angle),s=Math.sin(angle)
  const at=(u,y,d)=>[7.086+c*u-s*d,y,-.965+s*u+c*d]
  const panel=(u,y,d,l,h,w,color,name)=>{const m=box(...at(u,y,d),l,h,w,color,.002,name);m.rotation.y=-angle;return m}
- const shelf=[[7.114,-1.142],[7.343,-1.063],[7.705,-.895],[7.72,-.654],[7.44,-.671],[7.017,-.611]]
- slab(new T.Shape(shelf.map(p=>new T.Vector2(...p))),.631,.021,W,.004)
- root.children.at(-1).name='BerthNightstand'
- box(7.079,.345,-.88,.021,.526,.51,W,.004).rotation.y=-.186
- box(7.258,.348,-.654,.326,.522,.017,W,.004).rotation.y=.17
- // A level ledge fills the wedge between the bed and the tambour.
- const bedside=[[7.033,-.944],[7.719,-.707],[7.813,-.662],[7.813,-.623],
-  [7.44,-.669],[7.17,-.622],[7.028,-.6]]
- slab(new T.Shape(bedside.map(p=>new T.Vector2(...p))),.707,.021,W,.003)
- root.children.at(-1).name='PortBedsideShelf'
- box(7.04,.669,-.77,.018,.072,.332,W,.002)
- const frame=new T.Shape([ [0,.636],[.69,.636],[.69,.996],[0,.996] ].map(p=>new T.Vector2(...p)))
+ // One molded return from the sole up to the tambour. The inboard
+ // boundary follows the two segments of the mattress, including their kink.
+ const ledge=.689
+ fittedSlab('BerthNightstand',[[standX(-1.14),-1.14],[7.343,-1.063],
+  [7.705,-.895],[7.813,-.696],[7.813,bedEdge(7.813,3)],bed[3].slice(0,2),standCorner],ledge,.066,W,.004)
+ const frame=new T.Shape([[0,ledge],[.69,ledge],[.69,.996],[0,.996]].map(p=>new T.Vector2(...p)))
  const cut=new T.Path(),r=.072
  for(const [i,[u,y]] of [[.513,.805],[.513,.851],[.181,.851],[.181,.805]].entries())
   cut.absarc(u,y,r,(i-1)*P/2,i*P/2,false)
@@ -3933,9 +3941,9 @@ const cabinOutlet={x:6.131+.434*1.25,y:1.392,z:.932,r:.046,depth:.018}
  const geo=new T.ExtrudeGeometry(frame,{depth:.014,bevelSize:.003,bevelThickness:.003,bevelSegments:4,curveSegments:16})
  add(geo,W,...at(0,0,-.014),'BerthTambourFrame').rotation.y=-angle
  panel(.345,.998,-.083,.695,.018,.198,W,'BerthSideShelf')
- panel(.345,.815,-.175,.69,.354,.01,'61432e')
- for(const u of [.007,.682])panel(u,.81,-.09,.013,.349,.156,W)
- panel(.345,.645,-.09,.67,.012,.153,'bd956d')
+ panel(.345,.840,-.175,.69,.302,.01,'61432e')
+ for(const u of [.007,.682])panel(u,.841,-.09,.013,.304,.156,W)
+
  // The vertical strips turn around the aft end and park along the back.
  const pitch=.016,count=33,R=.055
  movable('BerthTambour',[0,0,0],'x',0,()=>{
@@ -3965,7 +3973,7 @@ rod([berthWall-.014,headerY-.012,doorPort-.014],[berthWall-.014,headerY-.012,cou
 // Sweep a twin-roll upholstered edge around the fascia and port wall.
 // The shallow groove joins the rolls even when the bedding is lifted.
 {
- const edge=[new T.Vector2(footX,.749),...trimAtHead(bed.map(([x,z])=>[x,z])).slice(0,-1).map(p=>new T.Vector2(...p))]
+ const edge=[new T.Vector2(footX,.749),...bed.slice(0,3).map(([x,z])=>new T.Vector2(x,z)),new T.Vector2(...standCorner)]
  const path=[edge[0]]
  for(let i=1;i<edge.length-1;i++){
   const p=edge[i],toward=q=>p.clone().lerp(q,.038/p.distanceTo(q))
@@ -3978,6 +3986,8 @@ rod([berthWall-.014,headerY-.012,doorPort-.014],[berthWall-.014,headerY-.012,cou
   const d=(path[i+1]||p).clone().sub(path[i-1]||p).normalize()
   return profile.map(([r,y])=>[p.x+r*d.y,y,p.y-r*d.x])
  })
+ // End the rolls square against the nightstand, including the curved profile.
+ for(const point of rows.at(-1))point[0]=standX(point[2])+.001
  grid(rows,A).name='BerthEdgePadding'
  for(const row of [rows[0],rows.at(-1)])for(const j of [1,17])face(row.slice(j,j+17),A)
  for(const row of [rows[0],rows.at(-1)])face([row[0],row[1],row[33],row[34]],A)
