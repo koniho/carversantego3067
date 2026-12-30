@@ -2141,7 +2141,7 @@ const lowerHelmX=4.083
 // landing for the sliding acrylic panel, clear of the ignition and shifters.
 {
  const front=lowerHelmX,back=4.695,base=2.0135,port=-.666,y=2.132
- const width=1.084,height=.199,travel=1.116
+ const width=1.084,height=.199,travel=width-.09,slideX=front+.046
  const wall=h=>mix(1.322,1.295,(h-2.018)/.662)
  // Shape X maps to starboard, extrusion runs aft.
  function panel(shape,x,depth,c,name){
@@ -2156,30 +2156,32 @@ const lowerHelmX=4.083
   path.closePath()
   return path
  }
- // Leave the outboard corner open to the port wing locker.
- const faceShape=new T.Shape([[-1.199,base],[wall(base),base],[wall(2.143+dashLift),2.143+dashLift],
+ // Continuous front face. The passage turns inboard behind the slider.
+ const faceShape=new T.Shape([[-wall(base),base],[wall(base),base],[wall(2.143+dashLift),2.143+dashLift],
   [1.082,2.143+dashLift],[1.082,2.264+dashLift],[.096,2.264+dashLift],[.096,2.248+dashLift],[-.057,2.248+dashLift],
-  [-.057,2.314],[-wall(2.314),2.314],[-wall(2.235),2.235],[-1.199,2.235]].map(p=>new T.Vector2(...p)))
+  [-.057,2.314],[-wall(2.314),2.314],[-wall(2.235),2.235]].map(p=>new T.Vector2(...p)))
  faceShape.holes.push(outline(width-.028,height-.024,.038))
  panel(faceShape,front+.016,.016,W,'LowerHelmFront')
  const lining='d6d1c3',depth=back-front-.016,mid=back-depth/2
  box(mid,2.022,-.091,depth,.015,2.404,lining,.003,'HelmStorageFloor')
  box(mid,2.241,-.091,depth,.012,2.404,lining,.002,'HelmStorageCeiling')
  box(back,2.131,-.091,.015,.211,2.404,lining,.002,'HelmStorageBack')
- for(const z of [-1.293,1.111])box(mid,2.131,z,depth,.211,.014,lining,.002)
+ box(mid,2.131,1.111,depth,.211,.014,lining,.002)
+ box((back+front+.20)/2,2.131,-1.293,depth-.184,.211,.014,lining,.002)
  box(4.159,2.28,-.68,.13,.068,1.247,W,.002)
  for(const s of S){
-  const railY=y+s*(height/2+.005)
-  box(front-.009,railY,port+travel/2,.019,.008,width+travel+.02,B,.002,'HelmSliderTrack')
-  box(front-.018,railY-s*.003,port+travel/2,.003,.011,width+travel+.02,K,.001)
+  // Concealed guides inside the floor and ceiling returns.
+  const railY=y+s*.100
+  box(slideX-.004,railY,port+travel/2,.018,.004,width+travel+.014,B,.001,'HelmSliderTrack')
+  for(const side of S)box(slideX-.004+side*.007,railY-s*.004,port+travel/2,.003,.009,width+travel+.014,K,.001)
  }
- movable('HelmStorage',[front-.005,y,port],'z',travel,()=>{
-  const door=panel(outline(width,height,.05),front-.005,.008,B,'SmokedPlexiglass')
+ movable('HelmStorage',[slideX,y,port],'z',travel,()=>{
+  const door=panel(outline(width,height-.005,.05),slideX,.008,B,'SmokedPlexiglass')
   door.material=new T.MeshStandardMaterial({color:0x172333,roughness:.17,transparent:true,opacity:.86,side:T.DoubleSide})
   const pull=port-width/2+.047
-  box(front-.016,y,pull,.007,.083,.032,K,.003)
-  box(front-.020,y,pull,.003,.071,.022,'090f17',.001)
-  box(front-.024,y,pull-.011,.009,.077,.006,C,.002,'HelmSliderPull')
+  box(slideX-.011,y,pull,.007,.083,.032,K,.003)
+  box(slideX-.015,y,pull,.003,.071,.022,'090f17',.001)
+  box(slideX-.019,y,pull-.011,.009,.077,.006,C,.002,'HelmSliderPull')
  })
 }
 for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
@@ -2187,9 +2189,9 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 // Flush port locker: pocket the track into the inner skin and use the
 // existing wing volume between the liner and the sloping outer laminate.
 {
- const aft=2.693-helmSetback,end=4.156-helmSetback,x=3.062-helmSetback,y=2.24,travel=.714
- const w=.697,h=.292,low=y-h/2-.016,high=y+h/2+.016
- const join=lowerHelmX+helmAdvance,limit=join+.016
+ const aft=2.693-helmSetback,end=4.156-helmSetback,x=3.062-helmSetback,y=2.2654,slideZ=-.037
+ const w=.697,h=.292,travel=w-.09,low=y-h/2-.016,high=y+h/2+.016
+ const join=lowerHelmX+helmAdvance,throat=join+.016,limit=join+.20
  const wall=v=>-1.322+.027*(v-2.018)/.662
  const back=v=>-sideWidth(v)+.014
  function profile(width,height,r){
@@ -2202,7 +2204,7 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
  const rect=[[aft,low],[end,low],[end,high],[aft,high]]
  const xy=points=>points.map(([u,v])=>new T.Vector2(u,v))
  // Leave a throat under the dash sill into the forward compartment.
- const skin=new T.Shape(xy([...portWingEdge,[limit,2.018],[limit,2.235],[end,2.235],[end,2.018]]))
+ const skin=new T.Shape(xy([...portWingEdge,[limit,2.018],[limit,2.235],[throat,2.235],[throat,2.018]]))
  skin.holes.push(new T.Path(xy(rect)))
  const geo=new T.ShapeGeometry(skin),pos=geo.attributes.position
  for(let i=0;i<pos.count;i++){
@@ -2216,18 +2218,20 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
  const start=root.children.length
  const frame=new T.Shape(xy(rect))
  frame.holes.push(profile(w-.034,h-.03,.039))
- add(new T.ExtrudeGeometry(frame,{depth:.009,bevelEnabled:false}),W,0,0,-.026,'PortWingFrame')
+ // The panel runs behind the fixed skin. Both sliders stop with a
+ // narrow strip exposed so the pull can be used to close the door.
+ add(new T.ExtrudeGeometry(frame,{depth:.012,bevelEnabled:false}),W,0,0,-.012,'PortWingFrame')
  for(const side of S){
-  box((aft+end)/2,y+side*(h/2+.008),-.009,end-aft,.016,.018,W,.001)
-  box((aft+end)/2,y+side*(h/2+.002),-.01,end-aft,.006,.014,B,.001)
-  box(side<0?aft+.004:end-.004,y,-.009,.008,h,.018,W)
+  const guideY=y+side*(h/2+.005)
+  box((aft+end)/2,guideY,-.027,end-aft,.008,.03,B,.001,'WingSliderTrack')
+  for(const lip of S)box((aft+end)/2,guideY-side*.006,slideZ+.004+lip*.007,end-aft,.011,.003,K,.001)
  }
- movable('PortWingStorage',[x,y,-.013],'x',travel,()=>{
-  const acrylic=add(new T.ExtrudeGeometry(new T.Shape(profile(w,h,.05).getPoints()),{depth:.008,bevelEnabled:false}),B,0,0,-.013,'PortWingSlider')
+ movable('PortWingStorage',[x,y,slideZ],'x',travel,()=>{
+  const acrylic=add(new T.ExtrudeGeometry(new T.Shape(profile(w,h,.05).getPoints()),{depth:.008,bevelEnabled:false}),B,0,0,slideZ,'PortWingSlider')
   acrylic.material=boat.getObjectByName('SmokedPlexiglass').material
-  box(x-w/2+.045,y,-.003,.031,.082,.005,K,.002)
-  box(x-w/2+.045,y,0,.022,.073,.002,'090f17')
-  box(x-w/2+.034,y,.003,.005,.075,.006,C,.001)
+  box(x-w/2+.045,y,slideZ+.010,.031,.082,.005,K,.002)
+  box(x-w/2+.045,y,slideZ+.013,.022,.073,.002,'090f17')
+  box(x-w/2+.034,y,slideZ+.016,.005,.075,.006,C,.001,'WingSliderPull')
  })
  for(const part of root.children.slice(start)){
   part.position.z+=wall(part.position.y)
@@ -2243,15 +2247,14 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
  }
  lining(aft,end,ceiling,'WingLockerLiner')
  lining(end,limit,2.235,'WingLockerExtension')
- grid([aft,limit].map(u=>[[u,base,back(base)],[u,base,wall(base)]]),liner).name='WingLockerFloor'
+ grid([aft,throat].map(u=>[[u,base,back(base)],[u,base,wall(base)]]),liner).name='WingLockerFloor'
  grid([aft,end].map(u=>[[u,ceiling,back(ceiling)],[u,ceiling,wall(ceiling)]]),liner)
+ grid([end,throat].map(u=>[[u,2.235,back(2.235)],[u,2.235,wall(2.235)]]),liner)
  for(const [u,b,t] of [[aft,base,ceiling],[end,2.235,ceiling],[limit,base,2.235]])
-  grid([b,t].map(v=>[[u,v,back(v)],[u,v,wall(v)]]),liner)
+  grid([b,t].map(v=>[[u,v,back(v)],[u,v,u===limit?-1.293:wall(v)]]),liner)
  for(const v of [base,2.235])
-  grid([end,limit].map(u=>[[u,v,back(v)],[u,v,-1.199]]),liner)
- box((end+join)/2,2.132,-1.202,join-end,.205,.006,W)
- box(end,2.132,-1.259,.008,.205,.12,W)
- box((end+join)/2,2.2745,-1.259,join-end,.079,.12,W)
+  grid([throat,limit].map(u=>[[u,v,back(v)],[u,v,-1.293]]),liner)
+ grid([base,2.235].map(v=>[[throat,v,wall(v)],[throat,v,-1.293]]),liner)
 }
 // Vinyl coaming pads above the side storage. The forward bevel on the
 // starboard pad ends short of the shifter pedestal and its cup shelf.
@@ -2259,7 +2262,7 @@ for(const side of S){
  const id=side<0?'Port':'Starboard',end=side<0?3.982:shifterAft+helmAdvance-.04
  const skin=side<0?[boat.getObjectByName('PortWingInnerSkin')]:
   [3,4,5,6].map(i=>boat.getObjectByName('StarboardWingFacet2_'+i))
- const low=2.438,high=2.628
+ const low=side<0?2.451:2.438,high=2.628
  const outline=new T.Shape()
  outline.moveTo(2.624,low)
  outline.lineTo(end-.09,low)

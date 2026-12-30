@@ -1689,15 +1689,15 @@ console.log('Printed panel textures, face heights and cable paths verified')
 
 {
  const slider=railBounds('PortWingSlider')
- assert(slider.max.z< -1.30 && Math.abs(slider.max.y-slider.min.y-.292)<.0001)
+ assert(Math.abs(slider.getCenter(new Vector3()).y-2.2654)<1e-5 && slider.max.z< -1.30 && Math.abs(slider.max.y-slider.min.y-.292)<.0001)
  for(const y of [2.05,2.13,2.22]){
   const run=new Raycaster(new Vector3(2.91,y,-1.39),new Vector3(1,0,0))
-  assert(run.intersectObject(scene,true)[0].point.x>4.29)
-  const turn=new Raycaster(new Vector3(4.14,y,-1.39),new Vector3(0,0,1))
+  assert(run.intersectObject(scene,true)[0].point.x>4.49)
+  const turn=new Raycaster(new Vector3(4.43,y,-1.39),new Vector3(0,0,1))
   assert(turn.intersectObject(scene,true)[0].point.z> -1.21)
  }
  for(const z of [-1.275,-1.24,-1.21])for(const y of [2.05,2.13,2.22]){
-  const ray=new Raycaster(new Vector3(4.05,y,z),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(4.43,y,z),new Vector3(1,0,0))
   assert.equal(ray.intersectObject(scene,true)[0].object.name,'HelmStorageBack')
  }
  for(const name of ['HelmSwitch0','HelmSwitch5','FirePanel','DirectionLabel','SpotlightLabel','IgnitionWarning','GaugeTitles0','GaugeTitles2','TrimUP']){
@@ -2463,3 +2463,31 @@ console.log('Twin braided lines, high arcs and raked transom flanges verified')
  assert(Math.abs(port.max.y-stbd.max.y)<.001)
  console.log('Helm pads clear the port slider and starboard controls')
 }
+for(const [id,pull,frame,axis,sign] of [
+ ['PortWingStorage','WingSliderPull','PortWingFrame','z',-1],
+ ['HelmStorage','HelmSliderPull','LowerHelmFront','x',1]
+]){
+ const {g,axis:slide,amount}=openings.find(a=>a.g.name===id)
+ const initial=g.position[slide],wall=railBounds(frame)
+ for(const fraction of [0,.5,1]){
+  g.position[slide]=initial+amount*fraction
+  boat.updateMatrixWorld(true)
+  const bounds=new Box3().setFromObject(g,true)
+  if(sign>0)assert(bounds.min.x>wall.max.x)
+  else g.traverse(m=>{
+   if(!m.isMesh)return
+   const pos=m.geometry.attributes.position
+   for(let i=0;i<pos.count;i++){
+    const p=new Vector3().fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld)
+    assert(p.z< -1.322+.027*(p.y-2.018)/.662-.012)
+   }
+  })
+  const target=new Box3().setFromObject(g.getObjectByName(pull),true).getCenter(new Vector3())
+  const dir=new Vector3();dir[axis]=sign
+  const ray=new Raycaster(target.addScaledVector(dir,-.15),dir)
+  assert.equal(ray.intersectObject(boat,true)[0].object.name,pull)
+ }
+ g.position[slide]=initial
+ boat.updateMatrixWorld(true)
+}
+console.log('Both sliders travel behind the fascia with accessible pulls')
