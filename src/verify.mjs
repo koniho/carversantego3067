@@ -1837,3 +1837,20 @@ console.log('Forward stripe and lower tier match the forward window rake')
  lid.updateWorldMatrix(true,true)
  console.log('Tapered dinette table clears the seating and travels with the hatch')
 }
+
+{
+ scene.updateMatrixWorld(true)
+ const lip=scene.getObjectByName('DinetteSupportLip')
+ const edge=scene.getObjectByName('DinetteTeakEdge')
+ const contact=railBounds('DinetteSupportLip').max.y
+ const lowering=openings.find(a=>a.table).amount
+ assert(Math.abs(contact-railBounds('DinetteTeakEdge').min.y-lowering)<1e-5)
+ for(const [x,z] of [[2.468,-.22],[2.468,-.78],[2.55,-.858],[3,-.858],[3.39,-.858],[3.46,-.79],[3.507,-.57]]){
+  const ray=new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0))
+  const hit=ray.intersectObject(lip)[0]
+  assert(hit&&Math.abs(hit.point.y-contact)<1e-5&&ray.intersectObject(edge).length,'Bearing at '+x+','+z)
+ }
+ const p=lip.geometry.attributes.position
+ for(let i=0;i<p.count;i++)assert(distance(planar(lip,i))>.01)
+ console.log('Fixed wooden ledge bears on three sides and clears the freshwater hatch')
+}

@@ -2433,6 +2433,10 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
  for(const row of [rows[0],rows.at(-1)])face(row.slice(0,-1),color)
  if(!back)pipe(rows.map(row=>row[0]),.0028,blue?'6284a2':'e3ded4')
 }
+function dinetteX(x,z){
+ const weight=T.MathUtils.smoothstep(x,3,3.43)*(1-T.MathUtils.smoothstep(x,3.58,4.04))
+ return x-weight*Math.min(.062,Math.max(0,-z-.645)*.22)
+}
 function lounge(paths,blue){
  const side=blue?'Port':'Starboard',color=blue?A:W
  for(const [index,line] of paths.entries()){
@@ -2447,9 +2451,7 @@ function lounge(paths,blue){
    const pos=part.geometry.attributes.position
    for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i)
-    const weight=T.MathUtils.smoothstep(x,3,3.43)*(1-T.MathUtils.smoothstep(x,3.58,4.04))
-    const bevel=Math.max(0,-z-.645)*.22
-    pos.setX(i,x-weight*Math.min(.062,bevel))
+    pos.setX(i,dinetteX(x,z))
    }
    part.geometry.computeVertexNormals()
    part.geometry.computeBoundingSphere()
@@ -2516,7 +2518,7 @@ const tableHatch=boat.getObjectByName('WaterCover')
 const tableTop=new T.Group(),middlePosts=new T.Group()
 tableTop.name='DinetteTable'
 middlePosts.name='TableSleeves'
-const drop=.815-.4475
+const seatBaseY=.4475,drop=.815-seatBaseY
 for(const x of [2.697,3.283]){
  rod([x,.068,tableAxis],[x,.078,tableAxis],.073,C).name=x<3?'TableFootAft':'TableFootForward'
  rod([x,.078,tableAxis],[x,.096,tableAxis],.047,C,.037)
@@ -2558,6 +2560,18 @@ const tableAction={g:tableTop,axis:'y',amount:-drop,table:true,pose(t){
  middlePosts.position.y=-.068-drop*t/2
 }}
 openings.push(tableAction)
+// The fixed wooden ledge carries the lowered tabletop on three sides.
+{
+ const line=dinette.flatMap((run,i)=>i?run.slice(1):run)
+ const offset=d=>line.map(([x,z,n,m],i)=>{
+  const v=i===0?-.105:i===line.length-1?portEdge-.014:z+m*d
+  return new T.Vector2(dinetteX(x+n*d,v),v)
+ })
+ const lip=new T.Shape([...offset(.469),...offset(.573).reverse()])
+ const bearingY=seatBaseY-.045
+ slab(lip,bearingY-.002,.032,D,.002)
+ root.children.at(-1).name='DinetteSupportLip'
+}
 // Port cabinet fills the wedge behind the dinette. The aft edge
 // tracks the backrest, then turns into the aisle-facing appliance panel.
 // Clear width between finished jambs. The overlay stays aisle-side of both jambs.
