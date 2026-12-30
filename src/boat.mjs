@@ -1108,8 +1108,18 @@ for(const s of S){
  pipe(nose.map(([x,y,w])=>[x,y-.08,s*w]),.012,B)
  face([[9.739,1.269,s*.06],[9.739,1.269,s*.179],[9.739,1.174,s*.172],[9.739,1.174,s*.06]],W)
  grid(nose.slice(4).map(([x,y])=>[[x,y,s*.06],[x,y-.095,s*.06]]),W)
- rod([8.607,1.223,.331*s],[9.535,1.088,.108*s],.017)
- rod([9.535,1.088,.108*s],[9.625,1.234,.08*s],.017)
+}
+// One centerline stay from the stem to the solid landing aft of the roller slot.
+{
+ const [split,height]=nose[4]
+ const x=split-.05
+ const y=height-.095+(x-split)*(height-nose[3][1])/(split-nose[3][0])
+ const foot=V(...hull(8.95)[0]),head=V(x,y,0)
+ const axis=head.clone().sub(foot).normalize()
+ const end=(point,d)=>point.clone().addScaledVector(axis,d).toArray()
+ rod(end(foot,-.015),end(head,.005),.013,C).name='PulpitStay'
+ rod(end(foot,-.055),end(foot,.012),.022,C,.017).name='StemSocket'
+ rod([x,y-.008,0],[x,y+.002,0],.036,C).name='PulpitStayFlange'
 }
 for(const [a,b] of [[0,1],[2,4]]){
  const top=nose.slice(a,b+1).map(([x,y])=>[x,y])

@@ -304,3 +304,5 @@ Views 197 and 198 show the two port stripe vents and their separate fuel tank co
 View 48 frames the complete aft starboard locker opening. The 284 × 108 mm selector panel is estimated from the photograph, slightly below center and toward the aft end. Its lettering and breaker ratings use a texture atlas.
 
 In the Foredeck group, choose Chain cover and tap the chrome lid to open or close it. The aft hinge swings through an estimated 110 degrees. The exported animation is Open ChainPipeLid.
+
+The pulpit has one centerline brace from the stem to a flange approximately 50 mm aft of the roller slot. See Foredeck → Pulpit support. The lower fitting location and tube diameter are estimated from the side photo.

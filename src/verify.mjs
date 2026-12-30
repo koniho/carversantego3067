@@ -2016,3 +2016,16 @@ console.log('Forward stripe and lower tier match the forward window rake')
  g.updateMatrixWorld(true)
  console.log('Chain pipe lid clears rode through 110 degrees')
 }
+
+{
+ const stays=[]
+ scene.traverse(m=>{if(m.name==='PulpitStay')stays.push(m)})
+ assert.equal(stays.length,1)
+ const stay=new Box3().setFromObject(stays[0])
+ assert(Math.abs(stay.getCenter(new Vector3()).z)<1e-6)
+ for(const part of ['StemSocket','PulpitStayFlange']){
+  const bounds=new Box3().setFromObject(scene.getObjectByName(part))
+  assert(stay.intersectsBox(bounds) && bounds.max.x<9.31)
+ }
+ console.log('Single centered pulpit stay meets both fittings aft of roller slot')
+}
