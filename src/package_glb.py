@@ -7,9 +7,16 @@ j=json.loads(data[20:20+n])
 buf=data[28+n:]
 out=bytearray()
 seen={}
-for v in j['bufferViews']:
+# Keep full vertex positions. Limit shading normals to 0.0001 precision
+# so the downloadable ZIP fits the publishing transport.
+normals={j['accessors'][prim['attributes']['NORMAL']]['bufferView']
+ for m in j['meshes'] for prim in m['primitives'] if 'NORMAL' in prim['attributes']}
+for i,v in enumerate(j['bufferViews']):
  a=v.get('byteOffset',0)
  block=buf[a:a+v['byteLength']]
+ if i in normals:
+  assert 'byteStride' not in v or v['byteStride']==12
+  block=b''.join(struct.pack('<f',round(value,4)) for value, in struct.iter_unpack('<f',block))
  if block not in seen:
   seen[block]=len(out)
   out.extend(block)

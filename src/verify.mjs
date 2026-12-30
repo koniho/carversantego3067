@@ -2283,3 +2283,84 @@ console.log('Morse grips, badges and four under-console cable terminations verif
  assert(Math.abs(shell.rotation.z)+Math.abs(tongue.rotation.z)<1e-5)
  console.log('Cockpit bell and clapper swing independently and settle on a fixed bracket')
 }
+{
+ const face=berthBox('BenchFront'),sole=berthBox('BenchSoleReturn')
+ assert(Math.abs(aftPad.max.x-face.max.x-.095)<1e-5)
+ assert(Math.abs(sole.min.x-face.max.x)<1e-5&&shelf.max.x<face.min.x)
+ for(let i=0;i<3;i++){
+  const pin=berthBox('BenchPin'+i).getCenter(new Vector3())
+  assert(Math.hypot(pin.x-base.position.x,pin.y-base.position.y)<1e-5)
+ }
+ const player=new AnimationMixer(scene),fold=player.clipAction(loaded.animations.find(c=>c.name==='Open AftBench'))
+ fold.setLoop(LoopOnce,1)
+ fold.clampWhenFinished=true
+ fold.play()
+ const point=new Vector3()
+ // Allow contact on the rim when shut, to floating-point precision.
+ face.expandByScalar(-1e-6)
+ for(let i=0;i<=90;i++){
+  player.setTime(i*.75/90)
+  base.updateMatrixWorld(true)
+  for(const name of ['SeatBoard','AftSeatCushion']){
+   const part=base.getObjectByName(name),p=part.geometry.attributes.position
+   for(let j=0;j<p.count;j++){
+    point.fromBufferAttribute(p,j).applyMatrix4(part.matrixWorld)
+    assert(!face.containsPoint(point),name+' hits recessed front at '+i)
+   }
+  }
+ }
+ assert(Math.abs(base.rotation.z+1.89)<1e-5)
+ console.log('95 mm seat overhang, sole, shelf, three pins and full forward fold verified')
+}
+{
+ const normal=new Vector3(-.259,.235,0).normalize()
+ const flange=scene.getObjectByName('BinnacleFlange')
+ assert(new Vector3(0,1,0).transformDirection(flange.matrixWorld).distanceTo(normal)<1e-6)
+ for(const side of ['Port','Starboard']){
+  const delta=scene.getObjectByName(side+'ShiftGrip').getWorldPosition(new Vector3()).sub(scene.getObjectByName(side+'MorseBadge').getWorldPosition(new Vector3()))
+  delta.z=0
+  assert(delta.normalize().distanceTo(normal)<1e-5)
+ }
+ for(const id of ['TrimSupport','ShifterPedestal'])assert(Math.abs(railBounds(id).min.y-2.018)<1e-5)
+ assert(railBounds('ShifterCupRim').max.y<railBounds('BinnacleFlange').min.y)
+ console.log('Neutral levers, angled mounting plate, lower cup and pedestal landing verified')
+}
+// Exercise the actual reflection wrappers with a render-pass probe, without WebGL.
+{
+ const T=await import('three'),camera=new T.PerspectiveCamera(),renderer={clippingPlanes:[]}
+ const html=fs.readFileSync('ui.html','utf8')
+ const code=html.slice(html.indexOf("if(typeof Reflector"),html.indexOf('// These two fronts'))
+ const passes=[]
+ class Probe extends T.Mesh{
+  static ReflectorShader={vertexShader:'',fragmentShader:''}
+  onBeforeRender(){
+   const visible=[]
+   boat.children.forEach((group,i)=>{if(group.visible)visible.push(i)})
+   passes.push(visible)
+  }
+ }
+ const sync=Function('T','boat','camera','renderer','Reflector','innerWidth','let syncMirror;'+code+';return syncMirror')(T,boat,camera,renderer,Probe,500)
+ boat.updateMatrixWorld(true)
+ const probes=[]
+ boat.traverse(o=>{if(o instanceof Probe)probes.push(o)})
+ assert.equal(probes.length,3)
+ for(const [x,z,room] of [[3.425,-.467,8],[5.638,-.713,28],[6.912,.035,12]]){
+  camera.position.set(x,1.32,z)
+  sync()
+  const surfaces=probes.filter(o=>o.visible)
+  assert.equal(surfaces.length,1)
+  const before=[]
+  boat.traverse(o=>before.push(o.visible))
+  for(let i=0;i<2;i++){
+   camera.position.y+=.01
+   surfaces[0].onBeforeRender(renderer,null,camera)
+   const visible=passes.pop()
+   assert(visible.includes(room)&&!visible.includes(19))
+   const after=[]
+   boat.traverse(o=>after.push(o.visible))
+   assert.deepEqual(after,before)
+  }
+ }
+ for(const o of probes)o.removeFromParent()
+ console.log('All three mirrors refresh on consecutive draws and restore layer visibility')
+}

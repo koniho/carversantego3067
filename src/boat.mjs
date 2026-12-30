@@ -151,7 +151,10 @@ slab(landingSole,.649,.068,W,0)
 root.children.at(-1).name='BoardingSole'
 mould([[.012,.581],[.012,.91],[.092,1.047],[.21,1.047],[.21,.581]],.792,.804).name='BoardingWall'
 box(.215,.615,.7365,.01,.068,.111,W)
-box(.5815,.615,-.2125,.025,.068,1.787)
+// The cushion projects over the recessed tub. The sole fills the strip
+// behind the fixed engine hatch, and the pin sits just clear of the wall.
+const benchFace=.521,benchInner=benchFace-.027,benchPin=benchFace+.011
+box((.594+benchFace)/2,.615,-.2125,.594-benchFace,.068,1.787,W,0,'BenchSoleReturn')
 const landingEnd=.22, landingHeight=1.059
 // Shared plane from the aft rub rail to the bench and boarding tread.
 const stepX=.169*(landingHeight-.912)/.462
@@ -195,26 +198,26 @@ portCover.pose=t=>{
 mould([[stepX,.613],[stepX,landingHeight],[.086,1.059],[.086,.969],[.122,.969],[.122,.613]],-1.398,.681)
 const floorY=.649-2*.0254, rimY=1.058
 const wallY=(floorY+rimY)/2, wallH=rimY-floorY
-box(.56,wallY,-.347,.038,wallH,2.056,W,.006)
+box((benchFace+benchInner)/2,wallY,-.347,benchFace-benchInner,wallH,2.056,W,.005,'BenchFront')
 box(.111,wallY,-.2125,.022,wallH,1.787,W)
-for(let z of [-1.364,-1.095])box(.332,wallY,z,.419,wallH,.022,W,.004)
+for(let z of [-1.364,-1.095])box((.122+benchInner)/2,wallY,z,benchInner-.122,wallH,.022,W,.004)
 // Through opening in the starboard end of the bench tub.
 {
- const end=new T.Shape([ [.122,floorY],[.541,floorY],[.541,rimY],[.122,rimY] ].map(p=>new T.Vector2(...p)))
+ const end=new T.Shape([ [.122,floorY],[benchInner,floorY],[benchInner,rimY],[.122,rimY] ].map(p=>new T.Vector2(...p)))
  const hole=new T.Path()
  hole.absarc(.18,.798,.035,0,2*P,true)
  end.holes.push(hole)
  add(new T.ExtrudeGeometry(end,{depth:.022,bevelEnabled:false,curveSegments:32}),W,0,0,.659,'StarboardLockerEnd')
 }
-box(.335,floorY-.008,-.2125,.468,.016,1.787,'777e81',0,'LockerFloor')
-box(.332,floorY+.153,-.017,.418,.306,.021,W)
+box((.101+benchFace)/2,floorY-.008,-.2125,benchFace-.101,.016,1.787,'777e81',0,'LockerFloor')
+box((.123+benchInner)/2,floorY+.153,-.017,benchInner-.123,.306,.021,W)
 const contentStart=root.children.length
 for(let z of [-.813,-.285]){
- const h=6*.0254
- box(.333,.67,z,.397,.01,.514,W,.004)
+ const h=6*.0254,length=benchInner-.14,x=.134+length/2
+ box(x,.67,z,length,.01,.514,W,.004)
  for(let s of S){
-  box(.333+.1935*s,.665+h/2,z,.010,h,.514,W,.004)
-  box(.333,.665+h/2,z+.252*s,.379,h,.01,W,.004)
+  box(x+(length-.01)/2*s,.665+h/2,z,.010,h,.514,W,.004)
+  box(x,.665+h/2,z+.252*s,length-.02,h,.01,W,.004)
  }
 }
 // Two cases with separate lids, terminal boots, restraint straps and recessed handles.
@@ -240,10 +243,15 @@ const batteryParts=root.children.slice(casesStart)
 for(const part of root.children.slice(contentStart))part.position.y+=floorY-.665
 // Full-span shelf rests on cleats at the port chase and starboard wall.
 for(let z of [-1.069,.644]){
- box(.331,.876,z,.405,.029,.03,D,.002)
- for(let x of [.171,.486])rod([x,.875,z],[x,.875,z+(z<0?.017:-.017)],.004,C)
+ box(.308,.876,z,.358,.029,.03,D,.002)
+ for(let x of [.171,.465])rod([x,.875,z],[x,.875,z+(z<0?.017:-.017)],.004,C)
 }
-for(let z of [-1.105,-.32,.505])rod([.584,rimY+.01,z-.064],[.584,rimY+.01,z+.064],.009,C)
+const hingeStations=[-1.05,-.32,.505]
+for(const [i,z] of hingeStations.entries()){
+ rod([benchPin,rimY+.01,z-.064],[benchPin,rimY+.01,z+.064],.008,C).name='BenchPin'+i
+ box(benchFace+.0015,rimY-.011,z,.003,.036,.104,C,.001)
+ box(benchPin-.005,rimY+.005,z,.013,.004,.104,C,.001)
+}
 
 mould([[0,.634],[stepX,.914],[.161,.927],[.218,.661]],1.28,1.45)
 // Common marine upholstery. Derive the welting and pleat surfaces from
@@ -284,7 +292,11 @@ function bench(x,y,z,w,folding=false,single=false){
   for(let i=1;i<n;i++)welt(seq(18,t=>surface(-a+width*i/n,t)),.00095)
  }
  function seat(){
-  if(folding)box(.386,rimY+.01,z,.397,.02,w-.13,W,.008,'SeatBoard')
+  if(folding){
+   const edge=benchPin-.008
+   box((.1875+edge)/2,rimY+.01,z,edge-.1875,.02,w-.13,W,.005,'SeatBoard')
+   for(const pos of hingeStations)box(edge-.015,rimY+.017,pos,.038,.003,.104,C,.001)
+  }
   add(new RoundedBoxGeometry(depth,.148,w-.125,5,.068),W,cx,y,z,folding?"AftSeatCushion":"")
   for(const center of centers)insert(center,false)
   // Front bolster seams continue around the nose from the inset.
@@ -293,7 +305,7 @@ function bench(x,y,z,w,folding=false,single=false){
    welt([[cx+end-.045,y+.074,v],...seq(24,t=>basePoint(v,end+.068*Math.sin(P*t),.006+.068*Math.cos(P*t)))],.0018)
   }
  }
- if(folding)movable('AftBench',[.584,rimY+.01,z],'rz',-1.89,seat)
+ if(folding)movable('AftBench',[benchPin,rimY+.01,z],'rz',-1.89,seat)
  else seat()
  add(new RoundedBoxGeometry(.166,.332,w-.085,5,.077),W,bx,y+.291,z,folding?'FixedAftBack':single?'PedestalBack':'HelmBack').rotation.z=tilt
  for(const center of centers)insert(center,true)
@@ -318,9 +330,9 @@ function bench(x,y,z,w,folding=false,single=false){
  }
 }
 box(.2705,1.048,-1.294,.357,.02,.109,W,.005)
-for(const z of [-1.196,.623])box(.333,1.048,z,.422,.02,.109,W,.004)
+for(const z of [-1.196,.623])box((.122+benchInner)/2,1.048,z,benchInner-.122,.02,.109,W,.004)
 box(.136,1.048,-.287,.102,.02,1.79,W)
-box(.332,1.046,-1.109,.42,.023,.051,W)
+box((.122+benchInner)/2,1.046,-1.109,benchInner-.122,.023,.051,W)
 bench(.337,rimY+.094,-.287,1.892,true)
 // Aft-facing stern lamp, fixed to the centerline below the cushion.
 {
@@ -1762,41 +1774,40 @@ legend('IgnitionWarning',(u,v)=>[3.70+ignitionRun*(.51-v*.45)-.001,2.50+ignition
 for(const [z,key] of [[-.013,'PORT'],[.05,'STBD']])
  legend('Ignition'+key,(u,v)=>[3.591+.452*(.133-.01*v)-.001,2.392-.01*v,z+.039*(u-.5)],(c,t)=>t(key,128,32,45),256,64)
 const shifterAft=3.173
-const shelfEnd=3.44
-sideFascia('TrimSupport',[[shelfEnd,2.143],[shelfEnd,2.437],[3.651,2.456],[3.891,2.720],[4.414,2.623],[4.414,2.143]],1.082,1.322,W,trimEdges)
-// Trace the exposed shelf and switch face first. Keep the return
-// behind the face and bury its top inside the moulding on both sides.
-const trimDepth=.012
-const trimBack=(x,y)=>[x+trimDepth,y-trimDepth*trimEdges.rake]
-const trimKnee=[3.641+.025*trimEdges.rake,2.481]
-sideFascia('TrimFascia',[[shelfEnd,2.456],trimKnee,[3.876,2.715],
- trimBack(3.876,2.715),[3.673,2.454],[shelfEnd,2.433]],1.095,1.306,B,trimEdges)
+const soleY=2.018-dashLift
+const trimHeight=x=>2.456+(x-3.641)/trimEdges.rake
+const kneeX=3.497,kneeY=trimHeight(kneeX),shelfEnd=kneeX+.016
+const trimBack=(x,y)=>[x+.012,y-.012*trimEdges.rake]
+sideFascia('TrimSupport',[[shelfEnd,soleY],[shelfEnd,kneeY-.010],[3.891,2.720],
+ [4.414,2.623],[4.414,2.143],[4.083,2.143],[4.083,soleY]],1.082,1.322,W,trimEdges)
+sideFascia('TrimFascia',[[kneeX,kneeY],[3.876,2.715],
+ trimBack(3.876,2.715),trimBack(kneeX,kneeY)],1.095,1.306,B,trimEdges)
 // One stainless cup well in the aft end of the throttle shelf.
 {
  const x=3.32,z=1.201
- function shelf(a,b,l,r,y,h,color){
+ const pitch=.09,top=u=>kneeY+pitch*(u-kneeX),rimY=top(x)
+ function shelf(a,b,l,r,offset,base,color,name){
   const shape=new T.Shape([[a,l],[a,r],[b,r],[b,l]].map(v=>new T.Vector2(...v)))
   const hole=new T.Path()
   hole.absarc(x,z,.047,0,2*P,true);shape.holes.push(hole)
-  const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:36})
+  const g=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:36})
   g.rotateX(P/2)
   const p=g.attributes.position
   for(let i=0;i<p.count;i++){
-   const t=(p.getX(i)-a)/(b-a)
-   p.setY(i,p.getY(i)+t*(color===W?.027:.029))
+   const y=top(p.getX(i))-offset
+   p.setY(i,p.getY(i)<-.5?(base??y-.017):y)
   }
   g.computeVertexNormals()
-  add(g,color,0,y,0)
+  add(g,color,0,0,0,name)
  }
- box((shifterAft+shelfEnd)/2,2.251,1.2075,shelfEnd-shifterAft,.216,.251,W)
- shelf(shifterAft,shelfEnd,1.082,1.333,2.41,.083,W)
- shelf(3.188,shelfEnd,1.095,1.306,2.427,.019,B)
- const rim=add(new T.TorusGeometry(.047,.004,12,56),C,x,2.443,z,'ShifterCupRim')
- rim.rotation.set(P/2,0,.114,'ZXY')
- const well=add(new T.CylinderGeometry(.047,.042,.083,56,1,true),C,x,2.4015,z,'ShifterCupWell')
+ shelf(shifterAft,shelfEnd,1.082,1.322,.016,soleY,W,'ShifterPedestal')
+ shelf(3.188,kneeX+.002,1.095,1.306,0,null,B,'CupPanel')
+ const rim=add(new T.TorusGeometry(.047,.004,12,56),C,x,rimY,z,'ShifterCupRim')
+ rim.rotation.set(P/2,0,Math.atan(pitch),'ZXY')
+ const well=add(new T.CylinderGeometry(.047,.042,.083,56,1,true),C,x,rimY-.0415,z,'ShifterCupWell')
  const lip=well.geometry.attributes.position
- for(let i=0;i<lip.count;i++)if(lip.getY(i)>0)lip.setY(i,lip.getY(i)+.114*lip.getX(i))
- rod([x,2.36,z],[x,2.363,z],.042,K)
+ for(let i=0;i<lip.count;i++)if(lip.getY(i)>0)lip.setY(i,lip.getY(i)+pitch*lip.getX(i))
+ rod([x,rimY-.083,z],[x,rimY-.08,z],.047,K)
 }
 const trimPoint=(h,z,d=0)=>{
  const t=h*.94
@@ -1810,38 +1821,34 @@ for(const [j,h] of [.25,.37,.57,.69,.81].entries())for(const s of S){
 for(const [h,title] of [[.94,'POWER TRIM'],[.88,'PORT            STBD'],[.81,'UP'],[.69,'UP / OUT'],[.57,'IN'],[.49,'TRIM TABS'],[.43,'DOWN'],[.18,'UP']]){
  legend('Trim'+title,(u,v)=>trimPoint(h+.033*(.5-v),1.205+(u-.5)*.115,.08),(c,t)=>t(title,256,32,37,492),512,64)
 }
-// Morse Incom twin control. Local heights follow the existing mounting shelf.
-const binnacleX=3.558,binnacleZ=1.213
-const shelfPitch=.025/(trimKnee[0]-shelfEnd)
-const mountY=2.456+(binnacleX-shelfEnd)*shelfPitch
+// Neutral is normal to the continuous trim plate. Rotate the controls
+// and hidden linkage about the same mounting point in their own layers.
+const binnacleX=3.576,binnacleZ=1.203,mountY=trimHeight(binnacleX)
+const rakeQ=new T.Quaternion().setFromAxisAngle(V(0,0,1),Math.atan(1/trimEdges.rake))
+const rakePoint=(point,pivot)=>point.sub(pivot).applyQuaternion(rakeQ).add(pivot)
+function rakeControl(first,pivot){
+ for(const part of root.children.slice(first)){
+  rakePoint(part.position,pivot)
+  part.quaternion.premultiply(rakeQ)
+ }
+}
 {
+ const first=root.children.length
  const x=binnacleX,z=binnacleZ,y=mountY,ink='16191d',shell='24282d',silver='999fa7'
- const base=box(x,y+.004,z,.153,.009,.139,ink,.003,'BinnacleFlange')
- base.rotation.z=Math.atan(shelfPitch)
+ box(x,y+.004,z,.153,.009,.139,ink,.003,'BinnacleFlange')
  const hood=new T.Shape()
- hood.moveTo(-.074,-.002)
+ hood.moveTo(-.074,.009)
  hood.lineTo(-.07,.048)
  hood.quadraticCurveTo(-.069,.056,-.058,.06)
  hood.lineTo(-.038,.071)
  hood.lineTo(.038,.071)
  hood.quadraticCurveTo(.062,.064,.066,.053)
- hood.lineTo(.07,.014)
+ hood.lineTo(.07,.009)
  hood.closePath()
  add(new T.ExtrudeGeometry(hood,{depth:.12,bevelSegments:3,bevelThickness:.003,bevelSize:.003}),shell,x,y,z-.06,'BinnacleHood')
- // The centre stripe turns over the aft shoulder and breaks into short bars.
- for(const [d,h] of [[.013,.003],[.02,.004],[.029,.005],[.04,.009]])
-  box(x-.074+d*.08,y+d,z,.0015,h,.013,silver).rotation.z=-.08
- const stripe=(a,b)=>box(x+(a[0]+b[0])/2,y+(a[1]+b[1])/2,z,Math.hypot(b[0]-a[0],b[1]-a[1]),.001,.013,silver).rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0])
- stripe([-.073,.046],[-.062,.062])
- stripe([-.062,.062],[-.038,.0744])
- stripe([-.038,.0744],[.038,.0744])
  legend('ShifterNeutral',(u,v)=>[x+.016-.021*v,y+.0753,z+.094*(u-.5)],(c,t)=>{
   c.fillStyle='#eeeeea';c.fillRect(0,0,512,112);t('← NEUTRAL →',256,56,63,492,'#19191a')
  },512,112)
- legend('ShiftDirection',(u,v)=>[x+.036-.018*v,y+.0753,z+.03*(u-.5)],(c,t)=>{
-  c.fillStyle='#19191a';c.fillRect(0,0,192,112)
-  t('FWD',96,26,35);t('← PULL →',96,78,33)
- },192,112)
  for(const s of S){
   const side=s<0?'Port':'Starboard',hub=y+.039,arm=z+s*.078
   const disc=(a,b,r,c)=>rod([x,hub,z+s*a],[x,hub,z+s*b],r,c)
@@ -1855,22 +1862,41 @@ const mountY=2.456+(binnacleX-shelfEnd)*shelfPitch
    c.strokeStyle='#213e85';c.lineWidth=4;c.beginPath();c.arc(96,96,87,0,2*P);c.stroke()
    t('MORSE',96,80,33,143,'#203d8f');t('INCOM',96,115,26,127,'#344879')
   })
-  const angle=.47,len=.158
-  const along=(a,b)=>[x-a*Math.sin(angle)+b*Math.cos(angle),hub+a*Math.cos(angle)+b*Math.sin(angle)]
+  const len=.158
   const lever=new T.Shape()
   lever.moveTo(-.026,.012);lever.quadraticCurveTo(-.013,.033,-.012,.06)
   lever.lineTo(-.011,len);lever.lineTo(.011,len);lever.lineTo(.012,.06)
   lever.quadraticCurveTo(.013,.033,.026,.012);lever.closePath()
-  add(new T.ExtrudeGeometry(lever,{depth:.014,bevelThickness:.002,bevelSize:.002,bevelSegments:2}),shell,x,hub,arm-.007,side+'ShiftLever').rotation.z=angle
+  add(new T.ExtrudeGeometry(lever,{depth:.014,bevelThickness:.002,bevelSize:.002,bevelSegments:2}),shell,x,hub,arm-.007,side+'ShiftLever')
   for(const [a,b] of [[.031,.034],[.037,.041],[.044,.049],[.052,.06],[.062,.076],[.078,.101],[.102,.138]]){
-   box(...along((a+b)/2,0),arm+s*.0094,.012,b-a,.0007,silver).rotation.z=angle
+   box(x,hub+(a+b)/2,arm+s*.0094,.012,b-a,.0007,silver)
   }
-  const [gx,gy]=along(len,0)
-  const grip=box(gx,gy,z+s*.049,.043,.035,.078,shell,.009,side+'ShiftGrip')
-  grip.rotation.z=angle-.15
-  box(gx,gy,z+s*.088,.032,.024,.0016,ink,.0007).rotation.z=grip.rotation.z
-  for(const t of S)box(gx,gy,z+s*.049+t*.032,.0434,.0354,.002,ink,.001).rotation.z=grip.rotation.z
+  // Bow the grip gently between the two rounded end caps.
+  const gy=hub+len,gz=z+s*.049
+  const grip=add(new RoundedBoxGeometry(.034,.029,.078,5,.010),shell,x,gy,gz,side+'ShiftGrip')
+  const pos=grip.geometry.attributes.position
+  for(let i=0;i<pos.count;i++){
+   const u=pos.getZ(i)/.039
+   pos.setX(i,pos.getX(i)+.002*(1-u*u))
+  }
+  grip.geometry.computeVertexNormals()
+  const pad=box(x-.0156,gy,gz,.003,.020,.059,'40464c',.0015,side+'GripPad')
+  helmPrint(pad,256,96,c=>{
+   c.fillStyle='#393f46';c.fillRect(0,0,256,96)
+   let seed=57
+   for(let i=0;i<256*96;i++){
+    seed=(seed*16807)%2147483647
+    c.fillStyle=seed%2?'#ffffff0a':'#00000020'
+    c.fillRect(i%256,i>>8,1,1)
+   }
+  })
+  for(const t of S){
+   box(x-.016,gy,gz+t*.031,.003,.021,.0055,ink,.0014)
+   box(x-.0169,gy,gz+t*.031,.0016,.018,.004,'32383e',.00075)
+   box(x,gy,gz+t*.039,.028,.024,.002,ink,.001)
+  }
  }
+ rakeControl(first,V(x,y,z))
 }
 let nw=root.children.length
 const leather='17181c',alloy='34353b'
@@ -3452,7 +3478,11 @@ box(5.478,1.201,1.349,.963,.118,.028,G,.014)
  root=parent
 }
 group('Head • port vanity and shower')
-box(5.417,.084,-.918,1.264,.04,.991,W);box(4.836,1.298,-.943,.025,.79,.873,C)
+box(5.417,.084,-.918,1.264,.04,.991,W);const headGlass=box(4.836,1.298,-.943,.025,.79,.873,C,0,'HeadMirror')
+headGlass.material=headGlass.material.clone()
+headGlass.material.color.setHex(0xdce5ea)
+headGlass.material.metalness=.9
+headGlass.material.roughness=.095
 const headDepth=6*.0254,headBottom=.899-headDepth
 // Port vanity, viewed facing outboard. The forward return recedes above the toilet.
 {
@@ -5475,8 +5505,8 @@ group('Fresh water fill • estimated')
 
 group('Slatted shelf • full locker width')
 for(let j=0;j<7;j++){
- let x=.163+j*.056
- box(x,.90,-.2125,.046,.019,1.735,j%2?'aa7147':'99613d',.003)
+ let x=.156+j*.0515
+ box(x,.90,-.2125,.041,.019,1.735,j%2?'aa7147':'99613d',.003)
  for(let z of [-1.069,.644])rod([x,.9095,z],[x,.911,z],.003,C)
 }
 // Isolate the two feeds together with their endpoints for the cable view.
@@ -5915,6 +5945,7 @@ group('Controls • twin shift and throttle')
 {
  const red='c84532',ink='202732',bronze='d1a25a',metal='89939b'
  // Two parallel control units are carried by stamped side plates.
+ const firstControl=root.children.length
  const bx=binnacleX+helmAdvance,by=mountY+dashLift,bz=binnacleZ
  const plate='a79368',steel='7b828b'
  const socket=(s,t)=>[bx,by-.185,bz+s*(.018+t*.009)]
@@ -5947,6 +5978,8 @@ group('Controls • twin shift and throttle')
   }
   for(const h of [.141,.159])rod([bx,by-h,bz],[bx,by-h,z+s*.005],.004,steel)
  }
+ const mountPivot=V(bx,by,bz)
+ rakeControl(firstControl,mountPivot)
  function cable(name,points,color,r=.005){
   const path=new T.CatmullRomCurve3(points.map(p=>V(...p)))
   const m=add(new T.TubeGeometry(path,Math.ceil(path.getLength()*65),r,10),color,0,0,0,name)
@@ -6019,8 +6052,8 @@ group('Controls • twin shift and throttle')
    // outboard into the bridge wing before dropping abaft the panel.
    const corner=shifterAft+helmAdvance,drop=panelAft-.075+dz
    const h=passY-dz,w=passZ+dy,level=2.264-dz
-   const start=socket(s,t)
-   const trunk=[start,[bx-.018,by-.226-dz,start[2]],
+   const start=rakePoint(V(...socket(s,t)),mountPivot).toArray()
+   const trunk=[start,[start[0]+.017,start[1]-.025-dz,start[2]],[3.855,level+.014,start[2]],
     [corner+.283,level+.02,1.213+dy+t*.006],[corner+.175,level,1.228+dy],
     [corner+.094+dy,level,1.269+dy],[corner+.047+dy,level,1.333],
     [corner-.022+dy,level,1.396+dy],[corner-.14,level,1.424+dy],
