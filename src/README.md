@@ -53,7 +53,7 @@ W/S follow the viewing direction, including pitch, at 1.61 m/s. A/D turn left an
 Click each salon blind to stack its thin slats or lower it. The single hinged bow hatch is accessible from Forward hatch and Bow. The Battery selector view opens the lower starboard locker. The selector is a static replica. Click the shore power cap to see the estimated socket detail. The Head view opens the entry door. Click the two curved vanity doors, angled drawer or forward cabinet. The additional shelf and counter follow the owner photo. Cabinet depth, drawer and hinge motion are estimates. Close the head door to see through to the berth.
 
 ## Water fill
-The blue-capped deck fitting sits on the port cockpit coaming above the vents. Water fill isolates the inferred blue hose, engine room machinery and tanks. The route runs outboard of the port fuel tank and turns toward the centerline tank. The owner identified the inlet at the aft port side of the tank. Its height and exact offset, bends, clearances and hose size are estimates. The forward fittings remain separate. Head partitions follow the underside of the bridge and foredeck.
+The blue-capped deck fitting sits on the port cockpit coaming above the vents. The thicker white fill hose follows an estimated route over the port stringer before turning into the lower forward fitting. The upper forward hose is the vent. Its exterior termination is unknown. Head partitions follow the underside of the bridge and foredeck.
 
 ## Flybridge moulding
 

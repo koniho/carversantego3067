@@ -4488,7 +4488,8 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
  for(const v of [-.05,-.311]){
   const r=v<-.2?.023:.014
-  pipe([[tankFore-.005,v,-.115],[tankFore+.055,v,-.115],[tankFore+.078,v,-.173],[tankFore+.091,v,-.254],[tankFore+.13,v,-.315]],r,W)
+  if(v===-.05)
+  pipe([[tankFore-.005,v,-.115],[tankFore+.055,v,-.115],[tankFore+.078,v,-.173],[tankFore+.091,v,-.254],[tankFore+.13,v,-.315]],r,W).name='FreshwaterVentHose'
   rod([tankFore,v,-.115],[tankFore+.025,v,-.115],r+.005,H)
   for(const d of [.028,.041])rod([tankFore+d,v,-.115],[tankFore+d+.007,v,-.115],r+.002,C)
  }
@@ -5496,11 +5497,13 @@ group('Fresh water fill • estimated')
  [1.542,1.043,-1.488],[1.395,.868,-1.483],[1.316,.701,-1.49],
  [1.302,.506,-1.481],[1.368,.337,-1.432],
  [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.31],[2.034,.002,-1.144],
- [2.203,-.017,-.651],[2.314,-.026,-.419],[2.402,-.035,-.229],
- [tankAft-.1,-.041,-.197],[tankAft+.006,-.041,-.197]]
- pipe(line,.021,'469bc2').name='Freshwater supply from deck'
- rod([tankAft-.055,-.041,-.197],[tankAft+.007,-.041,-.197],.026,W)
- for(let u of [tankAft-.064,tankAft-.046])rod([u,-.041,-.197],[u+.007,-.041,-.197],.027,C)
+ [2.203,-.017,-.651],[2.314,-.029,-.438],[2.45,-.046,-.347],
+ // Over the port stringer, then down ahead of the tank to the larger port.
+ [2.61,-.057,-.343],[3.18,-.077,-.343],[3.389,-.095,-.343],
+ [tankFore+.084,-.099,-.311],[tankFore+.129,-.111,-.255],[tankFore+.153,-.225,-.227],
+ [tankFore+.146,-.303,-.198],[tankFore+.116,-.311,-.15],
+ [tankFore+.065,-.311,-.115],[tankFore-.005,-.311,-.115]]
+ pipe(line,.023,W).name='Freshwater supply from deck'
 }
 
 group('Slatted shelf • full locker width')
@@ -6054,8 +6057,8 @@ group('Controls • twin shift and throttle')
    const h=passY-dz,w=passZ+dy,level=2.264-dz
    const start=rakePoint(V(...socket(s,t)),mountPivot).toArray()
    const trunk=[start,[start[0]+.017,start[1]-.025-dz,start[2]],[3.855,level+.014,start[2]],
-    [corner+.283,level+.02,1.213+dy+t*.006],[corner+.175,level,1.228+dy],
-    [corner+.094+dy,level,1.269+dy],[corner+.047+dy,level,1.333],
+    [corner+.283,level-.025,1.213+dy+t*.006],[corner+.175,level-.058,1.228+dy],
+    [corner+.094+dy,level-.055,1.269+dy],[corner+.047+dy,level,1.333],
     [corner-.022+dy,level,1.396+dy],[corner-.14,level,1.424+dy],
     [3.03,level,1.424+dy],[2.61,level,1.424+dy],
     [drop+.18,level-.018,1.424+dy],[drop+.052,2.181-dz,1.427+dy],

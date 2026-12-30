@@ -188,7 +188,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Cabin doors':[[4.546,1.258,-.093],[5.778,.849,-.204],[],'Click the head door to swing it outward or the berth door to fold it toward port.',81],
 'Blinds':[[3.371,1.21,-.24],[3.45,1.476,1.414],[],'Click the slats or rail to raise and lower each blind.',76],
 'Forward hatch':[[7.862,1.007,0],[7.681,1.377,0],[],'Click the single bow hatch to open or close it.',85],
-'Water fill':[[2.05,2.92,-3.67],[2.18,.29,-.35],boat.children.map((_,i)=>i).filter(i=>![15,16,19,21,23,34].includes(i)),'Estimated route forward of the port lockers and outboard of the cockpit sole to the 45 gal tank.',43],
+'Water fill':[[2.05,2.92,-3.67],[2.18,.29,-.35],boat.children.map((_,i)=>i).filter(i=>![15,16,19,21,23,34].includes(i)),'White fill hose to the lower forward port of the 45 gal tank. Upper hose is the vent. Intermediate route estimated.',43],
 'Trim tabs':[[-.96,.029,-.969],[-.077,-.198,-1.061],[1,2,30],'Port trim tab · The hinge follows the hull bottom. Platform hidden for inspection.',39],
 'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Click the slats to fade the shelf to 5%. Click again to restore it.',54],
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
@@ -562,11 +562,11 @@ for(const a of [...openings,shelfFade]){
 // One reflection pass for the whole wall when shut. Expose the opening
 // during motion and keep the mirror out of picking and highlight logic.
 if(typeof Reflector!=='undefined'){
- const compactGlass=innerWidth<=760||!!window.matchMedia?.('(any-pointer:coarse)').matches
+ const pixels=new T.Vector2()
  const wall=boat.getObjectByName('BowMirror')
  const panel=boat.getObjectByName('AnchorLocker')
  const closed=new T.ShapeGeometry(new T.Shape(wall.geometry.parameters.shapes.getPoints()))
- const mirror=new Reflector(closed,{textureWidth:compactGlass?384:768,textureHeight:compactGlass?256:512,multisample:0,color:0xbababa,clipBias:.001})
+ const mirror=new Reflector(closed,{textureWidth:1,textureHeight:1,multisample:0,color:0xbababa,clipBias:.001})
  mirror.rotation.copy(wall.rotation)
  mirror.position.copy(wall.position)
  mirror.position.x-=.0007
@@ -592,7 +592,7 @@ if(typeof Reflector!=='undefined'){
     #include <tonemapping_fragment>`)
  }
  const salonGlass=new Reflector(new T.ShapeGeometry(shapes),{
-  textureWidth:compactGlass?512:1024,textureHeight:compactGlass?384:768,multisample:0,color:0xbabdc0,clipBias:0,shader:silver
+  textureWidth:1,textureHeight:1,multisample:0,color:0xbabdc0,clipBias:0,shader:silver
  })
  salonGlass.position.copy(port.position)
  salonGlass.position.x-=options.depth+.0007
@@ -602,7 +602,7 @@ if(typeof Reflector!=='undefined'){
  const vanity=boat.getObjectByName('HeadMirror')
  const {width,height,depth}=vanity.geometry.parameters
  const head=new Reflector(new T.PlaneGeometry(depth,height),{
-  textureWidth:compactGlass?384:768,textureHeight:compactGlass?288:576,multisample:0,color:0xbabdc0,clipBias:0,shader:silver
+  textureWidth:1,textureHeight:1,multisample:0,color:0xbabdc0,clipBias:0,shader:silver
  })
  head.position.copy(vanity.position)
  head.position.x+=width/2+.0007
@@ -612,10 +612,23 @@ if(typeof Reflector!=='undefined'){
  // Each mirror looks through a rectangular aperture from the reflected eye.
  // Cull against its four edges before submitting meshes for the extra pass.
  const surfaces=[salonGlass,mirror,head]
- for(const [surface,room,backing] of [[salonGlass,[7,8,9,10,29,40],port],[mirror,[7,12],wall],[head,[11,28,40],vanity]]){
+ for(const [surface,room,backing] of [[salonGlass,[3,4,7,8,9,10,29,40],port],[mirror,[3,4,7,12],wall],[head,[3,4,11,12,28,40],vanity]]){
   const reflect=surface.onBeforeRender
   const outside=boat.children.filter((_,i)=>!room.includes(i))
   const inside=room.map(i=>boat.children[i])
+  // The ceiling and the head's forward bulkhead belong to adjacent layers.
+  // Retain only their static panels that touch this room.
+  const shared=new Set([boat.children[3],boat.children[4]])
+  if(surface===head)shared.add(boat.children[12])
+  const [aft,fore,portZ,stbdZ]=surface===head?[4.84,6.08,-1.44,-.39]:
+   surface===mirror?[6.07,8.16,-1.45,1.45]:[1.72,4.75,-1.45,1.45]
+  const exclude=[]
+  for(const layer of shared){
+   const volume=new T.Box3(new T.Vector3(aft,layer===boat.children[12]?.07:1.46,portZ),new T.Vector3(fore,1.97,stbdZ))
+   for(const child of layer.children){
+    if(!child.isMesh||!volume.intersectsBox(new T.Box3().setFromObject(child,true)))exclude.push(child)
+   }
+  }
   const bounds=new T.Box3().setFromObject(surface,true)
   const sphere=new T.Sphere(),skip=[]
   const sign=surface===head?1:-1
@@ -624,6 +637,12 @@ if(typeof Reflector!=='undefined'){
    if(args[2]!==camera)return
    const eye=camera.position,d=sign*(eye.x-surface.position.x)
    if(d<=0)return
+   // The texture is projected across the entire viewport. Match its aspect
+   // and pixel density, allocating only on demand and capping large displays.
+   renderer.getDrawingBufferSize(pixels)
+   const scale=Math.min(1,Math.sqrt(4194304/Math.max(1,pixels.x*pixels.y)))
+   const target=surface.getRenderTarget()
+   target.setSize(Math.max(1,Math.round(pixels.x*scale)),Math.max(1,Math.round(pixels.y*scale)))
    const lowY=bounds.min.y-eye.y,highY=bounds.max.y-eye.y
    const lowZ=bounds.min.z-eye.z,highZ=bounds.max.z-eye.z
    const ly=Math.hypot(d,lowY),hy=Math.hypot(d,highY),lz=Math.hypot(d,lowZ),hz=Math.hypot(d,highZ)
@@ -637,6 +656,7 @@ if(typeof Reflector!=='undefined'){
    }
    try{
     outside.forEach(hide)
+    exclude.forEach(hide)
     for(const other of surfaces)if(other!==surface)hide(other)
     hide(backing)
     for(const group of inside)group.traverseVisible(cull)

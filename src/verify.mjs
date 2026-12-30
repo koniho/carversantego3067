@@ -134,7 +134,7 @@ for(const step of steps){
 }
 console.log('Salon stair edges meet both aft seat returns')
 const fill=groups[34].children[1],pts=fill.geometry.attributes.position
-for(const [index,target] of [[0,new Vector3(1.682,1.372,-1.498)],[pts.count-11,new Vector3(box.min.x,-.041,-.197)]]){
+for(const [index,target] of [[0,new Vector3(1.682,1.372,-1.498)],[pts.count-11,new Vector3(box.max.x,-.311,-.115)]]){
  const p=new Vector3()
  for(let j=0;j<10;j++)p.add(new Vector3().fromBufferAttribute(pts,index+j))
  assert(p.multiplyScalar(.1).distanceTo(target)<.008)
@@ -2327,11 +2327,12 @@ console.log('Morse grips, badges and four under-console cable terminations verif
 }
 // Exercise the actual reflection wrappers with a render-pass probe, without WebGL.
 {
- const T=await import('three'),camera=new T.PerspectiveCamera(),renderer={clippingPlanes:[]}
+ const T=await import('three'),camera=new T.PerspectiveCamera(),renderer={clippingPlanes:[],getDrawingBufferSize:v=>v.set(780,1688)}
  const html=fs.readFileSync('ui.html','utf8')
  const code=html.slice(html.indexOf("if(typeof Reflector"),html.indexOf('// These two fronts'))
  const passes=[]
  class Probe extends T.Mesh{
+  getRenderTarget(){return {setSize:(w,h)=>assert(w===780&&h===1688)}}
   static ReflectorShader={vertexShader:'',fragmentShader:''}
   onBeforeRender(){
    const visible=[]
@@ -2356,6 +2357,7 @@ console.log('Morse grips, badges and four under-console cable terminations verif
    surfaces[0].onBeforeRender(renderer,null,camera)
    const visible=passes.pop()
    assert(visible.includes(room)&&!visible.includes(19))
+   if(room===28)assert(visible.includes(12))
    const after=[]
    boat.traverse(o=>after.push(o.visible))
    assert.deepEqual(after,before)
@@ -2364,3 +2366,22 @@ console.log('Morse grips, badges and four under-console cable terminations verif
  for(const o of probes)o.removeFromParent()
  console.log('All three mirrors refresh on consecutive draws and restore layer visibility')
 }
+
+{
+ const path=name=>boat.getObjectByName(name).geometry.parameters.path
+ const tank=new Box3().setFromObject(groups[15].children[0],true)
+ const fill=path('Freshwater supply from deck'),vent=path('FreshwaterVentHose')
+ assert(fill.getPoint(1).distanceTo(new Vector3(tank.max.x-.005,-.311,-.115))<1e-5)
+ assert(vent.getPoint(0).distanceTo(new Vector3(tank.max.x-.005,-.05,-.115))<1e-5)
+ for(const v of fill.getSpacedPoints(1000)){
+  if(v.x<tank.max.x+.023&&v.z<-.16)assert(tank.distanceToPoint(v)>.023)
+  if(v.x>tank.min.x&&Math.abs(v.z+.347)<.049)assert(v.y>-.327+.347*.27+.095+.023)
+ }
+ console.log('Front lower water fill, upper vent and port stringer clearance verified')
+}
+for(const side of ['Port','Starboard'])for(const type of ['RemoteShift','RemoteThrottle']){
+ const cup=railBounds('ShifterCupWell')
+ for(const p of boat.getObjectByName(side+type).geometry.parameters.path.getSpacedPoints(1600))
+  assert(cup.distanceToPoint(p)>.006)
+}
+console.log('All four controls clear the lowered cup well')
