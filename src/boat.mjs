@@ -1123,8 +1123,19 @@ for(const [a,b] of [[0,1],[2,4]]){
  // A notched hood leaves the chain free at the forward lip.
  const hood=seq(42,t=>.39+(2*P-.78)*t).map(a=>[.079,.069].map(r=>[cx+r*Math.cos(a),1.322,r*Math.sin(a)]))
  grid(hood.map(([a,b])=>[a,[a[0],1.365,a[2]],[b[0],1.365,b[2]],b]),C)
- rod([cx,1.364,0],[cx,1.372,0],.08,C,.074).name='ChromeChainCover'
- rod([cx-.078,1.357,-.036],[cx-.078,1.357,.036],.009,C)
+ // Aft hinge with two fixed ears and a rotating central knuckle.
+ const pin=cx-.084
+ rod([pin,1.369,-.034],[pin,1.369,.034],.0035,F)
+ for(const side of S){
+  const z=side*.025
+  box(cx-.077,1.355,z,.019,.028,.012,C,.003)
+  rod([pin,1.369,z-.006],[pin,1.369,z+.006],.007,C)
+ }
+ movable('ChainPipeLid',[pin,1.369,0],'rz',110*P/180,()=>{
+  rod([cx,1.365,0],[cx,1.373,0],.08,C,.074).name='ChromeChainCover'
+  box(cx-.076,1.369,0,.018,.008,.034,C,.002)
+  rod([pin,1.369,-.017],[pin,1.369,.017],.0065,C)
+ })
 }
 mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
 {

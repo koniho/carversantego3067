@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,54)
+assert.equal(loaded.animations.length,55)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -1997,4 +1997,22 @@ console.log('Forward stripe and lower tier match the forward window rake')
  assert(berthBox('PerkoKnob').min.z>1.416)
  assert(scene.getObjectByName('BatterySelectorPrint').material.map.image.width===2048)
  console.log('Battery panel proportions, locker clearance and printed legends verified')
+}
+
+{
+ const {g,amount}=openings.find(a=>a.g.name==='ChainPipeLid')
+ const cap=g.getObjectByName('ChromeChainCover')
+ const links=[]
+ boat.traverse(m=>{if(/^RodeLink/.test(m.name)&&m.position.x<8.65)links.push(m)})
+ assert(links.length>0)
+ for(let i=0;i<=55;i++){
+  g.rotation.z=amount*i/55
+  g.updateMatrixWorld(true)
+  const bounds=new Box3().setFromObject(cap)
+  for(const link of links)assert(!bounds.intersectsBox(new Box3().setFromObject(link)),'Chain clearance '+i)
+  if(i===55)assert(bounds.max.x<8.48 && bounds.max.y>1.51)
+ }
+ g.rotation.z=0
+ g.updateMatrixWorld(true)
+ console.log('Chain pipe lid clears rode through 110 degrees')
 }

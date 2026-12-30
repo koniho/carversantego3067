@@ -302,3 +302,5 @@ The lines cross above the frames below the fixed floor and share the sump bay. N
 Views 197 and 198 show the two port stripe vents and their separate fuel tank connections. The forward fitting is assigned to the starboard tank, with a crossover alongside its fill hose. The aft fitting serves the port tank. View 199 shows the holding tank vent leaving its own top fitting and passing above the forward frame. The waste vent trace ends under the floor. Its hull exit is unknown. Fuel vent positions, assignment and concealed paths are estimated from the owner's photos and model clearances.
 
 View 48 frames the complete aft starboard locker opening. The 284 × 108 mm selector panel is estimated from the photograph, slightly below center and toward the aft end. Its lettering and breaker ratings use a texture atlas.
+
+In the Foredeck group, choose Chain cover and tap the chrome lid to open or close it. The aft hinge swings through an estimated 110 degrees. The exported animation is Open ChainPipeLid.
