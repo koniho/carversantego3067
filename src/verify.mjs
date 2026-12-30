@@ -1618,3 +1618,14 @@ console.log('Printed panel textures, face heights and cable paths verified')
  }
  console.log('Port locker and ignition rake match, all three dashboard ledges are level')
 }
+
+{
+ const port=railBounds('PortShiftGrip'),stbd=railBounds('StarboardShiftGrip')
+ assert(Math.abs(stbd.min.z-port.max.z-.020)<.0001)
+ for(const [s,grip] of [[-1,port],[1,stbd]]){
+  const stem=1.213+s*.078
+  assert(grip.min.z<stem && grip.max.z>stem)
+  assert(Math.abs(grip.max.z-grip.min.z-.078)<.0001)
+ }
+ console.log('Both binnacle grips face inward with 20 mm clearance')
+}

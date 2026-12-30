@@ -1675,7 +1675,8 @@ box(3.571,2.499,1.213,.141,.105,.126,K,.024)
 for(let s of S){
  let z=1.213+s*.078
  rod([3.569,2.506,z],[3.474,2.623,z],.014,K)
- rod([3.474,2.623,z],[3.474,2.623,z+s*.078],.026,K)
+ // Both 78 mm grips turn inward with a 20 mm gap between their ends.
+ rod([3.474,2.623,z+s*.010],[3.474,2.623,1.213+s*.010],.026,K).name=s<0?'PortShiftGrip':'StarboardShiftGrip'
 
 }
 legend('ShifterNeutral',(u,v)=>[3.499,2.536-v*.019,1.213+(u-.5)*.112],(c,t)=>{c.fillStyle='#eeeeea';c.fillRect(0,0,512,96);t('NEUTRAL  →',256,48,64,487,'#222328')},512,96)
