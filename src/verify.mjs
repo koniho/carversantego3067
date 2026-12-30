@@ -2029,3 +2029,27 @@ console.log('Forward stripe and lower tier match the forward window rake')
  }
  console.log('Single centered pulpit stay meets both fittings aft of roller slot')
 }
+{
+ const edges=new Map()
+ scene.traverse(m=>{
+  if(!/^(Port|Starboard)(BottomPaint|CreamHull|BowStripe)\d$/.test(m.name))return
+  const {index,attributes:{position:p}}=m.geometry
+  for(let i=0;i<index.count;i+=3){
+   const tri=[0,1,2].map(j=>{const k=index.getX(i+j);return [p.getX(k),p.getY(k),p.getZ(k)]})
+   if(Math.min(...tri.map(v=>v[0]))<7)continue
+   for(let j=0;j<3;j++){
+    const a=tri[j],b=tri[(j+1)%3]
+    const key=[a.join(','),b.join(',')].sort().join('|')
+    edges.set(key,(edges.get(key)||0)+1)
+   }
+  }
+ })
+ const cracks=[...edges].filter(([key,n])=>n!==2&&key.split('|').every(v=>{const [x,y]=v.split(',').map(Number);return x>7.15&&y<.91+.23*x/9.144-.108*(1+Math.cos(Math.PI*x/9.144))/2-.00001}))
+ assert(edges.size>1000)
+ assert.deepEqual(cracks,[])
+ for(const side of ["Port","Starboard"]){
+  const band=new Box3().setFromObject(scene.getObjectByName(side+"CreamHull0"),true)
+  assert(band.min.y<.39 && band.max.y>.79 && band.max.x>8.89)
+ }
+ console.log("Closed bow skin and cream band around bow eye verified")
+}

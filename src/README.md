@@ -306,3 +306,5 @@ View 48 frames the complete aft starboard locker opening. The 284 × 108 mm sele
 In the Foredeck group, choose Chain cover and tap the chrome lid to open or close it. The aft hinge swings through an estimated 110 degrees. The exported animation is Open ChainPipeLid.
 
 The pulpit has one centerline brace from the stem to a flange approximately 50 mm aft of the roller slot. See Foredeck → Pulpit support. The lower fitting location and tube diameter are estimated from the side photo.
+
+Bow paint follows the hull across the chine and stem. The bottom paint rises to just below the bow eye and the navy stripe levels out above it. Paint heights are photo estimates. See Foredeck → Bow paint.

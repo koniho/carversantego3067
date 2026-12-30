@@ -47,23 +47,55 @@ for(let s of S){
  }))
  for(let i=0;i<4;i++){
   const col=[B,B,W,N][i]
-  // Split the existing surface at the stripe datum as the stem rises
-  // through it. Preserve the chine and carry navy all the way to the rail.
-  if(i===3)grid(rows.map(a=>a.slice(3)),N)
-  else{
+  // Paint the intact skin. A horizontal chine return still has width,
+  // even when both ends are at the same height above the waterline.
+  const skin=grid(rows.map(row=>row.slice(i,i+2)),col)
+  const {index,attributes:{normal}}=skin.geometry
+  root.remove(skin)
+  const vertices=rows.flatMap(row=>{
+   const [x,y]=row[4]
+   const bottom=.045+.32*T.MathUtils.smoothstep(x,7.1,8.585)
+   const stripe=mix(y-.225-.119*Math.sin(1.83*x/9.144),.795,T.MathUtils.smoothstep(x,7.7,8.9))
+   return row.slice(i,i+2).map(p=>[...p,p[1]-bottom,p[1]-stripe])
+  })
+  vertices.forEach((v,j)=>{
+   for(const d of [3,4])if(Math.abs(v[d])<1e-9)v[d]=0
+   v.push(...V().fromBufferAttribute(normal,j).toArray())
+  })
+  // Interpolate the original normals so a color boundary creates no crease.
+  function splitPaint(poly,d){
    const low=[],high=[]
-   for(const row of rows){
-    const [x,y]=row[4],a=row[i],b=row[i+1]
-    const line=x<8?row[3][1]:y-.225-.119*Math.sin(1.83*x/9.144)
-    const cut=line<=a[1]?a:line>=b[1]?b:a.map((v,k)=>mix(v,b[k],(line-a[1])/(b[1]-a[1])))
-    low.push([a,cut])
-    high.push([cut,b])
-   }
-   const start=high.findIndex(([a,b])=>a[1]+1e-7<b[1])
-   const stop=low.findLastIndex(([a,b])=>a[1]+1e-7<b[1])
-   grid(low.slice(0,stop+2),col)
-   if(start>=0)grid(high.slice(Math.max(0,start-1)),N).name=(s<0?'Port':'Starboard')+'BowStripe'+i
+   poly.forEach((a,j)=>{
+    const b=poly[(j+1)%poly.length]
+    if(a[d]<=0)low.push(a)
+    if(a[d]>=0)high.push(a)
+    if(a[d]*b[d]<0){
+     const [u,v]=a[d]<0?[a,b]:[b,a]
+     const t=u[d]/(u[d]-v[d])
+     const point=u.map((value,k)=>mix(value,v[k],t))
+     low.push(point);high.push(point)
+    }
+   })
+   return [low,high]
   }
+  const bands=[[],[],[]]
+  for(let j=0;j<index.count;j+=3){
+   const triangle=[0,1,2].map(k=>vertices[index.getX(j+k)])
+   const [black,upper]=splitPaint(triangle,3)
+   const [cream,navy]=splitPaint(upper,4)
+   for(const [k,poly] of [black,cream,navy].entries()){
+    for(let t=2;t<poly.length;t++)bands[k].push(poly[0],poly[t-1],poly[t])
+   }
+  }
+  bands.forEach((points,k)=>{
+   if(!points.length)return
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(points.flatMap(p=>p.slice(0,3)),3))
+   g.setAttribute('normal',new T.Float32BufferAttribute(points.flatMap(p=>p.slice(5)),3))
+   g.normalizeNormals()
+   g.setIndex(points.map((_,j)=>j))
+   add(g,[B,W,N][k]).name=(s<0?'Port':'Starboard')+['BottomPaint','CreamHull','BowStripe'][k]+i
+  })
   const [a,b]=rows[0].slice(i,i+2)
   if(s===1&&i===3){
    for(const [j,k] of [[0,.686],[1.246,1.481]])face([aftPoint(stripeY,j),aftPoint(stripeY,k),[0,railY,k],[0,railY,j]],N)
