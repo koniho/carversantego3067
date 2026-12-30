@@ -1797,15 +1797,68 @@ for(const [j,h] of [.25,.37,.57,.69,.81].entries())for(const s of S){
 for(const [h,title] of [[.94,'POWER TRIM'],[.88,'PORT            STBD'],[.81,'UP'],[.69,'UP / OUT'],[.57,'IN'],[.49,'TRIM TABS'],[.43,'DOWN'],[.18,'UP']]){
  legend('Trim'+title,(u,v)=>trimPoint(h+.033*(.5-v),1.205+(u-.5)*.115,.08),(c,t)=>t(title,256,32,37,492),512,64)
 }
-box(3.571,2.499,1.213,.141,.105,.126,K,.024)
-for(let s of S){
- let z=1.213+s*.078
- rod([3.569,2.506,z],[3.474,2.623,z],.014,K)
- // Both 78 mm grips turn inward with a 20 mm gap between their ends.
- rod([3.474,2.623,z+s*.010],[3.474,2.623,1.213+s*.010],.026,K).name=s<0?'PortShiftGrip':'StarboardShiftGrip'
-
+// Morse Incom twin control. Local heights follow the existing mounting shelf.
+const binnacleX=3.558,binnacleZ=1.213
+const shelfPitch=.025/(trimKnee[0]-shelfEnd)
+const mountY=2.456+(binnacleX-shelfEnd)*shelfPitch
+{
+ const x=binnacleX,z=binnacleZ,y=mountY,ink='16191d',shell='24282d',silver='999fa7'
+ const base=box(x,y+.004,z,.153,.009,.139,ink,.003,'BinnacleFlange')
+ base.rotation.z=Math.atan(shelfPitch)
+ const hood=new T.Shape()
+ hood.moveTo(-.074,-.002)
+ hood.lineTo(-.07,.048)
+ hood.quadraticCurveTo(-.069,.056,-.058,.06)
+ hood.lineTo(-.038,.071)
+ hood.lineTo(.038,.071)
+ hood.quadraticCurveTo(.062,.064,.066,.053)
+ hood.lineTo(.07,.014)
+ hood.closePath()
+ add(new T.ExtrudeGeometry(hood,{depth:.12,bevelSegments:3,bevelThickness:.003,bevelSize:.003}),shell,x,y,z-.06,'BinnacleHood')
+ // The centre stripe turns over the aft shoulder and breaks into short bars.
+ for(const [d,h] of [[.013,.003],[.02,.004],[.029,.005],[.04,.009]])
+  box(x-.074+d*.08,y+d,z,.0015,h,.013,silver).rotation.z=-.08
+ const stripe=(a,b)=>box(x+(a[0]+b[0])/2,y+(a[1]+b[1])/2,z,Math.hypot(b[0]-a[0],b[1]-a[1]),.001,.013,silver).rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0])
+ stripe([-.073,.046],[-.062,.062])
+ stripe([-.062,.062],[-.038,.0744])
+ stripe([-.038,.0744],[.038,.0744])
+ legend('ShifterNeutral',(u,v)=>[x+.016-.021*v,y+.0753,z+.094*(u-.5)],(c,t)=>{
+  c.fillStyle='#eeeeea';c.fillRect(0,0,512,112);t('← NEUTRAL →',256,56,63,492,'#19191a')
+ },512,112)
+ legend('ShiftDirection',(u,v)=>[x+.036-.018*v,y+.0753,z+.03*(u-.5)],(c,t)=>{
+  c.fillStyle='#19191a';c.fillRect(0,0,192,112)
+  t('FWD',96,26,35);t('← PULL →',96,78,33)
+ },192,112)
+ for(const s of S){
+  const side=s<0?'Port':'Starboard',hub=y+.039,arm=z+s*.078
+  const disc=(a,b,r,c)=>rod([x,hub,z+s*a],[x,hub,z+s*b],r,c)
+  disc(.061,.073,.023,ink)
+  disc(.069,.088,.03,shell)
+  disc(.088,.09,.026,ink)
+  const badge=add(new T.CircleGeometry(.017,32),C,x,hub,z+s*.0904,side+'MorseBadge')
+  badge.rotation.y=s<0?P:0
+  helmPrint(badge,192,192,(c,t)=>{
+   c.fillStyle='#dce1e3';c.fillRect(0,0,192,192)
+   c.strokeStyle='#213e85';c.lineWidth=4;c.beginPath();c.arc(96,96,87,0,2*P);c.stroke()
+   t('MORSE',96,80,33,143,'#203d8f');t('INCOM',96,115,26,127,'#344879')
+  })
+  const angle=.47,len=.158
+  const along=(a,b)=>[x-a*Math.sin(angle)+b*Math.cos(angle),hub+a*Math.cos(angle)+b*Math.sin(angle)]
+  const lever=new T.Shape()
+  lever.moveTo(-.026,.012);lever.quadraticCurveTo(-.013,.033,-.012,.06)
+  lever.lineTo(-.011,len);lever.lineTo(.011,len);lever.lineTo(.012,.06)
+  lever.quadraticCurveTo(.013,.033,.026,.012);lever.closePath()
+  add(new T.ExtrudeGeometry(lever,{depth:.014,bevelThickness:.002,bevelSize:.002,bevelSegments:2}),shell,x,hub,arm-.007,side+'ShiftLever').rotation.z=angle
+  for(const [a,b] of [[.031,.034],[.037,.041],[.044,.049],[.052,.06],[.062,.076],[.078,.101],[.102,.138]]){
+   box(...along((a+b)/2,0),arm+s*.0094,.012,b-a,.0007,silver).rotation.z=angle
+  }
+  const [gx,gy]=along(len,0)
+  const grip=box(gx,gy,z+s*.049,.043,.035,.078,shell,.009,side+'ShiftGrip')
+  grip.rotation.z=angle-.15
+  box(gx,gy,z+s*.088,.032,.024,.0016,ink,.0007).rotation.z=grip.rotation.z
+  for(const t of S)box(gx,gy,z+s*.049+t*.032,.0434,.0354,.002,ink,.001).rotation.z=grip.rotation.z
+ }
 }
-legend('ShifterNeutral',(u,v)=>[3.499,2.536-v*.019,1.213+(u-.5)*.112],(c,t)=>{c.fillStyle='#eeeeea';c.fillRect(0,0,512,96);t('NEUTRAL  →',256,48,64,487,'#222328')},512,96)
 let nw=root.children.length
 const leather='17181c',alloy='34353b'
 rod([.013,0,0],[.311,0,0],.063,leather,.076)
@@ -5838,6 +5891,39 @@ group('Onan • starboard fuel supply')
 group('Controls • twin shift and throttle')
 {
  const red='c84532',ink='202732',bronze='d1a25a',metal='89939b'
+ // Two parallel control units are carried by stamped side plates.
+ const bx=binnacleX+helmAdvance,by=mountY+dashLift,bz=binnacleZ
+ const plate='a79368',steel='7b828b'
+ const socket=(s,t)=>[bx,by-.185,bz+s*(.018+t*.009)]
+ box(bx,by-.012,bz,.11,.006,.113,ink,.002,'MorseRetainer')
+ for(const s of S){
+  const side=s<0?'Port':'Starboard',z=bz+s*.046
+  const shape=new T.Shape([[-.043,-.014],[.043,-.014],[.035,-.161],[.032,-.169],[-.032,-.169],[-.036,-.161]].map(p=>new T.Vector2(...p)))
+  for(const u of [-1,1])for(const h of [.027,.111,.126,.159]){
+   const hole=new T.Path();hole.absarc(u*.028,-h,.003,0,2*P,true);shape.holes.push(hole)
+  }
+  add(new T.ExtrudeGeometry(shape,{depth:.0024,bevelEnabled:false,curveSegments:6}),plate,bx,by,z-.0012,side+'MorsePlate')
+  for(const t of S){
+   rod([bx+t*.013,by-.046,z],[bx+t*.01,by-.114,z],.0037,plate)
+   rod([bx+t*.045,by,z+s*.004],[bx+t*.045,by-.025,z+s*.004],.003,C)
+   add(new T.CylinderGeometry(.005,.005,.005,6),steel,bx+t*.045,by-.018,z+s*.004)
+  }
+  box(bx,by-.025,bz+s*.019,.057,.046,.034,steel,.006,side+'MorseDrive')
+  box(bx,by+.014,bz+s*.019,.036,.04,.029,ink,.003)
+  rod([bx,by-.039,bz+s*.002],[bx,by-.039,z+s*.005],.006,plate)
+  for(const t of S){
+   const [x,y,w]=socket(s,t),id=side+(t===1?'MorseShift':'MorseThrottle')
+   const u=bx+t*.013
+   rod([u,by-.039,w],[x,by-.083,w],.0055,t===1?ink:plate)
+   rod([bx,by-.04,w],[u,by-.039,w],.007,ink)
+   rod([x,by-.082,w-.006],[x,by-.082,w+.006],.004,plate)
+   rod([x,by-.083,w],[x,by-.14,w],.003,C)
+   rod([x,by-.086,w],[x,by-.095,w],.004,ink)
+   box(x,by-.15,w,.046,.037,.017,ink,.003,id+'Clamp')
+   rod([x,by-.163,w],[x,y,w],.0065,C).name=id+'Ferrule'
+  }
+  for(const h of [.141,.159])rod([bx,by-h,bz],[bx,by-h,z+s*.005],.004,steel)
+ }
  function cable(name,points,color,r=.005){
   const path=new T.CatmullRomCurve3(points.map(p=>V(...p)))
   const m=add(new T.TubeGeometry(path,Math.ceil(path.getLength()*65),r,10),color,0,0,0,name)
@@ -5910,10 +5996,9 @@ group('Controls • twin shift and throttle')
    // outboard into the bridge wing before dropping abaft the panel.
    const corner=shifterAft+helmAdvance,drop=panelAft-.075+dz
    const h=passY-dz,w=passZ+dy,level=2.264-dz
-   const start=[3.571+helmAdvance+dz*2,2.465+dashLift,1.213+s*.031]
-   rod(start,[start[0],2.505+dashLift,start[2]],.011,C)
-   const trunk=[start,[start[0]-.019,2.36-dz,1.213+dy*2],
-    [corner+.283,level+.02,1.213+dy],[corner+.175,level,1.228+dy],
+   const start=socket(s,t)
+   const trunk=[start,[bx-.018,by-.226-dz,start[2]],
+    [corner+.283,level+.02,1.213+dy+t*.006],[corner+.175,level,1.228+dy],
     [corner+.094+dy,level,1.269+dy],[corner+.047+dy,level,1.333],
     [corner-.022+dy,level,1.396+dy],[corner-.14,level,1.424+dy],
     [3.03,level,1.424+dy],[2.61,level,1.424+dy],

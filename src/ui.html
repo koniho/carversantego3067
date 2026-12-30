@@ -323,7 +323,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Helm seating':[[3.7936,2.882,-.325],[3.7306,2.567,.59],[26],'Wheel and pedestal heights estimated from the seated helm photo.',55],
 'Helm step':[[3.2646,2.987,-.248],[4.0896,2.547,-.051],[],'Port locker and ignition panel share the same slope. The switch bank steps out below the instruments.',58],
 'Inside helm locker':[[3.8936,2.544,-.495],[4.9126,2.488,-.91],[],'Storage extends under the port cup holder and follows the curved bow.',72],
-'Shift controls':[[3.1966,2.992,.927],[3.7786,2.591,1.201],[],'Tapered trim panel and single recessed cup holder.',57],
+'Shift controls':[[3.3586,2.942,.932],[3.7686,2.647,1.201],[],'Tapered trim panel and single recessed cup holder.',57],
 'Connected lockers':[[3.8796,2.159,-1.254],[4.6596,2.139,-1.205],[],'Looking forward from the port locker into the storage beneath the helm.',76],
 'Helm plan':[[4.86,8.1,.001],[4.86,1.97,0],[26],'Rounded cabin and flybridge edges viewed from above.',44],
 'Bow grab rails':[[8.31,2.46,.001],[6.39,1.95,0],[],'Twin grab rails alongside the raised foredeck, looking aft toward the blue stripe.',64],
@@ -403,6 +403,9 @@ views['Generator pan']=[[1.536,.126,.638],[.881,-.131,.25],
 views['Generator mounts']=[[1.202,.011,.493],[.943,-.094,.168],
  boat.children.map((_,i)=>i).filter(i=>![13,23,37].includes(i)),
  'MCCK · Conical generator cushions, tubular engine cushions and clamped drip pan on black plywood. Dimensions estimated.',39]
+views['Binnacle linkage']=[[3.429,2.355,1.091],[3.7756,2.429,1.213],
+ boat.children.map((_,i)=>i).filter(i=>i!==43),
+ 'Morse Incom · Twin linkages, four cable clamps and ferrules below the console. Dimensions estimated.',43]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -555,10 +558,11 @@ for(const a of [...openings,shelfFade]){
 // One reflection pass for the whole wall when shut. Expose the opening
 // during motion and keep the mirror out of picking and highlight logic.
 if(typeof Reflector!=='undefined'){
+ const compactGlass=innerWidth<=760||!!window.matchMedia?.('(any-pointer:coarse)').matches
  const wall=boat.getObjectByName('BowMirror')
  const panel=boat.getObjectByName('AnchorLocker')
  const closed=new T.ShapeGeometry(new T.Shape(wall.geometry.parameters.shapes.getPoints()))
- const mirror=new Reflector(closed,{textureWidth:768,textureHeight:512,color:0xbababa,clipBias:.001})
+ const mirror=new Reflector(closed,{textureWidth:compactGlass?384:768,textureHeight:compactGlass?256:512,multisample:0,color:0xbababa,clipBias:.001})
  mirror.rotation.copy(wall.rotation)
  mirror.position.copy(wall.position)
  mirror.position.x-=.0007
@@ -584,24 +588,42 @@ if(typeof Reflector!=='undefined'){
     #include <tonemapping_fragment>`)
  }
  const salonGlass=new Reflector(new T.ShapeGeometry(shapes),{
-  textureWidth:1024,textureHeight:768,color:0xbabdc0,clipBias:0,shader:silver
+  textureWidth:compactGlass?512:1024,textureHeight:compactGlass?384:768,multisample:0,color:0xbabdc0,clipBias:0,shader:silver
  })
  salonGlass.position.copy(port.position)
  salonGlass.position.x-=options.depth+.0007
  salonGlass.rotation.copy(port.rotation)
  salonGlass.raycast=()=>{}
  port.parent.add(salonGlass)
- // Do not launch another reflection pass from a virtual camera.
+ // Reuse the last projected image between updates. A single trailing draw
+ // refreshes both surfaces at the final pose, even after a short gesture.
+ const hiddenSystems=[13,14,15,16,18,19,20,21,22,23,24,25,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48].map(i=>boat.children[i])
+ let pending=0,settled=false
+ function finishReflection(){
+  pending=0
+  settled=true
+  try{draw()}finally{settled=false}
+ }
  for(const [surface,other] of [[salonGlass,mirror],[mirror,salonGlass]]){
   const reflect=surface.onBeforeRender
+  let last=-Infinity
   surface.onBeforeRender=function(...args){
-   const visible=other.visible,backing=port.visible
-   other.visible=false
-   if(surface===salonGlass)port.visible=false
-   try{reflect.apply(this,args)}finally{other.visible=visible;port.visible=backing}
+   if(args[2]!==camera)return
+   const now=performance.now(),interval=compactGlass?120:75
+   if(!settled&&now-last<interval){
+    if(!pending)pending=setTimeout(finishReflection,Math.ceil(interval))
+    return
+   }
+   last=now
+   const skip=hiddenSystems.filter(g=>g.visible)
+   if(other.visible)skip.push(other)
+   if(surface===salonGlass&&port.visible)skip.push(port)
+   for(const g of skip)g.visible=false
+   try{reflect.apply(this,args)}finally{for(const g of skip)g.visible=true}
   }
  }
  syncMirror=()=>{
+  if(pending){clearTimeout(pending);pending=0}
   salonGlass.visible=!renderer.clippingPlanes.length&&camera.position.x>1.7&&camera.position.x<salonGlass.position.x&&camera.position.y<2.1
   mirror.visible=!renderer.clippingPlanes.length&&camera.position.x>1.7&&camera.position.x<8.146&&camera.position.y<2.1
   mirror.geometry=panel.rotation.z>.001?wall.geometry:closed
@@ -1023,7 +1045,7 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[178,174,175,176,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
+ ['Flybridge',14,[178,174,175,176,222,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],

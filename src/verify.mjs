@@ -2252,3 +2252,14 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
  }
  console.log('Starboard switch panel is planar and clears its tapered surround')
 }
+for(const side of ['Port','Starboard']){
+ assert.equal(scene.getObjectByName(side+'MorseBadge').material.map.image.width,192)
+ const lever=railBounds(side+'ShiftLever')
+ assert(lever.intersectsBox(railBounds(side+'ShiftGrip')))
+ assert(!lever.intersectsBox(railBounds('ShifterCupRim')))
+ for(const kind of ['Shift','Throttle']){
+  const end=boat.getObjectByName(side+'Remote'+kind).geometry.parameters.path.getPoint(0)
+  assert(railBounds(side+'Morse'+kind+'Ferrule').distanceToPoint(end)<.00001)
+ }
+}
+console.log('Morse grips, badges and four under-console cable terminations verified')
