@@ -331,7 +331,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Stateroom bench':[[6.19,.935,-.327],[6.91,.711,-.794],[],'Palm-print cushions and twin blue rolls · Tap either closet door to open it.',86],
 'Headboard':[[6.515,1.044,-.076],[7.98,.791,.015],[],'Headboard and fixed platform · Close the access hatch to restore the bedding.',59],
 'Bedside step':[[6.32,.787,-.515],[7.03,.542,-.645],[],'Port bench, teak step and molded bedside ledge.',68],
-'Sump access':[[3.84,1.17,-.09],[4.39,.016,-.165],[],'Estimated 24 × 18 in carpeted lid · Tap the lid to close it.',62]}
+'Sump access':[[3.84,1.17,-.09],[4.39,.016,-.165],[],'Estimated 24 × 18 in carpeted lid · Tap the lid to close it.',62],
+'Table hatch':[[4.44,1.145,-.104],[3.222,.08,-.009],[],'Rectangular freshwater hatch · Tap the table or carpeted panel to lift both.',69]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -907,7 +908,8 @@ function frameView(fov){
  camera.updateProjectionMatrix()
 }
 function applyCutaway(k,hide){
- if(k==='Sump access'||k==='Floor covers')toggle(openings.find(a=>a.g.name==='SumpCover'),k==='Sump access'?1:0)
+ if(k==='Table hatch')toggle(openings.find(a=>a.g.name==='WaterCover'),0)
+ if(k==='Sump access'||k==='Table hatch'||k==='Floor covers')toggle(openings.find(a=>a.g.name==='SumpCover'),k==='Sump access'?1:0)
  if(k==='Connected lockers')for(const a of openings)if(['PortWingStorage','HelmStorage'].includes(a.g.name))toggle(a,1)
  if(k==='Inside helm locker')toggle(openings.find(a=>a.g.name==='PortHelmLocker'),1)
  if(k==='Aft hatches')for(const a of openings)if(/^Port(Upper|Lower)$/.test(a.g.name))toggle(a,1)
@@ -949,7 +951,7 @@ const areas=[
  ['Flybridge',14,[178,174,175,176,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[180,132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

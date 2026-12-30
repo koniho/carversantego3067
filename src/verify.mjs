@@ -268,6 +268,9 @@ for(let j=0;j<panel.geometry.attributes.position.count;j+=3){
  const t=new Triangle(...[0,1,2].map(k=>planar(panel,j+k)))
  if(t.getArea()>1e-8)triangles.push(t)
 }
+const hatchSize=hatchBounds.getSize(new Vector3())
+assert(Math.abs(triangles.reduce((sum,t)=>sum+t.getArea(),0)-2*hatchSize.x*hatchSize.z)<1e-6,
+ 'The upper and lower faces of the table hatch must fill the complete rectangle')
 const distance=p=>Math.min(...triangles.map(t=>t.closestPointToPoint(p,new Vector3()).distanceTo(p)))
 let clearance=Infinity
 groups[8].traverse(m=>{

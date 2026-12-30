@@ -2149,8 +2149,7 @@ group('Salon • carpet and companionway')
 box(4.054,.058,.8975,4.126,.026,1.155,F)
 carpetPanel([[1.991,-1.475],[6.117,-1.475],[6.117,-.32],[5.003,-.32],
  [5.003,-.44],[3.967,-.44],[3.967,-.32],[1.991,-.32]])
-// Leave the section under the angled couch fixed. Both edges follow the
-// cushion return, with a narrow reveal around the removable panel.
+// Rectangular lift-out panel with a 2.5 mm carpet reveal on all four sides.
 const waterStart=2.49
 function carpetPanel(points){
  const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,z)))
@@ -2161,7 +2160,6 @@ function carpetPanel(points){
  return add(geometry.center(),F,center.x,.057,center.z)
 }
 box((1.991+waterStart)/2,.058,0,waterStart-1.991,.026,.64,F)
-carpetPanel([[3.51,-.32],[3.967,-.32],[3.967,-.013],[3.635,-.013]])
 box(6.069,.058,0,.096,.026,.64,F)
 for(let [a,b,name] of [[waterStart,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
  let x=(a+b)/2
@@ -2192,7 +2190,7 @@ for(let [a,b,name] of [[waterStart,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.
  }
  movable(name+'Cover',[x,.068,-.316],name==='Water'?'y':'rx',name==='Water'?.91:-1.42,()=>{
   if(name==='Water'){
-   carpetPanel([[a+.0025,-.3175],[3.505,-.3175],[3.631,-.008],[b-.0025,-.008],[b-.0025,.3175],[a+.0025,.3175]])
+   carpetPanel([[a+.0025,-.3175],[b-.0025,-.3175],[b-.0025,.3175],[a+.0025,.3175]])
   }else box(x,.057,0,b-a-.005,.023,.635,F)
   rod([x,.068,.241],[x,.071,.241],.028,C)
   box(x,.071,.241,.032,.002,.009,K)
@@ -4275,7 +4273,7 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  rod([x+.094,y,.048],[x+.126,y,.048],.013,brass)
  pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.216,.148],[x+.22,-.113,.29]],.011,H)
  for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
- // Keep the motor accessible on the wide side of the opening.
+ // Keep the motor accessible on the starboard side of the opening.
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
  for(const v of [-.05,-.311]){
   const r=v<-.2?.023:.014
