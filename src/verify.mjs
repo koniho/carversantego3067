@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,53)
+assert.equal(loaded.animations.length,54)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -1845,7 +1845,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const contact=railBounds('DinetteSupportLip').max.y
  const lowering=openings.find(a=>a.table).amount
  assert(Math.abs(contact-railBounds('DinetteTeakEdge').min.y-lowering)<1e-5)
- for(const [x,z] of [[2.468,-.22],[2.468,-.78],[2.55,-.858],[3,-.858],[3.39,-.858],[3.46,-.79],[3.507,-.57]]){
+ for(const [x,z] of [[2.47,-.22],[2.466,-.805],[2.528,-.868],[2.881,-.771],[3.188,-.688],[3.298,-.63],[3.35,-.532]]){
   const ray=new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0))
   const hit=ray.intersectObject(lip)[0]
   assert(hit&&Math.abs(hit.point.y-contact)<1e-5&&ray.intersectObject(edge).length,'Bearing at '+x+','+z)
@@ -1853,4 +1853,24 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const p=lip.geometry.attributes.position
  for(let i=0;i<p.count;i++)assert(distance(planar(lip,i))>.01)
  console.log('Fixed wooden ledge bears on three sides and clears the freshwater hatch')
+}
+
+{
+ const seat=scene.getObjectByName('CrownSeat'), ring=seat.getObjectByName('CrownSeatRing')
+ const ray=new Raycaster(new Vector3(5.82,1,-.774),new Vector3(0,-1,0))
+ assert(!ray.intersectObject(seat).length)
+ assert(ray.intersectObject(scene.getObjectByName('CrownBowl'))[0].point.y<.34)
+ const mixer=new AnimationMixer(scene)
+ const lift=mixer.clipAction(loaded.animations.find(a=>a.name==='Open CrownSeat'))
+ lift.setLoop(LoopOnce,1);lift.clampWhenFinished=true;lift.play()
+ for(let i=0;i<=30;i++){
+  mixer.setTime(.75*i/30);scene.updateMatrixWorld(true)
+  const bounds=new Box3().setFromObject(ring,true)
+  assert(bounds.min.y>.499 && bounds.max.x<6.04)
+  if(i===30)assert(bounds.max.y>.87 && bounds.min.x>5.94)
+ }
+ const bend=new Box3().setFromObject(scene.getObjectByName('CrownElbow'),true)
+ const drop=new Box3().setFromObject(scene.getObjectByName('CrownDrop'),true)
+ assert(bend.max.z>-.51 && drop.min.y<.104 && drop.max.y>.104)
+ console.log('Hollow Crown Head, seat swing and starboard floor drop verified')
 }

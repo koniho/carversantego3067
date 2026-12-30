@@ -2433,9 +2433,16 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
  for(const row of [rows[0],rows.at(-1)])face(row.slice(0,-1),color)
  if(!back)pipe(rows.map(row=>row[0]),.0028,blue?'6284a2':'e3ded4')
 }
-function dinetteX(x,z){
- const weight=T.MathUtils.smoothstep(x,3,3.43)*(1-T.MathUtils.smoothstep(x,3.58,4.04))
- return x-weight*Math.min(.062,Math.max(0,-z-.645)*.22)
+// Shared plan for the two oblique edges. The port run narrows toward
+// the bow and the forward return rakes toward the aisle. Fade the change
+// behind the seats so that the existing backrests still meet the liner.
+function dinettePlan(x,z){
+ const along=T.MathUtils.clamp((x-2.447)/1.035,0,1)
+ const nose=T.MathUtils.clamp((portEdge-z)/(portEdge+.839),0,1)
+ const outer=T.MathUtils.clamp((z+1.419)/.48,0,1)
+ const v=z+(.222*along-.035)*nose*outer
+ const rake=(3.653+.53*(z+.187*nose)-3.521)*along*T.MathUtils.clamp((4.062-x)/.48,0,1)
+ return new T.Vector2(x+rake,v)
 }
 function lounge(paths,blue){
  const side=blue?'Port':'Starboard',color=blue?A:W
@@ -2447,11 +2454,12 @@ function lounge(paths,blue){
   salonPad(line,.498,.133,.535,color,side+'Seat'+index,false,blue,index===0)
   // Taper the forward seat and supporting plinth together. Feather the
   // change into the long port run and preserve the backrest and cabinet.
-  if(blue && index>=3)for(const part of root.children.slice(seatStart)){
+  if(blue)for(const part of root.children.slice(seatStart)){
    const pos=part.geometry.attributes.position
    for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i)
-    pos.setX(i,dinetteX(x,z))
+    const q=dinettePlan(x,z)
+    pos.setXYZ(i,q.x,pos.getY(i),q.y)
    }
    part.geometry.computeVertexNormals()
    part.geometry.computeBoundingSphere()
@@ -2503,7 +2511,7 @@ const dinette=[
  [[2.486,-1.419,0,1],[2.984,-1.419,0,1]],
  [[2.984,-1.419,0,1],[3.482,-1.419,0,1]],
  arcRun(3.482,-.839,.58,1.5*P,2*P),
- [[4.062,-.839,-1,0],[4.062,-.645,-1,0],[4.083,portEdge,-1,0]]
+ [[4.062,-.839,-1,0],[4.062,-.645,-1,0],[4.062,portEdge,-1,0]]
 ]
 lounge(dinette,true)
 function slab(sh,y,h,c,r=.004){
@@ -2533,17 +2541,18 @@ for(const x of [2.697,3.283]){
   rod([a,.078,b],[a,.08,b],.003,K)
  }
 }
-// Looking forward, the port edge runs straight along the lounge. The
-// angled bow end opens out to a broad radius on the aisle side.
+// Photo estimate looking forward from the stairs. Keep the exposed
+// aisle edge bowed, with a tighter radius at the forward tip.
 const dining=new T.Shape()
-dining.moveTo(2.459,-.839)
-dining.quadraticCurveTo(2.459,-.866,2.486,-.866)
-dining.lineTo(3.43,-.866)
-dining.quadraticCurveTo(3.458,-.866,3.465,-.835)
-dining.lineTo(3.598,-.114)
-dining.bezierCurveTo(3.614,-.026,3.588,.012,3.506,.023)
-dining.bezierCurveTo(3.23,.061,2.889,.051,2.57,.006)
-dining.quadraticCurveTo(2.459,-.009,2.459,-.112)
+const aftCorner=dinettePlan(2.459,-.839)
+dining.moveTo(aftCorner.x,aftCorner.y)
+dining.quadraticCurveTo(...dinettePlan(2.459,-.866).toArray(),...dinettePlan(2.486,-.866).toArray())
+dining.lineTo(...dinettePlan(3.482,-.866).toArray())
+dining.quadraticCurveTo(...dinettePlan(3.509,-.866).toArray(),...dinettePlan(3.509,-.839).toArray())
+dining.lineTo(3.641-.53*.104,-.104)
+dining.bezierCurveTo(3.629,-.023,3.6,.009,3.522,.026)
+dining.bezierCurveTo(3.28,.084,2.851,.066,2.573,.005)
+dining.quadraticCurveTo(2.459,-.014,2.459,-.112)
 dining.closePath()
 counterTop(dining,.812)
 const [trim,laminate]=root.children.slice(-2)
@@ -2565,9 +2574,9 @@ openings.push(tableAction)
  const line=dinette.flatMap((run,i)=>i?run.slice(1):run)
  const offset=d=>line.map(([x,z,n,m],i)=>{
   const v=i===0?-.105:i===line.length-1?portEdge-.014:z+m*d
-  return new T.Vector2(dinetteX(x+n*d,v),v)
+  return dinettePlan(x+n*d,v)
  })
- const lip=new T.Shape([...offset(.469),...offset(.573).reverse()])
+ const lip=new T.Shape([...offset(.469),...offset(.569).reverse()])
  const bearingY=seatBaseY-.045
  slab(lip,bearingY-.002,.032,D,.002)
  root.children.at(-1).name='DinetteSupportLip'
@@ -3414,9 +3423,6 @@ const headDepth=6*.0254,headBottom=.899-headDepth
 }
 pipe([[4.956,.719,-1.074],[4.97,.489,-1.009],[4.971,.56,-.933],[4.969,1.62,-.95]],.009)
 rod([4.97,1.536,-.946],[4.977,1.727,-.874],.022,W);rod([4.977,1.727,-.874],[4.977,1.704,-.85],.069,C)
-const porcelainStart=root.children.length
-box(5.834,.155,-.734,.358,.101,.441,W,.028);rod([5.781,.191,-.743],[5.781,.25,-.743],.113,W);rod([5.778,.244,-.747],[5.778,.484,-.747],.114,W,.184);rod([5.778,.49,-.747],[5.778,.531,-.747],.19,W).scale.x=1.16
-const porcelain=root.children.slice(porcelainStart)
 let berthPartition
 // Sweep the partitions up to the underside of the bridge and foredeck.
 {
@@ -4715,9 +4721,18 @@ group('Sanitation • port inlet and bow pump-out')
 {
  const port=-9.25*inch, inlet=top-.061
  rod([5.737,inlet,port+.004],[5.737,inlet,port-.048],.034,H).name='PortToiletInlet'
- pipe([[5.737,inlet,port-.032],[5.737,inlet,-.36],[5.737,-.116,-.462],[5.83,-.061,-.668],[5.923,.018,-.799],[5.923,.172,-.799],[5.923,.268,-.799],[5.843,.296,-.799]],.024,'f1e9cb').name='ToiletDischarge'
- for(let z of [-.292,-.311])rod([5.737,inlet,z],[5.737,inlet,z-.011],.026,C)
- for(let y of [.161,.18])rod([5.923,y,-.799],[5.923,y+.011,-.799],.026,C)
+ // Starboard-facing discharge and exposed quarter bend down through the shower pan.
+ { const x=5.737,drop=-.525
+ pipe([[x,inlet,port-.032],[x,inlet,-.36],[x,-.116,-.462],[x,-.074,drop],[x,.025,drop]],.024,'f1e9cb').name='ToiletDischarge'
+ for(let z of [-.292,-.311])rod([x,inlet,z],[x,inlet,z-.011],.026,C)
+ rod([x,.195,-.652],[x,.195,-.613],.037,W)
+ rod([x,.195,-.615],[x,.195,-.579],.028,'e5dfcb')
+ for(const z of [-.611,-.596])rod([x,.195,z],[x,.195,z+.009],.029,C)
+ pipe(seq(24,t=>[x,.14+.055*Math.cos(t*P/2),-.58+.055*Math.sin(t*P/2)]),.024,W).name='CrownElbow'
+ rod([x,.024,drop],[x,.14,drop],.024,W).name='CrownDrop'
+ rod([x,.104,drop],[x,.111,drop],.041,C)
+ rod([x,.111,drop],[x,.116,drop],.032,B)
+ rod([x,.116,drop],[x,.139,drop],.028,W) }
 
  // Port side deck beside the cleat. Run aft beneath the bunk to an
  // estimated low pickup on the forward end of the holding tank.
@@ -4798,11 +4813,56 @@ for(let i=0;i<2;i++){
  for(let d of [0,.262])rod(pt(d),[x+d,y-.151*d,1.355],.017,C)
 }
 box(3.708,2.531,1.504,.049,.144,.012,C).rotation.z=-.145
-group('Toilet • electric marine head')
-root.add(...porcelain)
-rod([5.899,.281,-.799],[5.817,.286,-.799],.032,H)
-box(5.843,.218,-.528,.177,.132,.123,W,.029)
-rod([5.879,.294,-.53],[5.879,.342,-.53],.027,K)
+group('Toilet • Raritan Crown Head')
+{
+ // Marine bowl, facing aft. The two-piece motor shroud sits on the head pan.
+ const x=5.77,z=-.774,china='fffdf6',pin=5.963
+ box(5.824,.111,z,.324,.014,.273,H,.006)
+ box(5.824,.184,z,.321,.145,.242,'c5bfb3',.016)
+ for(const side of S){
+  box(5.824,.187,z+side*.0695,.327,.15,.137,W,.023,'CrownShroud')
+  for(const end of S){
+   const a=5.824+.131*end,b=z+side*.116
+   rod([a,.252,b],[a,.263,b],.009,C)
+  }
+ }
+ rod([5.918,.258,z-.105],[5.918,.276,z-.105],.025,C)
+ rod([5.918,.276,z-.105],[5.918,.285,z-.105],.019,K)
+ pipe([[5.975,.192,z],[6.003,.236,z],[6.003,.409,z],[5.99,.449,z],[5.953,.455,z]],.012,'e1dbc9')
+ rod([5.795,.259,z],[5.795,.27,z],.11,H)
+ rod([5.795,.27,z],[5.795,.281,z],.107,china)
+ // One continuous ceramic section around the rolled rim and down into the throat.
+ const profile=[[.031,.268],[.079,.268],[.087,.274],[.088,.295],[.095,.321],
+  [.115,.352],[.14,.385],[.152,.411],[.155,.444],[.163,.451],[.165,.458],
+  [.165,.479],[.163,.488],[.157,.492],[.136,.492],[.131,.487],[.131,.463],
+  [.137,.456],[.138,.436],[.132,.413],[.12,.392],[.094,.36],[.068,.343],
+  [.044,.333],[.031,.322],[.027,.306],[.027,.268],[.031,.268]]
+ const bowl=add(new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),96),china,x,0,z,'CrownBowl')
+ bowl.scale.x=1.09
+ bowl.material=bowl.material.clone()
+ bowl.material.roughness=.21
+ rod([x,.283,z],[x,.29,z],.028,B)
+ box(5.953,.469,z,.096,.045,.188,china,.017,'CrownHingeDeck')
+ for(const side of S){
+  const b=z+side*.071
+  box(pin,.5,b,.034,.021,.028,W,.008)
+  rod([pin,.51,b-.013],[pin,.51,b+.013],.01,C)
+ }
+ movable('CrownSeat',[pin,.51,z],'rz',-1.68,()=>{
+  const ring=new T.Shape(),hole=new T.Path()
+  ring.absellipse(0,0,.177,.161,0,2*P,false)
+  hole.absellipse(-.005,0,.132,.109,0,2*P,true)
+  ring.holes.push(hole)
+  const seat=new T.ExtrudeGeometry(ring,{depth:.015,curveSegments:48,bevelSegments:5,bevelSize:.004,bevelThickness:.004})
+  add(seat.rotateX(P/2),W,x,.52,z,'CrownSeatRing')
+  for(const side of S){
+   const b=z+side*.048
+   box(pin-.022,.511,b,.046,.017,.022,W,.006)
+   rod([pin,.51,b-.011],[pin,.51,b+.011],.01,W)
+   for(const end of S)box(x+end*.103,.4965,z+side*.106,.026,.009,.015,H,.004)
+  }
+ })
+}
 
 group('Sliding glass door')
 movable('SalonDoor',[doorX(1.2805)-.016,1.2805,.36],'z',-.783,()=>{
