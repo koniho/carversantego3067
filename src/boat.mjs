@@ -4830,9 +4830,45 @@ function casting(st,c){
  return [(fore+aft)/2+(fore-aft)*Math.sign(k)*Math.pow(Math.abs(k),.66)/2,y,z+w*Math.sign(b)*Math.pow(Math.abs(b),.76)]
  })),c)
 }
-// Transom shield, pivot and bellows
-box(-.033,-.132,z,.082,.393,.285,iron,.039)
-box(-.078,-.086,z,.086,.294,.246,enamel,.036)
+// Gen I transom assembly. Cast outlines in the YZ plane, measured aft from the shield.
+const leg=s<0?'Port':'Starboard'
+function flange(name,x,depth,outline,hole,color){
+ const profile=half=>half.concat(half.slice().reverse().map(([w,y])=>[-w,y])).map(([w,y])=>new T.Vector2(w,y))
+ const shape=new T.Shape(profile(outline))
+ if(hole)shape.holes.push(new T.Path(profile(hole)))
+ const geom=new T.ExtrudeGeometry(shape,{depth,bevelSegments:2,bevelSize:.002,bevelThickness:.002}).rotateY(-P/2)
+ return add(geom,color,x,0,z,leg+name)
+}
+const shieldEdge=[[.042,.082],[.066,.067],[.077,.033],[.126,-.004],[.144,-.046],[.151,-.185],[.137,-.264],[.093,-.306],[.042,-.328]]
+flange('Shield',.006,.022,shieldEdge,null,'090d12')
+flange('GimbalHousing',-.016,.036,shieldEdge.map(([w,y])=>[w-.006,y*.97]),null,iron)
+const rakeCount=root.children.length
+for(const t of S){
+ for(const [w,y] of [[.051,.045],[.12,-.047],[.127,-.18],[.109,-.254]]){
+  const x=-.05-sternRake*(y+.132)
+  rod([x,y,z+t*w],[x-.011,y,z+t*w],.009,steel)
+ }
+ // Raised swept cheeks and bearing seat
+ mould([[-.07,-.013],[-.094,-.042],[-.089,-.164],[-.055,-.258],[-.019,-.26],[-.056,-.022]],z+t*.113-.013,z+t*.113+.013,enamel)
+}
+rod([-.04,-.068,z],[-.103,-.068,z],.102,enamel,.09)
+rod([-.021,-.231,z],[-.104,-.231,z],.066,enamel)
+box(-.095,.054,z,.108,.053,.087,iron,.012)
+box(-.069,-.31,z,.119,.03,.079,iron,.012)
+rod([-.126,-.336,z],[-.126,-.266,z],.018,steel)
+rod([-.126,.015,z],[-.126,.096,z],.021,steel)
+box(-.126,.091,z,.029,.023,.029,enamel,.002)
+// Open steering yoke around both bellows, with upper clamp and lower swivel.
+flange('GimbalRing',-.103,.051,[[.055,.028],[.09,.009],[.129,-.045],[.134,-.088],[.118,-.171],[.11,-.262],[.081,-.291],[.039,-.302]],
+ [[.037,.002],[.071,-.022],[.092,-.058],[.088,-.117],[.07,-.211],[.053,-.256],[.029,-.268]],enamel)
+box(-.137,.017,z,.059,.033,.113,iron,.006)
+box(-.167,.017,z,.002,.031,.003,'06070a')
+for(const t of S){
+ rod([-.165,.017,z+t*.037],[-.176,.017,z+t*.037],.009,steel)
+ rod([-.087,-.295,z+t*.091],[-.087,-.295,z+t*.116],.037,enamel)
+ box(-.114,-.263,z+t*.093,.062,.066,.031,enamel,.01)
+}
+flange('BellHousing',-.202,.034,[[.055,.023],[.091,-.011],[.104,-.072],[.096,-.146],[.074,-.23],[.051,-.268]],null,iron)
 rod([-.205,-.068,z],[-.086,-.068,z],.078,enamel)
 for(let j=0;j<7;j++){
  let x=-.102-.015*j
@@ -4841,24 +4877,57 @@ for(let j=0;j<7;j++){
 }
 rod([-.22,-.231,z],[-.085,-.231,z],.045,enamel)
 for(let t of S){
- let side=z+t*.109
- box(-.149,-.099,side,.144,.209,.038,enamel,.018)
- rod([-.151,-.079,side],[-.151,-.079,side+t*.023],.05,K)
- rod([-.151,-.079,side+t*.023],[-.151,-.079,side+t*.028],.03,enamel)
- for(let y of [-.251,-.121,.011])rod([-.077,y,z+.124*t],[-.091,y,z+.124*t],.011,steel)
+ let side=z+t*.094
+ mould([[-.135,-.052],[-.209,-.012],[-.217,-.144],[-.146,-.111]],side-.009,side+.009,enamel)
+ rod([-.137,-.079,side],[-.137,-.079,z+t*.14],.046,iron)
+ rod([-.137,-.079,z+t*.14],[-.137,-.079,z+t*.152],.035,enamel)
+ for(let dx of [-.025,.025])rod([-.137+dx,-.079,z+t*.151],[-.137+dx,-.079,z+t*.155],.004,C)
+ for(const [y,w] of [[-.019,.077],[-.107,.086],[-.209,.066]]){
+  rod([-.225,y,z+t*w],[-.249,y,z+t*w],.012,enamel)
+  const stud=add(new T.CylinderGeometry(.009,.009,.011,6),steel,-.253,y,z+t*w)
+  stud.rotation.z=P/2
+ }
 }
 // Raised upper cap, flared tower and swept trim pin housing
-casting([[.039,-.248,-.36,.057],[.026,-.229,-.383,.074],[-.077,-.226,-.394,.079],[-.119,-.221,-.403,.086],[-.169,-.213,-.405,.087],[-.235,-.178,-.414,.081],[-.264,-.174,-.434,.079],[-.282,-.173,-.475,.076],[-.318,-.168,-.701,.058],[-.364,-.164,-.727,.072],[-.392,-.168,-.73,.084]],enamel)
+const tower=[[.039,-.248,-.36,.057],[.026,-.229,-.383,.074],[-.077,-.226,-.394,.079],[-.119,-.221,-.403,.086],[-.169,-.213,-.405,.087],[-.235,-.178,-.414,.081],[-.264,-.174,-.434,.079],[-.282,-.173,-.475,.076],[-.318,-.168,-.701,.058],[-.364,-.164,-.727,.072],[-.392,-.168,-.73,.084]]
+casting(tower,enamel)
 box(-.309,.036,z,.137,.026,.139,iron,.012)
 for(let x of [-.362,-.257])for(let t of S)rod([x,.047,z+.052*t],[x,.055,z+.052*t],.009,steel)
-for(let t of S){
- let u=z+t*.085
- box(-.313,-.123,u,.158,.053,.005,K)
- box(-.312,-.102,u+.003*t,.151,.004,.004,R)
- box(-.316,-.14,u+.003*t,.145,.003,.004,C)
- for(let j=0;j<10;j++)box(-.375+.013*j,-.122,u+.004*t,.009,.012+(j%3)*.002,.003,W).rotation.z=.34
- rod([-.292,-.04,u-.015*t],[-.292,-.04,u+.001*t],.011,steel)
- for(let y of [-.172,-.31])rod([-.229,y,u-.019*t],[-.229,y,u+.015*t],.012,steel)
+// Conform the printed bands to the same facets and axial stations as the casting.
+function driveBand(name,first,label){
+ const heights=[-.031,-.077,-.119,-.159]
+ const rows=heights.map(y=>{
+  const k=tower.findIndex(row=>row[0]<=y),a=tower[k-1],b=tower[k]
+  const [,f,r,w]=a.map((v,j)=>mix(v,b[j],(y-a[0])/(b[0]-a[0])))
+  return seq(8,u=>{
+   const angle=(first-u*8)*P/16,c=Math.cos(angle),d=Math.sin(angle)
+   return [(f+r)/2+((f-r)/2+.0012)*Math.sign(c)*Math.abs(c)**.66,y,z+(w+.0012)*Math.sign(d)*Math.abs(d)**.76]
+  })
+ })
+ const mesh=grid(rows,enamel)
+ mesh.name=leg+name
+ mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(heights.flatMap(y=>seq(8,u=>[u,(y+.159)/.128]).flat()),2))
+ helmPrint(mesh,512,384,c=>{
+  c.fillStyle='#15191e';c.fillRect(0,0,512,384)
+  c.fillStyle='#94989c';c.fillRect(0,230,512,137);c.fillRect(0,30,512,5)
+  c.fillStyle='#d0262f';c.fillRect(0,16,512,10);c.fillRect(0,219,512,9)
+  for(const x of [176,228]){
+   c.beginPath();c.moveTo(x,203);c.bezierCurveTo(x+55,190,x+48,135,x+112,147)
+   c.lineTo(x+82,170);c.bezierCurveTo(x+51,166,x+56,206,x,203);c.fill()
+  }
+  c.font='italic 900 78px Arial, sans-serif'
+  c.lineWidth=12;c.strokeStyle='#101217';c.strokeText(label,256,252,456)
+  c.fillStyle='#fafafa';c.fillText(label,256,248,456)
+ })
+}
+driveBand('DriveLeft',-4,'merCruiser')
+driveBand('DriveRight',12,'merCruiser')
+driveBand('DriveRear',20,'Alpha One')
+for(const t of S){
+ const u=z+t*.085
+ rod([-.307,-.19,u-.008*t],[-.307,-.19,u+.003*t],.018,'080d12')
+ rod([-.307,-.19,u+.003*t],[-.307,-.19,u+.005*t],.012,steel)
+ box(-.307,-.19,u+.006*t,.018,.002,.002,enamel).rotation.z=.34
 }
 plate(-.36,[[-.735,.043],[-.667,.079],[-.441,.101],[-.208,.116],[-.127,.055]],iron)
 plate(-.411,[[-.761,.055],[-.74,.091],[-.53,.11],[-.198,.102],[-.164,.065]],enamel)
@@ -4876,6 +4945,18 @@ for(let t of S){
  }
  let a=z+t*.134
  rod([-.081,-.295,a],[-.429,-.321,a],.029,enamel)
+ const decal=grid(seq(6,v=>seq(1,u=>{
+  const x=-.263+t*(u-.5)*.208,angle=(.5-v)*1.2
+  return [x,-.289+x*.075+.03*Math.sin(angle),a+t*.03*Math.cos(angle)]
+ })),enamel)
+ decal.name=leg+(t<0?'Left':'Right')+'TrimDecal'
+ decal.geometry.setAttribute('uv',new T.Float32BufferAttribute(seq(6,v=>[0,1-v,1,1-v]).flat(),2))
+ helmPrint(decal,512,84,c=>{
+  c.fillStyle='#11161c';c.fillRect(0,0,512,84)
+  c.fillStyle='#e23836';c.font='italic 800 45px Arial, sans-serif'
+  c.fillText('Power Trim XD',256,42,342)
+  for(const x of [0,439])c.fillRect(x,40,73,5)
+ })
  rod([-.428,-.321,a],[-.679,-.339,a],.014,steel)
  for(let j of [.096,.117,.397,.42])rod([-j,-.289-j*.075,a],[-j-.009,-.29-j*.075,a],.031,iron)
  for(let [x,y] of [[-.087,-.295],[-.672,-.338]]){
@@ -4908,7 +4989,7 @@ function rakeMount(m){
  const local=m.matrix.clone().invert().multiply(shear).multiply(m.matrix)
  m.geometry.applyMatrix4(local)
 }
-for(const m of root.children.slice(0,2)){
+for(const m of root.children.slice(0,rakeCount)){
  m.position.x-=sternX(-.132)
  m.position.x+=sternX(0)
  rakeMount(m)

@@ -2420,3 +2420,14 @@ for(const side of ['Port','Starboard']){
  assert(Math.abs(rail.getPoint(1).z)<1e-6)
 }
 console.log('Five side deck shoes and one pulpit shoe per side, forward rake and both rail runs verified')
+for(const [id,z] of [['Port',-.713],['Starboard',.713]]){
+ const ring=scene.getObjectByName(id+'GimbalRing')
+ const rays=w=>new Raycaster(new Vector3(1,-.068,z+w),new Vector3(-1,0,0)).intersectObject(ring)
+ assert(!rays(0).length && rays(.111).length && rays(-.111).length)
+ for(const part of ['GimbalHousing','BellHousing'])assert(scene.getObjectByName(id+part))
+ for(const name of ['DriveLeft','DriveRight','DriveRear','LeftTrimDecal','RightTrimDecal']){
+  const mesh=scene.getObjectByName(id+name)
+  assert(mesh.material.map.image.width===512 && mesh.geometry.attributes.uv.count===mesh.geometry.attributes.position.count)
+ }
+}
+console.log('Both steering rings open around bellows, ten drive decals mapped')
