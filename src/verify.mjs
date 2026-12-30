@@ -1503,6 +1503,8 @@ console.log('Both banks of overhead doors open to continuous storage')
    bins.push(bounds)
   }
  }
+ const vent=boat.getObjectByName('FreshwaterVentHose').geometry.parameters.path
+ for(const v of vent.getSpacedPoints(1000))for(const bin of bins)assert(bin.distanceToPoint(v)>.014)
  const hose=boat.getObjectByName('Freshwater supply from deck').geometry.parameters.path
  for(const point of hose.getSpacedPoints(1500)){
   for(const bin of bins)assert(bin.distanceToPoint(point)>.021)
@@ -2385,3 +2387,17 @@ for(const side of ['Port','Starboard'])for(const type of ['RemoteShift','RemoteT
   assert(cup.distanceToPoint(p)>.006)
 }
 console.log('All four controls clear the lowered cup well')
+
+{
+ const path=id=>boat.getObjectByName(id).geometry.parameters.path
+ const vent=path('FreshwaterVentHose'),fill=path('Freshwater supply from deck').getSpacedPoints(1200)
+ const tail=railBounds('FreshwaterVentTail')
+ assert(tail.containsPoint(vent.getPoint(1)))
+ assert(tail.intersectsBox(railBounds('PortWindowStep1')))
+ const cap=railBounds('FreshwaterVentCap').getCenter(new Vector3())
+ assert(cap.distanceTo(boat.getObjectByName('Water deck fill').position)<.21)
+ let gap=Infinity
+ for(const v of vent.getSpacedPoints(1200))for(const f of fill)gap=Math.min(gap,v.distanceTo(f))
+ assert(gap>.037,'Water hoses overlap '+gap)
+ console.log('Estimated vent joins port fitting, minimum hose center spacing (m)',gap)
+}

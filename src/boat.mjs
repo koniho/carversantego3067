@@ -4488,8 +4488,6 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
  for(const v of [-.05,-.311]){
   const r=v<-.2?.023:.014
-  if(v===-.05)
-  pipe([[tankFore-.005,v,-.115],[tankFore+.055,v,-.115],[tankFore+.078,v,-.173],[tankFore+.091,v,-.254],[tankFore+.13,v,-.315]],r,W).name='FreshwaterVentHose'
   rod([tankFore,v,-.115],[tankFore+.025,v,-.115],r+.005,H)
   for(const d of [.028,.041])rod([tankFore+d,v,-.115],[tankFore+d+.007,v,-.115],r+.002,C)
  }
@@ -5475,7 +5473,7 @@ for(let s of S){
  for(const d of [.068,.085])rod(...[d,d+.008].map(k=>path.getPointAt(1-k/path.getLength()).toArray()),.027,C)
 }
 // Owner marked the port coaming. The tank inlet and concealed bends are inferred.
-group('Fresh water fill • estimated')
+group('Fresh water fill and vent • estimated')
 {
  const x=1.68,y=capHeight(x),z=-1.498
  const cap=new T.Group()
@@ -5504,6 +5502,32 @@ group('Fresh water fill • estimated')
  [tankFore+.146,-.303,-.198],[tankFore+.116,-.311,-.15],
  [tankFore+.065,-.311,-.115],[tankFore-.005,-.311,-.115]]
  pipe(line,.023,W).name='Freshwater supply from deck'
+ // Illustrative outlet on the port riser immediately below the deck fill.
+ const skin=boat.getObjectByName('PortWindowStep1')
+ skin.updateMatrixWorld(true)
+ const hit=new T.Raycaster(V(1.779,y-.083,-2),V(0,0,1)).intersectObject(skin)[0]
+ const n=hit.face.normal.clone().transformDirection(skin.matrixWorld)
+ if(n.z>0)n.negate()
+ const at=d=>hit.point.clone().addScaledVector(n,d).toArray()
+ rod(at(-.068),at(0),.011,brass).name='FreshwaterVentTail'
+ rod(at(-.003),at(.002),.021,B)
+ rod(at(.002),at(.007),.019,C)
+ rod(at(.007),at(.019),.012,K)
+ rod(at(.019),at(.024),.016,C,.014).name='FreshwaterVentCap'
+ // The upper tank port is confirmed. Follow the fill above the stringer,
+ // then along the forward side of its climb through the port coaming.
+ const vent=[[tankFore-.005,-.05,-.115],[tankFore+.055,-.05,-.115],
+  [tankFore+.089,-.047,-.176],[tankFore+.076,-.045,-.276],
+  [3.389,-.042,-.343],[3.18,-.025,-.343],[2.61,-.012,-.343],
+  [2.46,-.001,-.359],[2.36,.015,-.452],[2.255,.021,-.66],
+  [2.09,.036,-1.146],[1.962,.045,-1.316],[1.76,.062,-1.397],
+  [1.59,.22,-1.398],[1.431,.367,-1.432],[1.364,.52,-1.479],
+  [1.38,.705,-1.49],[1.457,.868,-1.483],[1.607,1.043,-1.488],
+  [1.701,1.151,-1.49],[1.754,1.249,-1.479],[1.779,1.304,-1.478],
+  at(-.066),at(-.024)]
+ pipe(vent,.014,W).name='FreshwaterVentHose'
+ for(const d of [-.056,-.037])rod(at(d),at(d+.007),.016,C)
+
 }
 
 group('Slatted shelf • full locker width')
