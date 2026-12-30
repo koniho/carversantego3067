@@ -130,7 +130,7 @@ p,small{color:#4d6776;line-height:1.5;display:block;margin:6px}
 <script type=module>
 import * as T from 'three'
 import {Reflector} from 'reflector'
-import {boat,pivot,ladderClip,openings} from 'boat'
+import {boat,pivot,ladderClip,bellClip,openings} from 'boat'
 import {OrbitControls} from 'orbit'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.009,110),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 // Compress only highlights in linear space. A common RGB scale preserves
@@ -267,7 +267,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Head window':[[5.69,1.416,-.553],[5.408,1.417,-1.407],[],'The port window continues into the head. The lower opening sits farther back.',64],
 'Sump intakes':[[3.80,-1.22,.025],[4.058,-.59,-.02],[],'Port AC intake and unused starboard through-hull. Screen details estimated.',56],
 'Generator intake':[[1.46,-.593,1.423],[1.226,-.29,1.185],[],'Starboard intake below the generator strainer. Screen details estimated.',39],
-'Cockpit bell':[[1.16,1.691,.841],[1.705,1.768,1.263],[],'Starboard cockpit wall beside the sliding door · Bronze bell on an anchor bracket.',36],
+'Cockpit bell':[[1.16,1.691,.841],[1.705,1.768,1.263],[],'Tap the bronze bell or its clapper to ring it.',36],
 'Boarding step':[[-.57,1.56,.94],[.393,.94,1.108],[26],'Starboard locker ledge meets the upper swim-platform stair.',62],
 'Starboard hatches':[[.37,1.411,.287],[1.065,1.117,1.25],[26],'The ledge ends at the raised upper hatch surround.',65],
 'Port wing':[[.24,1.86,-.45],[1.61,1.87,-1.41],[26],'Rolled flybridge overhang and stepped cockpit shoulder.',49],
@@ -673,6 +673,26 @@ function flipBreaker(id){
  }
  draw()
 }
+const bellSwing=boat.getObjectByName('BellSwing')
+const ringTracks=bellClip.tracks.map(track=>({
+ target:boat.getObjectByName(track.name.split('.')[0]),curve:track.createInterpolant()
+}))
+let bellFrame=0
+function ringBell(){
+ cancelAnimationFrame(bellFrame)
+ const start=performance.now()
+ const initial=ringTracks.map(({target})=>target.quaternion.clone())
+ function swing(now){
+  const t=Math.max(0,(now-start)/1000)
+  ringTracks.forEach(({target,curve},i)=>{
+   target.quaternion.fromArray(curve.evaluate(t))
+   if(t<.08)target.quaternion.slerp(initial[i],1-t/.08)
+  })
+  draw()
+  if(t<bellClip.duration)bellFrame=requestAnimationFrame(swing)
+ }
+ bellFrame=requestAnimationFrame(swing)
+}
 function pick(e){
  let r=canvas.getBoundingClientRect(),meshes=[]
  boat.updateMatrixWorld(true);camera.updateMatrixWorld()
@@ -693,7 +713,7 @@ function pick(e){
   if(kept(point)&&ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<hit.distance+.018))return a.g
  }
  if(m?.name==='MicrowaveRelease')return boat.getObjectByName('MicrowaveDoor')
- while(m){if(m===retainer)return pivot;if(m===pivot||parts.has(m))return m;m=m.parent}
+ while(m){if(m===bellSwing)return m;if(m===retainer)return pivot;if(m===pivot||parts.has(m))return m;m=m.parent}
 }
 let down
 canvas.addEventListener('pointerdown',e=>{down=!e.button&&e.isPrimary?[e.clientX,e.clientY]:null})
@@ -701,7 +721,8 @@ canvas.addEventListener('pointercancel',()=>down=null)
 canvas.addEventListener('pointerup',e=>{
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){
   const g=pick(e)
-  if(g===pivot)toggleSwimLadder()
+  if(g===bellSwing)ringBell()
+  else if(g===pivot)toggleSwimLadder()
   else if(g?.userData.breaker)flipBreaker(g.userData.breaker)
   else if(g?.userData.switchFor){
    const lens=boat.getObjectByName(g.userData.switchFor)

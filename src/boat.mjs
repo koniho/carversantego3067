@@ -519,15 +519,28 @@ for(let s of S){
   [.044,.081],[.051,.056],[.059,.036],[.067,.023],[.079,.009],[.081,.003],
   [.08,0],[.074,0],[.073,.005],[.06,.021],[.052,.036],[.044,.057],
   [.034,.099],[.03,.106],[.002,.109]]
+ const swing=new T.Group(),tongue=new T.Group()
+ swing.name='BellSwing'
+ tongue.name='ClapperSwing'
+ swing.position.set(x,y+.144,z)
+ tongue.position.y=-.04
+ root.add(swing)
+ swing.add(tongue)
+ const first=root.children.length
  const bell=add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64),bronze,x,y,z,'CockpitBell')
  bell.material.metalness=.65
  bell.material.roughness=.39
  for(const [r,h] of [[.079,.008],[.041,.099],[.033,.114]])
   add(new T.TorusGeometry(r,.0013,8,56),edge,x,y+h,z).rotation.x=P/2
- rod([x,y-.026,z],[x,y+.152,z],.005,bronze)
- for(const [h,r] of [[-.029,.013],[.144,.011],[.16,.008]])
-  add(new T.SphereGeometry(r,24,16),bronze,x,y+h,z,h<0?'BellClapper':'')
- for(const h of [.12,.127,.155])rod([x,y+h,z],[x,y+h+.004,z],.009,edge)
+ rod([x,y+.105,z],[x,y+.144,z],.005,bronze)
+ for(const h of [.12,.127])rod([x,y+h,z],[x,y+h+.004,z],.009,edge)
+ for(const piece of root.children.slice(first))swing.attach(piece)
+ tongue.attach(rod([x,y-.026,z],[x,y+.104,z],.005,bronze))
+ tongue.attach(add(new T.SphereGeometry(.013,24,16),bronze,x,y-.029,z,'BellClapper'))
+ rod([x,y+.144,z],[x,y+.152,z],.005,bronze)
+ for(const [h,r] of [[.144,.011],[.16,.008]])
+  add(new T.SphereGeometry(r,24,16),bronze,x,y+h,z)
+ rod([x,y+.155,z],[x,y+.159,z],.009,edge)
  box(x,y+.144,(z+1.342)/2,.014,.011,1.342-z,bronze,.002,'BellArm')
  box(x,y+.088,1.343,.014,.227,.014,bronze,.003,'BellBracket')
  box(x,y+.144,1.338,.032,.019,.021,bronze,.003)
@@ -5389,6 +5402,16 @@ export const clips=openings.map(({g,axis,amount})=>{
  if(g===berthHatch.g)tracks.push(new T.VectorKeyframeTrack('BerthBedding.scale',[0,.001],[1,1,1,0,0,0],T.InterpolateDiscrete))
  return new T.AnimationClip('Open '+g.name,.75,tracks)
 })
+// Swing across the face of the wall. The clapper lags the shell and
+// rebounds independently. Both tracks finish exactly at rest.
+const ringTimes=seq(96,u=>u*2.4)
+export const bellClip=new T.AnimationClip('Ring cockpit bell',2.4,
+ [['BellSwing',.36,9.4],['ClapperSwing',-.59,12.6]].map(([name,amplitude,rate])=>
+  new T.QuaternionKeyframeTrack(name+'.quaternion',ringTimes,ringTimes.flatMap(t=>{
+   const angle=amplitude*Math.sin(rate*t)*Math.exp(-1.22*t)*(1-t/2.4)
+   return new T.Quaternion().setFromAxisAngle(V(0,0,1),angle).toArray()
+  }))))
+clips.push(bellClip)
 // Owner identified the pair. Assignment and hidden paths are estimates.
 for(let s of S){
  const port=s<0,z=port?-1.262:-1.124

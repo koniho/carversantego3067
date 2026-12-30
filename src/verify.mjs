@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,55)
+assert.equal(loaded.animations.length,56)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -2263,3 +2263,23 @@ for(const side of ['Port','Starboard']){
  }
 }
 console.log('Morse grips, badges and four under-console cable terminations verified')
+
+{
+ const clip=loaded.animations.find(c=>c.name==='Ring cockpit bell')
+ const player=new AnimationMixer(scene),strike=player.clipAction(clip)
+ strike.clampWhenFinished=true
+ strike.setLoop(LoopOnce,1).play()
+ const arm=berthBox('BellArm'),shell=scene.getObjectByName('BellSwing'),tongue=scene.getObjectByName('ClapperSwing')
+ let peak=0,lag=0
+ for(let i=0;i<100;i++){
+  player.update(.025)
+  scene.updateMatrixWorld(true)
+  peak=Math.max(peak,Math.abs(shell.rotation.z))
+  lag=Math.max(lag,Math.abs(tongue.rotation.z))
+  assert(arm.equals(berthBox('BellArm')))
+  assert(!berthBox('CockpitBell').intersectsBox(berthBox('BellBracket')))
+ }
+ assert(peak>.23&&lag>.4)
+ assert(Math.abs(shell.rotation.z)+Math.abs(tongue.rotation.z)<1e-5)
+ console.log('Cockpit bell and clapper swing independently and settle on a fixed bracket')
+}
