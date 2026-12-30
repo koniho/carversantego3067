@@ -2090,3 +2090,19 @@ for(const [index,id] of [[19,'Port'],[21,'Starboard']]){
  assert(part('AlternatorBelt'))
 }
 console.log('Twin alternators, closed belts, starboard-only steering and both V8 badges verified')
+{
+ const beds=boat.children[13].children.map(m=>new Box3().setFromObject(m,true))
+ const lines=['PumpToOnan','StrainerToPump','OnanWetExhaust'].map(n=>boat.getObjectByName(n).geometry.parameters)
+ const samples=lines.map(l=>l.path.getSpacedPoints(600))
+ for(const [i,pts] of samples.entries()){
+  const r=lines[i].radius
+  for(const p of pts){
+   assert(beds.every(b=>b.distanceToPoint(p)>r),'Stringer clearance')
+   for(let j=0;j<i;j++)assert(samples[j].every(q=>q.distanceTo(p)>r+lines[j].radius),'Hose separation')
+  }
+  const run=pts.filter(p=>i===1?p.z>.28&&p.z<.8:p.x>.62&&p.x<1.02)
+  assert(run.length>80 && run.every(p=>p.y<.013 && p.y>-.054),'Low generator run')
+  if(i===2)assert(pts.slice(1).every((p,k)=>p.y<=pts[k].y+1e-7),'Wet exhaust fall')
+ }
+ console.log('Low generator hose runs, stringer clearance, separation and wet exhaust fall verified')
+}

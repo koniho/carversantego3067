@@ -4163,9 +4163,10 @@ const bedY=.451-fuelHeight,bedThickness=.019
 // Estimated freshwater route under the head, outboard of the sump.
 const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
 group('Bilge • estimated stringers')
+const stringerTop=z=>-.285+z*.235+.138
 for(let s of S){
 for(let z of [.397,1.017]){
- const top=-.285+z*.235+.138, bottom=hull(1)[0][1]+(z+.041)*.265/.922
+ const top=stringerTop(z), bottom=hull(1)[0][1]+(z+.041)*.265/.922
  // Step down the estimated stringers beneath the shared tank bed.
  for(const [a,b,h] of [[.043,1.09,top],[1.09,fuelFore,bedY-bedThickness],[fuelFore,2.009,top]])
   box((a+b)/2,(bottom+h)/2,s*z,b-a,h-bottom,.081,K)
@@ -5326,10 +5327,18 @@ group('Generator cooling • sea strainer and pump')
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
   }
  }
- waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,z-.164],[1.247,.266,.852],[1.247,.206,.446],[1.244,.052,.208],[1.252,py+.025,.105],[1.294,py,.074],[1.33,py,.074],[px-.047,py,.074]],hose)
-
- waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.197,.012,-.043],[1.147,.112,-.17],[1.092,.104,-.211],[.964,.104,-.215],
-  [.772,.107,-.274],[.551,.142,-.288],[.33,.226,-.289],[.265,.263,-.277],[.265,.268,-.244]],hose)
+ // Run beside the inner edges of the engine beds to clear the V8 feet.
+ // Across the stepped-down bed the intake stays forward of the wet hose.
+ const rail=stringerTop(.397),supply=rail+.023
+ waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,1.031],[1.245,.237,.986],
+  [1.253,.15,.961],[1.254,.024,.939],[1.254,supply+.009,.895],
+  [1.254,supply,.817],[1.254,supply,.49],[1.254,supply,.25],
+  [1.261,py+.006,.129],[1.292,py,.084],[1.33,py,.074],[px-.047,py,.074]],hose)
+ waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.226,py,-.033],
+  [1.187,supply,-.153],[1.157,supply,-.295],[1.105,supply,-.34],
+  [.991,supply,-.35],[.65,supply,-.35],[.438,supply,-.35],
+  [.345,-.009,-.327],[.289,.078,-.298],[.265,.206,-.293],
+  [.265,.256,-.281],[.265,.268,-.244]],hose)
  // Wet exhaust drops into a waterlift beside the starboard engine.
  const outlet=hull(.59)[2][2],mx=.929,mz=1.295
  const drum=(a,b,r,c)=>rod([mx,a,mz],[mx,b,mz],r,c)
@@ -5344,16 +5353,34 @@ group('Generator cooling • sea strainer and pump')
  drum(.084,.099,.116,'53585b')
  for(const h of [-.092,.059])drum(h,h+.012,.113,C)
  // The wet hose rounds the pulleys and enters the forward-inboard side.
- const inlet=r=>[mx+.8*r,-.01,mz-.6*r],exit=h=>[mx-.023,h,mz+.055]
+ const inlet=r=>[mx+.8*r,-.01+.005*(r-.169),mz-.6*r],exit=h=>[mx-.023,h,mz+.055]
  rod(inlet(.094),inlet(.124),.039,K)
  rod(inlet(.12),inlet(.182),.03,K).name='WaterliftInlet'
  rod(exit(.09),exit(.147),.03,K).name='WaterliftOutlet'
- waterLine('OnanWetExhaust',[[.372,.318,.298],[.444,.299,.297],[.664,.242,.293],
-  [.902,.168,.296],[1.055,.111,.322],[1.139,.075,.425],
-  [1.162,.044,.635],[1.164,.018,.936],[1.135,-.004,1.101],
-  inlet(.223),inlet(.169)],'282d30',.026)
+ // Descend immediately after the elbow, maintaining fall into the side inlet.
+ waterLine('OnanWetExhaust',[[.372,.318,.298],[.419,.298,.294],
+  [.457,.24,.29],[.479,.103,.29],[.512,.043,.305],[.56,.016,.321],
+  [.635,rail+.063,.329],[.808,rail+.059,.321],[.996,rail+.056,.321],
+  [1.085,.001,.34],[1.148,0,.411],[1.163,-.002,.529],
+  [1.163,-.006,.945],[1.142,-.008,1.086],
+  inlet(.235),inlet(.215),inlet(.169)],'282d30',.026)
  waterLine('OnanDischarge',[exit(.136),exit(.152),[mx-.051,.177,mz+.055],
   [.796,.182,1.335],[.674,.185,1.336],[.616,.187,1.346],[.59,.19,outlet-.081]],'282d30',.026)
+
+ // Rubber-lined clips on short tabs, located from the hose centre lines.
+ for(const [name,side] of [['PumpToOnan',-1],['OnanWetExhaust',1]]){
+  const {path,radius}=root.getObjectByName(name).geometry.parameters
+  for(const station of [.703,.979]){
+   const p=path.getSpacedPoints(800).find(q=>side*q.z>.3&&side*(q.x-station)>=0)
+   const length=.397-Math.abs(p.z)
+   box(p.x,rail+.003,p.z+side*length/2,.024,.006,length+.03,C,.002)
+   const base=p.y-radius-.003
+   box(p.x,(base+rail+.004)/2,p.z,.018,base-rail-.004,.019,K,.001)
+   rod([p.x,rail+.006,side*.397],[p.x,rail+.011,side*.397],.006,F)
+   for(const [w,r,c] of [[.01,.003,B],[.006,.004,C]])
+    rod([p.x-w,p.y,p.z],[p.x+w,p.y,p.z],radius+r,c)
+  }
+ }
 
 }
 

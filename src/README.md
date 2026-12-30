@@ -312,3 +312,5 @@ Bow paint follows the hull across the chine and stem. The bottom paint rises to 
 Engine room views 203–206 isolate both banks of the two MerCruisers. Each has a block cooling-water drain and a downward-facing exhaust manifold drain per bank. Brass plug shapes and exact locations are estimates.
 
 Engine room views 207–208 compare the two accessory drives. The model assumes a common short alternator/circulation pump belt and an additional steering belt on starboard. Casting shapes, badges, brass drain fittings and pulley positions are visual approximations.
+
+View #209 isolates the generator, hoses and stringers. The raw-water feed crosses aft of the starboard tank and follows the port inner stringer to the Onan. The wet exhaust follows the starboard inner stringer before crossing the lowered bed to the waterlift. The short outlet still rises to the original hull fitting. Hose paths and clip positions are estimates.
