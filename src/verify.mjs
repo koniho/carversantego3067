@@ -2431,3 +2431,11 @@ for(const [id,z] of [['Port',-.713],['Starboard',.713]]){
  }
 }
 console.log('Both steering rings open around bellows, ten drive decals mapped')
+for(const id of ['PortLockerCup','InnerLockerCup']){
+ const well=railBounds(id),origin=well.getCenter(new Vector3())
+ origin.y=2.68
+ const hit=new Raycaster(origin,new Vector3(0,-1,0)).intersectObject(scene,true)[0]
+ assert.equal(hit.object.name,id+'Base')
+ assert(well.max.y-hit.point.y>.085)
+}
+console.log('Both dash cup wells open through the molded ledge')

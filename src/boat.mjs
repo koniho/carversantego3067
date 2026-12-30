@@ -1999,36 +1999,60 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
 // Port glove box. The sloping front and horizontal return lift as one bent sheet.
 {
  const lockerStart=root.children.length
- const top=2.659,hinge=3.921,black='212226'
+ const top=2.659,hinge=3.937,bottom=2.456,black='303137'
  const portWall=y=>mix(-1.322,-1.295,(y-2.018)/.662)
- const outboard=portWall(top)+.128,inboard=-.251
+ const outboard=portWall(top)+.128,inboard=-.233
  const z=(outboard+inboard)/2,span=inboard-outboard
- const hinges=[outboard+.107,inboard-.107]
+ const hinges=[outboard+.137,inboard-.137]
  const slope=Math.atan2(ignitionRun,ignitionRise)
- const front=y=>3.858+(y-top)*ignitionRun/ignitionRise
- const sill=front(2.393)+.009
- const metal=new T.MeshStandardMaterial({color:'#'+black,metalness:.43,roughness:.54})
+ const front=y=>3.810+(y-top)*ignitionRun/ignitionRise
+ const sill=front(bottom)+.009
+ const metal=new T.MeshStandardMaterial({color:'#'+black,metalness:.16,roughness:.48})
  function section(points,start,width,color,name){
   const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
   return add(new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}),color,0,0,start,name)
  }
  // Leave the top and face open between the molded end cheeks.
  for(const [a,b] of [[portWall(top),outboard-.003],[z+span/2+.003,-.058]]){
-  const outline=a===portWall(top)
-   ? [[sill,2.314],[4.074,2.314],[4.074,2.386],[sill+.019,2.386],[front(top)+.018,2.635],[4.074,2.635],[4.074,top],[front(top)+.009,top],[sill,2.393]]
-   : [[sill,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[sill,2.393]]
+  const port=a===portWall(top),cap=top-.014
+  const outline=[[sill,2.387],[4.074,2.387]]
+  if(port)outline.push([4.074,2.392],[sill+.019,2.392],[front(cap)+.026,cap])
+  else {
+   outline.push([4.074,2.55],[3.829,2.55],[3.829,cap])
+   for(const u of [a,b-.009])box(3.9515,2.5975,u+.0045,.245,.095,.009,W)
+  }
+  outline.push([front(cap)+.009,cap],[sill,bottom])
   const cheek=section(outline,a,b-a,W,'HelmLockerCheek')
-  if(a===portWall(top)){
+  if(port){
    const pos=cheek.geometry.attributes.position
    for(let i=0;i<pos.count;i++)if(pos.getZ(i)===0)pos.setZ(i,portWall(pos.getY(i))-a-.0003)
    cheek.geometry.computeVertexNormals()
   }
-  const u=(a+b)/2
-  if(a===portWall(top))rod([3.946,top-.086,u],[3.946,top-.022,u],.041,C,.047)
-  rod([3.946,top,u],[3.946,top+.006,u],.052,C)
-  rod([3.946,top+.006,u],[3.946,top+.007,u],.045,B)
+  // A through-cut in the ledge and a rolled metal rim around a tapered liner.
+  const u=(a+b)/2,x=3.881
+  const shelf=new T.Shape()
+  shelf.moveTo(3.819,a);shelf.lineTo(4.074,a);shelf.lineTo(4.074,b);shelf.lineTo(3.819,b);shelf.closePath()
+  const cut=new T.Path();cut.absarc(x,u,.046,0,2*P,true);shelf.holes.push(cut)
+  const ledge=new T.ExtrudeGeometry(shelf,{depth:top-cap,bevelEnabled:false,curveSegments:32})
+  ledge.rotateX(P/2)
+  add(ledge,W,0,top,0,'LockerCupLedge')
+  section([[front(cap)+.009,cap],[3.819,cap],[3.819,top]],a,b-a,W,'LockerRadius')
+  const well=grid([[.041,-.087],[.046,.001],[.048,.004],[.052,.003],[.053,0],[.046,-.001],[.042,-.088]].map(([r,h])=>
+   seq(64,t=>[x+r*Math.cos(t*2*P),top+h,u+r*Math.sin(t*2*P)])),C)
+  well.name=port?'PortLockerCup':'InnerLockerCup'
+  rod([x,top-.09,u],[x,top-.086,u],.042,'536068').name=well.name+'Base'
  }
- box((sill+4.074)/2,2.35,z,4.074-sill,.074,span+.006,W,.006,'HelmLockerSill')
+ section([[sill,2.387],[sill+.004,2.379],[3.915,2.314],[4.074,2.314],[4.074,2.387]],
+   portWall(2.387),-.058-portWall(2.387),W,'HelmLockerSill')
+ // Raised retaining lip and recessed flange under the closed acrylic.
+ box(sill+.012,2.420,z,.024,.066,span+.006,W,.004,'LockerRetainer')
+ box(sill+.016,2.452,z,.03,.006,span+.006,W,.002,'LockerReturn')
+ for(const side of S){
+  const u=z+side*(span/2-.006)
+  section([[sill+.003,bottom],[front(top)+.009,top-.009],[hinge,top-.009],[hinge,top-.023],
+    [front(top)+.016,top-.023],[sill+.02,bottom]],u-.009,.018,W,'LockerReveal')
+ }
+ for(const u of [outboard+.04,z,inboard-.04])rod([sill-.001,2.415,u],[sill+.002,2.415,u],.0035,K)
  // Follow the curved bridge skin with a 20 mm shell allowance.
  const offset=helmAdvance+lockerAdvance,skin=boat.getObjectByName('BridgeForebody')
  const liner='dedacf',inside=z+span/2+.003
@@ -2045,7 +2069,7 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
  const floor=rows[0],roof=rows.at(-1)
  grid(floor.map(p=>[[sill,p[1],p[2]],p]),liner).name='HelmLockerFloor'
  grid(roof.map(p=>[[4.074,2.635,p[2]],[4.16,2.635,p[2]],[4.22,p[1],p[2]],p]),liner).name='HelmLockerCeiling'
- grid(rows.map(row=>[[front(row[0][1])+.012,row[0][1],row[0][2]],row[0]]),liner).name='LockerWingLiner'
+ grid(rows.map(row=>[[Math.max(sill+.019,front(row[0][1])+.012),row[0][1],row[0][2]],row[0]]),liner).name='LockerWingLiner'
  grid(rows.map(row=>[[4.074,row[0][1],inside],row.at(-1)]),liner)
  // Close the returns alongside the dip beneath the screen mounts.
  for(const u of [roof[0][2],inside]){
@@ -2062,28 +2086,35 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
  }
  movable('PortHelmLocker',[hinge,top+.010,z],'rz',-P,()=>{
   const edge=front(top)
-  section([[front(2.393),2.393],[edge,top],[hinge-.002,top],[hinge-.002,top-.005],
-   [edge+.004,top-.005],[front(2.393)+.005,2.393]],z-span/2,span,black,'HelmLockerDoor').material=metal
+  // Continuous bent acrylic with concentric inner and outer radii.
+  const r=.014,cx=edge+r*Math.tan((P/2-slope)/2),cy=top-r
+  const bend=radius=>seq(10,t=>[cx+radius*Math.cos(mix(P-slope,P/2,t)),cy+radius*Math.sin(mix(P-slope,P/2,t))])
+  const profile=[[front(bottom),bottom],...bend(r),[hinge-.002,top],[hinge-.002,top-.006],
+   ...bend(r-.006).reverse(),[front(bottom)+.006/Math.cos(slope),bottom]]
+  section(profile,outboard,span,black,'HelmLockerDoor').material=metal
+  // Pale reverse face visible with the lid folded over the dash.
+  section([[front(bottom+.006)+.0076,bottom+.006],[front(top-.012)+.0076,top-.012],
+    [front(top-.012)+.0082,top-.012],[front(bottom+.006)+.0082,bottom+.006]],outboard+.007,span-.014,'b2b6b8','LockerInside')
   for(const u of hinges){
    box(hinge-.021,top+.004,u,.04,.006,.041,black,.002)
    for(const s of S)rod([hinge-.026,top+.007,u+s*.011],[hinge-.026,top+.010,u+s*.011],.003,C)
   }
-  const y=2.448,u=z+span/2-.052
-  for(const [depth,h,w,color] of [[.002,.033,.055,C],[.004,.025,.047,B],[.006,.018,.036,C]]){
+  const y=bottom+.047,u=inboard-.055
+  for(const [depth,h,w,color] of [[.002,.038,.064,C],[.004,.029,.055,B],[.007,.016,.039,C],[.011,.019,.009,K]]){
    box(front(y)-depth,y,u,.003,h,w,color,.001,'HelmLockerLatch').rotation.z=-slope
   }
-  marking('HelmLockerBadge',C,(a,b)=>[front(y+b)-.001,y+b,u-.159+a],stroke=>{
+  marking('HelmLockerBadge',C,(a,b)=>[front(y+b)-.001,y+b,u-.204+a],stroke=>{
    for(const [i,ch] of [...'CARVER'].entries())for(const path of glyph[ch].split(' ')){
     stroke(.003,...[...path].map(c=>{
      const n=parseInt(c,16)
-     return [i*.018+n%3*.0066,(2-Math.floor(n/3))*.004]
+     return [i*.021+n%3*.008,(2-Math.floor(n/3))*.004]
     }))
    }
   })
  })
  legend('Inclinometer',(u,v)=>{
   const y=2.623-.058*v
-  return [front(y)+.005,y,-.217+.122*u]
+  return [front(y)+.005,y,-.204+.118*u]
  },(c,t)=>{
   c.translate(256,-112)
   c.fillStyle='#17181c';c.beginPath();c.arc(0,0,345,.26*P,.74*P);c.lineTo(-175,124);c.lineTo(175,124);c.fill()
