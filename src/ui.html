@@ -153,7 +153,7 @@ let lamp=new T.PointLight(0xfff5de,0,5,1.4);camera.add(lamp)
 const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Exterior':[[9.55,5.89,-11.45],[4.48,1.53,0],[],'30 ft nominal hull · 11 ft beam · Photo reconstruction with estimated hull sections.'],
 'Profile':[[4.47,1.59,-13.6],[4.47,1.59,0],[],'Port side · The bow pulpit and swim platform extend beyond the nominal hull.'],
-'Helm':[[3.678,3.085,.353],[4.484,2.501,.351],[],'Starboard helm · Instrument positions are illustrative.',85],
+'Helm':[[3.5256,3.085,.353],[4.3316,2.501,.351],[],'Starboard helm · Instrument positions are illustrative.',85],
 'Layout':[[4.42,13.6,-.01],[4.42,.4,0],cabin,'Roof removed · Bow to the left, port dinette below, starboard settee above.'],
 'Salon':[[2.054,1.337,0],[4.99,.907,.017],[],'Looking forward from the companionway.',83],
 'Head':[[5.299,1.185,-.268],[5.405,.804,-1.16],[],'Port head · Tap a cabinet door or the angled drawer to open it.',89],
@@ -193,7 +193,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Bench locker':[[.346,2.512,-.218],[.332,.81,-.218],[26,4,5,6],'Click the slats to fade the shelf to 5%. Click again to restore it.',54],
 'Locker floor':[[.345,2.292,-.216],[.332,.53,-.216],[26,4,5,6,35],'Locker floor 2 inches below the cockpit sole · Two trays with 6-inch sides and both starboard batteries.',51],
 'Batteries':[[.341,1.78,.34],[.33,.56,.32],[26,4,5,6,35],'Starboard battery pair · Shelf hidden to show both cases and the side cleats.',51],
-'Helm seats':[[4.345,3.343,-.049],[3.596,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
+'Helm seats':[[4.1926,3.343,-.049],[3.4436,2.649,-.046],[26,6],'Twin pedestal seats · Piped triangular sides and two-panel inserts.',72],
 'Control panel':[[3.13,1.095,.34],[3.13,1.095,1.39],[],'DC left · AC right. Tap a breaker to flip it left or right. Positions are illustrative.',59],
 'DC power':[[3.3785,1.095,.94],[3.3785,1.095,1.39],[],'DC distribution · Battery test, main, windlass and 24 branch breakers.',41],
 'AC power':[[2.8825,1.095,.94],[2.8825,1.095,1.39],[],'AC distribution · Dual lines, polarity indicators, generator and rotary selector.',41],
@@ -211,7 +211,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Waste cap':[[7.896,1.757,-1.43],[7.777,1.281,-.99],[],'Waste pump-out beside the port bow cleat.',43],
 'Bow eye':[[8.993,.236,-.476],[8.61,.37,0],[],'Stainless bow eye on the stem below the port and starboard sidelights.',42],
 'Foredeck':[[8.96,2.553,-1.13],[7.233,1.472,0],[],'Click the inset hatch. The clear rail spacing matches the hatch frame width.',58],
-'Spotlight':[[6.53,2.625,-.29],[5.862,2.445,0],[],'Bridge searchlight and antenna mount.',39],
+'Spotlight':[[6.3,2.625,-.29],[5.62,2.445,0],[],'Bridge searchlight and antenna mount.',39],
 'Pulpit':[[9.712,2.47,-2.541],[8.476,1.558,0],[],'Level bow rail and molded pulpit transition.',51],
 'Locker gap':[[.423,.321,.535],[.165,.643,.731],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==1&&i!==36),'From the engine room · The leads rise between the deck wall and locker.',59],
 'Corner shelves':[[3.15,1.849,.12],[1.982,.863,.004],cabin,'Shelves behind the two aft salon corners.',76],
@@ -229,7 +229,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Onan MCCK':[[.044,1.201,.799],[.611,.127,0],boat.children.map((_,i)=>i).filter(i=>![23,37,42].includes(i)),'Onan MCCK between the engines · Generator end, controls, opposed heads and air cleaner.',48],
 'Generator discharge':[[.684,2.245,.737],[.595,.174,.641],boat.children.map((_,i)=>i).filter(i=>![21,23,37].includes(i)),'Wet exhaust rounds the starboard pulleys, enters the waterlift side and rises to the hull outlet.',54],
 'Water muffler':[[1.426,.512,.865],[.992,.036,1.208],boat.children.map((_,i)=>i).filter(i=>![21,23,37].includes(i)),'Generator hose into the side inlet · Top discharge to the starboard hull fitting.',53],
-'Helm profile':[[3.485,2.66,6.137],[3.485,2.632,1.358],[],'Windshield fitted to the compass and instrument console.',32],
+'Helm profile':[[4.43,2.14,8.7],[4.43,2.14,0],[],'Helm setback and forward tier aligned with the salon window rake.',36],
 'Helm ladder':[[.832,2.199,.365],[1.864,1.995,-1.033],[26],'Paired stainless rails and separate landing sockets on each side.',39],
 'Cockpit shade':[[-.79,1.862,-.37],[1.48,1.927,.24],[],'Port stays clamp to the ladder. Starboard stays mount to the upper hull.',51],
 'Shade profile':[[1.051,2.59,-2.25],[1.31,2.112,-.51],[],'The canvas rises toward the helm and turns down into the sliding door header.',41],
@@ -312,19 +312,20 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Swim handrail':[[-1.653,1.677,1.938],[-.192,.793,.616],[],'Starboard boarding steps · The stainless rail returns into the side of the fender rack.',51],
 'Ladder clip':[[-1.209,.949,.32],[-.515,.608,0],[],'The retaining hook catches the lower tread. Tap it to deploy the ladder.',36],
 'Panel switches':[[3.505,1.119,1.012],[3.505,1.053,1.409],[],'Tap a toggle · Right is on, left is off. Switches and pilot lights are illustrative.',23],
-'Port helm locker':[[3.55,3.109,-.41],[4.365,2.626,-.61],[],'Tap the black door or latch to lift the lid all the way up.',54],
-'Ignition':[[3.595,2.908,-.269],[4.063,2.525,.014],[],'Twin ignition switches beside the port helm locker.',44],
-'Helm storage':[[3.411,2.332,-.146],[4.466,2.148,-.116],[],'Tap the smoked plexiglass door to slide it to starboard. Tap again to close.',76],
-'Port wing locker':[[2.79,2.421,-.202],[3.383,2.348,-1.19],[],'Tap the port slider to open the locker beside the passenger seat.',62],
-'Instruments':[[4.063,3.037,.577],[4.382,2.679,.59],[],'Twin tachometers, synchronizer and recessed engine gauges. Readings are illustrative.',89],
-'Helm wheel':[[3.751,2.936,.478],[4.108,2.67,.586],[],'Slotted spokes, stitched rim and embossed T hub.',60],
-'Port controls':[[3.843,2.857,.305],[4.224,2.584,.183],[],'Port gauges, ignition and auxiliary switches.',76],
-'Starboard controls':[[3.827,2.904,1.002],[4.211,2.599,1.01],[],'Engine instruments, spotlight and trim controls.',65],
-'Helm seating':[[3.946,2.882,-.325],[3.883,2.567,.59],[26],'Wheel and pedestal heights estimated from the seated helm photo.',55],
-'Helm step':[[3.417,2.987,-.248],[4.242,2.547,-.051],[],'Port locker and ignition panel share the same slope. The switch bank steps out below the instruments.',58],
-'Inside helm locker':[[4.046,2.544,-.495],[5.065,2.488,-.91],[],'Storage extends under the port cup holder and follows the curved bow.',72],
-'Shift controls':[[3.349,2.992,.927],[3.931,2.591,1.201],[],'Tapered trim panel and single recessed cup holder.',57],
-'Connected lockers':[[4.032,2.159,-1.254],[4.812,2.139,-1.205],[],'Looking forward from the port locker into the storage beneath the helm.',76]}
+'Port helm locker':[[3.3976,3.109,-.41],[4.2126,2.626,-.61],[],'Tap the black door or latch to lift the lid all the way up.',54],
+'Ignition':[[3.4426,2.908,-.269],[3.9106,2.525,.014],[],'Twin ignition switches beside the port helm locker.',44],
+'Helm storage':[[3.2586,2.332,-.146],[4.3136,2.148,-.116],[],'Tap the smoked plexiglass door to slide it to starboard. Tap again to close.',76],
+'Port wing locker':[[2.6376,2.421,-.202],[3.2306,2.348,-1.19],[],'Tap the port slider to open the locker beside the passenger seat.',62],
+'Instruments':[[3.9106,3.037,.577],[4.2296,2.679,.59],[],'Twin tachometers, synchronizer and recessed engine gauges. Readings are illustrative.',89],
+'Helm wheel':[[3.5986,2.936,.478],[3.9556,2.67,.586],[],'Slotted spokes, stitched rim and embossed T hub.',60],
+'Port controls':[[3.6906,2.857,.305],[4.0716,2.584,.183],[],'Port gauges, ignition and auxiliary switches.',76],
+'Starboard controls':[[3.6746,2.904,1.002],[4.0586,2.599,1.01],[],'Engine instruments, spotlight and trim controls.',65],
+'Helm seating':[[3.7936,2.882,-.325],[3.7306,2.567,.59],[26],'Wheel and pedestal heights estimated from the seated helm photo.',55],
+'Helm step':[[3.2646,2.987,-.248],[4.0896,2.547,-.051],[],'Port locker and ignition panel share the same slope. The switch bank steps out below the instruments.',58],
+'Inside helm locker':[[3.8936,2.544,-.495],[4.9126,2.488,-.91],[],'Storage extends under the port cup holder and follows the curved bow.',72],
+'Shift controls':[[3.1966,2.992,.927],[3.7786,2.591,1.201],[],'Tapered trim panel and single recessed cup holder.',57],
+'Connected lockers':[[3.8796,2.159,-1.254],[4.6596,2.139,-1.205],[],'Looking forward from the port locker into the storage beneath the helm.',76],
+'Helm plan':[[4.86,8.1,.001],[4.86,1.97,0],[26],'Rounded cabin and flybridge edges viewed from above.',44]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -894,7 +895,11 @@ canvas.addEventListener('pointermove',e=>{
 })
 for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(look?.id===e.pointerId)look=null})
 
-function frameView(fov){camera.fov=fov;if(fov==38)camera.fov=2*Math.atan(Math.tan(19*Math.PI/180)*Math.max(1,1.31/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix();}
+function frameView(fov){
+ const width=current==='Helm profile'?1.2:current==='Helm plan'?.86:fov===38?1.31:0
+ camera.fov=2*Math.atan(Math.tan(fov*Math.PI/360)*Math.max(1,width/camera.aspect))*180/Math.PI
+ camera.updateProjectionMatrix()
+}
 function applyCutaway(k,hide){
  if(k==='Connected lockers')for(const a of openings)if(['PortWingStorage','HelmStorage'].includes(a.g.name))toggle(a,1)
  if(k==='Inside helm locker')toggle(openings.find(a=>a.g.name==='PortHelmLocker'),1)
@@ -934,7 +939,7 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[174,175,176,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
+ ['Flybridge',14,[178,174,175,176,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],

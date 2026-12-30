@@ -66,7 +66,7 @@ for(const side of [-1,1]){
  assert(Math.abs(lip.point.y-floor.point.y-.04)<1e-5)
 }
 console.log('Twin channels, hinge clearance and ladder travel checked')
-import {openings,boat} from './boat.mjs'
+import {openings,boat,helmSetback} from './boat.mjs'
 for(let a of openings){
  let node=scene.getObjectByName(a.g.name),clip=loaded.animations.find(c=>c.name===(a.blind?'Retract ':'Open ')+a.g.name)
  assert(node&&clip)
@@ -193,7 +193,7 @@ assert.equal(dialCount,4)
 const dc=scene.getObjectByName('DC_panel'),ac=scene.getObjectByName('AC_panel')
 assert(dc.position.x>ac.position.x && dc.position.z===ac.position.z)
 assert.equal(dc.parent.children.filter(m=>m.name.startsWith('ACC')).length,5)
-for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,6.074]]){
+for(const [side,count,end] of [['Port',3,4.771],['Starboard',4,5.59]]){
  assert.equal(openings.filter(a=>a.g.name.startsWith(side+"Locker")).length,count)
  for(let i=1;i<=count;i++)assert.equal(scene.getObjectByName(side+"Locker"+i).children.filter(m=>m.name.startsWith("TeakBand")).length,1)
  const first=new Box3().setFromObject(scene.getObjectByName(side+'Locker1'),true)
@@ -695,7 +695,7 @@ for(const name of ['ForwardSpeaker','AftSpeaker','DC_panel','AC_panel']){
 assert(boat.getObjectsByProperty('name','Salon glazing').some(m=>Math.abs(new Box3().setFromObject(m).max.x-6.074)<1e-5))
 assert(Math.abs(railBounds('StarboardSillWall').max.x-6.064)<1e-5)
 assert(railBounds('StarboardRail').max.x>6.05)
-assert(railBounds('SalonCeiling').max.x>6.074)
+assert(railBounds('CurvedCeiling').min.x<railBounds('SalonCeiling').max.x && railBounds('CurvedCeiling').max.x>5.84)
 assert(boat.getObjectsByProperty('name','Salon glazing').filter(m=>Math.abs(new Box3().setFromObject(m).max.x-6.074)<1e-5).length===2)
 assert(railBounds('HeadWindowLiner').max.x>6.07)
 console.log('Recessed panel, speaker centers and starboard window extension verified')
@@ -835,7 +835,11 @@ console.log('Both flybridge returns project past the flush cockpit walls')
 {
  const points=boat.getObjectByName('BridgeForebody').geometry.attributes.position
  const at=(i,j)=>new Vector3().fromBufferAttribute(points,i*33+j)
- assert(Math.abs(at(40,0).x-6.24)<1e-5)
+ assert(Math.abs(at(40,0).x-5.944)<1e-5)
+ const band=scene.getObjectByName('ForwardTierBand').geometry.attributes.position
+ for(const x of [i=>at(i,0).x,i=>band.getX(2*i)]){
+  assert(x(40)-x(20)>.1 && x(20)-x(0)>.2)
+ }
  for(let j=0;j<=32;j++){
   for(let i=0;i<40;i++){
    const p=at(i,j),q=at(80-i,j)
@@ -862,8 +866,8 @@ console.log('Both flybridge returns project past the flush cockpit walls')
    const path=controls.getObjectByName(side+type).geometry.parameters.path
    const samples=path.getSpacedPoints(1000)
    const entry=samples.find(p=>p.z>=1.333)
-   assert(entry.x>3.543&&entry.x<3.62&&entry.y>2.2)
-   assert(samples.filter(p=>p.x>2.59&&p.x<3.38).every(p=>p.y>2.23&&p.z>1.39))
+   assert(entry.x>3.543-helmSetback&&entry.x<3.62-helmSetback&&entry.y>2.2)
+   assert(samples.filter(p=>p.x>2.59&&p.x<3.38-helmSetback).every(p=>p.y>2.23&&p.z>1.39))
    const drop=samples.filter(p=>p.y>=.83&&p.y<=1.96)
    assert(drop.length>80&&drop.every(p=>p.x<aftEdge-.05&&p.x>aftEdge-.10&&p.z>1.38))
    const skin=[]
@@ -1445,7 +1449,7 @@ console.log('Stove vent and berth return share silver material')
 }
 for(const side of ['Port','Starboard']){
  const base=railBounds(side+'LockerBase')
- const ray=new Raycaster(new Vector3(base.min.x+.025,base.max.y+.085,side==='Port'?-1.08:1.08),new Vector3(1,0,0),0,base.max.x-base.min.x-.05)
+ const ray=new Raycaster(new Vector3(base.min.x+.025,base.max.y+(side==='Port'?.085:.041),side==='Port'?-1.08:1.08),new Vector3(1,0,0),0,base.max.x-base.min.x-.05)
  const hit=ray.intersectObject(boat,true)[0]
  assert(!hit,side+' overhead obstructed by '+hit?.object.name)
 }
@@ -1525,25 +1529,25 @@ console.log('Both banks of overhead doors open to continuous storage')
  }
  assert.equal(amount,-Math.PI)
  const floor=new Box3().setFromObject(scene.getObjectByName('HelmLockerFloor'),true)
- assert(floor.min.x>railBounds("PortWingFrame").max.x&&floor.max.x>5.54 && floor.min.z< -1.29)
+ assert(floor.min.x>railBounds("PortWingFrame").max.x&&floor.max.x-floor.min.x>1.02 && floor.min.z< -1.29)
  for(const end of scene.getObjectsByProperty("name","HelmLockerCheek"))assert(new Box3().setFromObject(end,true).max.z<-.057)
  for(let i=0;i<=90;i++){
   g.rotation.z=amount*i/90
   g.updateWorldMatrix(true,true)
   const bounds=new Box3().setFromObject(door,true)
-  assert(bounds.max.x<4.75 && bounds.min.y>floor.max.y)
+  assert(bounds.max.x<4.75-helmSetback && bounds.min.y>floor.max.y)
   if(i===90)assert(bounds.min.y>2.67 && bounds.min.x>g.position.x)
  }
  g.rotation.z=0
  g.updateWorldMatrix(true,true)
  for(const z of [-1.27,-1.12,-.72,-.3])for(const y of [2.41,2.51,2.59]){
-  const ray=new Raycaster(new Vector3(4.55,y,z),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(4.55-helmSetback,y,z),new Vector3(1,0,0))
   const hit=ray.intersectObject(scene,true)[0]
   assert.equal(hit.object.name,'PortHelmBacking')
   const skin=ray.intersectObject(scene.getObjectByName('BridgeForebody'))[0]
   assert(Math.abs(skin.distance-hit.distance-.020)<.002)
  }
- for(const x of [4.38,4.7,5.01]){
+ for(const x of [4.38,4.7,5.01].map(x=>x-helmSetback)){
   const hit=new Raycaster(new Vector3(x,2.49,-.72),new Vector3(0,0,-1)).intersectObject(scene,true)[0]
   assert.equal(hit.object.name,'LockerWingLiner')
   assert(hit.point.z< -1.29)
@@ -1565,7 +1569,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
  const fascia=scene.getObjectByName('IgnitionFascia')
  // Sample the exposed strip alongside the port key and between both keys.
  for(let y=2.345;y<2.745;y+=.005)for(const z of [-.039+.038*Math.max(0,(y-2.565)/.195),.018,.075]){
-  const ray=new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(3.88-helmSetback,y,z),new Vector3(1,0,0))
   assert.equal(ray.intersectObject(fascia.parent).find(h=>h.object.name!=='IgnitionWarning')?.object.name,fascia.name)
  }
  console.log('Both ignition positions clear of the white dash return')
@@ -1573,8 +1577,8 @@ console.log('Printed panel textures, face heights and cable paths verified')
 
 {
  for(const [id,p,d,door,back] of [
-  ['HelmStorage',[4.36,2.132,-.666],[1,0,0],'SmokedPlexiglass','HelmStorageBack'],
-  ['PortWingStorage',[3.062,2.337,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
+  ['HelmStorage',[4.36-helmSetback,2.132,-.666],[1,0,0],'SmokedPlexiglass','HelmStorageBack'],
+  ['PortWingStorage',[3.062-helmSetback,2.337,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
  ]){
   const {g,axis,amount}=openings.find(a=>a.g.name===id)
   const ray=new Raycaster(new Vector3(...p),new Vector3(...d))
@@ -1604,7 +1608,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
 }
 
 {
- const frontX=(name,y,z)=>new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0)).intersectObject(scene.getObjectByName(name))[0].point.x
+ const frontX=(name,y,z)=>new Raycaster(new Vector3(3.88-helmSetback,y,z),new Vector3(1,0,0)).intersectObject(scene.getObjectByName(name))[0].point.x
  const rake=(name,z)=>(frontX(name,2.638,z)-frontX(name,2.58,z))/.058
  assert(Math.abs(rake('HelmLockerDoor',-.61)-rake('IgnitionFascia',.02))<.0001)
  for(const [i,z] of [.24,.59,.94].entries()){
@@ -1647,7 +1651,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
 
 {
  for(const z of [-1.275,-1.24,-1.21])for(const y of [2.05,2.13,2.22]){
-  const ray=new Raycaster(new Vector3(3.12,y,z),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(3.12-helmSetback,y,z),new Vector3(1,0,0))
   assert.equal(ray.intersectObject(scene,true)[0].object.name,'HelmStorageBack')
  }
  for(const name of ['HelmSwitch0','HelmSwitch5','FirePanel','DirectionLabel','SpotlightLabel','IgnitionWarning','GaugeTitles0','GaugeTitles2','TrimUP']){
@@ -1677,3 +1681,10 @@ console.log('Printed panel textures, face heights and cable paths verified')
  }
  console.log('Both side panels rise inboard with matching tapered supports')
 }
+
+for(const name of ['ForwardTierBand','ForwardTierBase']){
+ const pos=scene.getObjectByName(name).geometry.attributes.position
+ const delta=new Vector3().fromBufferAttribute(pos,81).sub(new Vector3().fromBufferAttribute(pos,80))
+ assert(Math.abs(delta.x/delta.y+.286/.221)<.00001,name)
+}
+console.log('Forward stripe and lower tier match the forward window rake')

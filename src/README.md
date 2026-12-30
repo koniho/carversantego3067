@@ -182,11 +182,11 @@ Views 122 and 123 show the bow in perspective and plan. Dimensions describe the 
 - The two foredeck grab rails ran just 311 mm along x. Each now runs 689 mm (about 697 mm on the slope) on three feet. The clear span is 556 mm with the hatch centered at x = 7.421 m.
 - The perimeter rail remains level forward at y = 1.991 m. Its lower wire now follows the stanchions from the aft return around the pulpit. The previous straight run crossed the cabin shoulder.
 - The topsides widen progressively toward the bow with a rounded stem and a molded shoulder below the foredeck. The maximum beam station, chine, bottom and waterline reference remain fixed. The forward window sill now ends at deck height. The side ledge is still narrow beside the glass. Its true width needs a measurement.
-- The bridge nose and blue band turn more gradually into the sides. The helm, windshield, 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.
+- The bridge nose and blue band turn more gradually into the sides. The 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.
 
 The cabin sides now taper from x = 1.038 m to the forward window corner at x = 6.092 m. At the forward end each side moves in 74 mm at the glazing and 39 mm at the roof. The panes remain coplanar on each side. The soffit takes up the difference under the unchanged bridge lip. Sampled lower wire clearance to the cabin skin including the window frames is about 103 mm per side. These are visual estimates pending measurements of the side deck and cabin at both ends of the glass.
 
-View 124 looks down the rounded bridge shoulder. Each return starts 180 mm aft of the old corner. The radius is estimated from photos. The windshield, helm and overall length remain fixed.
+Views 78 and 178 show the helm in profile and plan. The 152.4 mm aft move of the console, pedestal seats, lockers and windshield is an estimate. Both tiers have elliptical leading edges. The forward centreline of the striped tier follows the window slope. The four starboard overhead doors share a shorter opening under the curved roof, with continuous space above the original shelf.
 
 The smaller bow hatch uses the Bomar 995 as a size reference only. Factory fitment is unconfirmed. Flange 556 mm square, deck cutout 501 mm square, opening 489 mm square and lid 567 mm fore-and-aft by 560 mm across. See view 95 for the open frame.
 
