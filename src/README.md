@@ -62,7 +62,9 @@ Helm storage (#167) slides to starboard under the instruments. The port wing loc
 
 Views #169 through #172 show the recessed instruments, wheel and controls. The printed legends and dial textures are embedded in the GLB. Gauge readings are illustrative and hour counters are blank. View #173 shows the relative heights estimated from the seated reference photo. The two pedestals are 120 mm shorter, the instrument console is 65 mm higher and the wheel hub sits 110 mm higher relative to the console.
 
-View #174 shows the 55 mm estimated step between the gauges and lower controls. The black port lid follows the upper ignition panel angle. The port wall slider sits 55 mm farther aft to clear the revised sill.
+View #175 opens the hinged locker to show the cavity extending beneath the port cup holder toward the bow. The liner follows the forebody with an estimated 20 mm allowance. View #176 shows the tapered trim fascia and single recessed cup well below the throttle levers.
+
+View #174 shows the estimated 80 mm horizontal step spanning the entire white band between the gauges and lower controls. The black port lid follows the upper ignition panel angle. The port wall slider sits 55 mm farther aft to clear the revised sill.
 
 The upper tier projects beyond the salon stripe on both sides and across the curved brow. The 94 mm projection and 58 mm edge height are estimates from the owner photographs.
 

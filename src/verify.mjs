@@ -1525,7 +1525,7 @@ console.log('Both banks of overhead doors open to continuous storage')
  }
  assert.equal(amount,-Math.PI)
  const floor=new Box3().setFromObject(scene.getObjectByName('HelmLockerFloor'),true)
- assert(floor.min.x>railBounds("PortWingFrame").max.x&&floor.max.x<=railBounds("PortHelmBacking").min.x)
+ assert(floor.min.x>railBounds("PortWingFrame").max.x&&floor.max.x>5.54 && floor.min.z< -1.29)
  for(const end of scene.getObjectsByProperty("name","HelmLockerCheek"))assert(new Box3().setFromObject(end,true).max.z<-.057)
  for(let i=0;i<=90;i++){
   g.rotation.z=amount*i/90
@@ -1536,6 +1536,18 @@ console.log('Both banks of overhead doors open to continuous storage')
  }
  g.rotation.z=0
  g.updateWorldMatrix(true,true)
+ for(const z of [-1.27,-1.12,-.72,-.3])for(const y of [2.41,2.51,2.59]){
+  const ray=new Raycaster(new Vector3(4.55,y,z),new Vector3(1,0,0))
+  const hit=ray.intersectObject(scene,true)[0]
+  assert.equal(hit.object.name,'PortHelmBacking')
+  const skin=ray.intersectObject(scene.getObjectByName('BridgeForebody'))[0]
+  assert(Math.abs(skin.distance-hit.distance-.020)<.002)
+ }
+ for(const x of [4.38,4.7,5.01]){
+  const hit=new Raycaster(new Vector3(x,2.49,-.72),new Vector3(0,0,-1)).intersectObject(scene,true)[0]
+  assert.equal(hit.object.name,'LockerWingLiner')
+  assert(hit.point.z< -1.29)
+ }
  console.log('Port helm locker clears the floor and windshield through 180 degrees')
 }
 
@@ -1552,7 +1564,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
 {
  const fascia=scene.getObjectByName('IgnitionFascia')
  // Sample the exposed strip alongside the port key and between both keys.
- for(const z of [-.039,.018,.075])for(let y=2.345;y<2.745;y+=.005){
+ for(let y=2.345;y<2.745;y+=.005)for(const z of [-.039+.038*Math.max(0,(y-2.565)/.217),.018,.075]){
   const ray=new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0))
   assert.equal(ray.intersectObject(fascia.parent).find(h=>h.object.name!=='IgnitionWarning')?.object.name,fascia.name)
  }
@@ -1597,9 +1609,12 @@ console.log('Printed panel textures, face heights and cable paths verified')
  assert(Math.abs(rake('HelmLockerDoor',-.61)-rake('IgnitionFascia',.02))<.0001)
  for(const [i,z] of [.24,.59,.94].entries()){
   const step=scene.getObjectByName('HelmStep'+i)
-  const x=frontX(step.name,2.513,z)+.414*.02+.0275
+  const edge=frontX(step.name,2.513,z)+.414*.05
+  for(const depth of [.008,.04,.078]){
+   const x=edge+depth
   const top=new Raycaster(new Vector3(x,2.6,z),new Vector3(0,-1,0)).intersectObject(step)[0]
-  assert(Math.abs(top.point.y-2.533)<.00001 && Math.abs(top.face.normal.y)>.999)
+  assert(Math.abs(top.point.y-2.563)<.00001 && Math.abs(top.face.normal.y)>.999)
+  }
  }
  console.log('Port locker and ignition rake match, all three dashboard ledges are level')
 }

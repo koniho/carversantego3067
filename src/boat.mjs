@@ -1439,7 +1439,7 @@ const consoleStart=root.children.length
 // Recess the port backing with the locker, leaving the helm face fixed.
 const lockerAdvance=.148
 box(4.281,2.4535,.62325,.271,.379,1.3605,W,.012)
-box(4.246+lockerAdvance/2,2.4785,-.6805,.341-lockerAdvance,.329,1.246,W,.01,'PortHelmBacking')
+box(4.246+lockerAdvance/2,2.35,-.6805,.341-lockerAdvance,.072,1.246,W,.002)
 
 export const panelPrinters=[]
 // Canvas legends remain embedded in the downloadable model as PNGs.
@@ -1515,28 +1515,25 @@ function instrument(panel,y,z,r,key,angle){
 const dashStart=root.children.length
 // One continuous three-facet dashboard, including the lower switch and wheel panels.
 let shapeX=(z,y)=>4.058-.68*Math.max(0,Math.abs(z-.59)-.186)+.414*(y-2.61)
-// The lower controls project aft of the gauge bank. Both bends in the
-// gelcoat follow the same three facets, including the two mitred corners.
-const stepY=2.468,stepDepth=.055
+// Horizontal tread from the gauge bank to the rolled switch panel edge.
+const stepY=2.498,stepDepth=.080,dashNose=.006,switchTop=stepY-dashNose
 const ptD=(z,y,offset=0)=>[shapeX(z,y)+offset-(y<stepY?stepDepth:0),y,z]
 function dashSection(z){
- const x=shapeX(z,stepY)
- const bend=(edge,sign)=>seq(6,t=>{
-  const u=sign<0?1-t:t
-  return [edge+sign*.006*(.414*u*u-(1-u)**2),stepY+sign*.006*u*u,z]
- })
- return [ptD(z,2.264),...bend(x-stepDepth+.006,-1),...bend(x-.006,1),ptD(z,2.498)]
+ const x=shapeX(z,stepY)-stepDepth
+ const lip=seq(6,t=>[x+dashNose*(t*t-.414*(1-t)**2),stepY-dashNose*(1-t)**2,z])
+ return [ptD(z,2.264),...lip,ptD(z,stepY)]
 }
 let cuts=[.084,.404,.776,1.096]
 for(let i=0;i<3;i++){
  let a=cuts[i],b=cuts[i+1],z=(a+b)/2
  let panel=(l,h,m,d,c)=>face([ptD(a+m,l,d),ptD(b-m,l,d),ptD(b-m,h,d),ptD(a+m,h,d)],c)
  grid([dashSection(a),dashSection(b)],W).name='HelmStep'+i
- panel(2.71,2.723,0,0,W);panel(2.282,2.437,.012,-.006,'22242b')
+ panel(2.71,2.723,0,0,W);panel(2.282,switchTop,.012,-.006,'22242b')
+ face([ptD(a+.012,switchTop,-.006),ptD(b-.012,switchTop,-.006),ptD(b-.012,switchTop),ptD(a+.012,switchTop)],'22242b')
  face([ptD(a,2.723),ptD(b,2.723),[4.397,2.647,b],[4.397,2.647,a]],W)
  face([ptD(a,2.264),ptD(b,2.264),[4.397,2.264,b],[4.397,2.264,a]],W)
  rod(ptD(a,2.723,-.012),ptD(b,2.723,-.012),.008,K)
- for(let u of [a+.018,b-.018])for(let y of [2.296,2.422,2.516,2.696])rod(ptD(u,y,-.005),ptD(u,y,-.011),.004,C)
+ for(let u of [a+.018,b-.018])for(let y of [2.296,switchTop-.015,2.516,2.696])rod(ptD(u,y,-.005),ptD(u,y,-.011),.004,C)
  let slope=[.68,0,-.68][i]
  let normal=V(1,-.414,-slope).normalize(),lateral=V(slope,0,1).normalize(),vertical=lateral.clone().cross(normal)
  let q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(normal,vertical,lateral))
@@ -1546,7 +1543,7 @@ for(let i=0;i<3;i++){
   const p=V(...ptD(u,v,-.005)).sub(origin).applyQuaternion(q.clone().invert())
   return new T.Vector2(p.z,p.y)
  }
- const plate=new T.Shape([corner2(a,2.498),corner2(b,2.498),corner2(b,2.71),corner2(a,2.71)])
+ const plate=new T.Shape([corner2(a,stepY),corner2(b,stepY),corner2(b,2.71),corner2(a,2.71)])
  if(i===1){
   for(const d of [-.107,.107])instrument(plate,.025,d,.062,'RPM',-.77+d)
   instrument(plate,.048,0,.034,'SYNC',-.18)
@@ -1569,15 +1566,16 @@ for(let i=0;i<3;i++){
  rod(ptD(a,2.724,-.063),ptD(b,2.724,-.063),.004,'16161b')
 }
 // Print the switch legends in the same projected coordinates as the fittings.
+const controlsPoint=(z,y,d)=>ptD(z,y+(switchTop-2.437)/2,d)
 function dashLabel(name,z,y,w,h,lines,d=.009){
- legend(name,(u,v)=>ptD(z+w*(u-.5),y+h*(.5-v),-d),(c,t)=>{
+ legend(name,(u,v)=>controlsPoint(z+w*(u-.5),y+h*(.5-v),-d),(c,t)=>{
   lines.forEach((s,i)=>t(s,256,128*(i+.5)/lines.length,104/lines.length,490))
  },512,128)
 }
 function toggleAt(z,y){
- rod(ptD(z,y,-.006),ptD(z,y,-.016),.010,C)
- rod(ptD(z,y,-.016),ptD(z,y,-.018),.008,'111215')
- rod(ptD(z,y,-.018),ptD(z,y-.007,-.042),.0035,C)
+ rod(controlsPoint(z,y,-.006),controlsPoint(z,y,-.016),.010,C)
+ rod(controlsPoint(z,y,-.016),controlsPoint(z,y,-.018),.008,'111215')
+ rod(controlsPoint(z,y,-.018),controlsPoint(z,y-.007,-.042),.0035,C)
 }
 for(const [j,name] of ['HORN','BILGE BLOWER','NAV LIGHTS','PANEL LIGHTS','CONTINUOUS','CONTINUOUS'].entries()){
  const z=.126+j*.047
@@ -1590,44 +1588,81 @@ for(const [z,title,left,right] of [[.188,'BATTERY TEST','BATTERY ONE','BATTERY T
  dashLabel(title,z,2.416,.084,.01,[title])
  for(const s of S)dashLabel(title+s,z+s*.035,2.391,.043,.008,[s<0?left:right])
 }
-for(const z of [.306,.351])rod(ptD(z,2.367,-.006),ptD(z,2.367,-.011),.006,'328467')
+for(const z of [.306,.351])rod(controlsPoint(z,2.367,-.006),controlsPoint(z,2.367,-.011),.006,'328467')
 dashLabel('BilgePumpLabel',.33,2.367,.026,.011,['BILGE','PUMPS'])
 toggleAt(.95,2.356)
-rod(ptD(1.009,2.356,-.007),ptD(1.009,2.356,-.029),.009,C)
+rod(controlsPoint(1.009,2.356,-.007),controlsPoint(1.009,2.356,-.029),.009,C)
 dashLabel('SpotlightLabel',.95,2.327,.056,.009,['SPOTLIGHT'])
 dashLabel('SpotlightOn',.95,2.377,.024,.008,['ON'])
 dashLabel('SpotlightOff',.936,2.343,.018,.007,['OFF'])
 dashLabel('DirectionLabel',1.009,2.38,.045,.016,['DIRECTION','CONTROL'])
 dashLabel('GuestLabel',1.009,2.33,.04,.012,['GUEST'])
-rod(ptD(.86,2.374,-.008),ptD(.86,2.374,-.019),.032,'14151a')
+rod(controlsPoint(.86,2.374,-.008),controlsPoint(.86,2.374,-.019),.032,'14151a')
 dashLabel('FirePanel',.86,2.374,.048,.027,['AUTOMATIC','FIRE SYSTEM'],.022)
-rod(ptD(.86,2.316,-.008),ptD(.86,2.316,-.026),.018,'b97630')
+rod(controlsPoint(.86,2.316,-.008),controlsPoint(.86,2.316,-.026),.018,'b97630')
 for(let s of S){
  let z=.59+s*.506
  const section=dashSection(z)
  grid(section.map(p=>[p,[4.397,p[1],z]]),W)
- face([section.at(-1),ptD(z,2.723),[4.397,2.647,z],[4.397,2.498,z]],W)
+ face([section.at(-1),ptD(z,2.723),[4.397,2.647,z],[4.397,stepY,z]],W)
 
 }
 mould([[3.605,2.249],[3.716,2.492],[3.875,2.713],[4.417,2.636],[4.417,2.248]],-.057,.096,W)
+function taperFascia(mesh,start,end,left,right){
+ const p=mesh.geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const t=T.MathUtils.clamp((p.getY(i)-start)/(end-start),0,1)
+  p.setZ(i,p.getZ(i)+t*(p.getZ(i)<.001?left:-right))
+ }
+ mesh.geometry.computeVertexNormals()
+ return mesh
+}
 const ignitionRise=.217,ignitionRun=.166
-mould([[3.591,2.259],[3.7,2.5],[3.7+ignitionRun,2.5+ignitionRise],[3.885,2.705],[3.621,2.257]],-.044,.083,K).name='IgnitionFascia'
+taperFascia(mould([[3.591,2.259],[3.7,2.5],[3.7+ignitionRun,2.5+ignitionRise],[3.885,2.705],[3.621,2.257]],-.044,.083,K),2.5,2.717,.038,.006).name='IgnitionFascia'
 for(let z of [-.013,.05]){
  rod([3.643,2.353,z],[3.603,2.353,z],.019,C)
  rod([3.674,2.419,z],[3.636,2.419,z],.011,C)
  pipe([[3.606,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
  box(3.563,2.234,z,.019,.102,.032,z<0?'e48028':W,.009)
 }
-legend('IgnitionWarning',(u,v)=>[3.70+ignitionRun*(.51-v*.45)-.001,2.50+ignitionRise*(.51-v*.45),-.039+.117*u],(c,t)=>{
+legend('IgnitionWarning',(u,v)=>[3.70+ignitionRun*(.51-v*.45)-.001,2.50+ignitionRise*(.51-v*.45),-.019+.094*u],(c,t)=>{
  const lines=['WARNING','GASOLINE VAPORS CAN EXPLODE','BEFORE STARTING ENGINE','OPERATE BLOWER 4 MIN. AND CHECK','ENGINE COMPARTMENT FOR GASOLINE','VAPORS. RUN BLOWER BELOW','CRUISING SPEED.','','FOR SAFE AND PROPER OPERATION','READ YOUR OWNER’S MANUAL.']
  lines.forEach((s,i)=>t(s,256,48+i*46,i?25:42,486))
 },512,512)
 for(const [z,key] of [[-.013,'PORT'],[.05,'STBD']])
  legend('Ignition'+key,(u,v)=>[3.591+.452*(.133-.01*v)-.001,2.392-.01*v,z+.039*(u-.5)],(c,t)=>t(key,128,32,45),256,64)
 const shifterAft=3.173
-mould([[shifterAft,2.143],[shifterAft,2.41],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
-mould([[3.188,2.404],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3.658,2.481],[3.19,2.424]],1.095,1.315,B)
-const trimPoint=(h,z,d=0)=>[3.641+.235*h-.018*d,2.456+.259*h+.016*d,z]
+const shelfEnd=3.44
+mould([[shelfEnd,2.143],[shelfEnd,2.437],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
+taperFascia(mould([[shelfEnd,2.433],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3.658,2.481],[shelfEnd,2.456]],1.095,1.306,B),2.456,2.715,.014,.035).name='TrimFascia'
+// One stainless cup well in the aft end of the throttle shelf.
+{
+ const x=3.32,z=1.201
+ function shelf(a,b,l,r,y,h,color){
+  const shape=new T.Shape([[a,l],[a,r],[b,r],[b,l]].map(v=>new T.Vector2(...v)))
+  const hole=new T.Path()
+  hole.absarc(x,z,.047,0,2*P,true);shape.holes.push(hole)
+  const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:36})
+  g.rotateX(P/2)
+  const p=g.attributes.position
+  for(let i=0;i<p.count;i++){
+   const t=(p.getX(i)-a)/(b-a)
+   p.setY(i,p.getY(i)+t*(color===W?.027:.029))
+  }
+  g.computeVertexNormals()
+  add(g,color,0,y,0)
+ }
+ box((shifterAft+shelfEnd)/2,2.251,1.2075,shelfEnd-shifterAft,.216,.251,W)
+ shelf(shifterAft,shelfEnd,1.082,1.333,2.41,.083,W)
+ shelf(3.188,shelfEnd,1.095,1.306,2.427,.019,B)
+ const rim=add(new T.TorusGeometry(.047,.004,12,56),C,x,2.443,z,'ShifterCupRim')
+ rim.rotation.set(P/2,0,.114,'ZXY')
+ const well=add(new T.CylinderGeometry(.047,.042,.083,56,1,true),C,x,2.4015,z,'ShifterCupWell')
+ const lip=well.geometry.attributes.position
+ for(let i=0;i<lip.count;i++)if(lip.getY(i)>0)lip.setY(i,lip.getY(i)+.114*lip.getX(i))
+ rod([x,2.36,z],[x,2.363,z],.042,K)
+}
+const trimPoint=(h,z,d=0)=>[3.641+.235*h-.018*d,2.456+.259*h+.016*d,z-.0105*h]
 for(const [j,h] of [.25,.37,.57,.69,.81].entries())for(const s of S){
  const z=1.205+s*(j<2?.023:.039)
  rod(trimPoint(h,z,-.18),trimPoint(h,z,.25),.014,'101117')
@@ -1641,7 +1676,7 @@ for(let s of S){
  let z=1.213+s*.078
  rod([3.569,2.506,z],[3.474,2.623,z],.014,K)
  rod([3.474,2.623,z],[3.474,2.623,z+s*.078],.026,K)
- rod([3.326,2.425,z],[3.326,2.453,z],.035,B)
+
 }
 legend('ShifterNeutral',(u,v)=>[3.499,2.536-v*.019,1.213+(u-.5)*.112],(c,t)=>{c.fillStyle='#eeeeea';c.fillRect(0,0,512,96);t('NEUTRAL  →',256,48,64,487,'#222328')},512,96)
 let nw=root.children.length
@@ -1720,18 +1755,46 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
  }
  // Leave the top and face open between the molded end cheeks.
  for(const [a,b] of [[portWall(top),outboard-.003],[z+span/2+.003,-.058]]){
-  const cheek=section([[sill,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[sill,2.393]],a,b-a,W,'HelmLockerCheek')
+  const outline=a===portWall(top)
+   ? [[sill,2.314],[4.074,2.314],[4.074,2.386],[sill+.019,2.386],[front(top)+.018,2.635],[4.074,2.635],[4.074,top],[front(top)+.009,top],[sill,2.393]]
+   : [[sill,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[sill,2.393]]
+  const cheek=section(outline,a,b-a,W,'HelmLockerCheek')
   if(a===portWall(top)){
    const pos=cheek.geometry.attributes.position
    for(let i=0;i<pos.count;i++)if(pos.getZ(i)===0)pos.setZ(i,portWall(pos.getY(i))-a-.0003)
    cheek.geometry.computeVertexNormals()
   }
   const u=(a+b)/2
+  if(a===portWall(top))rod([3.946,top-.086,u],[3.946,top-.022,u],.041,C,.047)
   rod([3.946,top,u],[3.946,top+.006,u],.052,C)
   rod([3.946,top+.006,u],[3.946,top+.007,u],.045,B)
  }
  box((sill+4.074)/2,2.35,z,4.074-sill,.074,span+.006,W,.006,'HelmLockerSill')
- box((sill+4.071)/2,2.389,z,4.071-sill,.005,span,W,.002,'HelmLockerFloor')
+ // Follow the curved bridge skin with a 20 mm shell allowance.
+ const offset=helmAdvance+lockerAdvance,skin=boat.getObjectByName('BridgeForebody')
+ const liner='dedacf',inside=z+span/2+.003
+ const rows=seq(12,t=>{
+  const y=mix(2.3915,2.603,t)
+  return seq(32,f=>{
+   const u=mix(portWall(y)+.006,inside,f)
+   const ray=new T.Raycaster(V(screenStart,y,u),V(1,0,0))
+   const hit=ray.intersectObject(skin,false)[0]
+   return [hit.point.x-offset-.020,y,u]
+  })
+ })
+ grid(rows,liner).name='PortHelmBacking'
+ const floor=rows[0],roof=rows.at(-1)
+ grid(floor.map(p=>[[sill,p[1],p[2]],p]),liner).name='HelmLockerFloor'
+ grid(roof.map(p=>[[4.074,2.635,p[2]],[4.16,2.635,p[2]],[4.22,p[1],p[2]],p]),liner).name='HelmLockerCeiling'
+ grid(rows.map(row=>[[front(row[0][1])+.012,row[0][1],row[0][2]],row[0]]),liner).name='LockerWingLiner'
+ grid(rows.map(row=>[[4.074,row[0][1],inside],row.at(-1)]),liner)
+ // Close the returns alongside the dip beneath the screen mounts.
+ for(const u of [roof[0][2],inside]){
+  const aft=u===inside?4.074:front(2.603)+.012
+  face([[aft,2.603,u],[4.22,2.603,u],[4.16,2.635,u],[u===inside?aft:front(2.635)+.012,2.635,u]],liner)
+ }
+ box((4.074+4.371-lockerAdvance)/2,2.6385,-.6805,4.371-lockerAdvance-4.074,.007,1.246,W)
+ box((4.074+4.371-lockerAdvance)/2,2.51,-.153,4.371-lockerAdvance-4.074,.25,.19,W)
  box((hinge+4.076)/2,2.647,z,4.072-hinge,.024,span+.006,W,.003)
  for(const u of hinges){
   box(hinge+.021,top+.004,u,.04,.006,.041,black,.002)
