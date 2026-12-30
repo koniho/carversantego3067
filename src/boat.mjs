@@ -4597,11 +4597,7 @@ for(let [y,h,w,c] of [[.214,.07,.117,B],[.25,.014,.148,K],[.261,.008,.145,F],[.2
 for(let dx of S)for(let dz of S)rod([.605+.058*dx,.279,v+.058*dz],[.605+.058*dx,.29,v+.058*dz],.008,C)
 pipe([[.605,.275,v],[.599,.322,v],[.55,.353,v],[.473,.353,v]],.059,B)
 rod([.482,.353,v],[.299,.353,v],.062,'16191e')
-pipe([[.309,.353,v],[.238,.325,v],[.196,.181,v],[.19,.012,z+t*.117]],.058,K)
 for(let x of [.315,.339,.432,.456])rod([x,.353,v],[x+.012,.353,v],.064,C)
-pipe([[.654,.191,v],[.745,.25,v],[.884,.242,v],[.927,.25,z+t*.122],[.902,.252,z]],.019,'101419')
-if(t>0)rod([.902,.18,z],[.902,.27,z],.043,K)
-if(t>0)rod([.902,.27,z],[.902,.277,z],.036,C)
 for(let j=0;j<4;j++){let x=.401+.128*j;pipe([[.308,.317,z+j*.012*t],[.36,.355+j*.008,u],[x,.305,u+t*.085],[x,.144,u+t*.092]],.006,'484954');rod([x,.315,u-.052*t],[x,.327,u-.052*t],.009,C)}
 for(let x of [.386,.839])box(x,-.12,z+.289*t,.113,.135,.138,K,.012)
 }
@@ -5360,7 +5356,7 @@ group('Generator cooling • sea strainer and pump')
  // Descend immediately after the elbow, maintaining fall into the side inlet.
  waterLine('OnanWetExhaust',[[.372,.318,.298],[.419,.298,.294],
   [.457,.24,.29],[.479,.103,.29],[.512,.043,.305],[.56,.016,.321],
-  [.635,rail+.063,.329],[.808,rail+.059,.321],[.996,rail+.056,.321],
+  [.635,rail+.063,.329],[.808,rail+.059,.272],[.996,rail+.056,.321],
   [1.085,.001,.34],[1.148,0,.411],[1.163,-.002,.529],
   [1.163,-.006,.945],[1.142,-.008,1.086],
   inlet(.235),inlet(.215),inlet(.169)],'282d30',.026)
@@ -6026,4 +6022,91 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
  rod([x,.238,edge+.058],[x,.238,edge-.009],.019,brass)
  rod([x,.238,edge+.003],[x,.238,edge-.012],.03,C).name='SumpOutlet'
  rod([x,.238,edge-.012],[x,.238,edge-.014],.015,B)
+}
+
+// Alpha One Gen I water tube and seawater-cooled GM V8, Design I style.
+// Transverse offsets below are from each crank centre, positive starboard.
+for(const s of S){
+ const id=s<0?'Port':'Starboard',z=.713*s
+ group(id+' • V8 cooling and wet exhaust')
+ const point=([x,y,d])=>[x,y,z+d]
+ const tube=(a,b,r,c=K)=>rod(point(a),point(b),r,c)
+ const rubber='161b20',iron='252c32',copper='ad7342'
+ function hose(name,pts,r=.016,c=rubber){
+  const curve=new T.CatmullRomCurve3(pts.map(p=>V(...point(p))))
+  const length=curve.getLength()
+  add(new T.TubeGeometry(curve,Math.max(24,pts.length*6),r,14),c,0,0,0,id+name)
+  for(const distance of [.014,length-.014]){
+   const p=offset=>curve.getPointAt((distance+offset)/length).toArray()
+   rod(p(-.004),p(.004),r+.0018,C)
+  }
+ }
+ // Port of the drive bellows. The hose turns up to the shield tube.
+ hose('BellWaterHose',[[-.233,-.143,-.061],[-.208,-.143,-.066],[-.183,-.125,-.079],
+  [-.146,-.066,-.086],[-.113,-.01,-.087],[-.084,.008,-.087]],.013)
+ tube([-.1,.008,-.087],[.058,.008,-.087],.014,brass).name=id+'ShieldWaterTube'
+ box(.013,.008,z-.087,.016,.059,.074,iron,.007,id+'WaterTubeCover')
+ tube([.019,.008,-.087],[.031,.008,-.087],.021,B)
+ for(const t of S)tube([.021,.008,-.087+t*.029],[.028,.008,-.087+t*.029],.005,C)
+ const feed=[[.047,.008,-.087],[.079,.008,-.087],[.088,-.005,-.149],[.083,-.014,-.237],
+  [.114,-.012,-.302],[.242,-.009,-.302],[.417,-.006,-.281]]
+ const rise=[[.775,0,-.279],[.807,0,-.28],[.822,.008,-.33],[.817,.026,-.381],
+  [.817,.069,-.407],[.827,.143,-.412],[.815,.283,-.39],[.806,.34,-.327],[.805,.351,-.192],
+  [.811,.34,-.099],[.843,.304,-.058],[.887,.302,-.058]]
+ if(s>0){
+  // The cooler barrel carries incoming drive water. The two small ports
+  // are the separate hydraulic return from the assist to the reservoir.
+  const barrel=(a,b,r,c)=>tube([a,0,-.279],[b,0,-.279],r,c)
+  barrel(.46,.785,.014,copper).name='SteeringCoolerWaterCore'
+  barrel(.501,.743,.027,'34454a').name='StarboardSteeringCooler'
+  for(const x of [.501,.743])barrel(x-.008,x+.008,.029,copper)
+  for(const x of [.54,.704]){
+   barrel(x-.006,x+.006,.029,C)
+   tube([x,0,-.26],[x,0,-.227],.009,brass)
+  }
+  hose('WaterToCooler',[...feed,[.473,0,-.279]])
+  hose('CoolerToThermostat',rise)
+  hose('AssistReturn',[[.147,.284,.169],[.126,.315,.169],[.101,.321,0],[.096,.289,-.181],
+   [.108,.169,-.247],[.105,.092,-.29],[.146,.063,-.302],[.26,.028,-.288],[.336,.015,-.222],[.504,.01,-.216],[.54,0,-.231]],.007,'343940')
+  hose('ReservoirReturn',[[.704,0,-.231],[.742,-.012,-.22],[.848,-.018,-.239],[.868,.001,-.298],[.877,.036,-.307],[.932,.054,-.29],[.955,.109,-.24]],.007,'343940')
+ }else hose('DriveToThermostat',[...feed.slice(0,2),[.087,.042,-.162],[.094,.129,-.22],
+  [.107,.152,-.308],[.143,.147,-.387],[.251,.145,-.414],[.485,.144,-.413],
+  [.743,.143,-.412],...rise.slice(5)])
+ // Raised thermostat casting, twin-bolt neck, temperature sender and top tee.
+ box(.909,.218,z,.107,.037,.112,iron,.009)
+ tube([.909,.227,0],[.909,.344,0],.048,iron).name=id+'ThermostatHousing'
+ box(.909,.337,z,.133,.014,.099,K,.007)
+ box(.909,.346,z,.127,.005,.094,'777c76',.002)
+ box(.909,.354,z,.131,.012,.097,iron,.006)
+ tube([.909,.359,0],[.909,.378,0],.039,K)
+ for(const x of [.856,.962]){
+  tube([x,.36,0],[x,.363,0],.01,C)
+  add(new T.CylinderGeometry(.008,.008,.008,6),F,x,.367,z)
+ }
+ tube([.893,.302,-.066],[.904,.302,-.022],.022,iron)
+ tube([.872,.302,-.058],[.903,.302,-.058],.016,iron)
+ tube([.909,.301,.037],[.909,.301,.069],.011,brass)
+ tube([.909,.301,.067],[.909,.301,.082],.005,copper)
+ tube([.909,.375,-.089],[.909,.375,.089],.017,iron)
+ tube([.942,.293,0],[.989,.293,0],.025,K)
+ tube([1.010,.115,0],[1.010,.115,.102],.033,K)
+ hose('CirculationHose',[[.978,.293,0],[1.015,.293,0],[1.033,.279,.071],
+  [1.015,.223,.122],[1.01,.149,.129],[1.010,.115,.094]],.024)
+ for(const t of S){
+  const bank=t<0?'Left':'Right'
+  tube([.909,.259,t*.027],[.909,.259,t*.085],.021,iron)
+  tube([.876,.115,t*.349],[.931,.115,t*.349],.019,K)
+  hose(bank+'ManifoldFeed',[[.909,.259,t*.074],[.948,.265,t*.115],[.995,.311,t*.19],
+   [1.012,.32,t*.284],[1.008,.289,t*.333],[.979,.231,t*.359],[.965,.144,t*.359],[.921,.115,t*.349]],.017)
+  tube([.623,.323,t*.316],[.692,.323,t*.316],.018,K)
+  hose(bank+'ElbowFeed',[[.909,.375,t*.078],[.909,.375,t*.14],[.882,.394,t*.254],
+   [.828,.396,t*.311],[.746,.35,t*.316],[.681,.323,t*.316]],.015)
+  // Mixed exhaust descends on either side of the flywheel before the Y.
+  pipe([[.309,.353,t*.316],[.238,.325,t*.316],[.234,.234,t*.303],
+   [.218,.173,t*.232],[.19,.095,t*.221],[.187,-.106,t*.221],
+   [.17,-.19,t*.19],[.14,-.231,t*.091],[.12,-.231,0]].map(point),.039,iron).name=id+bank+'ExhaustLeg'
+  for(const h of [.034,.061])tube([.189,h,t*.221],[.189,h+.011,t*.221],.041,C)
+ }
+ tube([.135,-.231,0],[-.094,-.231,0],.052,iron).name=id+'ExhaustY'
+ box(.016,-.231,z,.018,.13,.15,K,.014)
 }

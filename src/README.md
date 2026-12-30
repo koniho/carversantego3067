@@ -314,3 +314,7 @@ Engine room views 203–206 isolate both banks of the two MerCruisers. Each has 
 Engine room views 207–208 compare the two accessory drives. The model assumes a common short alternator/circulation pump belt and an additional steering belt on starboard. Casting shapes, badges, brass drain fittings and pulley positions are visual approximations.
 
 View #209 isolates the generator, hoses and stringers. The raw-water feed crosses aft of the starboard tank and follows the port inner stringer to the Onan. The wet exhaust follows the starboard inner stringer before crossing the lowered bed to the waterlift. The short outlet still rises to the original hull fitting. Hose paths and clip positions are estimates.
+
+## V8 seawater circuits
+Engine room views 210–213 show port and starboard cooling, the starboard steering cooler and an isolated circuit. Both circuits can also be selected in Layers. Intake water comes through each Alpha One shield. Only the starboard inlet passes through a steering oil cooler. Separate small hoses model the oil return. Water joins the exhaust at the elbows and returns through the transom Y-pipe.
+Reference layout from MerCruiser Service Manual 6 section 4B (gimbal housing water tube and cover), MerCruiser seawater-cooled V8 flow diagram and 1987–95 260/5.7L Design I parts illustrations. Exact housing revision, tube coordinates, hose bends and cooler mounting are estimated.

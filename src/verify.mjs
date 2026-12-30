@@ -11,7 +11,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,47)
+assert.equal(groups.length,49)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -2105,4 +2105,40 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
   if(i===2)assert(pts.slice(1).every((p,k)=>p.y<=pts[k].y+1e-7),'Wet exhaust fall')
  }
  console.log('Low generator hose runs, stringer clearance, separation and wet exhaust fall verified')
+}
+{
+ const stringers=boat.children[13].children.map(m=>new Box3().setFromObject(m,true))
+ const gen=['OnanWetExhaust','PumpToOnan'].map(name=>boat.getObjectByName(name).geometry.parameters)
+ for(const [i,id] of [[47,'Port'],[48,'Starboard']]){
+  const layer=boat.children[i],line=k=>layer.getObjectByName(id+k).geometry.parameters.path
+  const inlet=line(i===47?'DriveToThermostat':'WaterToCooler')
+  const feed=i===47?inlet:line('CoolerToThermostat')
+  const touches=(p,name)=>assert(berthBox(name).distanceToPoint(p)<.002,name)
+  touches(inlet.getPoint(0),id+'ShieldWaterTube')
+  // The intake terminates on the projecting barb, within a hose radius of the casting.
+  const end=feed.getPoint(1)
+  assert(berthBox(id+'ThermostatHousing').distanceToPoint(end)<.016)
+  assert(layer.children.some(m=>m.geometry.parameters.radiusTop===.016 && new Box3().setFromObject(m).containsPoint(end)))
+  assert.equal(!!groups[i].getObjectByName('StarboardSteeringCooler'),i===48)
+  if(i===48){
+   touches(inlet.getPoint(1),'SteeringCoolerWaterCore')
+   touches(feed.getPoint(0),'SteeringCoolerWaterCore')
+   touches(line('ReservoirReturn').getPoint(1),'StarboardSteeringPump')
+  }
+  for(const bank of ['Left','Right']){
+   touches(line(bank+'ExhaustLeg').getPoint(1),id+'ExhaustY')
+   for(const end of ['ElbowFeed','ManifoldFeed'])assert(groups[i].getObjectByName(id+bank+end))
+  }
+  for(const m of layer.children){
+   const {path,radius}=m.geometry.parameters
+   if(!path)continue
+   const points=path.getSpacedPoints(250)
+   assert(points.every(p=>stringers.every(b=>b.distanceToPoint(p)>radius)),m.name+' stringer')
+   for(const other of gen){
+    const route=other.path.getSpacedPoints(350)
+    assert(points.every(p=>route.every(q=>p.distanceTo(q)>radius+other.radius)),m.name+' generator clearance')
+   }
+  }
+ }
+ console.log('Alpha water tubes, thermostat feeds, steering cooler, exhaust legs and stringer clearances verified')
 }
