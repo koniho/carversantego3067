@@ -2235,3 +2235,20 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
  assert(pieces>120)
  console.log(pieces,'textured wood pieces, shelf grain and unpainted laminate separation verified')
 }
+{
+ const plate=scene.getObjectByName('TrimFascia')
+ const normal=new Vector3(-.259,.235,0).normalize()
+ const origin=plate.localToWorld(new Vector3(3.641,2.456,0))
+ const p=plate.geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const v=plate.localToWorld(new Vector3().fromBufferAttribute(p,i))
+  if(v.y>2.45&&v.x>origin.x)assert(v.sub(origin).dot(normal)<1e-6,'Trim return pierces switch face')
+ }
+ for(const z of [1.126,1.185,1.251])for(let i=12;i<=84;i++){
+  const face=origin.clone().add(new Vector3(.235*i/100,.259*i/100,z-origin.z))
+  const ray=new Raycaster(face.clone().addScaledVector(normal,.05),normal.clone().negate())
+  const hit=ray.intersectObjects([plate,scene.getObjectByName('TrimSupport')])[0]
+  assert(hit?.object===plate&&Math.abs(hit.distance-.05)<1e-6,'Trim face occlusion')
+ }
+ console.log('Starboard switch panel is planar and clears its tapered surround')
+}

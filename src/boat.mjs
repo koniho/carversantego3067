@@ -1751,7 +1751,13 @@ for(const [z,key] of [[-.013,'PORT'],[.05,'STBD']])
 const shifterAft=3.173
 const shelfEnd=3.44
 sideFascia('TrimSupport',[[shelfEnd,2.143],[shelfEnd,2.437],[3.651,2.456],[3.891,2.720],[4.414,2.623],[4.414,2.143]],1.082,1.322,W,trimEdges)
-sideFascia('TrimFascia',[[shelfEnd,2.433],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3.658,2.481],[shelfEnd,2.456]],1.095,1.306,B,trimEdges)
+// Trace the exposed shelf and switch face first. Keep the return
+// behind the face and bury its top inside the moulding on both sides.
+const trimDepth=.012
+const trimBack=(x,y)=>[x+trimDepth,y-trimDepth*trimEdges.rake]
+const trimKnee=[3.641+.025*trimEdges.rake,2.481]
+sideFascia('TrimFascia',[[shelfEnd,2.456],trimKnee,[3.876,2.715],
+ trimBack(3.876,2.715),[3.673,2.454],[shelfEnd,2.433]],1.095,1.306,B,trimEdges)
 // One stainless cup well in the aft end of the throttle shelf.
 {
  const x=3.32,z=1.201
