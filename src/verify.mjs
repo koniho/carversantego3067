@@ -1778,3 +1778,22 @@ console.log('Forward stripe and lower tier match the forward window rake')
   assert(new Box3().setFromObject(slat,true).min.y>shelf.max.y+.01)
  console.log('Continuous bedside return, teak tread and tambour clearance verified')
 }
+{
+ const cover=boat.getObjectByName('SumpCover'),{amount}=openings.find(a=>a.g===cover)
+ const lid=railBounds('SumpCarpet'),size=lid.getSize(new Vector3())
+ assert(Math.abs(size.x-24*.0254)<1e-5&&Math.abs(size.z-18*.0254)<1e-5)
+ assert(Math.abs(lid.max.y-railBounds('SumpSurround').max.y)<1e-5)
+ for(let i=0;i<=60;i++){
+  cover.rotation.x=amount*i/60
+  cover.updateWorldMatrix(true,true)
+  const b=new Box3().setFromObject(cover,true)
+  assert(b.min.y>.0454 && b.min.z>-.49 && b.max.z<.065 && b.max.x<4.684)
+  if(i===60)assert(b.max.z<-.369)
+ }
+ cover.rotation.x=0
+ cover.updateWorldMatrix(true,true)
+ const ring=['SumpLanding','SumpSurround'].map(n=>scene.getObjectByName(n))
+ for(const x of [4.227,4.58,4.62])for(const z of [-.21,0,.031])
+  assert.equal(new Raycaster(new Vector3(x,.2,z),new Vector3(0,-1,0)).intersectObjects(ring).length,0)
+ console.log('Sump cover, travel and unobstructed access to the PAR pump, strainer and sump verified')
+}

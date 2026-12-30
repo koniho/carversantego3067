@@ -2146,7 +2146,9 @@ group('Canvas • navy bimini')
  }
 }
 group('Salon • carpet and companionway')
-for(let s of S)box(4.054,.058,s*.8975,4.126,.026,1.155,F)
+box(4.054,.058,.8975,4.126,.026,1.155,F)
+carpetPanel([[1.991,-1.475],[6.117,-1.475],[6.117,-.32],[5.003,-.32],
+ [5.003,-.44],[3.967,-.44],[3.967,-.32],[1.991,-.32]])
 // Leave the section under the angled couch fixed. Both edges follow the
 // cushion return, with a narrow reveal around the removable panel.
 const waterStart=2.49
@@ -2163,6 +2165,31 @@ carpetPanel([[3.51,-.32],[3.967,-.32],[3.967,-.013],[3.635,-.013]])
 box(6.069,.058,0,.096,.026,.64,F)
 for(let [a,b,name] of [[waterStart,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
  let x=(a+b)/2
+ if(name==='Sump'){
+  // Photo estimate for the removable carpeted board, independent of bay size.
+  const l=24*.0254,w=18*.0254,gap=.0025,top=.0685,depth=.023
+  const cx=4.379,cz=-.165
+  const rect=(dx,dz,u=cx,v=cz)=>new T.Path([[u-dx,v-dz],[u+dx,v-dz],[u+dx,v+dz],[u-dx,v+dz]].map(q=>new T.Vector2(...q)))
+  const surround=new T.Shape(rect((b-a)/2,.38,x,-.06).getPoints())
+  surround.holes.push(rect(l/2+gap,w/2+gap))
+  const land=new T.Shape(rect(l/2+.022,w/2+.022).getPoints())
+  land.holes.push(rect(l/2-.013,w/2-.013))
+  function board(shape,y,h,color,title){
+   const geo=new T.ExtrudeGeometry(shape,{depth:h,curveSegments:24,bevelEnabled:false})
+   add(geo.rotateX(P/2),color,0,y,0,title)
+  }
+  board(surround,top,depth,F,'SumpSurround')
+  board(land,top-depth,.014,W,'SumpLanding')
+  // Pivot at the carpet line so the lower edge swings inboard of the lip.
+  movable('SumpCover',[cx,top,cz-w/2],'rx',-1.76,()=>{
+   const lid=new T.Shape(rect(l/2,w/2).getPoints()),pull=new T.Path()
+   pull.absarc(cx,cz+.145,.016,0,2*P,true)
+   lid.holes.push(pull)
+   board(lid,top-.006,depth-.006,'896745','SumpPlywood')
+   board(lid,top,.006,F,'SumpCarpet')
+  })
+  continue
+ }
  movable(name+'Cover',[x,.068,-.316],name==='Water'?'y':'rx',name==='Water'?.91:-1.42,()=>{
   if(name==='Water'){
    carpetPanel([[a+.0025,-.3175],[3.505,-.3175],[3.631,-.008],[b-.0025,-.008],[b-.0025,.3175],[a+.0025,.3175]])

@@ -287,3 +287,4 @@ View #24 opens the white-lined port cockpit compartments. The estimated freshwat
 View #162 shows the stainless handrail from the starboard fender rack to the cockpit landing, the latched gate cable and the intermediate tread below the rub rail. Rail bends, tread dimensions and the raised shore power inlet position are estimated from the stern photos.
 
 - View 183 shows the fitted teak step, continuous port nightstand and upholstered berth edge.
+- View 184 opens the salon sump access. The carpeted board is estimated from the aisle photo at 24 × 18 inches fore-and-aft by athwartships. The lip reduces the clear opening by 26 mm on each dimension. The adjacent covers and sump equipment retain their positions.
