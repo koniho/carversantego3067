@@ -4451,6 +4451,16 @@ group('Fire bottle')
 rod([.113,.36,-.078],[.113,.36,.393],.072,R)
 for(let z of [.009,.285])rod([.113,.36,z],[.113,.36,z+.03],.074,C)
 rod([.113,.36,-.079],[.113,.36,-.139],.07,R,.017)
+// Cooling-water drain bosses, brass shoulders and chamfered hex heads.
+function coolingDrain(name,seat,axis){
+ const at=d=>seat.clone().addScaledVector(axis,d)
+ rod(at(-.004).toArray(),at(.008).toArray(),.018,K,.015).name=name+'Boss'
+ rod(at(.008).toArray(),at(.012).toArray(),.013,brass)
+ const head=add(new T.CylinderGeometry(.0115,.0115,.012,6),brass,...at(.018).toArray(),name)
+ head.quaternion.setFromUnitVectors(V(0,1,0),axis)
+ const bevel=add(new T.CylinderGeometry(.0098,.0115,.0017,6),brass,...at(.02485).toArray())
+ bevel.quaternion.copy(head.quaternion)
+}
 for(let s of S){
 let z=.713*s
 group((s<0?'Port':'Starboard')+' • MerCruiser 350 V8')
@@ -4478,6 +4488,9 @@ let u=z+t*.171,v=z+t*.316
 box(.615,.134,u,.639,.213,.174,K,.02).rotation.x=t*.6
 box(.612,.265,u,.559,.091,.142,B,.03)
 for(let j=-2;j<=2;j++)rod([.376,.31,u+.018*j],[.842,.31,u+.018*j],.0055,F)
+const drainId=(s<0?'Port':'Starboard')+'Engine'+(t<0?'Port':'Starboard')
+coolingDrain(drainId+'BlockDrain',V(.558,-.098,z+t*.201),V(0,0,t))
+coolingDrain(drainId+'ManifoldDrain',V(.612,.053,v),V(0,-1,0))
 box(.605,.124,v,.587,.142,.124,B,.03)
 pipe([[.736,.17,v],[.611,.247,v],[.472,.338,v],[.288,.338,v],[.196,.181,v],[.19,.012,z+t*.117]],.061,K)
 for(let x of [.315,.349,.471])rod([x,.338,v],[x+.014,.338,v],.063,C)

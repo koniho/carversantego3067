@@ -2058,3 +2058,24 @@ console.log('Forward stripe and lower tier match the forward window rake')
  }
  console.log("Closed bow skin and cream band around bow eye verified")
 }
+
+{
+ let count=0
+ for(const s of [-1,1])for(const t of [-1,1]){
+  const engine=groups[s<0?19:21],z=.713*s
+  const eye=new Vector3(.64,-.225,z+t*.84)
+  for(const part of ['Block','Manifold']){
+   const id=(s<0?'Port':'Starboard')+'Engine'+(t<0?'Port':'Starboard')+part+'Drain'
+   const plug=engine.getObjectByName(id)
+   assert(plug && plug.material.color.getHex()===0xb18a42,id)
+   const tip=plug.getWorldPosition(new Vector3())
+   const hit=new Raycaster(eye,tip.clone().sub(eye).normalize()).intersectObject(engine)[0]
+   assert(hit.point.distanceTo(tip)<.014,id+' visibility')
+   const boss=engine.getObjectByName(id+'Boss')
+   assert(new Box3().setFromObject(boss).intersectsBox(new Box3().setFromObject(engine.children.find(m=>m.isMesh && Math.abs(m.position.x-(part==='Block'?.618:.605))<.0001 && (part==='Block'||Math.abs(m.position.z-z-t*.316)<.0001)))),id+' seat')
+   count++
+  }
+ }
+ assert.equal(count,8)
+ console.log('Eight brass cooling-water plugs seated and visible from the four engine views')
+}

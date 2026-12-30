@@ -308,3 +308,5 @@ In the Foredeck group, choose Chain cover and tap the chrome lid to open or clos
 The pulpit has one centerline brace from the stem to a flange approximately 50 mm aft of the roller slot. See Foredeck → Pulpit support. The lower fitting location and tube diameter are estimated from the side photo.
 
 Bow paint follows the hull across the chine and stem. The bottom paint rises to just below the bow eye and the navy stripe levels out above it. Paint heights are photo estimates. See Foredeck → Bow paint.
+
+Engine room views 203–206 isolate both banks of the two MerCruisers. Each has a block cooling-water drain and a downward-facing exhaust manifold drain per bank. Brass plug shapes and exact locations are estimates.
