@@ -402,7 +402,12 @@ for(const name of ['ACCoolingSupply','ACCondensateDrain','HeadSinkDrain','Galley
   const side=name.startsWith('Head')?-1:1
   assert(points.every(p=>side*p.z>1))
   const end=points.at(-1)
-  assert(Math.abs(end.x-6.35)<.001&&Math.abs(end.y-.19)<.001)
+  const basin=boat.getObjectByName(side<0?'HeadBowl':'GalleyBasin')
+  const port=boat.getObjectByName(side<0?'HeadDrainPort':'GalleyDrainPort')
+  assert(points.every((p,i)=>Math.abs(p.x-basin.position.x)<1e-6&&(!i||side*(p.z-points[i-1].z)>=-1e-7)))
+  const skin=new Raycaster(end,new Vector3(0,0,side)).intersectObject(groups[0])[0]
+  assert(Math.abs(skin.distance-.048)<.001&&Math.abs(end.y-.19)<.001)
+  assert(port.position.distanceTo(skin.point)<.005)
  }
  if(name!=='ACCoolingSupply')assert(points.every((v,i)=>!i||v.y<=points[i-1].y+1e-7),name)
 }

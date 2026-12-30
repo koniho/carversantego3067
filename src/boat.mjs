@@ -5457,25 +5457,25 @@ group('Berth equipment • water heater and AC')
   [4.771,-.29,.148],[4.727,-.301,.148]],.011,'f1e6c5')
 }
 
-// The forward pair of topside outlets share a station but have independent drains.
+// Each sink drains athwartships at its own basin station.
 group('Sinks and drains • galley and head')
 root.add(...sinkParts)
 for(const side of S){
  const galley=side>0, name=galley?'Galley':'Head'
- const x=galley?basinX:5.164,z=galley?basinZ:-1.108,y=galley?.923-basinDepth:headBottom
- const portX=6.35, edge=hull(portX)[2][2]
- const point=(u,h,w)=>[u,h,w*side]
+ const {x,z}=root.getObjectByName(galley?'GalleyBasin':'HeadBowl').position
+ const y=galley?.923-basinDepth:headBottom
+ const skin=boat.children[0].children.filter(m=>m.name.endsWith('CreamHull2'))
+ const hit=new T.Raycaster(V(x,.19,0),V(0,0,side)).intersectObjects(skin,false)[0]
+ const outlet=d=>[x,hit.point.y,hit.point.z+d*side]
  rod([x,y-.015,z],[x,y-.004,z],.031,C)
  rod([x,y-.079,z],[x,y-.01,z],.018,C)
- const path=[[x,y-.061,z],[x,y-.106,z],point(x,.483,1.31),point(x+.036,.421,1.425),
-  point(x+.174,.366,1.462),point(5.928,.258,1.456),point(6.241,.206,1.413),
-  point(portX,.194,edge-.103),point(portX,.19,edge-.048)]
- const curve=new T.CatmullRomCurve3(path.map(p=>V(...p)))
+ // Vertical at the tailpiece, horizontal into the through-hull barb.
+ const curve=new T.CubicBezierCurve3(V(x,y-.061,z),V(x,y-.29,z),
+  V(...outlet(-.24)),V(...outlet(-.048)))
  add(new T.TubeGeometry(curve,96,.016,12),'ded8bc').name=name+'SinkDrain'
- const outlet=d=>point(portX,.19,edge+d)
- rod(outlet(-.067),outlet(.028),.019,brass)
- rod(outlet(0),outlet(.05),.033,C).name=name+'DrainPort'
- rod(outlet(.05),outlet(.054),.019,B)
+ rod(outlet(-.067),outlet(.008),.019,brass)
+ rod(outlet(-.006),outlet(.014),.033,C).name=name+'DrainPort'
+ rod(outlet(.014),outlet(.017),.019,B)
  for(const d of [.012,.026,curve.getLength()-.015,curve.getLength()-.029])
   rod(...[-.004,.004].map(v=>curve.getPointAt((d+v)/curve.getLength()).toArray()),.0185,C)
 }

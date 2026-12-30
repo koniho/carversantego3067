@@ -111,7 +111,7 @@ Click the mattress or select Berth hatch (#67) to reveal the shared platform. Cl
 
 View #69 shows the forward port couch return and worktop aligned 4 inches outboard of the aisle face of the head partition. The appliance panel is recessed beneath the worktop.
 
-The carpet ends at the berth. The separate full-width wood platform is modeled 1½ inches above the carpet. View #70 traces the tan AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains leading to the existing forward starboard and port outlets. Platform height and concealed hose paths are estimates.
+The carpet ends at the berth. The separate full-width wood platform is modeled 1½ inches above the carpet. View #70 traces the tan AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains running directly outboard to their respective starboard and port outlets. Platform height and concealed hose paths are estimates.
 
 Choose a preset in Layers or expand Advanced layers for nine groups. Each group checkbox controls all its layers. Counts show the visible and total layers.
 
