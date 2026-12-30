@@ -206,7 +206,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Battery cables':[[-.78,1.81,.44],[.484,.71,.79],Array.from({length:boat.children.length},(_,i)=>i).filter(i=>i!==36),'Selector leads run through the engine room, up behind the deck wall and into the starboard locker opening.',48],
 'Water pump':[[3.775,.27,.19],[3.575,-.316,.108],open,'Fresh water · SHURflo diaphragm pump and tank outlet. Estimated placement.',54],
 'Table mounts':[[3.11,.566,.694],[3.065,.12,-.135],[],'Both pedestals mount to the water hatch. Click to lift the assembly.',63],
-'Water hatch':[[3.27,.727,1.014],[3.22,.068,0], [...cabin,9,28], 'Lift the table and hatch together. The angled floor section stays beneath the port couch.',63],
+'Water hatch':[[3.27,.727,1.014],[3.22,.068,0], [...cabin,9,28], 'Lift the table and hatch together. Tap the tabletop separately to lower it.',63],
 'Waste pump-out':[[6.91,1.751,-3.22],[6.53,.409,-.42],[...open.filter(i=>i!==28),0,2,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Port bow deck to holding tank beneath the berth. Hose path and pickup location estimated.',45],
 'Waste cap':[[7.896,1.757,-1.43],[7.777,1.281,-.99],[],'Waste pump-out beside the port bow cleat.',43],
 'Bow eye':[[8.993,.236,-.476],[8.61,.37,0],[],'Stainless bow eye on the stem below the port and starboard sidelights.',42],
@@ -332,7 +332,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Headboard':[[6.515,1.044,-.076],[7.98,.791,.015],[],'Headboard and fixed platform · Close the access hatch to restore the bedding.',59],
 'Bedside step':[[6.32,.787,-.515],[7.03,.542,-.645],[],'Port bench, teak step and molded bedside ledge.',68],
 'Sump access':[[3.84,1.17,-.09],[4.39,.016,-.165],[],'Estimated 24 × 18 in carpeted lid · Tap the lid to close it.',62],
-'Table hatch':[[4.44,1.145,-.104],[3.222,.08,-.009],[],'Rectangular freshwater hatch · Tap the table or carpeted panel to lift both.',69]}
+'Table hatch':[[4.44,1.145,-.104],[3.222,.08,-.009],[],'Rectangular freshwater hatch · Tap the carpet to lift the hatch or the tabletop to lower it.',69],
+'Dinette bed':[[2.115,1.626,.245],[3.013,.463,-.515],[],'Table lowered to the cushion base · Tap the tabletop to raise it.',75],
+'Dinette table':[[2.026,1.471,.147],[3.073,.722,-.432],[],'Tap the tabletop to lower it for a bed. Tap the carpeted hatch to lift the assembly.',74]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -908,7 +910,10 @@ function frameView(fov){
  camera.updateProjectionMatrix()
 }
 function applyCutaway(k,hide){
- if(k==='Table hatch')toggle(openings.find(a=>a.g.name==='WaterCover'),0)
+ if(['Table hatch','Dinette table','Dinette bed','Table mounts','Water hatch'].includes(k)){
+  toggle(openings.find(a=>a.g.name==='WaterCover'),0)
+  toggle(openings.find(a=>a.table),k==='Dinette bed'?1:0)
+ }
  if(k==='Sump access'||k==='Table hatch'||k==='Floor covers')toggle(openings.find(a=>a.g.name==='SumpCover'),k==='Sump access'?1:0)
  if(k==='Connected lockers')for(const a of openings)if(['PortWingStorage','HelmStorage'].includes(a.g.name))toggle(a,1)
  if(k==='Inside helm locker')toggle(openings.find(a=>a.g.name==='PortHelmLocker'),1)
@@ -951,7 +956,7 @@ const areas=[
  ['Flybridge',14,[178,174,175,176,177,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[187,186,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[180,132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

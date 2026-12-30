@@ -2436,9 +2436,24 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
 function lounge(paths,blue){
  const side=blue?'Port':'Starboard',color=blue?A:W
  for(const [index,line] of paths.entries()){
+  const seatStart=root.children.length
   cushion(line,.22425,.3045,.48,W,.13)
   cushion(line,.412,.071,.541,A,.22)
+  root.children.at(-3).name=side+'CushionBase'+index
   salonPad(line,.498,.133,.535,color,side+'Seat'+index,false,blue,index===0)
+  // Taper the forward seat and supporting plinth together. Feather the
+  // change into the long port run and preserve the backrest and cabinet.
+  if(blue && index>=3)for(const part of root.children.slice(seatStart)){
+   const pos=part.geometry.attributes.position
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i)
+    const weight=T.MathUtils.smoothstep(x,3,3.43)*(1-T.MathUtils.smoothstep(x,3.58,4.04))
+    const bevel=Math.max(0,-z-.645)*.22
+    pos.setX(i,x-weight*Math.min(.062,bevel))
+   }
+   part.geometry.computeVertexNormals()
+   part.geometry.computeBoundingSphere()
+  }
   // Leave room for the ledge along the port side and around its corners.
   const back=line.map(([x,z,n,m])=>{
    const offset=blue?.089*Math.max(0,m):0
@@ -2494,31 +2509,55 @@ function slab(sh,y,h,c,r=.004){
  m.rotation.x=P/2
 }
 function counterTop(sh,y){slab(sh,y-.009,.029,D);slab(sh,y,.007,W,.003)}
+// The pedestal feet stay on the hatch. Each intermediate tube travels
+// half as far as the top, keeping all three sections engaged at both stops.
 const tableAxis=-.201,tableStart=root.children.length
+const tableHatch=boat.getObjectByName('WaterCover')
+const tableTop=new T.Group(),middlePosts=new T.Group()
+tableTop.name='DinetteTable'
+middlePosts.name='TableSleeves'
+const drop=.815-.4475
 for(const x of [2.697,3.283]){
  rod([x,.068,tableAxis],[x,.078,tableAxis],.073,C).name=x<3?'TableFootAft':'TableFootForward'
  rod([x,.078,tableAxis],[x,.096,tableAxis],.047,C,.037)
- rod([x,.096,tableAxis],[x,.783,tableAxis],.034,C)
- rod([x,.753,tableAxis],[x,.783,tableAxis],.037,C,.071)
+ rod([x,.096,tableAxis],[x,.362,tableAxis],.034,C)
+ rod([x,.35,tableAxis],[x,.362,tableAxis],.036,K)
+ middlePosts.add(rod([x,.302,tableAxis],[x,.56,tableAxis],.03,C))
+ middlePosts.add(rod([x,.55,tableAxis],[x,.56,tableAxis],.032,K))
+ tableTop.add(rod([x,.49,tableAxis],[x,.75,tableAxis],.026,C))
+ tableTop.add(rod([x,.741,tableAxis],[x,.771,tableAxis],.033,C,.071))
  for(let i=0;i<6;i++){
   const a=x+.059*Math.cos(i*P/3),b=tableAxis+.059*Math.sin(i*P/3)
   rod([a,.078,b],[a,.08,b],.003,K)
  }
 }
-let dining=new T.Shape()
-dining.moveTo(2.455,-.177);dining.bezierCurveTo(2.281,-.203,2.468,-.708,2.754,-.792)
-dining.quadraticCurveTo(2.99,-.849,3.226,-.792);dining.bezierCurveTo(3.512,-.708,3.699,-.203,3.525,-.177)
-dining.quadraticCurveTo(2.99,-.134,2.455,-.177);counterTop(dining,.812)
-for(const mesh of root.children.slice(-2)){
- mesh.position.z=tableAxis+.49
- mesh.scale.x=.9
- mesh.position.x=.299
-}
-const tableHatch=boat.getObjectByName('WaterCover')
+// Looking forward, the port edge runs straight along the lounge. The
+// angled bow end opens out to a broad radius on the aisle side.
+const dining=new T.Shape()
+dining.moveTo(2.459,-.839)
+dining.quadraticCurveTo(2.459,-.866,2.486,-.866)
+dining.lineTo(3.43,-.866)
+dining.quadraticCurveTo(3.458,-.866,3.465,-.835)
+dining.lineTo(3.598,-.114)
+dining.bezierCurveTo(3.614,-.026,3.588,.012,3.506,.023)
+dining.bezierCurveTo(3.23,.061,2.889,.051,2.57,.006)
+dining.quadraticCurveTo(2.459,-.009,2.459,-.112)
+dining.closePath()
+counterTop(dining,.812)
+const [trim,laminate]=root.children.slice(-2)
+trim.name='DinetteTeakEdge'
+laminate.name='DinetteLaminate'
+tableTop.add(trim,laminate)
+root.add(tableTop,middlePosts)
 for(const mesh of root.children.slice(tableStart)){
  mesh.position.sub(tableHatch.position)
  tableHatch.add(mesh)
 }
+const tableAction={g:tableTop,axis:'y',amount:-drop,table:true,pose(t){
+ tableTop.position.y=-.068-drop*t
+ middlePosts.position.y=-.068-drop*t/2
+}}
+openings.push(tableAction)
 // Port cabinet fills the wedge behind the dinette. The aft edge
 // tracks the backrest, then turns into the aisle-facing appliance panel.
 // Clear width between finished jambs. The overlay stays aisle-side of both jambs.
@@ -4838,6 +4877,8 @@ export const clips=openings.map(({g,axis,amount})=>{
  const rotate=axis.startsWith('r'),k=axis.at(-1)
  const track=rotate?new T.QuaternionKeyframeTrack(g.name+'.quaternion',[0,.75],[0,0,0,1,...new T.Quaternion().setFromAxisAngle(V(0,0,0).setComponent('xyz'.indexOf(k),1),amount).toArray()]):new T.VectorKeyframeTrack(g.name+'.position',[0,.75],[...g.position.toArray(),...g.position.clone().setComponent('xyz'.indexOf(k),g.position[k]+amount).toArray()])
  const tracks=[track]
+ if(g===tableTop)tracks.push(new T.VectorKeyframeTrack(middlePosts.name+'.position',[0,.75],
+  [...middlePosts.position.toArray(),...middlePosts.position.clone().add(V(0,-drop/2,0)).toArray()]))
  if(g===berthHatch.g)tracks.push(new T.VectorKeyframeTrack('BerthBedding.scale',[0,.001],[1,1,1,0,0,0],T.InterpolateDiscrete))
  return new T.AnimationClip('Open '+g.name,.75,tracks)
 })

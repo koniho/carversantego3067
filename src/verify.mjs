@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,52)
+assert.equal(loaded.animations.length,53)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -87,6 +87,12 @@ for(let a of openings){
    assert(m.quaternion.angleTo(a.g.children[i].quaternion)<.001)
   })
   a.pose(0)
+ }else if(a.table){
+  node.updateWorldMatrix(true,true)
+  const top=new Box3().setFromObject(node.getObjectByName('DinetteLaminate'),true)
+  const base=new Box3().setFromObject(scene.getObjectByName('PortCushionBase2'),true)
+  assert(Math.abs(top.max.y-base.max.y)<1e-5)
+  assert(Math.abs(scene.getObjectByName('TableSleeves').position.y+.068-a.amount/2)<1e-5)
  }else if(a.pose){
   assert(node.getObjectByName('LeadingEdge').position.z<.15)
   assert(node.getObjectByName('Pleat0').position.z<.005)
@@ -1799,4 +1805,35 @@ console.log('Forward stripe and lower tier match the forward window rake')
  for(const x of [4.227,4.58,4.62])for(const z of [-.21,0,.031])
   assert.equal(new Raycaster(new Vector3(x,.2,z),new Vector3(0,-1,0)).intersectObjects(ring).length,0)
  console.log('Sump cover, travel and unobstructed access to the PAR pump, strainer and sump verified')
+}
+{
+ const action=openings.find(a=>a.table),lid=action.g.parent
+ const edge=action.g.getObjectByName('DinetteTeakEdge')
+ const outline=edge.geometry.parameters.shapes.getPoints(24)
+ for(const section of boat.children[8].children.filter(m=>/^Port(Seat|CushionBase)\d+$/.test(m.name))){
+  const p=section.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const v=planar(section,i)
+   let inside=false
+   for(let j=0,k=outline.length-1;j<outline.length;k=j++){
+    const a=outline[j],b=outline[k]
+    if((a.y>v.z)!==(b.y>v.z)&&v.x<(b.x-a.x)*(v.z-a.y)/(b.y-a.y)+a.x)inside=!inside
+   }
+   assert(!inside,section.name)
+  }
+ }
+ const y=lid.position.y
+ for(const lift of [0,.91]){
+  lid.position.y=y+lift
+  for(const t of [0,.5,1]){
+   action.pose(t)
+   lid.updateWorldMatrix(true,true)
+   const h=new Box3().setFromObject(action.g,true).max.y
+   assert(Math.abs(h-(.815+lift-.3675*t))<1e-5)
+  }
+ }
+ lid.position.y=y
+ action.pose(0)
+ lid.updateWorldMatrix(true,true)
+ console.log('Tapered dinette table clears the seating and travels with the hatch')
 }
