@@ -1878,8 +1878,12 @@ console.log('Forward stripe and lower tier match the forward window rake')
 {
  const bounds=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
  const tee=bounds('CrownFreshTee'),feed=bounds('CrownFreshSupply'),rear=bounds('CrownRearInlet')
- assert(tee.intersectsBox(bounds('PumpPressureOutlet')))
- assert(feed.min.y<-.30 && feed.max.y>.104 && feed.intersectsBox(tee))
+ assert(tee.min.x>3.967 && tee.max.x<5.003 && !tee.intersectsBox(bounds('PumpPressureOutlet')))
+ const junction=tee.getCenter(new Vector3())
+ assert(boat.getObjectByName('ColdCrossover').geometry.parameters.path.points.some(v=>v.distanceTo(junction)<.00001))
+ for(const name of ['HousePressureLine','ColdMain','ColdCrossover','CrownFreshTee','CrownFreshSupply','CrownRearInlet'])
+  assert(groups[46].getObjectByName(name),name+' on plumbing layer')
+ assert(feed.min.y<0 && feed.max.y>.104 && feed.intersectsBox(tee))
  assert(rear.min.x>5.93 && rear.max.y>.43 && rear.min.z<-.77)
  const mesh=scene.getObjectByName('CrownFreshSupply')
  const pos=mesh.geometry.attributes.position
@@ -1894,7 +1898,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
   const ray=new Raycaster(new Vector3(x-.04,.0275,-.774),new Vector3(1,0,0),0,.08)
   assert(!ray.intersectObject(groups[13]).length)
  }
- console.log('Crown Head rear freshwater drop, clearance above port frames and pump pressure tee verified')
+ console.log('Crown Head rear freshwater drop, clearance above port frames and sump cold tee verified')
 }
 
 {
@@ -1923,6 +1927,8 @@ console.log('Forward stripe and lower tier match the forward window rake')
   assert(u.path.getSpacedPoints(500).every(p=>q.every(t=>p.distanceTo(t)>u.radius+v.radius)),a+' clearance from '+b)
  }
  clear('HeaterCold','HeaterHot')
+ clear('CrownFreshSupply','ShowerToSump')
+ clear('CrownFreshSupply','HotCrossover')
  for(const temp of ['Hot','Cold']){
   clear('Vanity'+temp,'HeadSinkDrain')
   clear('Galley'+temp,'GalleySinkDrain')

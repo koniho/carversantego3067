@@ -293,7 +293,7 @@ View 189 looks down on the tapered dinette. The port and forward edges, cushion 
 
 Views 190–191 show the lidless Raritan Crown Head and its exposed starboard discharge elbow. Tap the seat to swing it on the rear hinge. Marine-size dimensions assumed from Raritan's [Crown Head drawing](https://raritaneng.com/pdf_files/crown_head/L1005crownheadv0203.pdf). Base details, hinge travel and underfloor hose routing are estimated.
 
-Views 192–193 show the Crown Head freshwater inlet behind the bowl and the below-floor supply. The rear drop and freshwater source are owner-confirmed. The branch point at the pump outlet, hose dimensions, fittings and route through the port frames are illustrative.
+Views 192–193 show the Crown Head freshwater inlet behind the bowl and the below-floor supply. View 196 shows the cold line tee in the sump compartment. The compartment, cold supply and rear drop are owner-confirmed. Exact tee placement, fittings and hose bends are estimated. Toggle Domestic plumbing under Water and sanitation to show the supply routes together.
 
 Views 194–195 isolate estimated domestic plumbing. The pressure pump supplies both mixers and the cold heater port. The hot line returns to both mixers. The handheld shower is shown on a diverter from the vanity mixer. The existing sink drains retain their separate port and starboard outlets. The shower pan drains by gravity to the sump, with an assumed PAR discharge on the port side. The unused starboard intake stays unconnected.
 

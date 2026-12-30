@@ -4347,17 +4347,6 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
  for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
  // Keep the motor accessible on the starboard side of the opening.
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
- // Tee on the translated pressure outlet, retaining the existing house line.
- const tee=x+.11,level=crownFeedY,port=crownFeedZ,rear=crownFeedX
- rod([tee,y,.191],[tee,y,.143],.013,brass).name='CrownFreshTee'
- rod([tee,y,.154],[tee,y,.164],.015,'3985ac')
- const feed=[[tee,y,.145],[tee,y,.109],[tee,y,.04],[tee,-.28,-.039],
-  [tee,-.117,-.183],[tee,.006,-.264],[tee,level,-.315],[tee,level,-.39],[tee,level,-.664],
-  [tee+.029,level,-.742],[tee+.098,level,port],[3.91,level,port],[4.12,level,port],
-  [4.95,level,port],[5.12,level,port],[5.79,level,port],[rear-.079,level,port],
-  ...seq(16,t=>[rear-.055+.055*Math.sin(t*P/2),level+.055*(1-Math.cos(t*P/2)),port]),
-  [rear,.096,port],[rear,.117,port],[rear,.138,port]]
- pipe(feed,.011,'418cb7').name='CrownFreshSupply'
  for(const v of [-.05,-.311]){
   const r=v<-.2?.023:.014
   pipe([[tankFore-.005,v,-.115],[tankFore+.055,v,-.115],[tankFore+.078,v,-.173],[tankFore+.091,v,-.254],[tankFore+.13,v,-.315]],r,W)
@@ -5727,7 +5716,8 @@ group('AC air supply • blower to galley splitter')
 
 // Estimated domestic distribution. Clear the frame tops in the space under
 // the fixed sole. The low transverse run stays in the open sump bay.
-group('Domestic plumbing • estimated hot, cold and shower')
+group('Domestic plumbing • freshwater, hot water and shower')
+root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRearInlet'))
 {
  const cold='418cb7',hot='c94837',level=crownFeedY
  function hose(name,path,color,r=.009){
@@ -5739,13 +5729,25 @@ group('Domestic plumbing • estimated hot, cold and shower')
    rod(p.toArray(),p.add(d).toArray(),r+.002,brass)
   }
  }
+ // The Crown Head branches from the cold crossover inside the sump bay.
+ const tee=4.64,ty=-.035,tz=-.155,port=crownFeedZ,rear=crownFeedX
+ rod([tee,ty,tz-.034],[tee,ty,tz+.034],.014,brass).name='CrownFreshTee'
+ rod([tee,ty,tz],[tee-.04,ty,tz],.014,brass).name='CrownTeeBranch'
+ rod([tee-.04,ty,tz],[tee-.03,ty,tz],.015,'3985ac')
+ const feed=[[tee,ty,tz],[tee-.053,ty,tz],[4.531,ty,-.18],[4.509,ty,-.236],
+  [4.509,-.018,-.328],[4.509,level,-.516],[4.509,level,-.68],
+  [4.535,level,-.749],[4.606,level,port],[4.75,level,port],
+  [4.95,level,port],[5.12,level,port],[5.79,level,port],[rear-.079,level,port],
+  ...seq(16,t=>[rear-.055+.055*Math.sin(t*P/2),level+.055*(1-Math.cos(t*P/2)),port]),
+  [rear,.096,port],[rear,.117,port],[rear,.138,port]]
+ pipe(feed,.011,cold).name='CrownFreshSupply'
  const outlet=tankFore+.461
  hose('ColdMain',[[outlet,-.113,.433],[outlet,-.075,.466],[outlet+.022,.005,.49],
-  [outlet+.055,level,.49],[3.95,level,.49],[4.02,level,.49],[4.21,-.035,.49],[4.64,-.035,.49]],cold)
+  [outlet+.055,level,.49],[3.95,level,.49],[4.02,level,.49],[4.21,-.035,.49],[tee,ty,.49]],cold)
  for(const side of S){
   const warm=side>0,c=warm?hot:cold,k=warm?'Hot':'Cold'
-  const x=warm?4.705:4.64,z=warm?-.428:-.395,offset=side*.023
-  hose(k+'Crossover',[[x,-.035,.49],[x,-.035,.32],[x,-.035,-.28],
+  const x=warm?4.705:tee,z=warm?-.428:-.395,offset=side*.023
+  hose(k+'Crossover',[[x,ty,.49],[x,ty,.32],[x,ty,tz+.07],[x,ty,tz],[x,ty,tz-.07],[x,ty,-.28],
    [x,-.02,z+.035],[x,.014,z],[x+.045,level,z],[4.88,level,z],[5.03,level,z],[5.18,level,z]],c)
   // The pair stays above the holding tank and turns under the heater platform.
   const end=warm?.248:-.028
