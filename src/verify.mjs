@@ -2455,3 +2455,11 @@ for(const id of ['Port','Starboard']){
  assert(Math.abs(flange.getCenter(new Vector3()).x-.205*(.37-.035))<.002)
 }
 console.log('Twin braided lines, high arcs and raked transom flanges verified')
+{
+ const port=railBounds('PortHelmPad'),stbd=railBounds('StarboardHelmPad')
+ assert(port.min.y>railBounds('PortWingSlider').max.y+.02)
+ assert(stbd.max.x<railBounds('ShifterPedestal').min.x)
+ assert(port.max.z< -1.22 && stbd.min.z>1.22)
+ assert(Math.abs(port.max.y-stbd.max.y)<.001)
+ console.log('Helm pads clear the port slider and starboard controls')
+}

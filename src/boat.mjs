@@ -2253,6 +2253,52 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
  box(end,2.132,-1.259,.008,.205,.12,W)
  box((end+join)/2,2.2745,-1.259,join-end,.079,.12,W)
 }
+// Vinyl coaming pads above the side storage. The forward bevel on the
+// starboard pad ends short of the shifter pedestal and its cup shelf.
+for(const side of S){
+ const id=side<0?'Port':'Starboard',end=side<0?3.982:shifterAft+helmAdvance-.04
+ const skin=side<0?[boat.getObjectByName('PortWingInnerSkin')]:
+  [3,4,5,6].map(i=>boat.getObjectByName('StarboardWingFacet2_'+i))
+ const low=2.438,high=2.628
+ const outline=new T.Shape()
+ outline.moveTo(2.624,low)
+ outline.lineTo(end-.09,low)
+ outline.quadraticCurveTo(end-.066,low,end-.06,low+.021)
+ outline.lineTo(end-.003,high-.034)
+ outline.quadraticCurveTo(end+.009,high,end-.029,high)
+ outline.lineTo(2.815,high)
+ outline.quadraticCurveTo(2.788,high,2.757,high-.013)
+ outline.lineTo(2.618,2.556)
+ outline.quadraticCurveTo(2.59,2.543,2.59,2.52)
+ outline.lineTo(2.59,low+.032)
+ outline.quadraticCurveTo(2.59,low,2.624,low)
+ const vinyl=new T.ExtrudeGeometry(outline,{depth:.024,bevelSize:.012,bevelThickness:.012,bevelSegments:5,curveSegments:8})
+ const faceAt=y=>1.253-.09*(y-low)
+ const pos=vinyl.attributes.position
+ // Fit the back of the pad to the changing slope beneath the bimini mounts.
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),d=pos.getZ(i)+.012
+  const hit=new T.Raycaster(V(x,y,0),V(0,0,side)).intersectObjects(skin,false)[0]
+  if(!hit)throw Error(id+' pad outside coaming at '+[x,y])
+  const depth=Math.abs(hit.point.z)-faceAt(y)+.003
+  pos.setZ(i,faceAt(y)+(d<.012?d:mix(.012,depth,(d-.012)/.036)))
+ }
+ vinyl.computeVertexNormals()
+ const pad=add(vinyl,'f1eee5',0,0,0,id+'HelmPad')
+ pad.scale.z=side
+ for(const x of [2.86,end-.18]){
+  const seam=seq(12,t=>{
+   const y=mix(low,high,t)
+   return [x+.113*(.5-t),y,side*(faceAt(y)-.0003)]
+  })
+  pipe(seam,.0015,'c3bcae').name=id+'PadSeam'
+ }
+ for(const [x,y] of [[2.63,2.485],[end-.058,high-.028],[end-.099,low+.028]]){
+  const z=faceAt(y)
+  rod([x,y,side*(z+.001)],[x,y,side*(z-.003)],.009,C)
+  rod([x,y,side*(z-.003)],[x,y,side*(z-.006)],.0075,'eeeadd',.006)
+ }
+}
 // Searchlight shoe aligned with the raked bridge face.
 {
  const mount=bridgeFace(40,.39)

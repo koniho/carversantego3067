@@ -315,7 +315,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Port helm locker':[[3.3976,3.109,-.41],[4.2126,2.626,-.61],[],'Tap the black door or latch to lift the lid all the way up.',54],
 'Ignition':[[3.4426,2.908,-.269],[3.9106,2.525,.014],[],'Twin ignition switches beside the port helm locker.',44],
 'Helm storage':[[3.2586,2.332,-.146],[4.3136,2.148,-.116],[],'Tap the smoked plexiglass door to slide it to starboard. Tap again to close.',76],
-'Port wing locker':[[2.575,2.503,-.435],[3.14,2.265,-1.317],[],'Tap the port slider to open the locker beside the passenger seat.',62],
+'Port wing locker':[[2.575,2.503,-.435],[3.14,2.349,-1.317],[],'Tap the port slider to open the locker beside the passenger seat.',62],
 'Instruments':[[3.9106,3.037,.577],[4.2296,2.679,.59],[],'Twin tachometers, synchronizer and recessed engine gauges. Readings are illustrative.',89],
 'Helm wheel':[[3.5986,2.936,.478],[3.9556,2.67,.586],[],'Slotted spokes, stitched rim and embossed T hub.',60],
 'Port controls':[[3.6906,2.857,.305],[4.0716,2.584,.183],[],'Port gauges, ignition and auxiliary switches.',76],
@@ -417,6 +417,7 @@ views['Drive decals']=[[-1.01,.12,1.46],[-.31,-.298,.713],boat.children.map((_,i
 views['Gimbal ring']=[[-.39,.158,-1.31],[-.052,-.128,-.713],boat.children.map((_,i)=>i).filter(i=>i!==20),'Port transom assembly · Fixed housing, steering ring and bell housing.',46]
 views['Open dash locker']=[[3.398,3.031,-.63],[4.253,2.626,-.677],[],'Port console · Tap the raised lid to close it.',56]
 views['Drive lube line']=[[-.56,.102,-1.17],[-.095,-.045,-.806],boat.children.map((_,i)=>i).filter(i=>![0,20].includes(i)),'Port drive · Braided upper gear lube line to transom. Fitting position estimated.',42]
+views['Starboard padding']=[[2.74,2.626,.544],[3.01,2.516,1.245],[],'Padded starboard coaming beside the helm seat.',64]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1121,7 +1122,7 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
+ ['Flybridge',14,[168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
