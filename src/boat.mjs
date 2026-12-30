@@ -4843,18 +4843,30 @@ root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
 }
 
 }
+const genDeck=engineBedY+.0301
 group('Onan • MCCK generator')
 {
  const paint='e3dfcf',trim='c9c6b9',iron='414140',rubber='252c30'
  const shaft=(a,b,y,z,r,c)=>rod([a,y,z],[b,y,z],r,c)
- // Isolation feet and skid channels.
+ // Black-painted plywood spans the inner beds, with reliefs for the
+ // two inboard V8 feet. Its underside bears directly on both stringers.
+ const edge=[[.122,.408],[.692,.408],[.711,.35],[.885,.35],[.904,.408],[1.12,.408]]
+ const outline=edge.concat([...edge].reverse().map(([x,d])=>[x,-d]))
+ const sheet=new T.Shape(outline.map(([x,d])=>new T.Vector2(x,-d)))
+ const ply=new T.ExtrudeGeometry(sheet,{depth:genDeck-engineBedY-.002,bevelThickness:.001,bevelSize:.001,bevelSegments:2})
+ add(ply,'111315',0,engineBedY+.001,0,'MCCKBlackPlywood').rotation.x=-P/2
+ for(const x of [.296,.945])box(x,-.069,0,.079,.015,.418,trim,.005)
  for(const s of S){
-  box(.625,-.13,s*.174,.959,.035,.064,K,.009)
+  box(.625,genDeck+.0175,s*.174,.959,.035,.064,K,.009,s<0?'PortGeneratorSkid':'StarboardGeneratorSkid')
   for(const x of [.296,.945]){
    rod([x,-.116,s*.174],[x,-.073,s*.174],.036,rubber)
-   box(x,-.069,0,.079,.015,.418,trim,.005)
    rod([x,-.064,s*.186],[x,-.049,s*.186],.012,C)
   }
+  for(const x of [.19,1.056]){
+   rod([x,genDeck+.035,s*.174],[x,genDeck+.038,s*.174],.014,C)
+   add(new T.CylinderGeometry(.009,.009,.007,6),F,x,genDeck+.0415,s*.174)
+  }
+  for(const x of [.166,.48,1.067])rod([x,genDeck,s*.394],[x,genDeck+.002,s*.394],.009,F)
  }
  // Ventilated generator end and control cabinet.
  shaft(.622,1.081,.098,0,.156,paint).name='MCCKAlternator'
@@ -5381,40 +5393,42 @@ group('Generator cooling • sea strainer and pump')
  }
  // Run beside the inner edges of the engine beds to clear the V8 feet.
  // Across the level bed the intake stays forward of the wet hose.
- const rail=engineBedY,supply=-.031
+ const supply=genDeck+.021,wetY=genDeck+.042
  waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,1.031],[1.245,.237,.986],
-  [1.253,.15,.961],[1.254,.024,.939],[1.254,supply+.009,.895],
+  [1.253,.15,.961],[1.254,-.062,.939],[1.254,supply+.009,.895],
   [1.254,supply,.817],[1.254,supply,.49],[1.254,supply,.25],
-  [1.261,py+.006,.129],[1.292,py,.084],[1.33,py,.074],[px-.047,py,.074]],hose)
- waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.226,py,-.033],
-  [1.187,supply,-.153],[1.157,supply,-.295],[1.105,supply,-.34],
-  [.991,supply,-.35],[.65,supply,-.35],[.438,supply,-.35],
-  [.345,-.009,-.327],[.289,.078,-.298],[.265,.206,-.293],
+  [1.261,py-.021,.129],[1.292,py,.084],[1.33,py,.074],[px-.047,py,.074]],hose)
+ waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.226,py-.019,-.033],
+  [1.187,supply,-.153],[1.157,supply,-.32],[1.105,supply,-.377],
+  [.994,supply,-.38],[.926,supply,-.362],[.856,supply,-.318],[.745,supply,-.318],
+  [.656,supply,-.37],[.55,supply,-.38],[.427,supply,-.379],
+  [.335,-.099,-.348],[.276,.052,-.301],[.265,.206,-.293],
   [.265,.256,-.281],[.265,.268,-.244]],hose)
  // Wet exhaust drops into a waterlift beside the starboard engine.
  const outlet=hull(.59)[2][2],mx=.929,mz=1.295
  const drum=(a,b,r,c)=>rod([mx,a,mz],[mx,b,mz],r,c)
- box(mx,-.157,mz,.289,.028,.261,K,.009)
+ box(mx,-.181,mz,.289,.028,.261,K,.009)
  for(const s of S)for(const t of S){
   const a=mx+s*.118,b=mz+t*.106
-  rod([a,hull(a)[0][1]+b*.265/.922,b],[a,-.17,b],.015,K)
-  rod([a,-.144,b],[a,-.135,b],.009,C)
+  rod([a,hull(a)[0][1]+b*.265/.922,b],[a,-.194,b],.015,K)
+  rod([a,-.168,b],[a,-.159,b],.009,C)
  }
- drum(-.143,-.117,.118,'53585b')
- drum(-.117,.084,.111,'31373a').name='OnanWaterlift'
+ drum(-.167,-.141,.118,'53585b')
+ drum(-.141,.084,.111,'31373a').name='OnanWaterlift'
  drum(.084,.099,.116,'53585b')
- for(const h of [-.092,.059])drum(h,h+.012,.113,C)
+ for(const h of [-.057,.059])drum(h,h+.012,.113,C)
  // The wet hose rounds the pulleys and enters the forward-inboard side.
- const inlet=r=>[mx+.8*r,-.01+.005*(r-.169),mz-.6*r],exit=h=>[mx-.023,h,mz+.055]
+ const inlet=r=>[mx+.71*r,wetY-.013+.008*(r-.169),mz-.7042*r],exit=h=>[mx-.023,h,mz+.055]
  rod(inlet(.094),inlet(.124),.039,K)
  rod(inlet(.12),inlet(.182),.03,K).name='WaterliftInlet'
  rod(exit(.09),exit(.147),.03,K).name='WaterliftOutlet'
  // Descend immediately after the elbow, maintaining fall into the side inlet.
  waterLine('OnanWetExhaust',[[.372,.318,.298],[.419,.298,.294],
-  [.457,.24,.29],[.479,.103,.29],[.512,.043,.305],[.56,.016,.321],
-  [.635,.009,.329],[.808,.005,.272],[.996,.002,.321],
-  [1.085,.001,.34],[1.148,0,.411],[1.163,-.002,.529],
-  [1.163,-.006,.945],[1.142,-.008,1.086],
+  [.457,.24,.29],[.47,.04,.303],[.482,-.04,.326],[.519,wetY+.021,.359],
+  [.578,wetY+.004,.377],[.647,wetY,.369],[.728,wetY-.002,.31],
+  [.863,wetY-.004,.31],[.939,wetY-.005,.33],[1.047,wetY-.006,.338],
+  [1.117,wetY-.007,.36],[1.163,wetY-.008,.529],
+  [1.163,wetY-.01,.945],[1.126,wetY-.011,1.081],
   inlet(.235),inlet(.215),inlet(.169)],'282d30',.026)
  waterLine('OnanDischarge',[exit(.136),exit(.152),[mx-.051,.177,mz+.055],
   [.796,.182,1.335],[.674,.185,1.336],[.616,.187,1.346],[.59,.19,outlet-.081]],'282d30',.026)
@@ -5422,13 +5436,12 @@ group('Generator cooling • sea strainer and pump')
  // Rubber-lined clips on short tabs, located from the hose centre lines.
  for(const [name,side] of [['PumpToOnan',-1],['OnanWetExhaust',1]]){
   const {path,radius}=root.getObjectByName(name).geometry.parameters
-  for(const station of [.703,.979]){
-   const p=path.getSpacedPoints(800).find(q=>side*q.z>.3&&side*(q.x-station)>=0)
-   const length=.397-Math.abs(p.z)
-   box(p.x,rail+.003,p.z+side*length/2,.024,.006,length+.03,C,.002)
+  for(const station of [.607,1.016]){
+   const p=path.getSpacedPoints(1200).find(q=>side*q.z>.3&&side*(q.x-station)>=0)
    const base=p.y-radius-.003
-   box(p.x,(base+rail+.004)/2,p.z,.018,base-rail-.004,.019,K,.001)
-   rod([p.x,rail+.006,side*.397],[p.x,rail+.011,side*.397],.006,F)
+   box(p.x,genDeck+.002,p.z-side*.016,.024,.004,.06,C,.002)
+   box(p.x,(base+genDeck+.003)/2,p.z,.018,base-genDeck-.003,.019,K,.001)
+   rod([p.x,genDeck+.004,p.z-side*.039],[p.x,genDeck+.009,p.z-side*.039],.006,F)
    for(const [w,r,c] of [[.01,.003,B],[.006,.004,C]])
     rod([p.x-w,p.y,p.z],[p.x+w,p.y,p.z],radius+r,c)
   }

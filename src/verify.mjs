@@ -2092,6 +2092,21 @@ for(const [index,id] of [[19,'Port'],[21,'Starboard']]){
 console.log('Twin alternators, closed belts, starboard-only steering and both V8 badges verified')
 {
  const beds=boat.children[13].children.map(m=>new Box3().setFromObject(m,true))
+ const deck=berthBox('MCCKBlackPlywood')
+ for(const s of [-1,1]){
+  const side=s<0?'Port':'Starboard',bed=berthBox(side+'InnerEngineBed')
+  const skid=berthBox(side+'GeneratorSkid')
+  assert(Math.abs(deck.min.y-bed.max.y)<1e-6&&Math.abs(deck.max.y-skid.min.y)<1e-6)
+  const panel=scene.getObjectByName('MCCKBlackPlywood')
+  for(const x of [.19,.52,1.052]){
+   const ray=new Raycaster(new Vector3(x,0,s*.379),new Vector3(0,-1,0))
+   assert(ray.intersectObject(panel).length,'Bearing on '+side+' stringer')
+  }
+  for(const x of [.723,.798,.873]){
+   const ray=new Raycaster(new Vector3(x,0,s*.365),new Vector3(0,-1,0))
+   assert(!ray.intersectObject(panel).length,'V8 foot relief')
+  }
+ }
  const lines=['PumpToOnan','StrainerToPump','OnanWetExhaust'].map(n=>boat.getObjectByName(n).geometry.parameters)
  const samples=lines.map(l=>l.path.getSpacedPoints(600))
  for(const [i,pts] of samples.entries()){
@@ -2101,7 +2116,15 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
    for(let j=0;j<i;j++)assert(samples[j].every(q=>q.distanceTo(p)>r+lines[j].radius),'Hose separation')
   }
   const run=pts.filter(p=>i===1?p.z>.28&&p.z<.8:p.x>.62&&p.x<1.02)
-  assert(run.length>80 && run.every(p=>p.y<.013 && p.y>-.054),'Low generator run')
+  assert(run.length>80 && run.every(p=>p.y-r>deck.max.y && p.y-r<deck.max.y+.025),'Generator hoses follow plywood height')
+  if(i!==1){
+   assert(run.every(p=>Math.abs(p.z)>.28 && Math.abs(p.z)<.415))
+   const engine=groups[i===0?19:21]
+   for(const m of engine.children.filter(m=>m.name.includes('Inner'))){
+    const b=new Box3().setFromObject(m,true)
+    assert(pts.every(p=>b.distanceToPoint(p)>r),m.name+' generator hose clearance')
+   }
+  }
   if(i===2)assert(pts.slice(1).every((p,k)=>p.y<=pts[k].y+1e-7),'Wet exhaust fall')
  }
  console.log('Low generator hose runs, stringer clearance, separation and wet exhaust fall verified')
