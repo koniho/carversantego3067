@@ -2115,10 +2115,24 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
   const feed=i===47?inlet:line('CoolerToThermostat')
   const touches=(p,name)=>assert(berthBox(name).distanceToPoint(p)<.002,name)
   touches(inlet.getPoint(0),id+'ShieldWaterTube')
-  // The intake terminates on the projecting barb, within a hose radius of the casting.
-  const end=feed.getPoint(1)
-  assert(berthBox(id+'ThermostatHousing').distanceToPoint(end)<.016)
-  assert(layer.children.some(m=>m.geometry.parameters.radiusTop===.016 && new Box3().setFromObject(m).containsPoint(end)))
+  touches(feed.getPoint(1),id+'RawWaterNeck')
+  touches(line('CirculationHose').getPoint(0),id+'PumpNeck')
+  const cover=berthBox(id+'ThermostatCover'),bridge=berthBox(id+'ThermostatBridge')
+  assert(bridge.min.x>cover.max.x && bridge.max.y>cover.max.y)
+  const runs=[feed,line('CirculationHose')]
+  for(const bank of ['Left','Right']){
+   assert(berthBox(id+bank+'CoverBolt').intersectsBox(cover.clone().expandByScalar(.004)))
+   for(const port of ['Manifold','Elbow']){
+    const hose=line(bank+port+'Feed')
+    touches(hose.getPoint(0),id+bank+port+'Neck')
+    runs.push(hose)
+   }
+  }
+  const samples=runs.map(path=>path.getSpacedPoints(200))
+  for(let k=1;k<runs.length;k++)for(let j=0;j<k;j++){
+   const sizes=[.016,.026,.017,.016,.017,.016]
+   assert(samples[k].every(p=>samples[j].every(q=>p.distanceTo(q)>sizes[k]+sizes[j])),id+' Design II hoses '+j+' / '+k)
+  }
   assert.equal(!!groups[i].getObjectByName('StarboardSteeringCooler'),i===48)
   if(i===48){
    touches(inlet.getPoint(1),'SteeringCoolerWaterCore')

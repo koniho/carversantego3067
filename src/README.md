@@ -317,4 +317,8 @@ View #209 isolates the generator, hoses and stringers. The raw-water feed crosse
 
 ## V8 seawater circuits
 Engine room views 210–213 show port and starboard cooling, the starboard steering cooler and an isolated circuit. Both circuits can also be selected in Layers. Intake water comes through each Alpha One shield. Only the starboard inlet passes through a steering oil cooler. Separate small hoses model the oil return. Water joins the exhaust at the elbows and returns through the transom Y-pipe.
-Reference layout from MerCruiser Service Manual 6 section 4B (gimbal housing water tube and cover), MerCruiser seawater-cooled V8 flow diagram and 1987–95 260/5.7L Design I parts illustrations. Exact housing revision, tube coordinates, hose bends and cooler mounting are estimated.
+Reference layout from MerCruiser Service Manual 6 section 4B (gimbal housing water tube and cover), MerCruiser seawater-cooled V8 flow diagram and 1988–95 5.7L Design II parts illustrations. Exact housing revision, tube coordinates, hose bends and cooler mounting are estimated.
+
+Views #214 and #215 show the 16413-style thermostat housings matched to the boat photos. The installed hoses obscure the internal check-ball configuration. The model represents the external features common to 16413A3 and 16413A9. See Mercury Parts Bulletin 99-2 and the 5.7L Standard Cooling System (Design II) diagram.
+https://www.mercruiserparts.com/Attachment/DownloadFile?downloadId=13
+https://www.marineengine.com/parts/mercruiser-sterndrive-parts/57l-gm-350-v8-19881995/0b525982-thru-0f600999/standard-cooling-system-design-ii

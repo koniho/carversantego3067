@@ -6039,6 +6039,15 @@ for(const s of S){
   for(const distance of [.014,length-.014]){
    const p=offset=>curve.getPointAt((distance+offset)/length).toArray()
    rod(p(-.004),p(.004),r+.0018,C)
+   if(/Thermostat|Feed|Circulation/.test(name)){
+    const tangent=curve.getTangentAt(distance/length)
+    const normal=V(0,1,0).projectOnPlane(tangent).normalize()
+    const centre=V(...p(0)).addScaledVector(normal,r+.003)
+    const screw=V().crossVectors(tangent,normal)
+    const tip=u=>centre.clone().addScaledVector(screw,u).toArray()
+    rod(tip(-.008),tip(.008),.0036,C)
+    rod(tip(.008),tip(.011),.003,F)
+   }
   }
  }
  // Port of the drive bellows. The hose turns up to the shield tube.
@@ -6050,9 +6059,14 @@ for(const s of S){
  for(const t of S)tube([.021,.008,-.087+t*.029],[.028,.008,-.087+t*.029],.005,C)
  const feed=[[.047,.008,-.087],[.079,.008,-.087],[.088,-.005,-.149],[.083,-.014,-.237],
   [.114,-.012,-.302],[.242,-.009,-.302],[.417,-.006,-.281]]
+ // MerCruiser Design II (16413 family). Both versions have the same visible
+ // bridge under the installed hoses. The check balls are not visible.
+ const cast='20252b',tilt=.16
+ const cross=(h,d)=>[.95+Math.tan(tilt)*d,h,d]
+ const inletPort=cross(.283,-.076)
  const rise=[[.775,0,-.279],[.807,0,-.28],[.822,.008,-.33],[.817,.026,-.381],
-  [.817,.069,-.407],[.827,.143,-.412],[.815,.283,-.39],[.806,.34,-.327],[.805,.351,-.192],
-  [.811,.34,-.099],[.843,.304,-.058],[.887,.302,-.058]]
+  [.817,.069,-.407],[.827,.143,-.412],[.821,.259,-.386],[.826,.298,-.316],
+  [.87,.323,-.268],[.911,.329,-.217],[.936,.285,-.152],[.932,.283,-.108],inletPort]
  if(s>0){
   // The cooler barrel carries incoming drive water. The two small ports
   // are the separate hydraulic return from the assist to the reservoir.
@@ -6072,35 +6086,46 @@ for(const s of S){
  }else hose('DriveToThermostat',[...feed.slice(0,2),[.087,.042,-.162],[.094,.129,-.22],
   [.107,.152,-.308],[.143,.147,-.387],[.251,.145,-.414],[.485,.144,-.413],
   [.743,.143,-.412],...rise.slice(5)])
- // Raised thermostat casting, twin-bolt neck, temperature sender and top tee.
- box(.909,.218,z,.107,.037,.112,iron,.009)
- tube([.909,.227,0],[.909,.344,0],.048,iron).name=id+'ThermostatHousing'
- box(.909,.337,z,.133,.014,.099,K,.007)
- box(.909,.346,z,.127,.005,.094,'777c76',.002)
- box(.909,.354,z,.131,.012,.097,iron,.006)
- tube([.909,.359,0],[.909,.378,0],.039,K)
- for(const x of [.856,.962]){
-  tube([x,.36,0],[x,.363,0],.01,C)
-  add(new T.CylinderGeometry(.008,.008,.008,6),F,x,.367,z)
+ // The rear neck sits on the intake. A low, clipped two-ear lid spans
+ // the transverse bolts. The taller forward casting carries two outlet pairs.
+ box(.854,.226,z,.11,.048,.113,cast,.012)
+ tube([.852,.233,0],[.852,.326,0],.042,cast).name=id+'ThermostatHousing'
+ box(.901,.293,z,.112,.068,.076,cast,.015)
+ const rim=[[-.036,-.021],[-.019,-.052],[.017,-.052],[.038,-.021],
+  [.038,.021],[.017,.052],[-.019,.052],[-.036,.021]]
+ function lid(y,height,color,name){
+  const shape=new T.Shape(rim.map(([x,d])=>new T.Vector2(x,-d)))
+  const geo=new T.ExtrudeGeometry(shape,{depth:height,bevelSize:.0015,bevelThickness:.001,bevelSegments:2})
+  add(geo,color,.852,y,z,id+name).rotation.x=-P/2
  }
- tube([.893,.302,-.066],[.904,.302,-.022],.022,iron)
- tube([.872,.302,-.058],[.903,.302,-.058],.016,iron)
- tube([.909,.301,.037],[.909,.301,.069],.011,brass)
- tube([.909,.301,.067],[.909,.301,.082],.005,copper)
- tube([.909,.375,-.089],[.909,.375,.089],.017,iron)
- tube([.942,.293,0],[.989,.293,0],.025,K)
+ lid(.316,.009,iron,'NeckFlange')
+ lid(.327,.002,'685f50','ThermostatGasket')
+ lid(.331,.007,cast,'ThermostatCover')
+ for(const t of S){
+  const d=t*.039
+  tube([.852,.338,d],[.852,.341,d],.011,F)
+  add(new T.CylinderGeometry(.0085,.0085,.008,6),'787572',.852,.345,z+d,id+(t<0?'Left':'Right')+'CoverBolt')
+ }
+ box(.95,.313,z,.057,.104,.084,cast,.008,id+'ThermostatBridge').rotation.y=tilt
+ box(.95,.355,z,.061,.028,.093,cast,.006).rotation.y=tilt
+ tube(cross(.283,-.035),cross(.283,.035),.029,cast)
+ tube(cross(.283,-.03),cross(.283,-.092),.019,cast).name=id+'RawWaterNeck'
+ tube(cross(.283,.03),cross(.283,.092),.025,cast).name=id+'PumpNeck'
+ tube([.896,.295,.031],[.896,.295,.056],.012,brass)
+ tube([.896,.295,.055],[.896,.295,.068],.005,copper)
  tube([1.010,.115,0],[1.010,.115,.102],.033,K)
- hose('CirculationHose',[[.978,.293,0],[1.015,.293,0],[1.033,.279,.071],
-  [1.015,.223,.122],[1.01,.149,.129],[1.010,.115,.094]],.024)
+ hose('CirculationHose',[cross(.283,.076),cross(.283,.11),[.987,.269,.149],
+  [1.008,.222,.163],[1.01,.149,.143],[1.010,.115,.094]],.026)
  for(const t of S){
   const bank=t<0?'Left':'Right'
-  tube([.909,.259,t*.027],[.909,.259,t*.085],.021,iron)
+  tube([.833,.302,t*.024],[.866,.34,t*.082],.018,cast).name=id+bank+'ManifoldNeck'
   tube([.876,.115,t*.349],[.931,.115,t*.349],.019,K)
-  hose(bank+'ManifoldFeed',[[.909,.259,t*.074],[.948,.265,t*.115],[.995,.311,t*.19],
-   [1.012,.32,t*.284],[1.008,.289,t*.333],[.979,.231,t*.359],[.965,.144,t*.359],[.921,.115,t*.349]],.017)
+  hose(bank+'ManifoldFeed',[[.859,.332,t*.07],[.873,.348,t*.109],[.883,.362,t*.17],
+   [.985,.344,t*.234],[1.008,.307,t*.318],[.979,.231,t*.359],[.965,.144,t*.359],[.921,.115,t*.349]],.017)
+  tube(cross(.351,t*.032),cross(.351,t*.079),.015,cast).name=id+bank+'ElbowNeck'
   tube([.623,.323,t*.316],[.692,.323,t*.316],.018,K)
-  hose(bank+'ElbowFeed',[[.909,.375,t*.078],[.909,.375,t*.14],[.882,.394,t*.254],
-   [.828,.396,t*.311],[.746,.35,t*.316],[.681,.323,t*.316]],.015)
+  hose(bank+'ElbowFeed',[cross(.351,t*.061),cross(.351,t*.111),[.953,.403,t*.203],
+   [.895,.395,t*.29],[.813,.372,t*.315],[.741,.335,t*.316],[.681,.323,t*.316]],.016)
   // Mixed exhaust descends on either side of the flywheel before the Y.
   pipe([[.309,.353,t*.316],[.238,.325,t*.316],[.234,.234,t*.303],
    [.218,.173,t*.232],[.19,.095,t*.221],[.187,-.106,t*.221],
