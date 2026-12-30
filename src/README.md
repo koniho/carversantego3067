@@ -179,7 +179,7 @@ The salon glazing and bridge ladder share an estimated 14° forward rake from ve
 
 Views 122 and 123 show the bow in perspective and plan. Dimensions describe the model. The photos give proportions only.
 
-- The two foredeck grab rails begin an estimated 38 mm forward of the curved middle tier. Each runs about 818 mm along the deck on three feet. View 179 looks aft along the pair. The clear span is 556 mm with the hatch centered at x = 7.421 m.
+- The two foredeck grab rails begin an estimated 38 mm forward of the curved middle tier. Each rail runs forward on three feet to the aft side of the hatch recess. View 179 looks aft along the pair. The clear span is 556 mm with the hatch centered at x = 7.744 m. The forward frame edge sits 127 mm aft of the mirror. The light moves with the hatch, and the liner panels taper into the mirror perimeter.
 - The perimeter rail remains level forward at y = 1.991 m. Its lower wire now follows the stanchions from the aft return around the pulpit. The previous straight run crossed the cabin shoulder.
 - The topsides widen progressively toward the bow with a rounded stem and a molded shoulder below the foredeck. The maximum beam station, chine, bottom and waterline reference remain fixed. The forward window sill now ends at deck height. The side ledge is still narrow beside the glass. Its true width needs a measurement.
 - The bridge nose and blue band turn more gradually into the sides. The 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.
@@ -292,3 +292,9 @@ View #162 shows the stainless handrail from the starboard fender rack to the coc
 View 189 looks down on the tapered dinette. The port and forward edges, cushion bases, and wooden support follow the same estimated plan.
 
 Views 190–191 show the lidless Raritan Crown Head and its exposed starboard discharge elbow. Tap the seat to swing it on the rear hinge. Marine-size dimensions assumed from Raritan's [Crown Head drawing](https://raritaneng.com/pdf_files/crown_head/L1005crownheadv0203.pdf). Base details, hinge travel and underfloor hose routing are estimated.
+
+Views 192–193 show the Crown Head freshwater inlet behind the bowl and the below-floor supply. The rear drop and freshwater source are owner-confirmed. The branch point at the pump outlet, hose dimensions, fittings and route through the port frames are illustrative.
+
+Views 194–195 isolate estimated domestic plumbing. The pressure pump supplies both mixers and the cold heater port. The hot line returns to both mixers. The handheld shower is shown on a diverter from the vanity mixer. The existing sink drains retain their separate port and starboard outlets. The shower pan drains by gravity to the sump, with an assumed PAR discharge on the port side. The unused starboard intake stays unconnected.
+
+The lines cross above the frames below the fixed floor and share the sump bay. No additional limber holes are modeled. Two small service penetrations in the removable equipment platform align with the existing heater tails. Supply colors identify circuit function. These are illustrative routes, not a verified installation schematic.

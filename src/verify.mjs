@@ -11,7 +11,7 @@ let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
 console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
 const groups=scene.children[0].children
-assert.equal(groups.length,46)
+assert.equal(groups.length,47)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -830,7 +830,7 @@ console.log('Both flybridge returns project past the flush cockpit walls')
   const tier=scene.getObjectByName('ForwardTierBase')
   const toe=new Raycaster(new Vector3(7,1.65701,z),new Vector3(-1,0,0)).intersectObject(tier)[0]
   assert(toe && Math.abs(rail.min.x-toe.point.x-.038)<.003)
-  assert(Math.abs(rail.max.x-7.095)<.003)
+  assert(Math.abs(rail.max.x-(8.146-.127-.278/Math.hypot(1,.143)-.326))<.003)
   for(const foot of shoes.filter(m=>Math.abs(m.position.z-z)<.001)){
    const pos=foot.geometry.attributes.position
    for(let j=0;j<pos.count;j++){
@@ -1352,7 +1352,7 @@ console.log('Stove vent and berth return share silver material')
  const mount=light.parent.localToWorld(new Vector3())
  assert(Math.abs(mount.y-deck(mount.x)+.07)<1e-5)
  for(const z of [-.19,0,.19]){
-  const ray=new Raycaster(new Vector3(7.421,1.1,z),new Vector3(0,1,0))
+  const ray=new Raycaster(new Vector3(7.744,1.1,z),new Vector3(0,1,0))
   assert(!ray.intersectObject(panel).length)
   assert(ray.intersectObject(scene.getObjectByName('BowHatch'),true).length)
  }
@@ -1873,4 +1873,84 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const drop=new Box3().setFromObject(scene.getObjectByName('CrownDrop'),true)
  assert(bend.max.z>-.51 && drop.min.y<.104 && drop.max.y>.104)
  console.log('Hollow Crown Head, seat swing and starboard floor drop verified')
+}
+
+{
+ const bounds=name=>new Box3().setFromObject(scene.getObjectByName(name),true)
+ const tee=bounds('CrownFreshTee'),feed=bounds('CrownFreshSupply'),rear=bounds('CrownRearInlet')
+ assert(tee.intersectsBox(bounds('PumpPressureOutlet')))
+ assert(feed.min.y<-.30 && feed.max.y>.104 && feed.intersectsBox(tee))
+ assert(rear.min.x>5.93 && rear.max.y>.43 && rear.min.z<-.77)
+ const mesh=scene.getObjectByName('CrownFreshSupply')
+ const pos=mesh.geometry.attributes.position
+ function center(i){
+  const c=new Vector3()
+  for(let j=0;j<10;j++)c.add(new Vector3().fromBufferAttribute(pos,i+j).applyMatrix4(mesh.matrixWorld))
+  return c.multiplyScalar(.1)
+ }
+ assert(tee.containsPoint(center(0)))
+ assert(center(pos.count-11).distanceTo(new Vector3(6.011,.138,-.774))<.001)
+ for(const x of [3.967,5.003]){
+  const ray=new Raycaster(new Vector3(x-.04,.0275,-.774),new Vector3(1,0,0),0,.08)
+  assert(!ray.intersectObject(groups[13]).length)
+ }
+ console.log('Crown Head rear freshwater drop, clearance above port frames and pump pressure tee verified')
+}
+
+{
+ const path=name=>boat.getObjectByName(name).geometry.parameters.path
+ const points=name=>path(name).getSpacedPoints(500)
+ const drain=points('ShowerToSump')
+ assert(drain.every((p,i)=>!i||p.y<=drain[i-1].y+.000001))
+ assert(drain.at(-1).y<-.29 && drain.at(-1).z>-.131)
+ assert(path('ColdMain').getPoint(0).distanceTo(boat.getObjectByName('HousePressureLine').localToWorld(path('HousePressureLine').getPoint(1)))<.001)
+ for(const k of ['Cold','Hot']){
+  const end=path('Heater'+k).getPoint(1),port=boat.getObjectByName('Heater'+k+'Port')
+  assert(port.localToWorld(port.geometry.parameters.path.getPoint(1)).distanceTo(end)<.001)
+  for(const n of ['Vanity','Galley'])assert(path(n+k).getPoint(1).y>.86)
+ }
+ for(const name of ['CrownFreshSupply','ColdMain','HotCrossover','ColdCrossover','GalleyHot','GalleyCold','HeaterHot','HeaterCold']){
+  for(const p of points(name))for(const frame of [3.967,5.003,6.036]){
+   if(Math.abs(p.x-frame)<.011)assert(p.y>.022 && p.y<.034,name+' frame clearance '+p.y)
+  }
+ }
+ console.log('Domestic lines clear frames, heater connections match and shower drains continuously')
+}
+{
+ const clear=(a,b)=>{
+  const [u,v]=[a,b].map(n=>boat.getObjectByName(n).geometry.parameters)
+  const q=v.path.getSpacedPoints(500)
+  assert(u.path.getSpacedPoints(500).every(p=>q.every(t=>p.distanceTo(t)>u.radius+v.radius)),a+' clearance from '+b)
+ }
+ clear('HeaterCold','HeaterHot')
+ for(const temp of ['Hot','Cold']){
+  clear('Vanity'+temp,'HeadSinkDrain')
+  clear('Galley'+temp,'GalleySinkDrain')
+  clear('Vanity'+temp,'CrownFreshSupply')
+ }
+ console.log('Heater pair and faucet supply clearances verified')
+}
+
+{
+ const wall=berthBox('BowMirror'),frame=berthBox('BowHatchFrame')
+ assert(Math.abs(wall.min.x-frame.max.x-5*.0254)<.00001)
+ for(const side of ['Port','Starboard'])for(const part of ['Slope','Return','Wall']){
+  const b=berthBox('Berth'+side+part)
+  assert(Math.abs(b.max.x-wall.min.x)<.00001)
+ }
+ console.log('Bow hatch frame sits 5 inches aft of the mirror and the liners meet the bulkhead')
+}
+{
+ const parts=['BowMirror','AnchorMirror','MirrorHeader','BerthHatchPanel','BerthHatchGasket','BowHatchFrame','BowHatch','BerthHeadShelf',
+  ...['Port','Starboard'].flatMap(s=>['Wall','Slope','Return'].map(k=>'Berth'+s+k))].map(n=>scene.getObjectByName(n))
+ const eye=new Vector3(7.26,1.107,0)
+ const ray=new Raycaster()
+ let gaps=0
+ for(let i=-81;i<=81;i++)for(let j=0;j<40;j++){
+  ray.set(eye,new Vector3(8.146,1.005+j*.009,i*.01).sub(eye).normalize())
+  const hit=ray.intersectObjects(parts,true)[0]
+  if(!hit||hit.point.x>8.147)gaps++
+ }
+ assert.equal(gaps,0)
+ console.log('Forward berth sightlines closed at mirror, hatch and both returning walls')
 }

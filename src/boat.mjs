@@ -958,12 +958,14 @@ for(let s of S){
 }
 // Raised center flat with a rolled shoulder and a short ramp to the pulpit.
 const foreY=x=>1.316+(8.22-x)*.143
-const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/.399)
-const deckRake=-Math.atan(.143),hatchX=7.421,hatchWidth=.556
+const mirrorStation=8.146, rampStart=8.10
+const deckY=x=>foreY(x)+.0508*Math.min(1,(8.22-x)/(8.22-rampStart))
+const deckRake=-Math.atan(.143),hatchWidth=.556
+const hatchX=mirrorStation-5*.0254-hatchWidth/2*Math.cos(deckRake)
 // Estimated Bomar 995 fit. Measure the parts on the sloping deck.
 const hatchCut=.501,hatchClear=.489,lidLength=.567,lidWidth=.560
 const fore=[[6.164,1.657,1.493-taper(browStart)],[6.46,1.595,1.373],[6.72,1.545,1.316],[6.932,1.497,1.261],
- [7.021,1.484,1.229],[7.445,1.431,1.066],[7.821,1.382,.877],[7.967,1.365,.793],
+ [7.021,1.484,1.229],[7.445,1.431,1.066],[7.821,1.382,.877],[rampStart,1.339,.708],
  [8.22,1.316,.63],[8.41,1.275,.599],[8.706,1.226,.369],[9.14,1.14,.003]]
 // Pull the molded shoulder in with the rail shoes while keeping both
 // the cabin joint and the pulpit landing fixed.
@@ -983,7 +985,7 @@ const sections=shoulders.map(([x,y,w],i)=>seq(80,t=>{
  return [X,foreY(X)+(deckY(X)-foreY(X))*rise-drop*(Math.max(0,d-.4)/(w-.4))**1.45,Math.sign(u)*d]
 }))
 headLinerSurfaces.push(grid([toe,...sections.slice(0,5)],W))
-const forwardRoof=[headLinerSurfaces.at(-1),grid(sections.slice(6,10),W),grid(sections.slice(10),W)]
+const forwardRoof=[headLinerSurfaces.at(-1),grid(sections.slice(7,10),W),grid(sections.slice(10),W)]
 // Continue the chain opening through the foredeck under the pulpit.
 for(const s of S){
  const cheek=(row)=>[[row[40][0],row[40][1],s*.06],...row.filter(p=>p[2]*s>.06).sort((a,b)=>s*(a[2]-b[2])).slice(-38)]
@@ -992,7 +994,7 @@ for(const s of S){
 for(const [a,b] of [[8.41,8.474],[8.594,8.706]])
  grid([a,b].map(x=>S.map(s=>[x,1.275-(x-8.41)*.049/.296,s*.06])),W)
 for(const side of S){
- forwardRoof.push(grid(sections.slice(4,7).map(row=>{
+ forwardRoof.push(grid(sections.slice(4,8).map(row=>{
   const x=row[40][0],outer=row.filter(p=>side*p[2]>.4).sort((a,b)=>side*(a[2]-b[2]))
   return [[x,deckY(x),side*.4],...outer.slice(-34)]
  }),W))
@@ -1013,7 +1015,11 @@ function hatchLoop(half,r,dy,scale=Math.cos(deckRake)){
 // The outer patch meets the existing foredeck. The seat supports the
 // flange out to its edge and stops at the rounded deck cutout.
 const hatchSeat=hatchLoop(hatchCut/2,.043,-.052),flange=hatchLoop(hatchWidth/2,.057,-.052)
-grid([hatchLoop(.4,0,0,1),...[ [.348,.072,0],[.335,.068,-.005],[.307,.061,-.046],[.295,.055,-.052]].map(a=>hatchLoop(...a)),flange],W).name='BowHatchRecess'
+const hatchApron=hatchLoop(.4,0,0,1).map(([x,,z])=>{
+ const station=x<hatchX?fore[4][0]:rampStart
+ return [station,deckY(station),z]
+})
+grid([hatchApron,...[ [.348,.072,0],[.335,.068,-.005],[.307,.061,-.046],[.295,.055,-.052]].map(a=>hatchLoop(...a)),flange],W).name='BowHatchRecess'
 for(let s of S){
  let edge=sections.map(r=>r[s===1?80:0])
  const line=edge.map(([x])=>deckFoot(x,s))
@@ -1031,7 +1037,7 @@ for(const s of S){
  const radius=.016,z=(hatchWidth/2+radius)*s
  // Reference each tube to the curved toe at its own lateral station.
  const angle=Math.asin(Math.abs(z)/toe.at(-1)[2])
- const aft=brow(.5+angle/P,.303)[0]+.038,forward=7.095
+ const aft=brow(.5+angle/P,.303)[0]+.038,forward=hatchX-.326
  const axis=x=>[x,deckY(x)+.063,z]
  rod(axis(aft),axis(forward),radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
  const first=aft+.080,last=forward-.121
@@ -1060,7 +1066,7 @@ const berthLampX=hatchX-.358,berthLampLength=.494,lampWidth=.152
 function lampOpening(shape,x,z,l,w){
  shape.holes.push(new T.Path([[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>new T.Vector2(x+a*l/2,z+b*w/2))))
 }
-const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=6.944,panelFore=7.717
+const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=hatchX-.477,panelFore=hatchX+.296
 {
  const outer=hatchLoop(hatchCut/2,.043,-panelDrop)
  const outline=new T.Shape([[berthPanelAft,-berthHalfWidth],[panelFore,-berthHalfWidth],[panelFore,berthHalfWidth],[berthPanelAft,berthHalfWidth]].map(p=>new T.Vector2(...p)))
@@ -1081,18 +1087,15 @@ const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=6.944,panelFore=7.71
  const section=(x,z,drop)=>[x,deckY(x)-drop,z]
  for(const s of S){
   const z=s*berthHalfWidth
-  // Close the space between the panel and the sloping deck shoulders.
-  grid([berthPanelAft,panelFore].map(x=>[section(x,z,panelDrop),section(x,s*.4,0)]),W)
-  grid([aft,berthPanelAft].map(x=>[section(x,z,.012),section(x,z,panelDrop),section(x,s*.4,0)]),W)
+  grid([aft,berthPanelAft].map(x=>[section(x,z,.012),section(x,z,panelDrop)]),W)
   const x=(aft+berthPanelAft)/2
   box(x,deckY(x)-panelDrop,z,(berthPanelAft-aft)/Math.cos(deckRake),.019,.018,D,.004,s<0?'BerthPortTrim':'BerthStarboardTrim').rotation.z=deckRake
  }
  grid(S.map(s=>[section(berthPanelAft,s*berthHalfWidth,.012),section(berthPanelAft,s*berthHalfWidth,panelDrop)]),W)
  grid(S.map(s=>[section(aft,s*berthHalfWidth,.012),section(berthPanelAft,s*berthHalfWidth,.012)]),W).name='BerthCeilingRecess'
- for(const x of [aft,panelFore]){
-  const d=x===aft?.012:panelDrop
-  grid(S.map(s=>[section(x,s*berthHalfWidth,d),section(x,s*.4,0)]),W)
- }
+ // Close the headliner between the forward frame and the crown of the mirror.
+ grid([S.map(s=>section(panelFore,s*berthHalfWidth,panelDrop)),
+       S.map(s=>[mirrorStation,1.302,s*.191])],W).name='MirrorHeader'
 }
 const hingeX=hatchX-(lidLength/2+.006)*Math.cos(deckRake),hingeY=deckY(hingeX)-.014
 movable('BowHatch',[hingeX,hingeY,0],'rz',1.35,()=>{
@@ -3421,7 +3424,8 @@ const headDepth=6*.0254,headBottom=.899-headDepth
  pipe([[x,.866,-1.288],[x,.96,-1.288],[x,.97,-1.191],[x,.946,-1.184]],.012,C)
  for(let s of S)rod([x,.898,-1.288],[x+s*.056,.918,-1.288],.017,C)
 }
-pipe([[4.956,.719,-1.074],[4.97,.489,-1.009],[4.971,.56,-.933],[4.969,1.62,-.95]],.009)
+const showerHose=pipe([[4.956,.719,-1.074],[4.97,.489,-1.009],[4.971,.56,-.933],[4.969,1.62,-.95]],.009)
+showerHose.name="ShowerWandHose"
 rod([4.97,1.536,-.946],[4.977,1.727,-.874],.022,W);rod([4.977,1.727,-.874],[4.977,1.704,-.85],.069,C)
 let berthPartition
 // Sweep the partitions up to the underside of the bridge and foredeck.
@@ -3535,7 +3539,7 @@ let berthPartition
 
 rod([5.719,1.086,-.451],[5.973,1.086,-.451],.009,C)
 box(5.861,.953,-.475,.168,.291,.021,W,.009)
-box(5.945,.419,-.949,.049,.278,.081,W)
+
 
 
 box(5.045,.931,-1.309,.052,.139,.052,Y,.012)
@@ -3775,7 +3779,7 @@ berthHatch.pose=t=>{
 }
 // The angled headboard supports a wedge-shaped ledge behind the pillows.
 {
- const wall=8.146,run=headX
+ const wall=mirrorStation,run=headX
  const ledge=[[-.799,run(-.799)],[-.715,wall],[.715,wall],[.728,run(.728)]]
  slab(new T.Shape(ledge.map(([z,x])=>new T.Vector2(x,z))),.998,.024,W,.003)
  root.children.at(-1).name='BerthHeadShelf'
@@ -3789,7 +3793,8 @@ berthHatch.pose=t=>{
  }
  // Wall and inset door share the same mirror plane. Shape coordinates
  // are starboard offset and height, looking forward from the berth.
- const outline=[[-.715,1],[.715,1],[.696,1.159],[.424,1.191],[.191,1.302],[-.191,1.302],[-.424,1.191],[-.696,1.159]]
+ const outline=[[-.715,.998],[.715,.998],[.715,1.053],[.604,1.178],[.424,1.191],
+  [.191,1.302],[-.191,1.302],[-.424,1.191],[-.604,1.178],[-.715,1.053]]
  const hatch=new T.Shape()
  hatch.moveTo(-.318,1.02);hatch.lineTo(.318,1.02)
  hatch.quadraticCurveTo(.356,1.02,.356,1.058)
@@ -3908,31 +3913,36 @@ for(const [name,x,top,bottom,color] of [['BerthStepBase',6.732,.284,.066,W],['Be
 for(let y of [.121,.192])rod([footX-.009,y,.024],[footX-.009,y,.48],.009,W)
 
 for(let s of S){
-let flank=[[6.12,1.352],[6.79,1.272],[7.49,1.051],[8.15,.735]]
-if(s>0){
- // Both upholstered surfaces terminate on the same curved seam.
- const curve=new T.CatmullRomCurve3(flank.map(([x,w])=>V(x,1.053,w)))
+ // Loft both sides to the same stations used by the mirror surround.
+ const side=s>0?'Starboard':'Port'
+ const curve=new T.CatmullRomCurve3([[6.12,1.352],[6.79,1.272],[7.49,1.051],[mirrorStation,.715]]
+  .map(([x,w])=>V(x,1.053,s*w)))
  const seam=curve.getPoints(96)
- grid(seam.map(({x,y,z})=>[[x,.393,z-.113],[x,y,z]]),H).name='BerthStarboardWall'
- grid(seam.map(({x,y,z})=>[[x,y,z],[x,1.421-.12*(x-6.12),z*.845]]),H).name='BerthStarboardSlope'
- pipe(seam.map(({x,y,z})=>[x,y,z-.021]),.03,A).name='BerthBlueBolster'
- for(const i of [23,37,51,65,79,93]){
+ const at=x=>curve.getPoint((()=>{let lo=0,hi=1
+  for(let i=0;i<32;i++){const t=(lo+hi)/2;if(curve.getPoint(t).x<x)lo=t;else hi=t}
+  return (lo+hi)/2})())
+ for(const x of [6.368,berthPanelAft,panelFore])seam.push(at(x))
+ seam.sort((a,b)=>a.x-b.x)
+ const lower=[],upper=[],roof=[]
+ for(const v of seam){
+  const {x,z}=v,t=Math.max(0,(x-7.49)/(mirrorStation-7.49))
+  const inner=[x,mix(1.421-.12*(x-6.12),1.178,t),mix(z*(s>0?.845:.916),s*.604,t)]
+  const returnZ=mix(z*.72,s*.424,t)
+  const turn=[x,mix(deckY(x)-.106,1.191,t),returnZ]
+  const f=Math.max(0,(x-panelFore)/(mirrorStation-panelFore))
+  const center=[x,mix(deckY(Math.min(x,panelFore))-panelDrop,1.302,f),s*mix(berthHalfWidth,.191,f)]
+  lower.push([[x,.393,z-s*(s>0?.113:.046)*(1-.96*t)],v.toArray()])
+  upper.push([v.toArray(),inner])
+  roof.push([inner,turn,center])
+ }
+ grid(lower,H).name='Berth'+side+'Wall'
+ grid(upper,H).name='Berth'+side+'Slope'
+ grid(roof,H).name='Berth'+side+'Return'
+ pipe(seam.filter(v=>s>0||v.x>7.08).map(({x,y,z})=>[x,y,z-s*.021]),s>0?.03:.023,A).name='Berth'+side+'Bolster'
+ if(s>0)for(const i of [23,37,51,65,79,93]){
   const {x,y,z}=seam[i]
   rod([x,y,z-.047],[x,y,z-.053],.0065,C)
  }
- flank=seam.map(p=>[p.x,p.z])
-}else grid(flank.map(([x,w])=>[[x,.393,w*s],[x,1.137,w*s],[x,1.421-.12*(x-6.12),w*.916*s]]),H)
-// Close the view of exterior cleats and stanchion bases above the side liner.
-const ceilingRay=new T.Raycaster(V(),V(0,1,0))
-const returns=[]
-for(let i=1;i<flank.length;i++)for(let j=i===1?0:1,n=s>0?2:70;j<=n;j++){
- const [a,b]=flank[i-1],[c,d]=flank[i],x=mix(a,c,j/n),w=mix(b,d,j/n)*s
- ceilingRay.ray.origin.set(x,1,w*.72)
- const hit=ceilingRay.intersectObjects([...forwardRoof,...headLinerSurfaces],false)[0]
- returns.push([[x,1.421-.12*(x-6.12),w*(s>0?.845:.916)],[x,hit.point.y-.0005,w*.72]])
-}
-grid(returns,H)
-if(s<0)pipe([[7.105,1.173],...flank.slice(2)].map(([x,w])=>[x,1.053,(w-.015)*s]),.023,A)
 }
 
 const cabinOutlet={x:6.131+.434*1.25,y:1.392,z:.932,r:.046,depth:.018}
@@ -4116,6 +4126,8 @@ const fuelGap=8*.0254, fuelWidth=1.3095-fuelGap/2, fuelHeight=24*.0254
 const fuelLength=80*231*.0254**3/(fuelWidth*fuelHeight)
 const fuelFore=1.728, fuelAft=fuelFore-fuelLength
 const bedY=.451-fuelHeight,bedThickness=.019
+// Estimated freshwater route under the head, outboard of the sump.
+const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
 group('Bilge • estimated stringers')
 for(let s of S){
 for(let z of [.397,1.017]){
@@ -4130,7 +4142,8 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K);continue}
  // Starboard hose passages in the two holding-bay frames.
  const web=new T.Shape([[-.525,0],[-.194,1.34],[.011,1.34],[.011,0]].map(p=>new T.Vector2(...p)))
- for(const [y,z] of [[-.14,.265],[x<6?-.186:-.102,.302]]){
+ const passages=[[-.14,.265],[x<6?-.186:-.102,.302]]
+ for(const [y,z] of passages){
   const hole=new T.Path()
   hole.absarc(y,z,.019,0,2*P)
   web.holes.push(hole)
@@ -4329,11 +4342,22 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
   rod([u,y,.048],[u+.01,y,.048],.014,C)
   box(u+.005,y+.014,.048,.008,.005,.015,C)
  }
- rod([x+.094,y,.048],[x+.126,y,.048],.013,brass)
- pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.216,.148],[x+.22,-.113,.29]],.011,H)
+ rod([x+.094,y,.048],[x+.126,y,.048],.013,brass).name='PumpPressureOutlet'
+ pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.216,.148],[x+.22,-.113,.29]],.011,'418cb7').name='HousePressureLine'
  for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
  // Keep the motor accessible on the starboard side of the opening.
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
+ // Tee on the translated pressure outlet, retaining the existing house line.
+ const tee=x+.11,level=crownFeedY,port=crownFeedZ,rear=crownFeedX
+ rod([tee,y,.191],[tee,y,.143],.013,brass).name='CrownFreshTee'
+ rod([tee,y,.154],[tee,y,.164],.015,'3985ac')
+ const feed=[[tee,y,.145],[tee,y,.109],[tee,y,.04],[tee,-.28,-.039],
+  [tee,-.117,-.183],[tee,.006,-.264],[tee,level,-.315],[tee,level,-.39],[tee,level,-.664],
+  [tee+.029,level,-.742],[tee+.098,level,port],[3.91,level,port],[4.12,level,port],
+  [4.95,level,port],[5.12,level,port],[5.79,level,port],[rear-.079,level,port],
+  ...seq(16,t=>[rear-.055+.055*Math.sin(t*P/2),level+.055*(1-Math.cos(t*P/2)),port]),
+  [rear,.096,port],[rear,.117,port],[rear,.138,port]]
+ pipe(feed,.011,'418cb7').name='CrownFreshSupply'
  for(const v of [-.05,-.311]){
   const r=v<-.2?.023:.014
   pipe([[tankFore-.005,v,-.115],[tankFore+.055,v,-.115],[tankFore+.078,v,-.173],[tankFore+.091,v,-.254],[tankFore+.13,v,-.315]],r,W)
@@ -4828,7 +4852,16 @@ group('Toilet • Raritan Crown Head')
  }
  rod([5.918,.258,z-.105],[5.918,.276,z-.105],.025,C)
  rod([5.918,.276,z-.105],[5.918,.285,z-.105],.019,K)
- pipe([[5.975,.192,z],[6.003,.236,z],[6.003,.409,z],[5.99,.449,z],[5.953,.455,z]],.012,'e1dbc9')
+ // Rear flush inlet drops straight through the pan, separate from the side waste elbow.
+ const rear=crownFeedX
+ rod([rear,.104,z],[rear,.109,z],.022,C)
+ rod([rear,.109,z],[rear,.116,z],.015,B)
+ rod([rear,.115,z],[rear,.147,z],.013,brass)
+ rod([rear,.127,z],[rear,.136,z],.014,'3985ac')
+ pipe([[rear,.143,z],[rear,.186,z],[rear,.366,z],[rear,.401,z],
+  [rear-.009,.424,z],[rear-.032,.434,z],[5.947,.434,z]],.011,'e1dbc9').name='CrownRearInlet'
+ rod([5.936,.434,z],[5.977,.434,z],.016,W)
+ rod([5.97,.434,z],[5.977,.434,z],.017,C)
  rod([5.795,.259,z],[5.795,.27,z],.11,H)
  rod([5.795,.27,z],[5.795,.281,z],.107,china)
  // One continuous ceramic section around the rolled rim and down into the throat.
@@ -5189,7 +5222,7 @@ group('Berth equipment • water heater and AC')
  pad.splice(pad.length/2,0,[aft,-.112],...round(aft+.122,-.082,-P/2),
   ...round(aft+.122,.377,0),[aft,.407])
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
- const holes=[[7.23,-.147,.022],[7.774,.456,.022]]
+ const holes=[[7.23,-.147,.022],[7.774,.456,.022],...[hz-.138,hz+.138].map(z=>[hx-.27,z,.015])]
  for(const [x,z,r] of holes){
   const cut=new T.Path()
   cut.absarc(x,z,r,0,2*P,true)
@@ -5229,7 +5262,7 @@ group('Berth equipment • water heater and AC')
   const u=hz+.138*side
   rod([hx-.141,.258,u],[hx-.196,.258,u],.018,brass)
   rod([hx-.188,.258,u],[hx-.208,.258,u],.014,side>0?R:blue)
-  pipe([[hx-.202,.258,u],[hx-.243,.258,u],[hx-.27,.19,u],[hx-.27,base,u]],.012,H)
+  pipe([[hx-.202,.258,u],[hx-.243,.258,u],[hx-.27,.19,u],[hx-.27,base,u]],.009,side>0?R:blue).name=side>0?'HeaterHotPort':'HeaterColdPort'
  }
  pipe([[hx-.197,.378,.184],[hx-.233,.398,.269],[hx-.23,.406,.47],[hx,.412,.518],[hx+.22,.376,.478],[hx+.224,.087,.456]],.013,B)
  pipe([[hx-.172,.215,-.013],[hx-.236,.21,-.115],[7.23,.123,-.147],[7.23,.054,-.147],[7.23,-.031,-.147],[6.68,-.091,-.153],[6.08,-.114,-.157]],.013,W)
@@ -5689,4 +5722,76 @@ group('AC air supply • blower to galley splitter')
   const h=i*.011,half=Math.sqrt(.044**2-h**2)
   box(fx+.007,fy+h,fz,.015,.0035,2*half,beige,.0015,'StateroomVane').rotation.z=-.32
  }
+}
+
+
+// Estimated domestic distribution. Clear the frame tops in the space under
+// the fixed sole. The low transverse run stays in the open sump bay.
+group('Domestic plumbing • estimated hot, cold and shower')
+{
+ const cold='418cb7',hot='c94837',level=crownFeedY
+ function hose(name,path,color,r=.009){
+  const curve=new T.CatmullRomCurve3(path.map(v=>V(...v)))
+  const mesh=add(new T.TubeGeometry(curve,Math.max(48,Math.ceil(curve.getLength()*32)),r,10),color)
+  mesh.name=name
+  for(const u of [0,1]){
+   const p=curve.getPoint(u),d=curve.getTangent(u).multiplyScalar(u?-.014:.014)
+   rod(p.toArray(),p.add(d).toArray(),r+.002,brass)
+  }
+ }
+ const outlet=tankFore+.461
+ hose('ColdMain',[[outlet,-.113,.433],[outlet,-.075,.466],[outlet+.022,.005,.49],
+  [outlet+.055,level,.49],[3.95,level,.49],[4.02,level,.49],[4.21,-.035,.49],[4.64,-.035,.49]],cold)
+ for(const side of S){
+  const warm=side>0,c=warm?hot:cold,k=warm?'Hot':'Cold'
+  const x=warm?4.705:4.64,z=warm?-.428:-.395,offset=side*.023
+  hose(k+'Crossover',[[x,-.035,.49],[x,-.035,.32],[x,-.035,-.28],
+   [x,-.02,z+.035],[x,.014,z],[x+.045,level,z],[4.88,level,z],[5.03,level,z],[5.18,level,z]],c)
+  // The pair stays above the holding tank and turns under the heater platform.
+  const end=warm?.248:-.028
+  hose('Heater'+k,[[5.18,level,z],[5.54,level,z],[5.94,level,z],[6.1,level,z],
+   [6.27,warm?.029:-.012,z+.042],[6.58,warm?.034:-.006,warm?-.16:-.228],[6.97,.038,end],
+   [7.18,.04,end],[7.25,.042,end],[7.277,.065,end],[7.28,.1066,end]],c)
+  // Branch downward before crossing the separate toilet feed.
+  const ax=5.18+offset
+  hose('Vanity'+k,[[ax,level,z],[ax,-.016,z-.025],[ax,-.032,-.57],[ax,-.032,-.9],
+   [ax,-.021,-1.165],[ax,.025,-1.265],[5.164+2*offset,.152,-1.288],[5.164+2*offset,.57,-1.288],[5.164+offset,.68,-1.288],
+   [5.164+offset,.83,-1.288],[5.164,.87,-1.288]],c)
+  const u=5.245+offset
+  hose('Galley'+k,[[x,-.035,.49],[x,-.035,.57],[x,-.035,.68+offset],
+   [x+.075,-.035,.748+offset],[4.91,level,.748+offset],[5.03,level,.748+offset],
+   [u-.055,level,.82],[u,.023,1.095],[u,.053,1.222],[u+offset,.178,1.24],
+   [u+offset,.56,1.24],[u,.77,1.24],[u,.898,1.24],[5.245,.928,1.24]],c)
+  for(const [a,b,d] of [[x,-.035,.49],[ax,level,z]]){
+   rod([a,b-.012,d],[a,b+.012,d],.013,brass)
+  }
+ }
+ // Assume the vanity mixer also feeds the handheld shower via a diverter.
+ rod([5.164,.845,-1.288],[5.164,.876,-1.288],.029,C)
+ rod([5.245,.906,1.24],[5.245,.932,1.24],.029,C)
+ hose('ShowerMixed',[[5.164,.852,-1.288],[5.12,.823,-1.305],[5.016,.766,-1.3],
+  [4.961,.719,-1.206],[4.956,.719,-1.074]],'8cabb4')
+ rod([4.956,.719,-1.101],[4.956,.719,-1.072],.024,C)
+ // Gravity drain passes above the port longitudinal, aft of the pan.
+ const dx=4.921,dz=-.608
+ rod([dx,.078,dz],[dx,.105,dz],.041,C).name='ShowerStrainer'
+ rod([dx,.105,dz],[dx,.106,dz],.033,K)
+ for(let i=-3;i<=3;i++) {
+  const w=2*Math.sqrt(.032**2-(i*.008)**2)
+  box(dx,.1065,dz+i*.008,w,.002,.004,C,.001)
+ }
+ hose('ShowerToSump',[[dx,.086,dz],[dx,.02,dz],[4.893,-.035,dz],[4.762,-.067,-.58],
+  [4.608,-.093,-.444],[4.58,-.109,-.342],[4.58,-.156,-.241],
+  [4.58,-.244,-.198],[4.58,-.291,-.165],[4.58,-.301,-.121]],'e6ddc0',.016)
+ rod([4.58,-.3,-.151],[4.58,-.3,-.119],.02,H)
+ // Estimated pumped discharge independent of the unused submerged intake.
+ const x=4.227,skin=new T.Raycaster(V(x,.238,0),V(0,0,-1))
+ const edge=skin.intersectObjects(boat.children[0].children,false)[0].point.z
+ rod([x,-.375,-.017],[x-.079,-.375,-.017],.017,H)
+ hose('SumpOverboard',[[x-.075,-.375,-.017],[4.128,-.355,-.017],[4.128,-.256,-.048],
+  [4.128,-.141,-.153],[4.128,-.083,-.343],[4.144,-.063,-.55],[4.167,-.04,-.698],
+  [x,.014,-.893],[x,.11,-1.154],[x,.221,-1.343],[x,.238,edge+.04]],'d5c8a8',.014)
+ rod([x,.238,edge+.058],[x,.238,edge-.009],.019,brass)
+ rod([x,.238,edge+.003],[x,.238,edge-.012],.03,C).name='SumpOutlet'
+ rod([x,.238,edge-.012],[x,.238,edge-.014],.015,B)
 }
