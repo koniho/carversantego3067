@@ -423,11 +423,6 @@ for(let s of S){
   grid([...cut,cut[0]].map(([u,v])=>[[u,v,s*1.416],[u,v,s*back]]),W).name=side+label+'Liner'
   const ends=[s*back,s*(back+(battery?.01:.018))].sort((a,b)=>a-b)
   mould(slot(x,y,l+.035,h+.035),ends[0],ends[1],W).name=side+label+'Back'
-  if(battery){
-   const plateStart=root.children.length
-   distribution("battery")
-   batteryParts.push(...root.children.slice(plateStart))
-  }
   let hinge=y-h/2
   movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339)*s],'rx',-s*1.53,()=>{
    mould(slot(x,y,l-.004,h-.004),(1.341)*s-.005,(1.341)*s+.005,G)
@@ -2801,14 +2796,16 @@ function printToggle(canvas){
   }
  }
 }
+// Photograph-based margins in the 621 x 204 mm lower locker opening.
+const selector={x:.799,y:.849,unit:.000284}
 function distribution(dc){
  const battery=dc==="battery"
- const left=battery?1.109:dc?panelX+.494:panelX-.002, unit=battery?.00042:.000492, top=battery?.943:panelY+232*unit
+ const left=battery?selector.x+500*selector.unit:dc?panelX+.494:panelX-.002, unit=battery?selector.unit:.000492, top=battery?selector.y+190*unit:panelY+232*unit
  const X=u=>left-u*unit,Y=v=>top-v*unit,Z=d=>(battery?1.458:panelZ)-d*unit
  const black='111317',charcoal='26272b',ivory='fffbe7',silver='c2c3bb'
  const plate=(u,v,w,h,d,t,c,r=0)=>box(X(u),Y(v),Z(d+t/2),w*unit,h*unit,t*unit,c,r*unit)
  function disc(u,v,r,d,t,c){
-  const m=add(new T.CylinderGeometry(r*unit,r*unit,t*unit,16),c,X(u),Y(v),Z(d+t/2))
+  const m=add(new T.CylinderGeometry(r*unit,r*unit,t*unit,battery&&r>100?64:16),c,X(u),Y(v),Z(d+t/2))
   m.rotation.x=-P/2
   return m
  }
@@ -2824,7 +2821,6 @@ function distribution(dc){
  // samples its own rectangle at the depth of its dial, plate or selector.
  const legends=[]
  function label(x,y,str,h=6,d=7,dark=false,center=false){
-  if(battery)return batteryLabel(x,y,str,h,d,dark,center)
   legends.push({x,y,str,h,d,dark,center})
  }
  function printPanel(canvas){
@@ -2856,27 +2852,12 @@ function distribution(dc){
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
   const m=new T.Mesh(g,new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}))
-  m.name=dc?'DCPrint':'ACPrint'
+  m.name=battery?'BatterySelectorPrint':dc?'DCPrint':'ACPrint'
   board.add(m)
  }
  const board=root
- function batteryLabel(x,y,str,h,d,dark,center){
-  const step=h*.87
-  if(center)x-=step*(str.length-.4)/2
-  for(const ch of str){
-   for(const path of (glyph[ch]||'').split(' ')){
-    let prev
-    for(const pt of path){
-     const n=parseInt(pt,16),p=[x+n%3*h*.291,y+(Math.floor(n/3)-2)*h*.25]
-     if(prev)line(...prev,...p,d,h*.15,dark)
-     prev=p
-    }
-   }
-   x+=step
-  }
- }
  if(battery){
-  plate(500,190,1000,380,-9,12,black,6)
+  plate(500,190,1000,380,-11,14,black,6)
   plate(500,190,992,372,3,4,'ccc9c0',2).name='BatterySelectorPlate'
   function screw(x,y){
    disc(x,y,13,7,3,'847f76')
@@ -2886,7 +2867,7 @@ function distribution(dc){
    screw(500+s*476,190+t*167);screw(475+s*110,190+t*110)
   }
   for(const [x,title,sub,rating] of [[230,'VOLT METER','ONE-BATTERY-TWO','3'],[738,'AUTO BILGE PUMP','FWD       AFT','7.5']]){
-   label(x,34,title,11,9,true,true);label(x,52,sub,9,9,true,true)
+   label(x,34,title,10,9,true,true);label(x,52,sub,8,9,true,true)
    for(const s of S){
     line(x+s*76,34,x+s*76,139,9,1.5,true)
     const u=x+s*39
@@ -2902,7 +2883,7 @@ function distribution(dc){
   for(const a of [-1.23,-.61,-.1,.34,1.03])line(...radial(a,86),...radial(a,125),18,2,true)
   for(const [a,key] of [[-.92,'2'],[-.36,'ALL'],[.12,'1'],[.68,'OFF']])label(...radial(a,106),key,15,18,true,true)
   const grip=new T.Shape([[0,-85],[69,-19],[74,8],[48,53],[26,66],[-26,66],[-48,53],[-74,8],[-69,-19]].map(([u,v])=>new T.Vector2(-u*unit,-v*unit)))
-  add(new T.ExtrudeGeometry(grip,{depth:.019,bevelThickness:.003,bevelSize:.002,bevelSegments:4}),black,X(475),Y(190),Z(64),'PerkoKnob')
+  add(new T.ExtrudeGeometry(grip,{depth:47*unit,bevelThickness:7*unit,bevelSize:5*unit,bevelSegments:4}),black,X(475),Y(190),Z(64),'PerkoKnob')
   disc(475,148,19,71,3,B)
   label(475,197,'PERKO',16,75,false,true)
   label(475,286,'FIG 8501',8,18,true,true)
@@ -3000,7 +2981,7 @@ function distribution(dc){
   disc(656,379,4,44,2,C)
  }
  }
- if(!battery){
+ {
   panelPrinters.push(printPanel)
   if(typeof document!=='undefined')printPanel(document.createElement('canvas'))
  }
@@ -4371,6 +4352,44 @@ for(let s of S){
  }
 
 }
+// Bed each vent against the local navy hull surface. Distances are signed
+// along the outward normal, so only the trim and cap stand outside the shell.
+function portVent(name,x){
+ const y=railAt(x)-.133
+ const skin=boat.children[0].children.filter(m=>m.geometry.type==='BufferGeometry')
+ const hit=new T.Raycaster(V(x,y,0),V(0,0,-1)).intersectObjects(skin,false)[0]
+ const n=hit.face.normal.clone()
+ if(n.z>0)n.negate()
+ const at=d=>hit.point.clone().addScaledVector(n,d).toArray()
+ rod(at(-.065),at(-.002),.012,brass).name=name+'Tail'
+ rod(at(-.004),at(.003),.019,B)
+ rod(at(.003),at(.007),.017,C)
+ rod(at(.007),at(.021),.011,K)
+ rod(at(.021),at(.025),.015,C,.013).name=name+'Cap'
+ return at
+}
+function tankVent(name,points,color,hasOutlet=true){
+ const hose=pipe(points,.011,color)
+ hose.name=name+'Hose'
+ const curve=hose.geometry.parameters.path,length=curve.getLength()
+ for(const d of hasOutlet?[.019,.034,length-.034,length-.019]:[.019,.034])
+  rod(...[-.004,.004].map(k=>curve.getPointAt((d+k)/length).toArray()),.013,C)
+}
+// Two separate port topside vents. The forward one crosses just ahead
+// of the starboard fill hose below the forward cockpit hatch frame.
+for(const side of S){
+ const cross=side>0,name=(cross?'Starboard':'Port')+'FuelVent'
+ const at=portVent(name,cross?1.658:1.557)
+ const x=cross?1.638:1.51,z=cross?.823:-1.125
+ rod([x,.446,z],[x,.461,z],.021,brass).name=name+'Boss'
+ rod([x,.46,z],[x,.48,z],.012,brass)
+ const run=cross?[[x,.488,.782],[1.708,.49,.726],[1.742,.492,.598],
+  [1.742,.493,.365],[1.742,.494,0],[1.742,.495,-.65],[1.742,.496,-1.16],
+  [1.742,.496,-1.354],[1.737,.497,-1.427],[1.698,.532,-1.484],[1.662,.621,-1.513]]:
+  [[x,.471,-1.17],[x,.472,-1.257],[x,.475,-1.356],
+   [1.525,.498,-1.444],[1.551,.616,-1.506]]
+ tankVent(name,[[x,.451,z],[x,.466,z],...run,at(-.091),at(-.029)],'43525a')
+}
 group('Hatches • cockpit frame')
 for(let x of [1.198,1.792])box(x,.559,0,.042,.067,2.81,C)
 for(let z of [-1.391,0,1.391])box(.97,.544,z,1.65,.07,.043,C)
@@ -4730,7 +4749,17 @@ for(let i=0;i<6;i++){
  let x=5.538+.061*Math.cos(i*P/3),z=.061*Math.sin(i*P/3)
  rod([x,top+.012,z],[x,top+.017,z],.0035,K)
 }
-group('Sanitation • port inlet and bow pump-out')
+group('Sanitation • port inlet, vent and bow pump-out')
+{
+ // Separate tank-top connection, clear of both retaining straps and the pickup.
+ const x=5.915,z=-.157
+ rod([x,top-.006,z],[x,top+.011,z],.022,H).name='WasteVentBoss'
+ rod([x,top+.009,z],[x,top+.031,z],.012,H)
+ tankVent('WasteVent',[[x,top,z],[x,top+.027,z],[x,-.037,-.203],[x,-.031,-.304],
+  [x,-.029,-.46],[x,-.015,-.522],[5.946,.023,-.598],[5.994,.027,-.613],
+  [6.037,.028,-.614],[6.131,.029,-.633]],W,false)
+ // Stop the trace under the sole until the outlet is identified.
+}
 {
  const port=-9.25*inch, inlet=top-.061
  rod([5.737,inlet,port+.004],[5.737,inlet,port-.048],.034,H).name='PortToiletInlet'
@@ -5048,20 +5077,21 @@ for(let j=0;j<7;j++){
 // Isolate the two feeds together with their endpoints for the cable view.
 group('Battery leads • selector and cases')
 root.add(...batteryParts)
+distribution("battery")
 const entry=[.18,.798,.67]
 for(const s of S){
  add(new T.TorusGeometry(.034,.006,12,48),B,.18,.798,.67+s*.012,'EntryLip'+(s<0?'Inner':'Outer'))
 }
 add(new T.CylinderGeometry(.031,.031,.022,48,1,true),K,...entry,'EntrySleeve').rotateX(P/2)
 for(const [i,s] of S.entries()){
- const x=.18+s*.012,post=.163+i*.326-.108, lug=.9095+s*.02
+ const x=.18+s*.012,post=.163+i*.326-.108, lug=selector.x+25*selector.unit+s*.02
  const red=i?'bd302b':'dc4937'
- rod([lug,.862,1.46],[lug,.862,1.488],.014,K)
- rod([lug,.862,1.487],[lug,.862,1.495],.009,'bc9558')
+ rod([lug,selector.y,1.46],[lug,selector.y,1.488],.014,K)
+ rod([lug,selector.y,1.487],[lug,selector.y,1.495],.009,'bc9558')
  // Drop into the engine room before turning aft below the sole.
  // Rise in the open gap between the tub and the boarding wall.
- const path=[[lug,.862,1.485],[lug,.83,1.487],[lug,.748,1.481],[lug,.614,1.478],
-  [lug-.012,.535,1.456],[lug-.072,.49,1.39],[.735+s*.014,.473,1.24],
+ const path=[[lug,selector.y,1.485],[lug,selector.y-.032,1.487],[lug,.748,1.481],[lug,.614,1.478],
+  [lug-.012,.535,1.456],[lug-.072,.49,1.39],[.658+s*.014,.473,1.24],
   [.452+s*.014,.472,1.031],[x+.08,.472,.824],[x+.019,.502,.761],
   [x,.555,.741],[x,.62,.739],[x,.712,.739],[x,.776,.732],[x,.798,.704],
   [x,.798,.67],[x,.798,.632],[x,.798,post+.07],[x+.014,.808,post+.025],
@@ -5211,7 +5241,7 @@ group('Berth equipment • water heater and AC')
  pad.splice(pad.length/2,0,[aft,-.112],...round(aft+.122,-.082,-P/2),
   ...round(aft+.122,.377,0),[aft,.407])
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
- const holes=[[7.23,-.147,.022],[7.774,.456,.022],...[hz-.138,hz+.138].map(z=>[hx-.27,z,.015])]
+ const holes=[[7.774,.456,.022],...[hz-.138,hz+.138].map(z=>[hx-.27,z,.015])]
  for(const [x,z,r] of holes){
   const cut=new T.Path()
   cut.absarc(x,z,r,0,2*P,true)
@@ -5254,7 +5284,6 @@ group('Berth equipment • water heater and AC')
   pipe([[hx-.202,.258,u],[hx-.243,.258,u],[hx-.27,.19,u],[hx-.27,base,u]],.009,side>0?R:blue).name=side>0?'HeaterHotPort':'HeaterColdPort'
  }
  pipe([[hx-.197,.378,.184],[hx-.233,.398,.269],[hx-.23,.406,.47],[hx,.412,.518],[hx+.22,.376,.478],[hx+.224,.087,.456]],.013,B)
- pipe([[hx-.172,.215,-.013],[hx-.236,.21,-.115],[7.23,.123,-.147],[7.23,.054,-.147],[7.23,-.031,-.147],[6.68,-.091,-.153],[6.08,-.114,-.157]],.013,W)
  const acStart=root.children.length
  // Marine Air Vector Compact drawing M1020036L, standard VCP/M16K.
  // Local X is depth from intake, +Z is the blower end of the pan.

@@ -242,7 +242,7 @@ for(let i=0;i<2;i++){
  let passed=false
  for(let j=0;j<p.count;j++){
   const v=new Vector3().fromBufferAttribute(p,j)
-  if(j<11)assert(v.distanceTo(new Vector3(.8895+.04*i,.862,1.485))<.009)
+  if(j<11)assert(v.distanceTo(new Vector3(.7861+.04*i,.849,1.485))<.009)
   if(j>=p.count-11)assert(v.distanceTo(new Vector3(.262,.822,.055+i*.326))<.009)
   if(Math.abs(v.z-.67)<.012){
    passed=true
@@ -1959,4 +1959,42 @@ console.log('Forward stripe and lower tier match the forward window rake')
  }
  assert.equal(gaps,0)
  console.log('Forward berth sightlines closed at mirror, hatch and both returning walls')
+}
+{
+ const skin=boat.children[0].children.filter(m=>m.geometry.type==='BufferGeometry')
+ const trace=n=>boat.getObjectByName(n).geometry.parameters.path
+ for(const name of ['PortFuelVent','StarboardFuelVent','WasteVent']){
+  const path=trace(name+'Hose'),points=path.getSpacedPoints(350)
+  const tank=name==='WasteVent'?new Box3().setFromObject(groups[24].children[0],true):berthBox(name.replace('Vent','Tank'))
+  assert(tank.distanceToPoint(points[0])<.0001)
+  assert(berthBox(name+'Boss').containsPoint(points[0]))
+  if(name==='WasteVent'){
+   assert(!boat.getObjectByName('WasteVentCap') && points.at(-1).y<.04)
+  }else{
+   assert(berthBox(name+'Tail').containsPoint(points.at(-1)))
+   assert(berthBox(name+'Cap').getCenter(new Vector3()).z< -1.5)
+  }
+  for(const p of points){
+   const hit=new Raycaster(new Vector3(p.x,p.y,0),new Vector3(0,0,Math.sign(p.z)||1)).intersectObjects(skin,false)[0]
+   assert(hit&&hit.distance>Math.abs(p.z)+.011,name+' outside hull '+p.toArray())
+   if(name!=='WasteVent')assert(groups[17].children.every(m=>new Box3().setFromObject(m,true).distanceToPoint(p)>.011))
+  }
+  for(const other of name==='WasteVent'?['HeaterHot','HeaterCold','ToiletDischarge','HeadSinkDrain']:['Port fill hose','Starboard crossover fill hose','Freshwater supply from deck']){
+   const {path:otherPath,radius}=boat.getObjectByName(other).geometry.parameters
+   const samples=otherPath.getSpacedPoints(500)
+   assert(points.every(p=>samples.every(q=>p.distanceTo(q)>radius+.011)),name+' overlaps '+other)
+  }
+  console.log(name+' tank boss and inboard routing verified')
+ }
+}
+
+{
+ const panel=berthBox('BatterySelectorPlate'),locker=berthBox('StarboardLowerLiner')
+ const dims=panel.getSize(new Vector3()),opening=locker.getSize(new Vector3())
+ assert(dims.x/opening.x>.44 && dims.x/opening.x<.47)
+ assert(dims.y/opening.y>.49 && dims.y/opening.y<.55)
+ assert(panel.min.y-locker.min.y<locker.max.y-panel.max.y)
+ assert(berthBox('PerkoKnob').min.z>1.416)
+ assert(scene.getObjectByName('BatterySelectorPrint').material.map.image.width===2048)
+ console.log('Battery panel proportions, locker clearance and printed legends verified')
 }
