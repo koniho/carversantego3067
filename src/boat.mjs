@@ -4163,13 +4163,14 @@ const bedY=.451-fuelHeight,bedThickness=.019
 // Estimated freshwater route under the head, outboard of the sump.
 const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
 group('Bilge • estimated stringers')
-const stringerTop=z=>-.285+z*.235+.138
+// Keep each bed level under the engine feet through the tank platform.
+const engineBedY=bedY-bedThickness
 for(let s of S){
 for(let z of [.397,1.017]){
- const top=stringerTop(z), bottom=hull(1)[0][1]+(z+.041)*.265/.922
- // Step down the estimated stringers beneath the shared tank bed.
- for(const [a,b,h] of [[.043,1.09,top],[1.09,fuelFore,bedY-bedThickness],[fuelFore,2.009,top]])
-  box((a+b)/2,(bottom+h)/2,s*z,b-a,h-bottom,.081,K)
+ const bottom=hull(1)[0][1]+(z+.041)*.265/.922
+ const name=(s<0?'Port':'Starboard')+(z<.7?'Inner':'Outer')
+ box((.043+2.009)/2,(bottom+engineBedY)/2,s*z,2.009-.043,engineBedY-bottom,.081,K,0,name+'EngineBed')
+
 }
 for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)
 }
@@ -4538,6 +4539,61 @@ function motorBadge(id,z){
   text('5.7 L',290,317,134,490);text('350   •   V8',290,432,49,480,'#c1c9cd')
  })
 }
+// Adjustable two-lug isolator and ribbed block bracket. Rear flywheel
+// ears bolt to the inner transom plate, independent of the stringers.
+function engineMount(s,t,z){
+ const id=(s<0?'Port':'Starboard')+(t===s?'Outer':'Inner')
+ const x=.798,d=t===s?1.017:.397,u=s*d,base=engineBedY
+ const paint='252b31',rubber='13171b',zinc='a69e8a'
+ const vertical=(x,z,a,b,r,c,n=24,name='')=>add(new T.CylinderGeometry(r,r,b-a,n),c,x,(a+b)/2,z,name)
+ const stud=(a,b,r,c,n,name)=>vertical(x,u,base+a,base+b,r,c,n,name)
+ // Rounded flange with through fasteners at either end.
+ box(x,base+.006,u,.152,.012,.064,paint,.005,id+'MountFoot')
+ for(const dir of S){
+  const a=x+.057*dir
+  vertical(a,u,base+.012,base+.015,.012,F)
+  vertical(a,u,base+.015,base+.023,.009,zinc,6)
+ }
+ stud(.009,.048,.033,paint)
+ stud(.046,.054,.029,rubber,32,id+'MountIsolator')
+ stud(.054,.057,.021,zinc)
+ const profile=[new T.Vector2(.0085,.057)]
+ for(let i=0;i<30;i++){
+  const h=.058+i*.00265
+  profile.push(new T.Vector2(.0094,h),new T.Vector2(.0085,h+.0014))
+ }
+ profile.push(new T.Vector2(.0085,.138),new T.Vector2(0,.138))
+ add(new T.LatheGeometry(profile,16),zinc,x,base,u,id+'MountStud')
+ stud(.08,.094,.016,zinc,6,id+'Adjuster')
+ stud(.094,.097,.02,C)
+ // Block flange, horizontal bearing pad and two triangular webs.
+ const lateral=(r)=>z+t*r
+ box(x,base+.066,lateral(.206),.104,.094,.02,K,.006,id+'BlockFlange')
+ box(x,base+.104,(lateral(.207)+u)/2,.074,.014,Math.abs(u-z)-.207+.029,paint,.005,id+'BearingPad')
+ for(const dir of S){
+  const a=x+.027*dir
+  const web=new T.Shape()
+  web.moveTo(0,0);web.lineTo(.011,0);web.lineTo(Math.abs(u-z)-.218,.066);web.lineTo(0,.066);web.closePath()
+  const g=new T.ExtrudeGeometry(web,{depth:.009,bevelSize:.0015,bevelThickness:.001,bevelSegments:2})
+  add(g,paint,a-t*.0045,base+.032,lateral(.214)).rotation.y=-t*P/2
+  rod([x+dir*.042,base+.085,lateral(.214)],[x+dir*.042,base+.085,lateral(.225)],.007,F)
+ }
+ stud(.111,.114,.02,C)
+ stud(.114,.128,.016,zinc,6)
+ // The inner plate's horizontal ledge supports a bushed flywheel ear.
+ const rx=.116,rz=lateral(.128)
+ box(.031,.074,lateral(.092),.033,.083,.112,paint,.006)
+ box(.081,.063,rz,.123,.023,.062,paint,.006,id+'TransomShelf')
+ box(.158,.111,lateral(.119),.094,.033,.066,K,.009,id+'FlywheelEar')
+ const rear=(a,b,r,c,n,name)=>vertical(rx,rz,a,b,r,c,n,name)
+ rear(.0745,.083,.025,F)
+ rear(.083,.095,.023,rubber,24,id+'RearMount')
+ rear(.094,.13,.029,paint)
+ rear(.13,.134,.022,rubber)
+ rear(.134,.138,.019,C)
+ rear(.138,.152,.013,zinc,6)
+}
+
 // Cooling-water drain bosses, brass shoulders and chamfered hex heads.
 function coolingDrain(name,seat,axis){
  const at=d=>seat.clone().addScaledVector(axis,d)
@@ -4599,7 +4655,7 @@ pipe([[.605,.275,v],[.599,.322,v],[.55,.353,v],[.473,.353,v]],.059,B)
 rod([.482,.353,v],[.299,.353,v],.062,'16191e')
 for(let x of [.315,.339,.432,.456])rod([x,.353,v],[x+.012,.353,v],.064,C)
 for(let j=0;j<4;j++){let x=.401+.128*j;pipe([[.308,.317,z+j*.012*t],[.36,.355+j*.008,u],[x,.305,u+t*.085],[x,.144,u+t*.092]],.006,'484954');rod([x,.315,u-.052*t],[x,.327,u-.052*t],.009,C)}
-for(let x of [.386,.839])box(x,-.12,z+.289*t,.113,.135,.138,K,.012)
+engineMount(s,t,z)
 }
 rod([.312,.211,z],[.312,.335,z],.07,B)
 box(.62,.221,z,.449,.08,.224,K,.02)
@@ -5324,8 +5380,8 @@ group('Generator cooling • sea strainer and pump')
   }
  }
  // Run beside the inner edges of the engine beds to clear the V8 feet.
- // Across the stepped-down bed the intake stays forward of the wet hose.
- const rail=stringerTop(.397),supply=rail+.023
+ // Across the level bed the intake stays forward of the wet hose.
+ const rail=engineBedY,supply=-.031
  waterLine('StrainerToPump',[[x,.266,z-.096],[x,.266,1.031],[1.245,.237,.986],
   [1.253,.15,.961],[1.254,.024,.939],[1.254,supply+.009,.895],
   [1.254,supply,.817],[1.254,supply,.49],[1.254,supply,.25],
@@ -5356,7 +5412,7 @@ group('Generator cooling • sea strainer and pump')
  // Descend immediately after the elbow, maintaining fall into the side inlet.
  waterLine('OnanWetExhaust',[[.372,.318,.298],[.419,.298,.294],
   [.457,.24,.29],[.479,.103,.29],[.512,.043,.305],[.56,.016,.321],
-  [.635,rail+.063,.329],[.808,rail+.059,.272],[.996,rail+.056,.321],
+  [.635,.009,.329],[.808,.005,.272],[.996,.002,.321],
   [1.085,.001,.34],[1.148,0,.411],[1.163,-.002,.529],
   [1.163,-.006,.945],[1.142,-.008,1.086],
   inlet(.235),inlet(.215),inlet(.169)],'282d30',.026)
@@ -5810,8 +5866,8 @@ group('Battery charger • Professional Mariner NEWPRO 20/35')
  // Estimated support from port stringer. Long axis runs fore and aft.
  box(x,-.01,-1.201,.34,.02,.3,K,.006,'ChargerShelf')
  for(const u of [-.12,.12]){
-  box(x+u,-.059,-1.067,.024,.098,.019,K,.002)
-  rod([x+u,-.096,-1.066],[x+u,-.018,-1.307],.009,K)
+  box(x+u,(engineBedY-.02)/2,-1.05,.024,-.02-engineBedY,.026,K,.002)
+  rod([x+u,-.096,-1.059],[x+u,-.018,-1.307],.009,K)
  }
  box(x,.089,z,.305,.178,.203,blue,.004,'NewproCase')
  box(x-.123,.09,z,.002,.177,.204,rim)

@@ -2156,3 +2156,23 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
  }
  console.log('Alpha water tubes, thermostat feeds, steering cooler, exhaust legs and stringer clearances verified')
 }
+{
+ const beds=groups[13].children.filter(m=>m.name.endsWith('EngineBed'))
+ assert.equal(beds.length,4)
+ for(const id of ['Port','Starboard'])for(const bank of ['Inner','Outer']){
+  const part=key=>berthBox(id+bank+key)
+  const bed=part('EngineBed'),foot=part('MountFoot')
+  assert(Math.abs(bed.max.y-foot.min.y)<1e-6)
+  assert(foot.min.z>bed.min.z&&foot.max.z<bed.max.z&&foot.min.x>bed.min.x&&foot.max.x<bed.max.x)
+  for(const k of ['BearingPad','Adjuster'])assert(part('MountStud').intersectsBox(part(k)))
+  assert(Math.abs(part('MountStud').min.y-part('MountIsolator').max.y-.003)<1e-6) // thrust washer
+  assert(part('RearMount').intersectsBox(part('FlywheelEar').expandByScalar(.001)))
+  assert(Math.abs(part('RearMount').min.y-part('TransomShelf').max.y-.0085)<1e-6)
+  const engine=groups[id==='Port'?19:21]
+  for(const mesh of engine.children){
+   const box=new Box3().setFromObject(mesh,true)
+   assert(!bed.clone().expandByScalar(-.0001).intersectsBox(box),id+bank+' engine bed interference '+mesh.name)
+  }
+ }
+ console.log('Four adjustable feet flush on level stringers and four rear bushings seated over transom shelves')
+}

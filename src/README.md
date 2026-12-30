@@ -322,3 +322,5 @@ Reference layout from MerCruiser Service Manual 6 section 4B (gimbal housing wat
 Views #214 and #215 show the 16413-style thermostat housings matched to the boat photos. The installed hoses obscure the internal check-ball configuration. The model represents the external features common to 16413A3 and 16413A9. See Mercury Parts Bulletin 99-2 and the 5.7L Standard Cooling System (Design II) diagram.
 https://www.mercruiserparts.com/Attachment/DownloadFile?downloadId=13
 https://www.marineengine.com/parts/mercruiser-sterndrive-parts/57l-gm-350-v8-19881995/0b525982-thru-0f600999/standard-cooling-system-design-ii
+
+Engine room views 216–218 show the estimated MerCruiser front mounts and rear flywheel housing supports. Two adjustable isolator feet per engine sit on level stringers. The aft mounts land on the inner transom plate. The bed height follows the underside of the shared tank platform. Bracket dimensions and fastener locations are approximate.
