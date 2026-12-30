@@ -179,7 +179,7 @@ The salon glazing and bridge ladder share an estimated 14° forward rake from ve
 
 Views 122 and 123 show the bow in perspective and plan. Dimensions describe the model. The photos give proportions only.
 
-- The two foredeck grab rails ran just 311 mm along x. Each now runs 689 mm (about 697 mm on the slope) on three feet. The clear span is 556 mm with the hatch centered at x = 7.421 m.
+- The two foredeck grab rails begin an estimated 38 mm forward of the curved middle tier. Each runs about 818 mm along the deck on three feet. View 179 looks aft along the pair. The clear span is 556 mm with the hatch centered at x = 7.421 m.
 - The perimeter rail remains level forward at y = 1.991 m. Its lower wire now follows the stanchions from the aft return around the pulpit. The previous straight run crossed the cabin shoulder.
 - The topsides widen progressively toward the bow with a rounded stem and a molded shoulder below the foredeck. The maximum beam station, chine, bottom and waterline reference remain fixed. The forward window sill now ends at deck height. The side ledge is still narrow beside the glass. Its true width needs a measurement.
 - The bridge nose and blue band turn more gradually into the sides. The 14° salon door rake, cockpit steps and swim platform retain their previous layout. The helm centerline distance from wheel to upper windshield rail is about 0.92 m. Both this distance and the door angle remain estimates.

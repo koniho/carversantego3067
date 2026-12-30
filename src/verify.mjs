@@ -817,7 +817,20 @@ console.log('Both flybridge returns project past the flush cockpit walls')
  for(const side of ['Port','Starboard']){
   const s=side==='Port'?-1:1
   const rail=railBounds(side+'GrabRail')
-  assert(rail.max.x-rail.min.x>.68&&rail.max.x<7.105)
+  const z=rail.getCenter(new Vector3()).z
+  const tier=scene.getObjectByName('ForwardTierBase')
+  const toe=new Raycaster(new Vector3(7,1.65701,z),new Vector3(-1,0,0)).intersectObject(tier)[0]
+  assert(toe && Math.abs(rail.min.x-toe.point.x-.038)<.003)
+  assert(Math.abs(rail.max.x-7.095)<.003)
+  for(const foot of shoes.filter(m=>Math.abs(m.position.z-z)<.001)){
+   const pos=foot.geometry.attributes.position
+   for(let j=0;j<pos.count;j++){
+    if(pos.getY(j)>.009)continue
+    const v=new Vector3().fromBufferAttribute(pos,j).add(foot.position)
+    const hit=new Raycaster(v.clone().setY(1.8),new Vector3(0,-1,0)).intersectObjects(skin)[0]
+    assert(hit&&Math.abs(hit.point.y-v.y)<.001)
+   }
+  }
   let clearance=Infinity
   const cable=boat.getObjectByName(side+'BowMidRail').geometry.parameters.path
   for(const v of cable.getPoints(450)){

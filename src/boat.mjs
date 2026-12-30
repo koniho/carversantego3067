@@ -1029,8 +1029,13 @@ for(let s of S){
 // Clear space between the tubes matches the outside of the hatch frame.
 for(const s of S){
  const radius=.016,z=(hatchWidth/2+radius)*s
- rod([6.406,deckY(6.406)+.063,z],[7.095,deckY(7.095)+.063,z],radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
- for(const x of [6.466,6.744,6.974]){
+ // Reference each tube to the curved toe at its own lateral station.
+ const angle=Math.asin(Math.abs(z)/toe.at(-1)[2])
+ const aft=brow(.5+angle/P,.303)[0]+.038,forward=7.095
+ const axis=x=>[x,deckY(x)+.063,z]
+ rod(axis(aft),axis(forward),radius).name=s<0?'PortGrabRail':'StarboardGrabRail'
+ const first=aft+.080,last=forward-.121
+ for(const x of [first,(first+last)/2,last]){
   const y=deckY(x)
   // Match the raked deck without projecting any hardware into the berth.
   const shoe=new T.CylinderGeometry(.02,.025,.01,32,1,true)
