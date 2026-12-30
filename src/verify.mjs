@@ -1629,3 +1629,18 @@ console.log('Printed panel textures, face heights and cable paths verified')
  }
  console.log('Both binnacle grips face inward with 20 mm clearance')
 }
+
+{
+ let count=0
+ scene.traverse(m=>{
+  if(!/^(LowerControl|IgnitionControl)/.test(m.name))return
+  const origin=m.getWorldPosition(new Vector3())
+  const axis=new Vector3(0,1,0).transformDirection(m.matrixWorld)
+  const panel=scene.getObjectByName(m.name.startsWith('Ignition')?'IgnitionFascia':origin.z<.404?'LowerFascia0':'LowerFascia2')
+  const hit=new Raycaster(origin,axis.negate(),0,.05).intersectObject(panel)[0]
+  assert(hit && Math.abs(hit.face.normal.clone().transformDirection(panel.matrixWorld).dot(axis))>.999999,m.name)
+  count++
+ })
+ assert.equal(count,36)
+ console.log('All 36 lower helm control components are perpendicular to their mounting panels')
+}

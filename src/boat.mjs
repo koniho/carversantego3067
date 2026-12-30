@@ -1524,18 +1524,24 @@ function dashSection(z){
  return [ptD(z,2.264),...lip,ptD(z,stepY)]
 }
 let cuts=[.084,.404,.776,1.096]
+const dashNormals=[]
 for(let i=0;i<3;i++){
  let a=cuts[i],b=cuts[i+1],z=(a+b)/2
  let panel=(l,h,m,d,c)=>face([ptD(a+m,l,d),ptD(b-m,l,d),ptD(b-m,h,d),ptD(a+m,h,d)],c)
  grid([dashSection(a),dashSection(b)],W).name='HelmStep'+i
- panel(2.71,2.723,0,0,W);panel(2.282,switchTop,.012,-.006,'22242b')
+ panel(2.71,2.723,0,0,W);panel(2.282,switchTop,.012,-.006,'22242b').name='LowerFascia'+i
  face([ptD(a+.012,switchTop,-.006),ptD(b-.012,switchTop,-.006),ptD(b-.012,switchTop),ptD(a+.012,switchTop)],'22242b')
  face([ptD(a,2.723),ptD(b,2.723),[4.397,2.647,b],[4.397,2.647,a]],W)
  face([ptD(a,2.264),ptD(b,2.264),[4.397,2.264,b],[4.397,2.264,a]],W)
  rod(ptD(a,2.723,-.012),ptD(b,2.723,-.012),.008,K)
- for(let u of [a+.018,b-.018])for(let y of [2.296,switchTop-.015,2.516,2.696])rod(ptD(u,y,-.005),ptD(u,y,-.011),.004,C)
  let slope=[.68,0,-.68][i]
  let normal=V(1,-.414,-slope).normalize(),lateral=V(slope,0,1).normalize(),vertical=lateral.clone().cross(normal)
+ const outward=normal.clone().negate()
+ dashNormals.push(outward)
+ for(let u of [a+.018,b-.018])for(let y of [2.296,switchTop-.015,2.516,2.696]){
+  const base=V(...ptD(u,y,-.005))
+  rod(base.toArray(),base.addScaledVector(outward,.006).toArray(),.004,C)
+ }
  let q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(normal,vertical,lateral))
  let start=root.children.length
  const origin=V(...ptD(z,2.602,-.005))
@@ -1566,16 +1572,23 @@ for(let i=0;i<3;i++){
  rod(ptD(a,2.724,-.063),ptD(b,2.724,-.063),.004,'16161b')
 }
 // Print the switch legends in the same projected coordinates as the fittings.
-const controlsPoint=(z,y,d)=>ptD(z,y+(switchTop-2.437)/2,d)
-function dashLabel(name,z,y,w,h,lines,d=.009){
- legend(name,(u,v)=>controlsPoint(z+w*(u-.5),y+h*(.5-v),-d),(c,t)=>{
+// Use the local face normal for every fitting, including the angled wings.
+function controlsPoint(z,y,depth){
+ const normal=dashNormals[z<cuts[1]?0:z<cuts[2]?1:2]
+ return V(...ptD(z,y+(switchTop-2.437)/2,-.006)).addScaledVector(normal,depth).toArray()
+}
+function dashLabel(name,z,y,w,h,lines,d=.0006){
+ legend(name,(u,v)=>controlsPoint(z+w*(u-.5),y+h*(.5-v),d),(c,t)=>{
   lines.forEach((s,i)=>t(s,256,128*(i+.5)/lines.length,104/lines.length,490))
  },512,128)
 }
+function fitting(z,y,start,end,r,c){
+ rod(controlsPoint(z,y,start),controlsPoint(z,y,end),r,c).name='LowerControl'
+}
 function toggleAt(z,y){
- rod(controlsPoint(z,y,-.006),controlsPoint(z,y,-.016),.010,C)
- rod(controlsPoint(z,y,-.016),controlsPoint(z,y,-.018),.008,'111215')
- rod(controlsPoint(z,y,-.018),controlsPoint(z,y-.007,-.042),.0035,C)
+ fitting(z,y,0,.010,.010,C)
+ fitting(z,y,.010,.012,.008,'111215')
+ fitting(z,y,.012,.036,.0035,C)
 }
 for(const [j,name] of ['HORN','BILGE BLOWER','NAV LIGHTS','PANEL LIGHTS','CONTINUOUS','CONTINUOUS'].entries()){
  const z=.126+j*.047
@@ -1588,18 +1601,18 @@ for(const [z,title,left,right] of [[.188,'BATTERY TEST','BATTERY ONE','BATTERY T
  dashLabel(title,z,2.416,.084,.01,[title])
  for(const s of S)dashLabel(title+s,z+s*.035,2.391,.043,.008,[s<0?left:right])
 }
-for(const z of [.306,.351])rod(controlsPoint(z,2.367,-.006),controlsPoint(z,2.367,-.011),.006,'328467')
+for(const z of [.306,.351])fitting(z,2.367,0,.005,.006,'328467')
 dashLabel('BilgePumpLabel',.33,2.367,.026,.011,['BILGE','PUMPS'])
 toggleAt(.95,2.356)
-rod(controlsPoint(1.009,2.356,-.007),controlsPoint(1.009,2.356,-.029),.009,C)
+fitting(1.009,2.356,0,.022,.009,C)
 dashLabel('SpotlightLabel',.95,2.327,.056,.009,['SPOTLIGHT'])
 dashLabel('SpotlightOn',.95,2.377,.024,.008,['ON'])
 dashLabel('SpotlightOff',.936,2.343,.018,.007,['OFF'])
 dashLabel('DirectionLabel',1.009,2.38,.045,.016,['DIRECTION','CONTROL'])
 dashLabel('GuestLabel',1.009,2.33,.04,.012,['GUEST'])
-rod(controlsPoint(.86,2.374,-.008),controlsPoint(.86,2.374,-.019),.032,'14151a')
-dashLabel('FirePanel',.86,2.374,.048,.027,['AUTOMATIC','FIRE SYSTEM'],.022)
-rod(controlsPoint(.86,2.316,-.008),controlsPoint(.86,2.316,-.026),.018,'b97630')
+fitting(.86,2.374,0,.011,.032,'14151a')
+dashLabel('FirePanel',.86,2.374,.048,.027,['AUTOMATIC','FIRE SYSTEM'],.0116)
+fitting(.86,2.316,0,.018,.018,'b97630')
 for(let s of S){
  let z=.59+s*.506
  const section=dashSection(z)
@@ -1620,9 +1633,11 @@ function taperFascia(mesh,start,end,left,right){
 const ignitionRise=.217,ignitionRun=.166
 taperFascia(mould([[3.591,2.259],[3.7,2.5],[3.7+ignitionRun,2.5+ignitionRise],[3.885,2.705],[3.621,2.257]],-.044,.083,K),2.5,2.717,.038,.006).name='IgnitionFascia'
 for(let z of [-.013,.05]){
- rod([3.643,2.353,z],[3.603,2.353,z],.019,C)
- rod([3.674,2.419,z],[3.636,2.419,z],.011,C)
- pipe([[3.606,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
+ const rake=.109/.241,axis=V(-1,rake,0).normalize()
+ const point=(y,d)=>V(3.591+rake*(y-2.259),y,z).addScaledVector(axis,d).toArray()
+ rod(point(2.353,0),point(2.353,.030),.019,C).name='IgnitionControl'
+ rod(point(2.419,0),point(2.419,.023),.011,C).name='IgnitionControl'
+ pipe([point(2.353,.030),[3.57,2.338,z],[3.568,2.281,z]],.003,C)
  box(3.563,2.234,z,.019,.102,.032,z<0?'e48028':W,.009)
 }
 legend('IgnitionWarning',(u,v)=>[3.70+ignitionRun*(.51-v*.45)-.001,2.50+ignitionRise*(.51-v*.45),-.019+.094*u],(c,t)=>{
