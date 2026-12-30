@@ -2664,8 +2664,7 @@ worktop.name='PortShelfTop'
 worktop.material=worktop.material.clone()
 worktop.material.roughness=.32
 // Grain follows the boat length. Project the edge grain down the fascia.
-if(typeof document!=='undefined'&&document.createElement('canvas').getContext){
- const canvas=document.createElement('canvas')
+function printShelf(canvas){
  canvas.width=1024;canvas.height=768
  const ctx=canvas.getContext('2d')
  let seed=213,rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -2685,6 +2684,8 @@ if(typeof document!=='undefined'&&document.createElement('canvas').getContext){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  worktop.material.map=map;worktop.material.color.setHex(0xffffff)
 }
+panelPrinters.push(printShelf)
+if(typeof document!=='undefined')printShelf(document.createElement('canvas'))
 box(4.236,1.022,-1.396,1.014,.05,.019,D,.004)
 {
  const x=pantryX,name='PortPullout'
@@ -4843,7 +4844,58 @@ root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
 }
 
 }
-const blackPly='111315'
+// The two painted sheets share one atlas. Map face grain in the plane of
+// each extrusion and the veneer stack by depth on all edges and cutouts.
+const blackPly='25272a'
+function printPlywood(canvas){
+ const w=canvas.width=768,h=canvas.height=768,ctx=canvas.getContext('2d')
+ const pixels=ctx.createImageData(w,h)
+ let seed=3067
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const bands=Array.from({length:900},()=>Math.floor(rand()*4)-2)
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++){
+  let c
+  if(y<600){
+   // Long fibres bend around small oval knots in the face veneer.
+   let t=y+4*Math.sin(.011*x+.02*y)+2*Math.sin(.027*x-.033*y)
+   for(const [a,b] of [[136,152],[505,403],[660,78]]){
+    const d=((x-a)/72)**2+((y-b)/19)**2
+    t+=23*Math.exp(-d)
+   }
+   const phase=t*.45+Math.sin(.09*t)+.16*Math.sin(x*.19+t)
+   c=38+3*Math.sin(phase)+2*Math.sin(.081*t)+bands[Math.floor(t)+64]*2
+   if(Math.cos(phase)>.94)c-=5
+   c=Math.round(c/3)*3
+  }else{
+   const ply=(y-618)/12+.043*Math.sin(.031*x+y*.02)
+   const i=Math.floor(ply)
+   c=ply-i<.14?21:(i%2?47:34)+bands[(x>>3)+120*i+300]*2
+  }
+  pixels.data.set([c-1,c+1,c+3,255],4*(y*w+x))
+ }
+ ctx.putImageData(pixels,0,0)
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=8
+ map.name='Black painted plywood'
+ for(const name of ['MCCKBlackPlywood','BerthEquipmentBase']){
+  const mesh=boat.getObjectByName(name),g=mesh.geometry
+  g.computeBoundingBox()
+  const {min,max}=g.boundingBox,{position:p,uv}=g.attributes
+  for(const {start,count,materialIndex} of g.groups){
+   for(let i=start;i<start+count;i++){
+    const x=(p.getX(i)-min.x)/(max.x-min.x),z=(p.getY(i)-min.y)/(max.y-min.y)
+    const depth=(p.getZ(i)-min.z)/(max.z-min.z)
+    const u=materialIndex?(x+z)/2:x
+    uv.setXY(i,.01+.98*u,1-(materialIndex?618+132*depth:16+560*z)/h)
+   }
+  }
+  mesh.material=mesh.material.clone()
+  mesh.material.color.setHex(0xffffff)
+  mesh.material.roughness=.72
+  mesh.material.map=map
+ }
+}
 const genDeck=engineBedY+.0301
 group('Onan • MCCK generator')
 {
@@ -5549,6 +5601,8 @@ group('Berth equipment • water heater and AC')
  }
  const geo=new T.ExtrudeGeometry(board,{depth:thick,bevelEnabled:false,curveSegments:24})
  add(geo,blackPly,0,base,0,'BerthEquipmentBase').rotation.x=P/2
+ panelPrinters.push(printPlywood)
+ if(typeof document!=='undefined')printPlywood(document.createElement('canvas'))
  // Upright tank with black caps, service panel and plumbing on the aft face.
  const heater=(a,b,r,c)=>rod([hx,a,hz],[hx,b,hz],r,c)
  heater(base,.111,.207,dark)
@@ -6219,3 +6273,75 @@ for(const s of S){
  tube([.135,-.231,0],[-.094,-.231,0],.052,iron).name=id+'ExhaustY'
  box(.016,-.231,z,.018,.13,.15,K,.014)
 }
+
+// Painted laminate and metal fittings keep their own finishes. The cabin's
+// wood tones tint one repeating grain map, including moving doors and trim.
+function printJoinery(canvas){
+ const w=canvas.width=768,h=canvas.height=384
+ const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(w,h)
+ let seed=817
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const fibres=Array.from({length:h},()=>Math.floor(random()*5)-2)
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++){
+  const a=2*P*x/w,b=2*P*y/h
+  const t=y+3*Math.sin(a+3*b)+1.4*Math.sin(3*a-5*b)+.45*Math.sin(7*a+2*b)
+    +19*Math.exp(7*(Math.cos(a-2)-1)+23*(Math.cos(b-3)-1))
+  const phase=2*P*t/h
+  const ring=Math.cos(phase*29+1.3*Math.sin(phase*6)+.2*Math.sin(a*4))
+  const value=218+10*Math.sin(phase*7)+10*ring+6*fibres[(Math.floor(t)+h)%h]-(ring>.93?22:0)
+  const c=6*Math.round(value/6)
+  pixels.data.set([c,c,c,255],4*(y*w+x))
+ }
+ ctx.putImageData(pixels,0,0)
+ const map=new T.CanvasTexture(canvas)
+ map.name='Cabin wood grain'
+ map.wrapS=map.wrapT=T.RepeatWrapping
+ map.anisotropy=8
+ map.colorSpace=T.SRGBColorSpace
+ const tones=new Set([D,'574937','896745','63351f','ac6e43','784527','40271b','945a34',
+  '714738','61432e','75432e','804c36','784632','834d36','99613d','aa7147','896044'])
+ const finishes=new Map()
+ for(const layer of [1,3,7,8,9,10,11,12,15,35])boat.children[layer].traverse(mesh=>{
+  if(!mesh.isMesh||mesh.material.map||!tones.has(mesh.material.color.getHexString()))return
+  const g=mesh.geometry,{position:p,uv}=g.attributes
+  const finish=mesh.material
+  if(!finishes.has(finish)){
+   const mat=finish.clone()
+   mat.map=map
+   mat.color.multiplyScalar(1.42)
+   mat.roughness=.43
+   finishes.set(finish,mat)
+  }
+  mesh.material=finishes.get(finish)
+  if(!uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(p.count*2),2))
+  const coords=g.attributes.uv
+  g.computeBoundingBox()
+  const size=g.boundingBox.getSize(V()).toArray()
+  const [long,wide,short]=[0,1,2].sort((i,j)=>size[j]-size[i])
+  const u=random(),v=random()
+  const put=(i,a,b)=>coords.setXY(i,u+a/.92,v+b/.46)
+  // Run grain along the longest local dimension. Fold it around the
+  // narrow return so both the broad and thin faces have visible grain.
+  for(let i=0;i<p.count;i++){
+   const at=k=>p.getComponent(i,k)
+   put(i,at(long)+at(short)*.25,at(wide)+at(short))
+  }
+  if(!g.isExtrudeGeometry&&g.type!=='ExtrudeGeometry')return
+  // Follow actual arc length around curved edging, including bevels.
+  const opt=g.parameters.options,bevel=opt.bevelEnabled===false?0:opt.bevelSegments??3
+  const stride=6*((opt.steps??1)+2*bevel)
+  for(const {start,count,materialIndex} of g.groups)if(materialIndex===1){
+   let run=0
+   for(let i=start;i<start+count;i+=stride){
+    const j=i+6*bevel,next=run+Math.hypot(p.getX(j+1)-p.getX(j),p.getY(j+1)-p.getY(j))
+    for(let k=i;k<i+stride;k++){
+     const q=(k-i)%6
+     put(k,q===1||q===3||q===4?next:run,p.getZ(k))
+    }
+    run=next
+   }
+  }
+ })
+}
+panelPrinters.push(printJoinery)
+if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))

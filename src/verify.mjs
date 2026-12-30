@@ -2093,12 +2093,18 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
 {
  const beds=boat.children[13].children.map(m=>new Box3().setFromObject(m,true))
  const deck=berthBox('MCCKBlackPlywood')
+ for(const n of ['MCCKBlackPlywood','BerthEquipmentBase']){
+  const m=scene.getObjectByName(n),uv=m.geometry.attributes.uv
+  assert.equal(m.material.map.image.width,768)
+  const rows=Array.from({length:uv.count},(_,i)=>1-uv.getY(i))
+  assert(rows.some(v=>v<.1)&&rows.some(v=>v>.97)&&rows.some(v=>v>.8&&v<.81),n+' face and edge UVs')
+ }
  for(const s of [-1,1]){
   const side=s<0?'Port':'Starboard',bed=berthBox(side+'InnerEngineBed')
   assert(Math.abs(deck.min.y-bed.max.y)<1e-6)
   const tray=berthBox('MCCKDripPan')
   assert(Math.abs(deck.max.y-tray.min.y)<1e-6)
-  for(const n of ['MCCKBlackPlywood','BerthEquipmentBase'])assert.equal(scene.getObjectByName(n).material.color.getHex(),0x111315)
+
   for(const [end,d] of [['Engine',-1],['Generator',1]]){
    const part=n=>berthBox('MCCK'+end+side+n)
    assert(Math.abs(berthBox('MCCKClamp'+s+'_'+d).min.y-deck.max.y)<1e-6)
@@ -2210,4 +2216,22 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
   }
  }
  console.log('Four adjustable feet flush on level stringers and four rear bushings seated over transom shelves')
+}
+{
+ const grain=scene.getObjectByName('DinetteTeakEdge').material.map
+ assert(grain&&grain.image.width===768)
+ for(const part of ['BerthPortTrim','BerthStarboardTrim','BerthHeader','TeakBand','BerthSlat0','StorageCubby','StereoCubby']){
+  assert.equal(scene.getObjectByName(part).material.map,grain,part+' wood finish')
+ }
+ assert.equal(scene.getObjectByName('PortShelfTop').material.map.image.width,1024)
+ assert(!scene.getObjectByName('DinetteLaminate').material.map)
+ let pieces=0
+ scene.traverse(m=>{
+  if(m.material?.map===grain){
+   pieces++
+   assert(m.geometry.attributes.uv.array.every(Number.isFinite),m.name)
+  }
+ })
+ assert(pieces>120)
+ console.log(pieces,'textured wood pieces, shelf grain and unpainted laminate separation verified')
 }
