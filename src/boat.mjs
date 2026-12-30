@@ -3389,11 +3389,27 @@ let berthPartition
  function reveal(name,front,base,cap,lo,hi,r,glazed){
   const frame=new T.Shape([[4.824,base],[berthWall,base],[berthWall,cap],[4.824,cap]].map(p=>new T.Vector2(...p)))
   const cut=new T.Path()
-  cut.moveTo(left+r,lo);cut.lineTo(right-r,lo)
-  cut.absarc(right-r,lo+r,r,-P/2,0,false);cut.lineTo(right,hi-r)
-  cut.absarc(right-r,hi-r,r,0,P/2,false);cut.lineTo(left+r,hi)
-  cut.absarc(left+r,hi-r,r,P/2,P,false);cut.lineTo(left,lo+r)
-  cut.absarc(left+r,lo+r,r,P,1.5*P,false);cut.closePath()
+  if(glazed){
+   // Inset the opening from the sloping forward mullion at both heights.
+   const edge=y=>berthWall-(y-1.37)*tierRake-.047
+   const dx=r*tierRake
+   cut.moveTo(left+r,lo)
+   cut.lineTo(edge(lo)-r,lo)
+   cut.quadraticCurveTo(edge(lo),lo,edge(lo)-dx,lo+r)
+   cut.lineTo(edge(hi)+dx,hi-r)
+   cut.quadraticCurveTo(edge(hi),hi,edge(hi)-r,hi)
+   cut.lineTo(left+r,hi)
+   cut.absarc(left+r,hi-r,r,P/2,P,false)
+   cut.lineTo(left,lo+r)
+   cut.absarc(left+r,lo+r,r,P,1.5*P,false)
+   cut.closePath()
+  }else{
+   cut.moveTo(left+r,lo);cut.lineTo(right-r,lo)
+   cut.absarc(right-r,lo+r,r,-P/2,0,false);cut.lineTo(right,hi-r)
+   cut.absarc(right-r,hi-r,r,0,P/2,false);cut.lineTo(left+r,hi)
+   cut.absarc(left+r,hi-r,r,P/2,P,false);cut.lineTo(left,lo+r)
+   cut.absarc(left+r,lo+r,r,P,1.5*P,false);cut.closePath()
+  }
   frame.holes.push(cut)
   add(new T.ExtrudeGeometry(frame,{depth:sillDepth,bevelEnabled:false,curveSegments:12}),W,0,0,front-sillDepth,name+'Liner')
   const rim=cut.getPoints(10).map(p=>V(p.x,p.y,front))
@@ -3401,9 +3417,17 @@ let berthPartition
   add(new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),400,.003,8,true),'e8e0cf',0,0,0,name+'Trim')
   if(!glazed)box(5.449,(hi+lo)/2,front-sillDepth-.004,1.165,hi-lo+.02,.008,'b9ab92',0,'HeadRecessBack')
   else{
+   // Continue the reveal to the inside of the glazing. The old fixed
+   // depth rails pierced the forward corner as the cabin narrowed.
    const back=front-sillDepth
-   for(const y of [lo-.006,hi+.006])box(5.449,y,back-.048,1.168,.012,.096,W)
-   for(const x of [left-.004,right+.004])box(x,(lo+hi)/2,back-.048,.008,hi-lo,.096,W)
+   const throat=new T.ExtrudeGeometry(frame,{depth:1,bevelEnabled:false,curveSegments:12})
+   const pos=throat.attributes.position
+   for(let i=0;i<pos.count;i++){
+    const skin=-cabinWidth(pos.getX(i),pos.getY(i))
+    pos.setZ(i,pos.getZ(i)>.5?back-.0001:skin+.021)
+   }
+   throat.computeVertexNormals()
+   add(throat,W,0,0,0,'HeadWindowReturn')
   }
  }
  reveal('HeadWindow',upper,1.267,1.618,1.37,1.579,.039,true)

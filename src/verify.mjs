@@ -1701,3 +1701,23 @@ for(const name of ['ForwardTierBand','ForwardTierBase']){
  assert(Math.abs(delta.x/delta.y+.286/.221)<.00001,name)
 }
 console.log('Forward stripe and lower tier match the forward window rake')
+
+{
+ // Inspect the whole head around the forward port pane, including unnamed supports.
+ const liner=scene.getObjectByName('HeadWindowReturn')
+ const head=liner.parent
+ let gap=Infinity
+ head.traverse(m=>{
+  if(!m.isMesh)return
+  const p=m.geometry.attributes.position,v=new Vector3()
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)
+   if(v.x<4.824||v.x>6.07401||v.y<1.35||v.y>1.625)continue
+   const width=1.49+.113*(1.96-v.y)-.074*(v.x-1.038)/(6.092-1.038)
+   gap=Math.min(gap,width+v.z)
+   assert(width+v.z>.019,m.name+' at '+v.toArray())
+  }
+ })
+ assert(gap<.022)
+ console.log('Port head window minimum shell clearance (mm)',gap*1000)
+}
