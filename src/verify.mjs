@@ -1564,7 +1564,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
 {
  const fascia=scene.getObjectByName('IgnitionFascia')
  // Sample the exposed strip alongside the port key and between both keys.
- for(let y=2.345;y<2.745;y+=.005)for(const z of [-.039+.038*Math.max(0,(y-2.565)/.217),.018,.075]){
+ for(let y=2.345;y<2.745;y+=.005)for(const z of [-.039+.038*Math.max(0,(y-2.565)/.195),.018,.075]){
   const ray=new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0))
   assert.equal(ray.intersectObject(fascia.parent).find(h=>h.object.name!=='IgnitionWarning')?.object.name,fascia.name)
  }
@@ -1643,4 +1643,37 @@ console.log('Printed panel textures, face heights and cable paths verified')
  })
  assert.equal(count,36)
  console.log('All 36 lower helm control components are perpendicular to their mounting panels')
+}
+
+{
+ for(const z of [-1.275,-1.24,-1.21])for(const y of [2.05,2.13,2.22]){
+  const ray=new Raycaster(new Vector3(3.12,y,z),new Vector3(1,0,0))
+  assert.equal(ray.intersectObject(scene,true)[0].object.name,'HelmStorageBack')
+ }
+ for(const name of ['HelmSwitch0','HelmSwitch5','FirePanel','DirectionLabel','SpotlightLabel','IgnitionWarning','GaugeTitles0','GaugeTitles2','TrimUP']){
+  const m=scene.getObjectByName(name)
+  const p=i=>new Vector3().fromBufferAttribute(m.geometry.attributes.position,i)
+  const x=p(1).sub(p(0)),y=p(2).sub(p(0))
+  assert(Math.abs(x.clone().normalize().dot(y.clone().normalize()))<.0001,name)
+  const {width,height}=m.material.map.image
+  assert(Math.abs(width-height*x.length()/y.length())<1,name)
+ }
+ console.log('Connected helm lockers and undistorted helm label proportions verified')
+}
+
+{
+ for(const [side,sign] of [['Ignition',1],['Trim',-1]]){
+  const corners=type=>{
+   const obj=scene.getObjectByName(side+type),p=obj.geometry.attributes.position
+   const top=[]
+   for(let i=0;i<p.count;i++)if(p.getY(i)>2.675)top.push(obj.localToWorld(new Vector3().fromBufferAttribute(p,i)))
+   top.sort((a,b)=>sign*(b.z-a.z)||a.x-b.x)
+   return [top[0],top.filter(v=>Math.abs(v.z-top.at(-1).z)<.001).sort((a,b)=>a.x-b.x)[0]]
+  }
+  const [inside,outside]=corners('Fascia'),[innerLip,outerLip]=corners('Support')
+  assert(inside.y-outside.y>.025)
+  assert(Math.abs((innerLip.y-outerLip.y)-(inside.y-outside.y))<.0001)
+  assert(sign*(innerLip.z-inside.z)>.01 && sign*(outside.z-outerLip.z)>.01)
+ }
+ console.log('Both side panels rise inboard with matching tapered supports')
 }

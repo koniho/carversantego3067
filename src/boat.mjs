@@ -1449,7 +1449,10 @@ function helmPrint(mesh,w,h,paint,overlay=false){
   const c=canvas.getContext('2d')
   c.textAlign='center';c.textBaseline='middle'
   const text=(str,x,y,size,max=w,color='#e6e5de')=>{
-   c.fillStyle=color;c.font='600 '+size+'px Arial, sans-serif';c.fillText(str,x,y,max)
+   c.fillStyle=color;c.font='600 '+size+'px Arial, sans-serif'
+   // Fit long captions uniformly so the browser never condenses the glyphs.
+   const fit=Math.min(1,max/Math.max(1,c.measureText(str).width))
+   c.save();c.translate(x,y);c.scale(fit,fit);c.fillText(str,0,0);c.restore()
   }
   paint(c,text)
   const map=new T.CanvasTexture(canvas)
@@ -1459,13 +1462,30 @@ function helmPrint(mesh,w,h,paint,overlay=false){
  panelPrinters.push(print)
  if(typeof document!=='undefined')print(document.createElement('canvas'))
 }
-// Four corner projection for silk-screening sloped and angled surfaces.
+// Preserve the baseline and centre of each marking. Measuring the rise
+// perpendicular to the baseline removes shear on the compound dash angles.
 function legend(name,project,paint,w=1024,h=512){
- const g=new T.PlaneGeometry(1,1),p=g.attributes.position
- for(let i=0;i<4;i++)p.setXYZ(i,...project(i%2,Math.floor(i/2)))
- g.computeVertexNormals()
+ const point=(u,v)=>V(...project(u,v))
+ const centre=point(.5,.5),right=point(1,.5).sub(point(0,.5))
+ const up=point(.5,0).sub(point(.5,1))
+ up.sub(up.clone().projectOnVector(right))
+ const width=right.length(),height=up.length()
+ const g=new T.PlaneGeometry(width,height)
+ const x=right.normalize(),y=up.normalize()
+ g.applyMatrix4(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)))
+ g.translate(...centre.toArray())
  const mesh=add(g,'25262a',0,0,0,name)
- helmPrint(mesh,w,h,paint,true)
+ // Keep square texels. The artwork uses its original pixel coordinates,
+ // while text scales equally in both directions, even on narrow labels.
+ const pixels=Math.max(1,Math.round(h*width/height)),scale=pixels/w
+ helmPrint(mesh,pixels,h,(c,text)=>{
+  c.scale(scale,1)
+  paint(c,(str,u,v,size,max=w,color)=>{
+   c.save();c.translate(u,v);c.scale(1/scale,1)
+   text(str,0,0,size,max*scale,color)
+   c.restore()
+  })
+ },true)
 }
 function dialArt(key,c,text){
  c.fillStyle='#121920';c.fillRect(0,0,512,512)
@@ -1620,18 +1640,30 @@ for(let s of S){
  face([section.at(-1),ptD(z,2.723),[4.397,2.647,z],[4.397,stepY,z]],W)
 
 }
-mould([[3.605,2.249],[3.716,2.492],[3.875,2.713],[4.417,2.636],[4.417,2.248]],-.057,.096,W)
-function taperFascia(mesh,start,end,left,right){
+// Each plate and its moulded support use the same edge offsets. Move
+// the high and low corners along the face rake to preserve the mounting plane.
+const ignitionRise=.217,ignitionRun=.166
+const ignitionEdges={rake:ignitionRun/ignitionRise,port:[.038,-.022],starboard:[-.006,.007]}
+const trimEdges={rake:.235/.259,port:[.014,.009],starboard:[-.035,-.032]}
+function sideFascia(name,profile,left,right,material,edges){
+ const mesh=mould(profile,left,right,material)
+ mesh.name=name
  const p=mesh.geometry.attributes.position
  for(let i=0;i<p.count;i++){
-  const t=T.MathUtils.clamp((p.getY(i)-start)/(end-start),0,1)
-  p.setZ(i,p.getZ(i)+t*(p.getZ(i)<.001?left:-right))
+  const y=p.getY(i)
+  if(y<2.6)continue
+  const [inset,rise]=p.getZ(i)<.001?edges.port:edges.starboard
+  p.setZ(i,p.getZ(i)+inset)
+  // Leave the aft-facing panel's return at the windscreen sill height.
+  if(y>2.69){
+   p.setX(i,p.getX(i)+rise*edges.rake)
+   p.setY(i,y+rise)
+  }
  }
  mesh.geometry.computeVertexNormals()
- return mesh
 }
-const ignitionRise=.217,ignitionRun=.166
-taperFascia(mould([[3.591,2.259],[3.7,2.5],[3.7+ignitionRun,2.5+ignitionRise],[3.885,2.705],[3.621,2.257]],-.044,.083,K),2.5,2.717,.038,.006).name='IgnitionFascia'
+sideFascia('IgnitionSupport',[[3.605,2.249],[3.712,2.5],[3.882,2.722],[4.417,2.636],[4.417,2.248]],-.057,.096,W,ignitionEdges)
+sideFascia('IgnitionFascia',[[3.591,2.259],[3.7,2.5],[3.7+ignitionRun,2.5+ignitionRise],[3.885,2.705],[3.621,2.257]],-.044,.083,K,ignitionEdges)
 for(let z of [-.013,.05]){
  const rake=.109/.241,axis=V(-1,rake,0).normalize()
  const point=(y,d)=>V(3.591+rake*(y-2.259),y,z).addScaledVector(axis,d).toArray()
@@ -1648,8 +1680,8 @@ for(const [z,key] of [[-.013,'PORT'],[.05,'STBD']])
  legend('Ignition'+key,(u,v)=>[3.591+.452*(.133-.01*v)-.001,2.392-.01*v,z+.039*(u-.5)],(c,t)=>t(key,128,32,45),256,64)
 const shifterAft=3.173
 const shelfEnd=3.44
-mould([[shelfEnd,2.143],[shelfEnd,2.437],[3.651,2.459],[3.883,2.712],[4.414,2.623],[4.414,2.143]],1.082,1.333,W)
-taperFascia(mould([[shelfEnd,2.433],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3.658,2.481],[shelfEnd,2.456]],1.095,1.306,B),2.456,2.715,.014,.035).name='TrimFascia'
+sideFascia('TrimSupport',[[shelfEnd,2.143],[shelfEnd,2.437],[3.651,2.456],[3.891,2.720],[4.414,2.623],[4.414,2.143]],1.082,1.322,W,trimEdges)
+sideFascia('TrimFascia',[[shelfEnd,2.433],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3.658,2.481],[shelfEnd,2.456]],1.095,1.306,B,trimEdges)
 // One stainless cup well in the aft end of the throttle shelf.
 {
  const x=3.32,z=1.201
@@ -1677,7 +1709,10 @@ taperFascia(mould([[shelfEnd,2.433],[3.641,2.456],[3.876,2.715],[3.901,2.718],[3
  for(let i=0;i<lip.count;i++)if(lip.getY(i)>0)lip.setY(i,lip.getY(i)+.114*lip.getX(i))
  rod([x,2.36,z],[x,2.363,z],.042,K)
 }
-const trimPoint=(h,z,d=0)=>[3.641+.235*h-.018*d,2.456+.259*h+.016*d,z-.0105*h]
+const trimPoint=(h,z,d=0)=>{
+ const t=h*.94
+ return [3.641+.235*t-.018*d,2.456+.259*t+.016*d,z-.0105*t]
+}
 for(const [j,h] of [.25,.37,.57,.69,.81].entries())for(const s of S){
  const z=1.205+s*(j<2?.023:.039)
  rod(trimPoint(h,z,-.18),trimPoint(h,z,.25),.014,'101117')
@@ -1854,10 +1889,11 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
  },512,244)
  for(const part of root.children.slice(lockerStart))part.position.x+=lockerAdvance
 }
+const lowerHelmX=4.083
 // The lower console is one recessed fascia. Its starboard half is the
 // landing for the sliding acrylic panel, clear of the ignition and shifters.
 {
- const front=4.083,back=4.695,base=2.0135,port=-.666,y=2.132
+ const front=lowerHelmX,back=4.695,base=2.0135,port=-.666,y=2.132
  const width=1.084,height=.199,travel=1.116
  const wall=h=>mix(1.322,1.295,(h-2.018)/.662)
  // Shape X maps to starboard, extrusion runs aft.
@@ -1873,9 +1909,10 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
   path.closePath()
   return path
  }
- const faceShape=new T.Shape([[-wall(base),base],[wall(base),base],[wall(2.143+dashLift),2.143+dashLift],
+ // Leave the outboard corner open to the port wing locker.
+ const faceShape=new T.Shape([[-1.199,base],[wall(base),base],[wall(2.143+dashLift),2.143+dashLift],
   [1.082,2.143+dashLift],[1.082,2.264+dashLift],[.096,2.264+dashLift],[.096,2.248+dashLift],[-.057,2.248+dashLift],
-  [-.057,2.314],[-wall(2.314),2.314]].map(p=>new T.Vector2(...p)))
+  [-.057,2.314],[-wall(2.314),2.314],[-wall(2.235),2.235],[-1.199,2.235]].map(p=>new T.Vector2(...p)))
  faceShape.holes.push(outline(width-.028,height-.024,.038))
  panel(faceShape,front+.016,.016,W,'LowerHelmFront')
  const lining='d6d1c3',depth=back-front-.016,mid=back-depth/2
@@ -1912,14 +1949,30 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
   path.closePath()
   return path
  }
- const liner=box((aft+end)/2,y,-1.299,end-aft-.016,high-low-.014,.006,'a7a49d',.002,'WingLockerLiner')
- liner.rotation.x=.041
- box((aft+end)/2,y-h/2+.009,z-.065,end-aft-.016,.012,.111,'d8d4ca',.002,'WingLockerShelf')
+ // The upper opening stops at the glove box. Below its sill the
+ // passage continues forward through the outboard notch in the console.
+ const join=lowerHelmX+helmAdvance,limit=join+.016,run=limit-aft
+ function wingLining(from,to,bottom,top,name){
+  const wall=h=>-1.290+.095*(h-y)
+  grid([from,to].map(u=>[[u,bottom,wall(bottom)],[u,top,wall(top)]]),'a7a49d').name=name
+ }
+ wingLining(aft,end,2.022,high,'WingLockerLiner')
+ wingLining(end,limit,2.022,2.314,'WingLockerExtension')
+ box((aft+limit)/2,2.022,-1.248,run,.015,.146,'d6d1c3',.002,'WingLockerFloor')
+ box((aft+limit)/2,2.04,z-.007,run,.029,.014,W)
+ box((aft+limit)/2,2.031,-1.313,run,.013,.019,W)
+ const corner=join-.034
+ box((end+corner)/2,2.181,z-.007,corner-end,.266,.014,W)
+ box(corner,2.181,-1.19,.014,.266,.030,W)
+ box((corner+join)/2,2.142,-1.197,join-corner,.186,.004,W)
+ box((corner+join)/2,2.034,-1.197,join-corner,.029,.004,W)
+ box((end+join)/2,2.309,-1.24,join-end,.010,.130,W)
  const frame=new T.Shape([[aft,low],[end,low],[end,high],[aft,high]].map(p=>new T.Vector2(...p)))
  frame.holes.push(profile(w-.034,h-.034,.049))
  add(new T.ExtrudeGeometry(frame,{depth:.014,bevelEnabled:false}),W,0,0,z-.014,'PortWingFrame')
- for(const u of [aft,end])box(u,(low+high)/2,z-.068,.015,high-low,.135,W,.003)
- for(const v of [low,high])box((aft+end)/2,v,z-.068,end-aft,.016,.135,W,.003)
+ box(aft,(low+high)/2,z-.068,.015,high-low,.135,W,.003)
+ box(end,(2.314+high)/2,z-.068,.015,high-2.314,.135,W,.003)
+ box((aft+end)/2,high,z-.068,end-aft,.016,.135,W,.003)
  for(const s of S){
   box((aft+end)/2,y+s*(h/2+.006),z+.009,end-aft,.01,.019,B,.002)
   box((aft+end)/2,y+s*(h/2+.003),z+.018,end-aft,.012,.003,K,.001)
