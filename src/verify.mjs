@@ -2095,8 +2095,20 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
  const deck=berthBox('MCCKBlackPlywood')
  for(const s of [-1,1]){
   const side=s<0?'Port':'Starboard',bed=berthBox(side+'InnerEngineBed')
-  const skid=berthBox(side+'GeneratorSkid')
-  assert(Math.abs(deck.min.y-bed.max.y)<1e-6&&Math.abs(deck.max.y-skid.min.y)<1e-6)
+  assert(Math.abs(deck.min.y-bed.max.y)<1e-6)
+  const tray=berthBox('MCCKDripPan')
+  assert(Math.abs(deck.max.y-tray.min.y)<1e-6)
+  for(const n of ['MCCKBlackPlywood','BerthEquipmentBase'])assert.equal(scene.getObjectByName(n).material.color.getHex(),0x111315)
+  for(const [end,d] of [['Engine',-1],['Generator',1]]){
+   const part=n=>berthBox('MCCK'+end+side+n)
+   assert(Math.abs(berthBox('MCCKClamp'+s+'_'+d).min.y-deck.max.y)<1e-6)
+   let top=tray.max.y
+   for(const b of [...['Foot','Cup','Cushion','Cap','Seat'].map(part),berthBox('MCCK'+end+'Bridge'),part('Stop')]){
+    assert(Math.abs(b.min.y-top)<1e-6,end+side+' bearing')
+    top=b.max.y
+   }
+   assert(Math.abs(part('Snubber').min.y-top-(d===1?.0016:0))<1e-6)
+  }
   const panel=scene.getObjectByName('MCCKBlackPlywood')
   for(const x of [.19,.52,1.052]){
    const ray=new Raycaster(new Vector3(x,0,s*.379),new Vector3(0,-1,0))

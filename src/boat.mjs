@@ -4843,6 +4843,7 @@ root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
 }
 
 }
+const blackPly='111315'
 const genDeck=engineBedY+.0301
 group('Onan • MCCK generator')
 {
@@ -4854,19 +4855,50 @@ group('Onan • MCCK generator')
  const outline=edge.concat([...edge].reverse().map(([x,d])=>[x,-d]))
  const sheet=new T.Shape(outline.map(([x,d])=>new T.Vector2(x,-d)))
  const ply=new T.ExtrudeGeometry(sheet,{depth:genDeck-engineBedY-.002,bevelThickness:.001,bevelSize:.001,bevelSegments:2})
- add(ply,'111315',0,engineBedY+.001,0,'MCCKBlackPlywood').rotation.x=-P/2
- for(const x of [.296,.945])box(x,-.069,0,.079,.015,.418,trim,.005)
+ add(ply,blackPly,0,engineBedY+.001,0,'MCCKBlackPlywood').rotation.x=-P/2
+ // Onan MCCK operator manual, Fig. 2. Heights measured from the plywood.
+ const y=genDeck
+ box(.618,y+.002,0,.924,.004,.47,trim,.0018,'MCCKDripPan')
  for(const s of S){
-  box(.625,genDeck+.0175,s*.174,.959,.035,.064,K,.009,s<0?'PortGeneratorSkid':'StarboardGeneratorSkid')
-  for(const x of [.296,.945]){
-   rod([x,-.116,s*.174],[x,-.073,s*.174],.036,rubber)
-   rod([x,-.064,s*.186],[x,-.049,s*.186],.012,C)
+  box(.618,y+.012,s*.233,.924,.022,.004,paint,.0015)
+  box(.618+s*.46,y+.012,0,.004,.022,.463,paint,.0015)
+  for(const x of [.166,.48,1.067])rod([x,y,s*.394],[x,y+.002,s*.394],.009,F)
+  // Folded hold-downs hook over the pan rim at each end.
+  for(const end of S){
+   const at=d=>.618+end*(.46+d),z=s*.15
+   box(at(.019),y+.002,z,.032,.004,.044,C,.001,'MCCKClamp'+s+'_'+end)
+   box(at(.005),y+.012,z,.004,.024,.044,C,.001)
+   box(at(-.004),y+.025,z,.022,.004,.044,C,.001)
+   rod([at(.021),y+.004,z],[at(.021),y+.006,z],.01,F)
+   add(new T.CylinderGeometry(.007,.007,.006,6),C,at(.021),y+.009,z)
   }
-  for(const x of [.19,1.056]){
-   rod([x,genDeck+.035,s*.174],[x,genDeck+.038,s*.174],.014,C)
-   add(new T.CylinderGeometry(.009,.009,.007,6),F,x,genDeck+.0415,s*.174)
+ }
+ for(const [x,end] of [[.296,'Engine'],[.945,'Generator']]){
+  const cone=end==='Generator'
+  box(x,-.069,0,.079,.015,.418,trim,.005,'MCCK'+end+'Bridge')
+  // Raised cradle between the bridge and the casting.
+  box(x,-.057,0,.07,.012,.112,paint,.003)
+  for(const s of S){
+   const z=s*.174,id='MCCK'+end+(s<0?'Port':'Starboard')
+   const disc=(a,b,r,c,name='',n=32)=>add(new T.CylinderGeometry(r,r,b-a,n),c,x,y+(a+b)/2,z,id+name)
+   box(x,y+.007,z,.116,.006,.086,paint,.003,id+'Foot')
+   for(const dx of [-.047,.047]){
+    rod([x+dx,y+.01,z],[x+dx,y+.012,z],.009,F)
+    add(new T.CylinderGeometry(.0065,.0065,.005,6),C,x+dx,y+.0145,z)
+   }
+   disc(.01,.016,.038,iron,'Cup')
+   const profile=cone?[[35,16],[36,18],[36,22],[33,24],[22,53],[21,57],[21,62]]:
+    [[29,16],[31,18],[31,23],[29,25],[29,53],[31,55],[31,60],[29,62]]
+   const section=[[7,16],...profile,[7,62],[7,16]].map(([r,h])=>new T.Vector2(r/1000,h/1000))
+   add(new T.LatheGeometry(section,32),rubber,x,y,z,id+'Cushion')
+   disc(.062,.067,.026,F,'Cap')
+   disc(.067,.071,.022,C,'Seat')
+   disc(.086,.1,.006,F,'Stud')
+   disc(.086,.089,.015,rubber,'Stop')
+   disc(cone?.0906:.089,.094,.018,C,'Snubber')
+   disc(.094,.103,.009,C,'Bolt',6)
+   if(cone&&s<0)pipe([[x,y+.095,z],[x+.032,y+.09,z-.014],[x+.062,y+.063,z-.023],[x+.074,y+.008,z-.021]],.0035,'aa835c')
   }
-  for(const x of [.166,.48,1.067])rod([x,genDeck,s*.394],[x,genDeck+.002,s*.394],.009,F)
  }
  // Ventilated generator end and control cabinet.
  shaft(.622,1.081,.098,0,.156,paint).name='MCCKAlternator'
@@ -5502,7 +5534,7 @@ group('Berth equipment • water heater and AC')
   if(w<.015)break
   pad.push([x,w]);pad.unshift([x,Math.max(edge(x,-1),inside(x))])
  }
- // One open-sided service notch in the aft edge, including the grain lines.
+ // One open-sided service notch in the aft edge.
  const round=(x,z,a)=>seq(12,t=>[x+.03*Math.cos(a+t*P/2),z+.03*Math.sin(a+t*P/2)])
  pad.splice(pad.length/2,0,[aft,-.112],...round(aft+.122,-.082,-P/2),
   ...round(aft+.122,.377,0),[aft,.407])
@@ -5516,24 +5548,7 @@ group('Berth equipment • water heater and AC')
   add(collar,K,x,base,z).rotation.x=P/2
  }
  const geo=new T.ExtrudeGeometry(board,{depth:thick,bevelEnabled:false,curveSegments:24})
- add(geo,'b47c4c',0,base,0,'BerthEquipmentBase').rotation.x=P/2
- // Long grain terminates at the hull, fascia and service penetrations.
- for(let i=0;i<146;i++){
-  const z=-.651+i*.0151,ends=[]
-  pad.forEach(([x,a],j)=>{
-   const [u,b]=pad[(j+1)%pad.length]
-   if((a<z)!=(b<z))ends.push(mix(x,u,(z-a)/(b-a)))
-  })
-  for(const [x,c,r] of holes)if(Math.abs(z-c)<r+.004){
-   const d=Math.sqrt((r+.004)**2-(z-c)**2)
-   ends.push(x-d,x+d)
-  }
-  ends.sort((a,b)=>a-b)
-  for(let j=0;j<ends.length;j+=2){
-   const l=ends[j]+.008,r=ends[j+1]-.008
-   if(r>l)pipe(seq(6,t=>[mix(l,r,t),base,z+.0014*Math.sin(i*33+t*7)]),.00055,i%3?'ad7547':'c18a57')
-  }
- }
+ add(geo,blackPly,0,base,0,'BerthEquipmentBase').rotation.x=P/2
  // Upright tank with black caps, service panel and plumbing on the aft face.
  const heater=(a,b,r,c)=>rod([hx,a,hz],[hx,b,hz],r,c)
  heater(base,.111,.207,dark)
