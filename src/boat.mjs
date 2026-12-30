@@ -1515,12 +1515,24 @@ function instrument(panel,y,z,r,key,angle){
 const dashStart=root.children.length
 // One continuous three-facet dashboard, including the lower switch and wheel panels.
 let shapeX=(z,y)=>4.058-.68*Math.max(0,Math.abs(z-.59)-.186)+.414*(y-2.61)
-const ptD=(z,y,offset=0)=>[shapeX(z,y)+offset,y,z]
+// The lower controls project aft of the gauge bank. Both bends in the
+// gelcoat follow the same three facets, including the two mitred corners.
+const stepY=2.468,stepDepth=.055
+const ptD=(z,y,offset=0)=>[shapeX(z,y)+offset-(y<stepY?stepDepth:0),y,z]
+function dashSection(z){
+ const x=shapeX(z,stepY)
+ const bend=(edge,sign)=>seq(6,t=>{
+  const u=sign<0?1-t:t
+  return [edge+sign*.006*(.414*u*u-(1-u)**2),stepY+sign*.006*u*u,z]
+ })
+ return [ptD(z,2.264),...bend(x-stepDepth+.006,-1),...bend(x-.006,1),ptD(z,2.498)]
+}
 let cuts=[.084,.404,.776,1.096]
 for(let i=0;i<3;i++){
  let a=cuts[i],b=cuts[i+1],z=(a+b)/2
  let panel=(l,h,m,d,c)=>face([ptD(a+m,l,d),ptD(b-m,l,d),ptD(b-m,h,d),ptD(a+m,h,d)],c)
- panel(2.264,2.498,0,0,W);panel(2.71,2.723,0,0,W);panel(2.282,2.437,.012,-.006,'22242b')
+ grid([dashSection(a),dashSection(b)],W).name='HelmStep'+i
+ panel(2.71,2.723,0,0,W);panel(2.282,2.437,.012,-.006,'22242b')
  face([ptD(a,2.723),ptD(b,2.723),[4.397,2.647,b],[4.397,2.647,a]],W)
  face([ptD(a,2.264),ptD(b,2.264),[4.397,2.264,b],[4.397,2.264,a]],W)
  rod(ptD(a,2.723,-.012),ptD(b,2.723,-.012),.008,K)
@@ -1592,19 +1604,21 @@ dashLabel('FirePanel',.86,2.374,.048,.027,['AUTOMATIC','FIRE SYSTEM'],.022)
 rod(ptD(.86,2.316,-.008),ptD(.86,2.316,-.026),.018,'b97630')
 for(let s of S){
  let z=.59+s*.506
- face([ptD(z,2.264),ptD(z,2.723),[4.397,2.647,z],[4.397,2.264,z]],W)
- // The port ignition moulding already closes this side of the dashboard.
+ const section=dashSection(z)
+ grid(section.map(p=>[p,[4.397,p[1],z]]),W)
+ face([section.at(-1),ptD(z,2.723),[4.397,2.647,z],[4.397,2.498,z]],W)
 
 }
 mould([[3.605,2.249],[3.716,2.492],[3.875,2.713],[4.417,2.636],[4.417,2.248]],-.057,.096,W)
-mould([[3.591,2.259],[3.7,2.5],[3.866,2.717],[3.885,2.705],[3.621,2.257]],-.044,.083,K).name='IgnitionFascia'
+const ignitionRise=.217,ignitionRun=.166
+mould([[3.591,2.259],[3.7,2.5],[3.7+ignitionRun,2.5+ignitionRise],[3.885,2.705],[3.621,2.257]],-.044,.083,K).name='IgnitionFascia'
 for(let z of [-.013,.05]){
  rod([3.643,2.353,z],[3.603,2.353,z],.019,C)
  rod([3.674,2.419,z],[3.636,2.419,z],.011,C)
  pipe([[3.606,2.357,z],[3.57,2.338,z],[3.568,2.281,z]],.003,C)
  box(3.563,2.234,z,.019,.102,.032,z<0?'e48028':W,.009)
 }
-legend('IgnitionWarning',(u,v)=>[3.70+.166*(.51-v*.45)-.001,2.50+.217*(.51-v*.45),-.039+.117*u],(c,t)=>{
+legend('IgnitionWarning',(u,v)=>[3.70+ignitionRun*(.51-v*.45)-.001,2.50+ignitionRise*(.51-v*.45),-.039+.117*u],(c,t)=>{
  const lines=['WARNING','GASOLINE VAPORS CAN EXPLODE','BEFORE STARTING ENGINE','OPERATE BLOWER 4 MIN. AND CHECK','ENGINE COMPARTMENT FOR GASOLINE','VAPORS. RUN BLOWER BELOW','CRUISING SPEED.','','FOR SAFE AND PROPER OPERATION','READ YOUR OWNER’S MANUAL.']
  lines.forEach((s,i)=>t(s,256,48+i*46,i?25:42,486))
 },512,512)
@@ -1691,12 +1705,14 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
 // Port glove box. The sloping front and horizontal return lift as one bent sheet.
 {
  const lockerStart=root.children.length
- const top=2.659,hinge=3.935,black='212226'
+ const top=2.659,hinge=3.921,black='212226'
  const portWall=y=>mix(-1.322,-1.295,(y-2.018)/.662)
  const outboard=portWall(top)+.128,inboard=-.251
  const z=(outboard+inboard)/2,span=inboard-outboard
  const hinges=[outboard+.107,inboard-.107]
- const slope=.173,front=y=>3.718+(y-2.43)*Math.tan(slope)
+ const slope=Math.atan2(ignitionRun,ignitionRise)
+ const front=y=>3.858+(y-top)*ignitionRun/ignitionRise
+ const sill=front(2.393)+.009
  const metal=new T.MeshStandardMaterial({color:'#'+black,metalness:.43,roughness:.54})
  function section(points,start,width,color,name){
   const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
@@ -1704,19 +1720,19 @@ for(const part of root.children.slice(dashStart))part.position.y+=dashLift
  }
  // Leave the top and face open between the molded end cheeks.
  for(const [a,b] of [[portWall(top),outboard-.003],[z+span/2+.003,-.058]]){
-  const cheek=section([[3.724,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[3.724,2.415]],a,b-a,W,'HelmLockerCheek')
+  const cheek=section([[sill,2.314],[4.074,2.314],[4.074,top],[front(top)+.009,top],[sill,2.393]],a,b-a,W,'HelmLockerCheek')
   if(a===portWall(top)){
    const pos=cheek.geometry.attributes.position
    for(let i=0;i<pos.count;i++)if(pos.getZ(i)===0)pos.setZ(i,portWall(pos.getY(i))-a-.0003)
    cheek.geometry.computeVertexNormals()
   }
   const u=(a+b)/2
-  rod([3.841,top,u],[3.841,top+.006,u],.052,C)
-  rod([3.841,top+.006,u],[3.841,top+.007,u],.045,B)
+  rod([3.946,top,u],[3.946,top+.006,u],.052,C)
+  rod([3.946,top+.006,u],[3.946,top+.007,u],.045,B)
  }
- box(3.9,2.35,z,.351,.074,span+.006,W,.006,'HelmLockerSill')
- box(3.905,2.389,z,.325,.005,span,W,.002,'HelmLockerFloor')
- box(4.006,2.647,z,.139,.024,span+.006,W,.003)
+ box((sill+4.074)/2,2.35,z,4.074-sill,.074,span+.006,W,.006,'HelmLockerSill')
+ box((sill+4.071)/2,2.389,z,4.071-sill,.005,span,W,.002,'HelmLockerFloor')
+ box((hinge+4.076)/2,2.647,z,4.072-hinge,.024,span+.006,W,.003)
  for(const u of hinges){
   box(hinge+.021,top+.004,u,.04,.006,.041,black,.002)
   rod([hinge,top+.010,u-.023],[hinge,top+.010,u+.023],.005,black)
@@ -1808,7 +1824,7 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 // A second independent sliding panel along the port wing. A liner follows
 // the slope of the existing wing skin.
 {
- const aft=2.748,end=4.211,z=-1.175,x=3.117,y=2.337,travel=.714
+ const aft=2.693,end=4.156,z=-1.175,x=3.062,y=2.337,travel=.714
  const w=.697,h=.484,low=2.047,high=2.629
  function profile(width,height,r){
   const path=new T.Shape(),a=width/2-r,b=height/2-r

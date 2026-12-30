@@ -1525,7 +1525,7 @@ console.log('Both banks of overhead doors open to continuous storage')
  }
  assert.equal(amount,-Math.PI)
  const floor=new Box3().setFromObject(scene.getObjectByName('HelmLockerFloor'),true)
- assert(floor.min.x>4.25&&floor.max.x<=railBounds("PortHelmBacking").min.x)
+ assert(floor.min.x>railBounds("PortWingFrame").max.x&&floor.max.x<=railBounds("PortHelmBacking").min.x)
  for(const end of scene.getObjectsByProperty("name","HelmLockerCheek"))assert(new Box3().setFromObject(end,true).max.z<-.057)
  for(let i=0;i<=90;i++){
   g.rotation.z=amount*i/90
@@ -1562,7 +1562,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
 {
  for(const [id,p,d,door,back] of [
   ['HelmStorage',[4.36,2.132,-.666],[1,0,0],'SmokedPlexiglass','HelmStorageBack'],
-  ['PortWingStorage',[3.117,2.337,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
+  ['PortWingStorage',[3.062,2.337,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
  ]){
   const {g,axis,amount}=openings.find(a=>a.g.name===id)
   const ray=new Raycaster(new Vector3(...p),new Vector3(...d))
@@ -1589,4 +1589,17 @@ console.log('Printed panel textures, face heights and cable paths verified')
  assert.equal(boat.getObjectsByProperty('name','SlottedSpoke').length,3)
  assert(scene.getObjectByName('CarverWheelT'))
  console.log('Both sliding lockers, 13 recessed textured gauges and steering wheel verified')
+}
+
+{
+ const frontX=(name,y,z)=>new Raycaster(new Vector3(3.88,y,z),new Vector3(1,0,0)).intersectObject(scene.getObjectByName(name))[0].point.x
+ const rake=(name,z)=>(frontX(name,2.638,z)-frontX(name,2.58,z))/.058
+ assert(Math.abs(rake('HelmLockerDoor',-.61)-rake('IgnitionFascia',.02))<.0001)
+ for(const [i,z] of [.24,.59,.94].entries()){
+  const step=scene.getObjectByName('HelmStep'+i)
+  const x=frontX(step.name,2.513,z)+.414*.02+.0275
+  const top=new Raycaster(new Vector3(x,2.6,z),new Vector3(0,-1,0)).intersectObject(step)[0]
+  assert(Math.abs(top.point.y-2.533)<.00001 && Math.abs(top.face.normal.y)>.999)
+ }
+ console.log('Port locker and ignition rake match, all three dashboard ledges are level')
 }

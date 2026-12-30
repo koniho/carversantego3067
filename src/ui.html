@@ -320,7 +320,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Helm wheel':[[3.751,2.936,.478],[4.108,2.67,.586],[],'Slotted spokes, stitched rim and embossed T hub.',60],
 'Port controls':[[3.843,2.857,.305],[4.224,2.584,.183],[],'Port gauges, ignition and auxiliary switches.',76],
 'Starboard controls':[[3.827,2.904,1.002],[4.211,2.599,1.01],[],'Engine instruments, spotlight and trim controls.',65],
-'Helm seating':[[3.946,2.882,-.325],[3.883,2.567,.59],[26],'Wheel and pedestal heights estimated from the seated helm photo.',55]}
+'Helm seating':[[3.946,2.882,-.325],[3.883,2.567,.59],[26],'Wheel and pedestal heights estimated from the seated helm photo.',55],
+'Helm step':[[3.417,2.987,-.248],[4.242,2.547,-.051],[],'Port locker and ignition panel share the same slope. The switch bank steps out below the instruments.',58]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -928,7 +929,7 @@ const tabs=[...document.querySelectorAll('#dock button')],pages=[...document.que
 const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
- ['Flybridge',14,[173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
+ ['Flybridge',14,[174,173,169,170,171,172,165,167,168,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
