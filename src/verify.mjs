@@ -2439,3 +2439,11 @@ for(const id of ['PortLockerCup','InnerLockerCup']){
  assert(well.max.y-hit.point.y>.085)
 }
 console.log('Both dash cup wells open through the molded ledge')
+for(const id of ['Port','Starboard']){
+ const braid=scene.getObjectByName(id+'LubeBraid'),bounds=railBounds(id+'LubeBraid')
+ const flange=railBounds(id+'LubeFlange'),boss=railBounds(id+'LubeBoss')
+ assert(braid.material.map.image.width===1536)
+ assert(bounds.max.y>.08 && bounds.min.x<boss.max.x && bounds.max.x>flange.min.x-.03)
+ assert(Math.abs(flange.getCenter(new Vector3()).x-.205*(.37-.035))<.002)
+}
+console.log('Twin braided lines, high arcs and raked transom flanges verified')

@@ -4914,16 +4914,57 @@ for(let t of S){
  rod([-.137,-.079,z+t*.14],[-.137,-.079,z+t*.152],.035,enamel)
  for(let dx of [-.025,.025])rod([-.137+dx,-.079,z+t*.151],[-.137+dx,-.079,z+t*.155],.004,C)
  for(const [y,w] of [[-.019,.077],[-.107,.086],[-.209,.066]]){
-  rod([-.225,y,z+t*w],[-.249,y,z+t*w],.012,enamel)
-  const stud=add(new T.CylinderGeometry(.009,.009,.011,6),steel,-.253,y,z+t*w)
-  stud.rotation.z=P/2
+  const u=z+t*w
+  rod([-.222,y,u],[-.25,y,u],.018,enamel,.015)
+  rod([-.25,y,u],[-.253,y,u],.012,steel)
+  const nut=add(new T.CylinderGeometry(.010,.010,.01,6),steel,-.258,y,u)
+  nut.rotation.z=P/2
+  rod([-.261,y,u],[-.268,y,u],.005,C)
  }
 }
-// Raised upper cap, flared tower and swept trim pin housing
-const tower=[[.039,-.248,-.36,.057],[.026,-.229,-.383,.074],[-.077,-.226,-.394,.079],[-.119,-.221,-.403,.086],[-.169,-.213,-.405,.087],[-.235,-.178,-.414,.081],[-.264,-.174,-.434,.079],[-.282,-.173,-.475,.076],[-.318,-.168,-.701,.058],[-.364,-.164,-.727,.072],[-.392,-.168,-.73,.084]]
+// Cast upper shoulder, narrow cap lip, joint line and recessed lower neck.
+const tower=[[.032,-.242,-.394,.075],[.015,-.236,-.398,.077],[-.077,-.226,-.401,.081],[-.119,-.221,-.406,.086],[-.169,-.213,-.41,.087],[-.176,-.208,-.416,.092],[-.181,-.207,-.417,.092],[-.185,-.21,-.408,.081],[-.235,-.178,-.411,.078],[-.264,-.174,-.43,.079],[-.282,-.173,-.475,.076],[-.318,-.168,-.701,.058],[-.364,-.164,-.727,.072],[-.392,-.168,-.73,.084]]
 casting(tower,enamel)
-box(-.309,.036,z,.137,.026,.139,iron,.012)
-for(let x of [-.362,-.257])for(let t of S)rod([x,.047,z+.052*t],[x,.055,z+.052*t],.009,steel)
+casting([[.034,-.24,-.396,.076],[.029,-.24,-.396,.076]],'485058')
+box(-.318,.042,z,.157,.019,.153,enamel,.009,leg+'GearCap')
+for(const x of [-.374,-.262])for(const t of S){
+ rod([x,.051,z+.054*t],[x,.053,z+.054*t],.011,iron)
+ add(new T.CylinderGeometry(.008,.008,.005,6),steel,x,.055,z+.054*t)
+}
+for(const t of S){
+ const side=z+t*.08
+ mould([[-.203,-.012],[-.245,.016],[-.291,.024],[-.248,-.054],[-.238,-.157],[-.238,-.225],[-.203,-.24]],side-.007,side+.007,enamel)
+ mould([[-.213,-.078],[-.254,-.068],[-.254,-.085],[-.215,-.104]],side-.01,side+.01,iron)
+}
+// Owner photograph: stainless braid leaves the port cheek of each drive.
+// Positions relative to the raked transom, with a service arc above the yoke.
+{
+ const y=.035,u=z-.19,seat=sternX(y)-sternX(-.132)
+ const n=V(-1,-sternRake,0).normalize()
+ const at=d=>V(seat,y,u).addScaledVector(n,d).toArray()
+ rod(at(-.003),at(.004),.025,'b9b4a4',.023).name=leg+'LubeFlange'
+ rod(at(.003),at(.015),.011,steel)
+ for(let i=0;i<4;i++)rod(at(.014+.004*i),at(.018+.004*i),i%2?.008:.009,C)
+ const x=-.293,h=-.009
+ rod([x,h,z-.068],[x,h,z-.083],.016,enamel).name=leg+'LubeBoss'
+ const adapter=add(new T.CylinderGeometry(.011,.011,.013,6),'aa9271',x,h,z-.089)
+ adapter.rotation.x=P/2
+ pipe([[x,h,z-.094],[x,h,z-.106],[x,.001,z-.114],[x,.021,z-.114]],.0065,steel)
+ rod([x,.012,z-.114],[x,.032,z-.114],.009,C)
+ const path=new T.CatmullRomCurve3([V(x,.028,z-.114),V(x,.047,z-.114),V(-.271,.068,z-.11),
+   V(-.209,.08,z-.098),V(-.139,.083,z-.105),V(-.085,.057,z-.167),V(...at(.041)),V(...at(.027))])
+ const hose=add(new T.TubeGeometry(path,72,.0064,16),steel,0,0,0,leg+'LubeBraid')
+ helmPrint(hose,1536,192,c=>{
+  c.fillStyle='#50504e';c.fillRect(0,0,1536,192)
+  for(let row=-1;row<=16;row++)for(let col=-1;col<=128;col++){
+   c.save();c.translate(col*12,row*12);c.rotate((col+row)%2?P/4:-P/4)
+   for(const [dy,color] of [[-4,'#777672'],[-2,'#c6c4b9'],[0,'#949590'],[2,'#d1d0c8']]){
+    c.fillStyle=color;c.fillRect(-8,dy,16,2)
+   }
+   c.restore()
+  }
+ })
+}
 // Conform the printed bands to the same facets and axial stations as the casting.
 function driveBand(name,first,label){
  const heights=[-.031,-.077,-.119,-.159]
@@ -4954,12 +4995,6 @@ function driveBand(name,first,label){
 driveBand('DriveLeft',-4,'merCruiser')
 driveBand('DriveRight',12,'merCruiser')
 driveBand('DriveRear',20,'Alpha One')
-for(const t of S){
- const u=z+t*.085
- rod([-.307,-.19,u-.008*t],[-.307,-.19,u+.003*t],.018,'080d12')
- rod([-.307,-.19,u+.003*t],[-.307,-.19,u+.005*t],.012,steel)
- box(-.307,-.19,u+.006*t,.018,.002,.002,enamel).rotation.z=.34
-}
 plate(-.36,[[-.735,.043],[-.667,.079],[-.441,.101],[-.208,.116],[-.127,.055]],iron)
 plate(-.411,[[-.761,.055],[-.74,.091],[-.53,.11],[-.198,.102],[-.164,.065]],enamel)
 casting([[-.387,-.174,-.714,.056],[-.419,-.175,-.727,.056],[-.422,-.18,-.541,.066],[-.471,-.178,-.484,.048],[-.537,-.177,-.48,.044],[-.584,-.177,-.492,.052],[-.631,-.18,-.497,.061]],iron)
