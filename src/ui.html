@@ -294,7 +294,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Rumrunner II':[[-2.07,.78,-.85],[-.557,.35,-.85],[],'Port swim step · Brush lettering.'],
 'Port emblem':[[2.32,2.39,-2.21],[2.33,2.149,-1.54],[],'30 Santego · Below the port handrail.'],
 'Starboard emblem':[[2.32,2.39,2.21],[2.33,2.149,1.54],[],'30 Santego · Below the starboard handrail.'],
-'Port berth cabinet':[[6.378,1.215,.245],[6.592,1.043,-.955],[],'Tap either French door. Storage continues behind the angled backrest.',53],
+'Port berth cabinet':[[6.378,1.125,.245],[6.592,.942,-.955],[],'Tap either French door. Storage continues behind the angled backrest.',53],
 'Starboard berth cabinet':[[6.244,.793,-.324],[6.322,.8,.76],[],'Equal compartments · Tap the wood pulls on the aft edges. Both doors hinge forward.',76],
 'Berth layout':[[7.105,3.48,-.001],[7.115,.59,0],[3,4,5,6,26,27,31],'Shortened starboard foot with clearance for the tall cabinet.',62],
 'Berth tambour':[[6.923,1.118,-.247],[7.38,.804,-.847],[],'Port bedside shelf · Tap the brown slats to slide the door open.',49],
@@ -327,7 +327,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Connected lockers':[[3.8796,2.159,-1.254],[4.6596,2.139,-1.205],[],'Looking forward from the port locker into the storage beneath the helm.',76],
 'Helm plan':[[4.86,8.1,.001],[4.86,1.97,0],[26],'Rounded cabin and flybridge edges viewed from above.',44],
 'Bow grab rails':[[8.31,2.46,.001],[6.39,1.95,0],[],'Twin grab rails alongside the raised foredeck, looking aft toward the blue stripe.',64],
-'Port window fit':[[6.33,2.18,-2.35],[5.86,1.567,-1.459],[],'Forward edge of the port window below the striped tier.',48]}
+'Port window fit':[[6.33,2.18,-2.35],[5.86,1.567,-1.459],[],'Forward edge of the port window below the striped tier.',48],
+'Stateroom bench':[[6.19,.935,-.327],[6.91,.711,-.794],[],'Palm-print cushions and twin blue rolls · Tap either closet door to open it.',86]}
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -911,7 +912,7 @@ function applyCutaway(k,hide){
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
  if(k==='Bow hatch frame')toggle(openings.find(a=>a.g.name==='BowHatch'),1)
  if(k==='Berth edge'||k==='Starboard berth cabinet')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
- if(k==='Berth tambour'||k==='Berth layout'||k.endsWith('berth cabinet')||k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light'||k==='Anchor locker')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
+ if(k==='Stateroom bench'||k==='Berth tambour'||k==='Berth layout'||k.endsWith('berth cabinet')||k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light'||k==='Anchor locker')toggle(openings.find(a=>a.bedding),k==='Berth hatch'?1:0)
  if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Battery selector')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
@@ -945,7 +946,7 @@ const areas=[
  ['Foredeck',59,[179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[18,19,163,162,24,25,26,29,39,40,41,48,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
- ['Stateroom',6,[149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
+ ['Stateroom',6,[181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[180,132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
 ]

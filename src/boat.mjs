@@ -3623,8 +3623,7 @@ for(const [name,base,height,r,color] of [['MattressBase',.54,.09,.018,A],['Mattr
   }
   cushion.material=cushion.material.clone()
   cushion.material.roughness=.94
-  if(typeof document!=='undefined'&&document.createElement('canvas').getContext){
-   const cloth=document.createElement('canvas')
+  const printCloth=cloth=>{
    cloth.width=cloth.height=1024
    const ctx=cloth.getContext('2d')
    ctx.fillStyle='#eeeae0';ctx.fillRect(0,0,1024,1024)
@@ -3660,6 +3659,8 @@ for(const [name,base,height,r,color] of [['MattressBase',.54,.09,.018,A],['Mattr
    map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
    cushion.material.map=map;cushion.material.color.setHex(0xffffff)
   }
+  panelPrinters.push(printCloth)
+  if(typeof document!=='undefined')printCloth(document.createElement('canvas'))
  }
 }
 for(let z of [-.262,.342])box(7.564+.205*z,.846,z,.353,.134,.569,W,.061).rotation.y=.202
@@ -3740,27 +3741,48 @@ berthHatch.pose=t=>{
   m.geometry.computeVertexNormals()
   m.geometry.computeBoundingBox()
   m.geometry.computeBoundingSphere()
+  return m
  }
- fitted('BowBenchBase',.407,.32,.039,.478,.359,W,.035)
- fitted('BowBenchSeat',.406,.61,.04,.123,.361,A,.047)
- fitted('BowBenchBack',.385,.831,-.088,.346,.103,A,.046)
- // A continuous well behind the backrest, with no shelf at door height.
- fitted('BenchWellFloor',.382,.411,-.213,.018,.14,W,.002)
- fitted('BenchWellFront',.382,.722,-.15,.604,.014,W,.002)
- fitted('BenchWellBack',.382,.761,-.276,.718,.014,W,.002)
+ // Use the mattress fabric at its original scale, folding the print over
+ // the curved edges of the seat and the front of the upright cushion.
+ const cloth=bedding.getObjectByName('Mattress').material
+ function upholster(m,vertical){
+  m.material=cloth
+  const {position:p,normal:n,uv}=m.geometry.attributes
+  const size=m.geometry.boundingBox.getSize(V())
+  for(let i=0;i<p.count;i++){
+   const u=p.getX(i)+m.position.x
+   const v=vertical?p.getY(i):p.getZ(i)
+   const d=vertical?size.z/2-p.getZ(i):size.y/2-p.getY(i)
+   const side=n.getX(i),edge=vertical?n.getY(i):n.getZ(i)
+   uv.setXY(i,(u+side*d)/.81,(v+edge*d)/.81)
+  }
+ }
+ const seatTop=.490,backTop=.767,sill=backTop+.01
+ fitted('BowBenchBase',.407,.191,.039,.245,.359,W,.018)
+ for(const [i,y] of [.333,.373].entries())
+  fitted('BowBenchRoll'+i,.415,y,.044,.041,.381,A,.019)
+ upholster(fitted('BowBenchSeat',.406,(seatTop+.393)/2,.04,seatTop-.393,.361,A,.022),false)
+ upholster(fitted('BowBenchBack',.385,(seatTop+backTop)/2,-.088,backTop-seatTop,.103,A,.023),true)
+ // The closet extends down behind the backrest, below the seat.
+ const floor=.22
+ fitted('BenchWellFloor',.382,floor-.009,-.213,.018,.14,W,.002)
+ fitted('BenchWellFront',.382,(sill+floor)/2,-.15,sill-floor,.014,W,.002)
+ fitted('BenchWellBack',.382,(1.12+floor)/2,-.276,1.12-floor,.014,W,.002)
  const rake=Math.atan2(.116,.212)
  fitted('BenchWellSlope',.382,1.226,-.218,Math.hypot(.116,.212),.014,W,.002,rake)
  fitted('BenchLockerCap',.382,1.334,-.095,.018,.146,W,.002)
- fitted('BenchLockerSill',.382,1.012,-.084,.021,.146,W,.002)
- fitted('BenchLockerAftRail',-.424,1.174,-.033,.306,.018,W,.002)
- const cheek=new T.Shape([[-.283,.402],[-.143,.402],[-.143,1.002],[-.022,1.002],[-.022,1.343],[-.16,1.343],[-.283,1.12]].map(([z,y])=>new T.Vector2(-z,y)))
+ fitted('BenchLockerSill',.382,sill,-.084,.021,.146,W,.002)
+ const bottom=sill+.016,top=1.315,mid=(top+bottom)/2
+ fitted('BenchLockerAftRail',-.424,mid,-.033,top-bottom+.014,.018,W,.002)
+ const cheek=new T.Shape([[-.283,floor-.018],[-.143,floor-.018],[-.143,backTop],[-.022,backTop],[-.022,1.343],[-.16,1.343],[-.283,1.12]].map(([z,y])=>new T.Vector2(-z,y)))
  add(new T.ExtrudeGeometry(cheek,{depth:.016,bevelEnabled:false}),W,.366,0,0,'BenchLockerEnd').rotation.y=P/2
  for(const [name,hinge,dir] of [['BerthPortAft',-.424,1],['BerthPortForward',.366,-1]]){
   const center=hinge+dir*.1975
-  movable(name,[hinge,1.174,0],'ry',-dir*1.52,()=>{
-   box(center,1.171,-.01,.389,.287,.018,W,.004,name+'Panel')
+  movable(name,[hinge,mid,0],'ry',-dir*1.52,()=>{
+   box(center,mid,-.01,.389,top-bottom,.018,W,.004,name+'Panel')
    box(center,1.318,-.008,.391,.019,.025,D,.003,name+'Trim')
-   for(const y of [1.084,1.262])rod([hinge,y-.021,0],[hinge,y+.021,0],.004,C)
+   for(const y of [bottom+.06,top-.06])rod([hinge,y-.021,0],[hinge,y+.021,0],.004,C)
   })
  }
  root=berthRoot

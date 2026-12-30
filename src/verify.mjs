@@ -1246,6 +1246,13 @@ for(const name of ['GalleyVent',...Array.from({length:8},(_,i)=>'VentSlat'+(i+1)
  assert.equal(scene.getObjectByName(name).material,scene.getObjectByName('ReturnFrame').material)
 console.log('Stove vent and berth return share silver material')
 {
+ const bed=scene.getObjectByName('Mattress')
+ assert(bed.material.map)
+ for(const part of ['BowBenchSeat','BowBenchBack'])
+  assert.equal(scene.getObjectByName(part).material.map,bed.material.map)
+ const seat=railBounds('BowBenchSeat')
+ assert(Math.abs(seat.max.y-.49)<.001 && Math.abs(seat.min.y-railBounds('BowBenchRoll1').max.y)<.001)
+ assert(Math.abs(railBounds('BowBenchBack').min.y-seat.max.y)<.001)
  const frame=boat.getObjectByName('PortBenchJoinery')
  frame.updateWorldMatrix(true,true)
  const ref=boat.getObjectByName('BerthDropFront')
@@ -1262,7 +1269,8 @@ console.log('Stove vent and berth return share silver material')
    door.rotation.y=openings.find(a=>a.g===door).amount*i/32
    door.updateWorldMatrix(true,true)
    const bounds=new Box3().setFromObject(door,true)
-   assert(bounds.min.x>6.128 && bounds.min.y>1.004)
+   assert(bounds.min.x>6.128 && bounds.min.y>railBounds('Mattress').max.y+.012)
+   assert(bounds.min.y>railBounds('BowBenchBack').max.y+.02)
   }
   door.rotation.y=0
  }
@@ -1271,7 +1279,7 @@ console.log('Stove vent and berth return share silver material')
   const origin=frame.localToWorld(new Vector3(x,1.095,-.209))
   const hit=new Raycaster(origin,new Vector3(0,-1,0)).intersectObject(boat,true)[0]
   assert.equal(hit.object.name,'BenchWellFloor')
-  assert(hit.distance>.65)
+  assert(hit.distance>.85)
  }
  console.log('Port bench wall fit, matching trim, door travel and open storage behind backrest verified')
 }

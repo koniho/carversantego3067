@@ -156,7 +156,7 @@ Views 102–104 cover the raked stern wings, bow and side decks. Cleat spacing, 
 View 105 shows the microwave flush against the port mirror. Views 106–108 show the stowed Danforth, chain entry into the anchor locker and transverse stock. Roller spacing, hardware dimensions and chain lay are estimated. The anchor is fixed in its stowed position.
 
 Views 109 and 110 show the salon window shelves. Each has 4 inches of clear storage depth behind a shaped front wall. The blue trim sits an estimated 6 mm above the microwave.
-The viewer adds a woven palm print to the rounded mattress. The GLB uses a neutral fabric color.
+The viewer and GLB share a woven palm print across the mattress, bench seat and backrest.
 The blinds hang inside the shelf recesses with an estimated 6 mm clearance above each shelf floor when lowered.
 View 111 shows the Princess stove. Click the glass, center latch or raised lid to toggle it. Knob depth, burner spacing and hinge travel are photo estimates.
 The window surrounds rake inward to meet the cabinet bases. The end returns follow the cabinet corners and the port run stops against the mirror. Rake and light bar widths are estimated.
@@ -263,7 +263,7 @@ View 152 shows the starboard wall and sloping headliner meeting at the blue bols
 
 The galley grille shares the silver finish of the berth return. For the smaller downloadable GLB archive, run `cd ../outputs && python3 ../src/package_glb.py` after export, then rerun verification from src. The packaging step shares identical binary blocks without changing mesh coordinates or animations.
 
-The port seat, backrest and French doors share the bench angle. The seat ends are fitted to the aft bulkhead. Each wall-colored door has the same wood lip as the drop-down front. Storage runs down behind the backrest to an estimated floor 410 mm above the model waterline.
+The port seat, backrest and French doors share the bench angle. The seat ends are fitted to the aft bulkhead. Each wall-colored door has the same wood lip as the drop-down front. Storage runs down behind the backrest to an estimated floor 220 mm above the model waterline. View 181 shows the seat about 420 mm above the sole and 286 mm below the mattress, with two blue padded rolls.
 
 The two blue rolls at the foot of the mattress meet the light-colored starboard cabinet return. The equal-height lower and upper doors pivot forward just aft of the rolls. Their split, depth and finish are inferred from the doorway photograph.
 
