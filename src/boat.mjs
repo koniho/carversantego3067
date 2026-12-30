@@ -1419,6 +1419,7 @@ grid(bridgeEdge.map(([x,y,z],i)=>[[x,y,z],rim[i]]),W)
  }
 // Triangulate across the two different turning radii without folded strips.
 wingCap([...rim,...profile.slice(count,count+rim.length).reverse().map(r=>r.at(-1))],'BridgeSoffit')
+const portWingEdge=[]
 for(const s of S){
  const side=s<0?'Port':'Starboard'
  const path=sideLip(s)
@@ -1440,6 +1441,13 @@ for(const s of S){
  })
  row.splice(1,0,[[1.967,2.018,s*1.584],[1.967,2.338,s*sideWidth(2.338)],[1.967,2.338,s*1.359],[1.967,2.018,s*1.309]])
  for(let i=0;i<3;i++)for(let j=1;j<row.length;j++){
+  // Retain the outside and cap. The port inner skin is cut for the slider below.
+  if(s<0&&i===2&&j>=3){
+   if(j===3)portWingEdge.push(row[2][3],row[2][2])
+   portWingEdge.push(row[j][2])
+   if(j===row.length-1)portWingEdge.push(row[j][3])
+   continue
+  }
   const section=row.slice(j-1,j+1).map(a=>a.slice(i,i+2))
   grid(section,W).name=side+'WingFacet'+i+'_'+j
  }
@@ -2176,53 +2184,74 @@ const lowerHelmX=4.083
 }
 for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 
-// A second independent sliding panel along the port wing. A liner follows
-// the slope of the existing wing skin.
+// Flush port locker: pocket the track into the inner skin and use the
+// existing wing volume between the liner and the sloping outer laminate.
 {
- const aft=2.693-helmSetback,end=4.156-helmSetback,z=-1.175,x=3.062-helmSetback,y=2.337,travel=.714
- const w=.697,h=.484,low=2.047,high=2.629
+ const aft=2.693-helmSetback,end=4.156-helmSetback,x=3.062-helmSetback,y=2.24,travel=.714
+ const w=.697,h=.292,low=y-h/2-.016,high=y+h/2+.016
+ const join=lowerHelmX+helmAdvance,limit=join+.016
+ const wall=v=>-1.322+.027*(v-2.018)/.662
+ const back=v=>-sideWidth(v)+.014
  function profile(width,height,r){
-  const path=new T.Shape(),a=width/2-r,b=height/2-r
+  const path=new T.Path(),a=width/2-r,b=height/2-r
   for(const [i,[u,v]] of [[a,b],[-a,b],[-a,-b],[a,-b]].entries())
    path.absarc(x+u,y+v,r,i*P/2,(i+1)*P/2)
   path.closePath()
   return path
  }
- // The upper opening stops at the glove box. Below its sill the
- // passage continues forward through the outboard notch in the console.
- const join=lowerHelmX+helmAdvance,limit=join+.016,run=limit-aft
- function wingLining(from,to,bottom,top,name){
-  const wall=h=>-1.290+.095*(h-y)
-  grid([from,to].map(u=>[[u,bottom,wall(bottom)],[u,top,wall(top)]]),'a7a49d').name=name
+ const rect=[[aft,low],[end,low],[end,high],[aft,high]]
+ const xy=points=>points.map(([u,v])=>new T.Vector2(u,v))
+ // Leave a throat under the dash sill into the forward compartment.
+ const skin=new T.Shape(xy([...portWingEdge,[limit,2.018],[limit,2.235],[end,2.235],[end,2.018]]))
+ skin.holes.push(new T.Path(xy(rect)))
+ const geo=new T.ShapeGeometry(skin),pos=geo.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const u=pos.getX(i),v=pos.getY(i)
+  const edge=portWingEdge.find(([a,b])=>Math.hypot(a-u,b-v)<1e-5)
+  pos.setZ(i,edge?edge[2]:wall(v))
  }
- wingLining(aft,end,2.022,high,'WingLockerLiner')
- wingLining(end,limit,2.022,2.314,'WingLockerExtension')
- box((aft+limit)/2,2.022,-1.248,run,.015,.146,'d6d1c3',.002,'WingLockerFloor')
- box((aft+limit)/2,2.04,z-.007,run,.029,.014,W)
- box((aft+limit)/2,2.031,-1.313,run,.013,.019,W)
- const corner=join-.034
- box((end+corner)/2,2.181,z-.007,corner-end,.266,.014,W)
- box(corner,2.181,-1.19,.014,.266,.030,W)
- box((corner+join)/2,2.142,-1.197,join-corner,.186,.004,W)
- box((corner+join)/2,2.034,-1.197,join-corner,.029,.004,W)
- box((end+join)/2,2.309,-1.24,join-end,.010,.130,W)
- const frame=new T.Shape([[aft,low],[end,low],[end,high],[aft,high]].map(p=>new T.Vector2(...p)))
- frame.holes.push(profile(w-.034,h-.034,.049))
- add(new T.ExtrudeGeometry(frame,{depth:.014,bevelEnabled:false}),W,0,0,z-.014,'PortWingFrame')
- box(aft,(low+high)/2,z-.068,.015,high-low,.135,W,.003)
- box(end,(2.314+high)/2,z-.068,.015,high-2.314,.135,W,.003)
- box((aft+end)/2,high,z-.068,end-aft,.016,.135,W,.003)
- for(const s of S){
-  box((aft+end)/2,y+s*(h/2+.006),z+.009,end-aft,.01,.019,B,.002)
-  box((aft+end)/2,y+s*(h/2+.003),z+.018,end-aft,.012,.003,K,.001)
+ geo.computeVertexNormals()
+ add(geo,W,0,0,0,'PortWingInnerSkin')
+ // Same rake for the recess, acrylic and hardware throughout the slide.
+ const start=root.children.length
+ const frame=new T.Shape(xy(rect))
+ frame.holes.push(profile(w-.034,h-.03,.039))
+ add(new T.ExtrudeGeometry(frame,{depth:.009,bevelEnabled:false}),W,0,0,-.026,'PortWingFrame')
+ for(const side of S){
+  box((aft+end)/2,y+side*(h/2+.008),-.009,end-aft,.016,.018,W,.001)
+  box((aft+end)/2,y+side*(h/2+.002),-.01,end-aft,.006,.014,B,.001)
+  box(side<0?aft+.004:end-.004,y,-.009,.008,h,.018,W)
  }
- movable('PortWingStorage',[x,y,z+.005],'x',travel,()=>{
-  const acrylic=add(new T.ExtrudeGeometry(profile(w,h,.064),{depth:.008,bevelEnabled:false}),B,0,0,z+.005,'PortWingSlider')
+ movable('PortWingStorage',[x,y,-.013],'x',travel,()=>{
+  const acrylic=add(new T.ExtrudeGeometry(new T.Shape(profile(w,h,.05).getPoints()),{depth:.008,bevelEnabled:false}),B,0,0,-.013,'PortWingSlider')
   acrylic.material=boat.getObjectByName('SmokedPlexiglass').material
-  box(x-w/2+.048,y,z+.016,.034,.112,.007,K,.003)
-  box(x-w/2+.048,y,z+.020,.023,.101,.003,'090f17',.001)
-  box(x-w/2+.036,y,z+.023,.006,.106,.009,C,.002)
+  box(x-w/2+.045,y,-.003,.031,.082,.005,K,.002)
+  box(x-w/2+.045,y,0,.022,.073,.002,'090f17')
+  box(x-w/2+.034,y,.003,.005,.075,.006,C,.001)
  })
+ for(const part of root.children.slice(start)){
+  part.position.z+=wall(part.position.y)
+  part.traverse(m=>{
+   if(!m.isMesh)return
+   if(m!==part)m.position.z+=wall(m.position.y)-wall(0)
+   m.geometry.applyMatrix4(new T.Matrix4().makeShear(0,0,0,.027/.662,0,0))
+  })
+ }
+ const liner='d6d1c3',base=2.03,ceiling=2.43
+ function lining(a,b,top,name){
+  grid([a,b].map(u=>[[u,base,back(base)],[u,top,back(top)]]),liner).name=name
+ }
+ lining(aft,end,ceiling,'WingLockerLiner')
+ lining(end,limit,2.235,'WingLockerExtension')
+ grid([aft,limit].map(u=>[[u,base,back(base)],[u,base,wall(base)]]),liner).name='WingLockerFloor'
+ grid([aft,end].map(u=>[[u,ceiling,back(ceiling)],[u,ceiling,wall(ceiling)]]),liner)
+ for(const [u,b,t] of [[aft,base,ceiling],[end,2.235,ceiling],[limit,base,2.235]])
+  grid([b,t].map(v=>[[u,v,back(v)],[u,v,wall(v)]]),liner)
+ for(const v of [base,2.235])
+  grid([end,limit].map(u=>[[u,v,back(v)],[u,v,-1.199]]),liner)
+ box((end+join)/2,2.132,-1.202,join-end,.205,.006,W)
+ box(end,2.132,-1.259,.008,.205,.12,W)
+ box((end+join)/2,2.2745,-1.259,join-end,.079,.12,W)
 }
 // Searchlight shoe aligned with the raked bridge face.
 {

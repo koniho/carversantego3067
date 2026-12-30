@@ -1616,7 +1616,7 @@ console.log('Printed panel textures, face heights and cable paths verified')
 {
  for(const [id,p,d,door,back] of [
   ['HelmStorage',[4.36-helmSetback,2.132,-.666],[1,0,0],'SmokedPlexiglass','HelmStorageBack'],
-  ['PortWingStorage',[3.062-helmSetback,2.337,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
+  ['PortWingStorage',[3.062-helmSetback,2.24,-1.1],[0,0,-1],'PortWingSlider','WingLockerLiner']
  ]){
   const {g,axis,amount}=openings.find(a=>a.g.name===id)
   const ray=new Raycaster(new Vector3(...p),new Vector3(...d))
@@ -1688,8 +1688,16 @@ console.log('Printed panel textures, face heights and cable paths verified')
 }
 
 {
+ const slider=railBounds('PortWingSlider')
+ assert(slider.max.z< -1.30 && Math.abs(slider.max.y-slider.min.y-.292)<.0001)
+ for(const y of [2.05,2.13,2.22]){
+  const run=new Raycaster(new Vector3(2.91,y,-1.39),new Vector3(1,0,0))
+  assert(run.intersectObject(scene,true)[0].point.x>4.29)
+  const turn=new Raycaster(new Vector3(4.14,y,-1.39),new Vector3(0,0,1))
+  assert(turn.intersectObject(scene,true)[0].point.z> -1.21)
+ }
  for(const z of [-1.275,-1.24,-1.21])for(const y of [2.05,2.13,2.22]){
-  const ray=new Raycaster(new Vector3(3.12-helmSetback,y,z),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(4.05,y,z),new Vector3(1,0,0))
   assert.equal(ray.intersectObject(scene,true)[0].object.name,'HelmStorageBack')
  }
  for(const name of ['HelmSwitch0','HelmSwitch5','FirePanel','DirectionLabel','SpotlightLabel','IgnitionWarning','GaugeTitles0','GaugeTitles2','TrimUP']){
