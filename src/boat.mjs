@@ -105,7 +105,27 @@ for(let s of S){
    face(rim,col).name=(s<0?'Port':'Starboard')+'Transom'+i
   }
  }
- for(let t of [.42,.72])pipe(rows.filter(a=>a[0][0]<7.95).map(([a,b])=>[mix(a[0],b[0],t),mix(a[1],b[1],t),b[2]*t]),.021,B)
+ // The painted hull stays intact inside. Split the outer half-round at
+ // each hull triangle diagonal so even the two lips follow the skin.
+ const bottomRows=rows.filter(a=>a[0][0]<7.95)
+ for(const station of [.42,.72]){
+  const profile=[]
+  for(const [i,[a,b]] of bottomRows.entries()){
+   const radius=.021,angle=Math.atan2(b[1]-a[1],Math.abs(b[2]))
+   const section=(from,to)=>seq(10,u=>{
+    const t=station-radius*Math.cos(P*u)/Math.hypot(to[1]-from[1],to[2])
+    const x=mix(from[0],to[0],t),y=mix(from[1],to[1],t)
+    const depth=radius*Math.sin(P*u)/Math.cos(angle)
+    return [x,y-depth,to[2]*t]
+   })
+   if(i)profile.push(section(a,bottomRows[i-1][1]))
+   profile.push(section(a,b))
+  }
+  const name=(s<0?'Port':'Starboard')+(station<.5?'Inner':'Outer')+'Strake'
+  grid(profile,B).name=name
+  face(profile[0],B).name=name+'Aft'
+  face(profile.at(-1),B).name=name+'Forward'
+ }
 pipe(rows.map(a=>a[4]),.024,B).name=(s<0?"Port":"Starboard")+"HullRail";pipe(rows.map(a=>a[4].map((v,i)=>i==2?v+s*.019:v)),.009,C)
 for(const x of [.42,.59,3.3]){
  if(s>0&&x===.59)continue // larger generator outlet

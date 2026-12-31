@@ -3043,3 +3043,34 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  }
  console.log('Independent salon sliders, blind clearance and open port bilge verified')
 }
+{
+ // Test both skins in the exported model, independently of viewer layers.
+ const down=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,1.5)
+ for(const side of ['Port','Starboard']){
+  const skin=groups[0].children.filter(m=>m.name.startsWith(side)&&/(BottomPaint|CreamHull)0$/.test(m.name))
+  for(const bank of ['Inner','Outer']){
+   const id=side+bank+'Strake',m=scene.getObjectByName(id)
+   const p=m.geometry.attributes.position,idx=m.geometry.index
+   const point=i=>new Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)
+   let deepest=0
+   function depth(v){
+    down.ray.origin.set(v.x,.65,v.z)
+    const hit=down.intersectObjects(skin,false)[0]
+    assert(hit,id+' missing hull above '+v.toArray())
+    return hit.point.y-v.y
+   }
+   for(let k=0;k<idx.count;k+=3){
+    const center=point(idx.getX(k)).add(point(idx.getX(k+1))).add(point(idx.getX(k+2))).multiplyScalar(1/3)
+    const d=depth(center)
+    assert(d>=-1e-6,id+' inside hull')
+    deepest=Math.max(deepest,d)
+   }
+   for(let j=11;j<p.count-11;j++){
+    const d=depth(point(j))
+    assert(d>=-1e-6 && (j%11!==0&&j%11!==10||d<1e-6),id+' edge fit')
+   }
+   assert(deepest>.019 && deepest<.024)
+   console.log(id,'exterior only, depth (mm)',(1000*deepest).toFixed(1))
+  }
+ }
+}
