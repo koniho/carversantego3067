@@ -442,8 +442,8 @@ views['Starboard storage']=[[3.24,2.98,.47],[3.38,.32,1.065],boat.children.map((
 views['Port seats raised']=[[2.98,1.05,1.9],[2.98,.85,-.7],views['Port storage'][2],'Tap a raised lid to lower it. Tap the exposed floor hatch under the aft lid for bilge access.',64]
 views['Starboard seats raised']=[[3.68,1.05,-1.65],[3.42,.84,1.08],views['Starboard storage'][2],'The lid parks below the cushions. Tap either to lower it.',69]
 const onlyLayers=(...ids)=>boat.children.map((_,i)=>i).filter(i=>!ids.includes(i))
-views['Aft locker floor']=[[2.223,.766,-.419],[2.227,.09,-.459],onlyLayers(7,8,13),'Tap the lower lid inside the square aft port opening to reach the bilge. The silver flange lifts with the lid. Tap the exposed opening edge to lower it.',44]
-views['Dinette bilge']=[[2.215,.285,-.432],[2.227,-.29,-.477],onlyLayers(7,8,13),'Separate bilge pump and paddle float under the port dinette. The limber hole leads aft toward the engine bay.',57]
+views['Aft locker floor']=[[2.223,.766,-.355],[2.227,.09,-.395],onlyLayers(7,8,13),'Tap the lower lid inside the square aft port opening to reach the bilge. The silver flange lifts with the lid. Tap the exposed opening edge to lower it.',44]
+views['Dinette bilge']=[[2.215,.285,-.393],[2.227,-.29,-.477],onlyLayers(7,8,13),'Separate bilge pump and paddle float under the port dinette. The limber hole leads aft toward the engine bay.',57]
 views['Aft limber hole']=[[2.345,-.196,-.407],[2.06,-.346,-.505],onlyLayers(0,13),'Looking aft through the drain in the transverse frame. Bore and position are estimated.',48]
 views['Possible bilge outlet']=[[-.07,2.12,-.91],[1.42,-.15,-.946],onlyLayers(0,13),'Dashed amber line shows a possible route to the forward fitting of the port stern pair. Both route and fitting are unconfirmed.',60]
 views['Dinette from stairs']=[[1.92,1.66,.315],[3.21,.81,-.29],[],'Looking forward from the companionway. Tap the tabletop to check its fit between the cushions.',77]

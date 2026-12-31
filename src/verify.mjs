@@ -2745,7 +2745,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    assert(r.intersectObject(floor).length||a.g.name==='PortAftLid'&&(
     r.intersectObject(boat.getObjectByName('PortBilgeLid')).length||
     r.intersectObject(boat.getObjectByName('PortBilgeLidRebate')).length||
-    Math.hypot(x-2.227,z+.4585)<.014),a.g.name+' inside bin')
+    Math.hypot(x-2.227,z+.395)<.014),a.g.name+' inside bin')
   }
  }
  const step=boat.getObjectByName('StarboardRaisedFloor')
@@ -2785,6 +2785,9 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert.equal(scene.getObjectByName('PortBilgeLidFlange').parent.name,lower.name)
  const trim=lower.getObjectByName('PortBilgeLidTrim')
  assert(trim.material.metalness>.5)
+ for(const [lid,z] of [[upper,-.3875],[lower,-.395]]){
+  assert(Math.abs(lid.userData.fingerHole[2]-z)<1e-6)
+ }
  const fixedTop=new Box3().setFromObject(access.rebate,true).max.y
  const lip=new Box3().setFromObject(trim,true)
  assert(Math.abs(lip.min.y-fixedTop)<1e-6)
@@ -2799,7 +2802,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   assert(Math.abs(new Box3().setFromObject(trim,true).min.y-fixedTop-t*access.amount)<1e-6)
  }
  console.log('Silver floor hatch flange travels with the panel and clears the aft seat opening')
- const ray=new Raycaster(new Vector3(2.204,.51,-.485),new Vector3(0,-1,0))
+ const ray=new Raycaster(new Vector3(2.204,.51,-.426),new Vector3(0,-1,0))
  for(const name of ['PortSeatDeck','PortLockerFloor','PortSalonSole','PortAftLidFlange','PortBilgeLidRebate'])
   assert(!ray.intersectObject(boat.getObjectByName(name)).length,name)
  for(const lid of [upper,lower])assert(ray.intersectObject(lid).length)

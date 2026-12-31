@@ -2621,8 +2621,10 @@ group('Canvas • navy bimini')
  }
 }
 // Same section through the fixed sole and locker floor below the square aft lid.
+const aftHatchShift=2.5*.0254
+const bilgePort=-.58+aftHatchShift,bilgeInboard=-.337+aftHatchShift
 function dinetteCut(d=0){
- const a=2.11+d,b=2.344-d,c=-.58+d,e=-.337-d,r=.019,q=new T.Shape()
+ const a=2.11+d,b=2.344-d,c=bilgePort+d,e=bilgeInboard-d,r=.019,q=new T.Shape()
  q.moveTo(a+r,c);q.lineTo(b-r,c);q.quadraticCurveTo(b,c,b,c+r)
  q.lineTo(b,e-r);q.quadraticCurveTo(b,e,b-r,e)
  q.lineTo(a+r,e);q.quadraticCurveTo(a,e,a,e-r)
@@ -2631,10 +2633,11 @@ function dinetteCut(d=0){
 }
 group('Salon • carpet and companionway')
 box(4.054,.058,.8975,4.126,.026,1.155,F)
+// Step the carpet seam inboard so the entire aperture lies in one panel.
+const waterStart=2.49,aftSeam=bilgeInboard+.04
 carpetPanel([[1.991,-1.475],[6.117,-1.475],[6.117,-.32],[5.003,-.32],
- [5.003,-.44],[3.967,-.44],[3.967,-.32],[1.991,-.32]],dinetteCut()).name="PortSalonSole"
+ [5.003,-.44],[3.967,-.44],[3.967,-.32],[waterStart,-.32],[waterStart,aftSeam],[1.991,aftSeam]],dinetteCut()).name="PortSalonSole"
 // Rectangular lift-out panel with a 2.5 mm carpet reveal on all four sides.
-const waterStart=2.49
 function carpetPanel(points,opening){
  const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,z)))
  if(opening)shape.holes.push(opening)
@@ -2644,7 +2647,7 @@ function carpetPanel(points,opening){
  const center=geometry.boundingBox.getCenter(new T.Vector3())
  return add(geometry.center(),F,center.x,.057,center.z)
 }
-box((1.991+waterStart)/2,.058,0,waterStart-1.991,.026,.64,F)
+box((1.991+waterStart)/2,.058,(.32+aftSeam)/2,waterStart-1.991,.026,.32-aftSeam,F)
 box(6.069,.058,0,.096,.026,.64,F)
 for(let [a,b,name] of [[waterStart,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
  let x=(a+b)/2
@@ -2924,7 +2927,7 @@ function loungeStorage(paths,blue,side){
   return a
  }
  if(blue){
-  const access=flangedLid(floor,'BilgeLid',dinetteCut,2.11,2.344,-.58,-.337,.098,.026)
+  const access=flangedLid(floor,'BilgeLid',dinetteCut,2.11,2.344,bilgePort,bilgeInboard,.098,.026)
   access.inner=true
   access.amount=1.19
  }
@@ -2942,7 +2945,7 @@ function loungeStorage(paths,blue,side){
  const deck=strip(0,.541)
  // x and z bounds of the lids, above the same continuous void.
  const apertures=blue?[
-  ['AftLid',2.078,2.376,-.613,-.289],
+  ['AftLid',2.078,2.376,-.613+aftHatchShift,-.289+aftHatchShift],
   ['MiddleLid',2.536,3.397,-1.175,-.922],
   ['ForwardLid',3.628,3.878,-.872,-.548]
  ]:[['MiddleLid',2.646,4.007,.965,1.229]]
@@ -3115,7 +3118,7 @@ function slab(sh,y,h,c,r=.004){
 function counterTop(sh,y){slab(sh,y-.009,.029,D);slab(sh,y,.007,W,.003)}
 // The pedestal feet stay on the hatch. Each intermediate tube travels
 // half as far as the top, keeping all three sections engaged at both stops.
-const tableAxis=-.246,tableStart=root.children.length
+const tableAxis=-.24,tableStart=root.children.length
 const tableHatch=boat.getObjectByName('WaterCover')
 const tableTop=new T.Group(),middlePosts=new T.Group()
 tableTop.name='DinetteTable'
