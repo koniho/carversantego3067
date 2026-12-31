@@ -972,7 +972,16 @@ assert(endSize.x>=.018&&endSize.y>.4&&endSize.z>=.159)
    }
   }
  }
- assert(gap()>.42)
+ assert(gap()>.34 && gap()<.39)
+ for(const a of doors){
+  const pull=scene.getObjectByName(a.g.name+'Pull')
+  assert(pull.parent.name===a.g.name+'Slat1' && pull.material.map)
+ }
+ for(const id of ['Lower','Upper']){
+  const edge=scene.getObjectByName('Tambour'+id+'Edge')
+  assert(edge.material.map && railBounds(edge.name).max.y<railBounds('Tambour'+id).max.y)
+ }
+ assert(railBounds('TambourUpperEdge').min.y-railBounds('TambourLower').max.y>.17)
  for(const a of doors)a.pose(0)
  console.log('Both tambours meet, follow the rail and clear the opening')
 }
@@ -2316,6 +2325,12 @@ console.log('Morse grips, badges and four under-console cable terminations verif
  console.log('Cockpit bell and clapper swing independently and settle on a fixed bracket')
 }
 {
+ const cap=berthBox('PortFillChaseCap'),step=berthBox('PortLockerStep')
+ assert(Math.abs(cap.min.z-step.max.z)<1e-6 && Math.abs(cap.max.y-step.max.y)<1e-6)
+ for(const x of [.09,.115,.32,.476,.507])for(const z of [-1.34,-1.29,-1.21,-1.19]){
+  const hit=new Raycaster(new Vector3(x,1.065,z),new Vector3(0,-1,0)).intersectObject(scene)[0]
+  assert(hit && Math.abs(hit.point.y-1.059)<1e-6)
+ }
  const face=berthBox('BenchFront'),sole=berthBox('BenchSoleReturn')
  assert(Math.abs(aftPad.max.x-face.max.x-.095)<1e-5)
  assert(Math.abs(sole.min.x-face.max.x)<1e-5&&shelf.max.x<face.min.x)

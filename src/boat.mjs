@@ -205,7 +205,7 @@ portCover.pose=t=>{
  portCover.g.rotation.z=portCover.amount*Math.max(0,2*t-1)
 }
 // Bench locker. Preserve the port fill chase and the outboard boarding passage.
-mould([[stepX,.613],[stepX,landingHeight],[.086,1.059],[.086,.969],[.122,.969],[.122,.613]],-1.398,.681)
+mould([[stepX,.613],[stepX,landingHeight],[.086,1.059],[.086,.969],[.122,.969],[.122,.613]],-lockerFace,.681)
 const floorY=.649-2*.0254, rimY=1.058
 const wallY=(floorY+rimY)/2, wallH=rimY-floorY
 box((benchFace+benchInner)/2,wallY,-.347,benchFace-benchInner,wallH,2.056,W,.005,'BenchFront')
@@ -339,10 +339,15 @@ function bench(x,y,z,w,folding=false,single=false){
   for(const side of S)welt(shape.getPoints(16).map(p=>[dx+p.x,y+p.y,edge+side*.031]),.0027,true)
  }
 }
-box(.2705,1.048,-1.294,.357,.02,.109,W,.005)
-for(const z of [-1.196,.623])box((.122+benchInner)/2,1.048,z,benchInner-.122,.02,.109,W,.004)
-box(.136,1.048,-.287,.102,.02,1.79,W)
-box((.122+benchInner)/2,1.046,-1.109,benchInner-.122,.023,.051,W)
+// One continuous molded top over both fuel hoses. Drop the hidden
+// bearing surface 1 mm where the hinged seat board rests on the tub.
+const chaseEdge=-1.17, tubEdge=-1.084
+box((.086+benchFace)/2,landingHeight-.01,(chaseEdge-lockerFace)/2,
+ benchFace-.086,.02,lockerFace+chaseEdge,W,0,'PortFillChaseCap')
+box((.086+benchInner)/2,rimY-.01,(chaseEdge+tubEdge)/2,
+ benchInner-.086,.02,tubEdge-chaseEdge,W,0,'PortBenchSeatLand')
+box((.122+benchInner)/2,1.048,.623,benchInner-.122,.02,.109,W,.004)
+box(.136,1.048,(tubEdge+.608)/2,.102,.02,.608-tubEdge,W)
 bench(.337,rimY+.094,-.287,1.892,true)
 // Aft-facing stern lamp, fixed to the centerline below the cushion.
 {
@@ -402,7 +407,7 @@ for(let s of S){
  // above the boarding tread steps outboard, leaving the shoulder flush.
  const side=s<0?'Port':'Starboard'
  const heel=heelX+.04
- const wall=new T.Shape([[stepX,.648],[stepX,landingHeight],[heel,landingHeight],
+ const wall=new T.Shape([[stepX,.648],[stepX,s<0?landingHeight-.016:landingHeight],[heel,s<0?landingHeight-.016:landingHeight],
    [heel,1.327],[heelX,1.405],...rising,[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
  // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
  const footX=stepX+grabSetback
@@ -3579,10 +3584,53 @@ counterTop(peninsula(.031),.914)
  panel(.009,width,.096,.108)
  panel(.009,width,.512,.525)
  panel(.009,.051,.397,.512)
- const shelf=[...seq(40,u=>pathPoint(u,.047)),point(width-.047,.028),point(.047,.028)]
- slabAt(shelf,.474,.018,D,.002)
- slabAt(shelf,.154,.004,'c7a982')
+ // White liner ahead of the return track. Keep the shelf backs clear
+ // of the bend where the forward curtain turns behind the cabinet.
+ unit(width/2,.476,.015,width-.084,.647,.009,W,.001,'TambourLiner')
+ const shelf=seq(64,u=>pathPoint(u,.041))
+ const laminates=[]
+ for(const [label,y] of [['Floor',.155],['Lower',.347],['Upper',.557]]){
+  slabAt(shelf,y,.005,'f4f2eb',.0006)
+  const top=root.children.at(-1)
+  top.name='Tambour'+label
+  laminates.push(top)
+  if(label==='Floor')continue
+  slabAt(seq(64,u=>pathPoint(u,.043)),y-.0055,.029,'aa7147',.001)
+  root.children.at(-1).name=top.name+'Edge'
+ }
+ // Light grey veins in the laminate, shared across all three surfaces.
+ function printLiner(canvas){
+  canvas.width=canvas.height=512
+  const c=canvas.getContext('2d')
+  c.fillStyle='#f3f1eb'
+  c.fillRect(0,0,512,512)
+  let seed=212
+  const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+  for(let i=0;i<48;i++){
+   let x=rnd()*640-80,y=rnd()*540-40
+   c.beginPath()
+   c.moveTo(x,y)
+   for(let j=0;j<22;j++)c.lineTo(x+=rnd()*10-2,y+=rnd()*13-5)
+   c.strokeStyle='rgba(98,95,91,.16)'
+   c.lineWidth=.5+rnd()
+   c.stroke()
+  }
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=4
+  const finish=new T.MeshStandardMaterial({map,roughness:.46})
+  for(const top of laminates){
+   top.material=finish
+   const {position,uv}=top.geometry.attributes
+   for(let i=0;i<position.count;i++)uv.setXY(i,(position.getX(i)-4.5)/.6,position.getY(i)/.45)
+  }
+ }
+ panelPrinters.push(printLiner)
+ if(typeof document!=='undefined')printLiner(document.createElement('canvas'))
  slabAt([...seq(40,u=>pathPoint(u,0)),point(width,.096),point(0,.096)],.148,.075,W)
+ const edging=[...seq(64,u=>pathPoint(u,0)),...seq(64,u=>pathPoint(1-u,.013))]
+ for(const y of [.155,.805])slabAt(edging,y,.007,D,.0007)
+ for(const x of [.005,width-.005])unit(x,.4765,0,.012,.642,.025,D,.001)
  // Black recessed refrigerator with a floor-level threshold and inner liner.
  const black='111317',inside='dee3e3',mid=.31
  unit(.065,.401,mid,.024,.66,.404,inside)
@@ -3669,16 +3717,23 @@ counterTop(peninsula(.031),.914)
   movable(name,[0,0,0],'x',0,()=>{
    for(let i=0;i<count;i++){
     const slat=box(0,0,0,pitch-.0006,.638,.012,teakSlat(i),.0014,name+'Slat'+i)
-    if(!i){
-     const pull=box(0,0,-.007,.009,.094,.004,C,.0018,name+'Pull')
+    if(i===1){
+     // Turned teak finger cup with a shadowed center, carried by the slat.
+     const profile=[[0,.0064],[.008,.0064],[.010,.008],[.011,.012],
+      [.012,.0135],[.014,.014],[.0155,.012],[.016,.006],[.015,.005]]
+     const pull=add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),40),D,0,0,0,name+'Pull')
+     pull.rotation.x=-P/2
      slat.add(pull)
+     const cup=add(new T.CircleGeometry(.0085,40),'40271b',0,0,-.0069,name+'Cup')
+     cup.rotation.y=P
+     slat.add(cup)
     }
    }
   })
   const door=openings.at(-1)
   door.tambour=true
   door.pose=t=>door.g.children.forEach((slat,i)=>{
-   const d=s*((i+.5)*pitch+t*(half-2*pitch))
+   const d=s*((i+.5)*pitch+t*(half-8*pitch))
    const p=at(d),dir=at(d+.001).sub(at(d-.001))
    slat.position.set(p.x,.4765,p.z)
    slat.rotation.y=-Math.atan2(dir.z,dir.x)
