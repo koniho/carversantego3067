@@ -2748,7 +2748,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    assert(r.intersectObject(floor).length||a.g.name==='PortAftLid'&&(
     r.intersectObject(boat.getObjectByName('PortBilgeLid')).length||
     r.intersectObject(boat.getObjectByName('PortBilgeLidRebate')).length||
-    Math.hypot(x-2.227,z+.395)<.014),a.g.name+' inside bin')
+    Math.hypot(x-2.227,z+.5715)<.014),a.g.name+' inside bin')
   }
  }
  const step=boat.getObjectByName('StarboardRaisedFloor')
@@ -2788,7 +2788,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert.equal(scene.getObjectByName('PortBilgeLidFlange').parent.name,lower.name)
  const trim=lower.getObjectByName('PortBilgeLidTrim')
  assert(trim.material.metalness>.5)
- for(const [lid,z] of [[upper,-.3875],[lower,-.395]]){
+ for(const [lid,z] of [[upper,-.564],[lower,-.5715]]){
   assert(Math.abs(lid.userData.fingerHole[2]-z)<1e-6)
  }
  const fixedTop=new Box3().setFromObject(access.rebate,true).max.y
@@ -2805,7 +2805,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   assert(Math.abs(new Box3().setFromObject(trim,true).min.y-fixedTop-t*access.amount)<1e-6)
  }
  console.log('Silver floor hatch flange travels with the panel and clears the aft seat opening')
- const ray=new Raycaster(new Vector3(2.204,.51,-.426),new Vector3(0,-1,0))
+ const ray=new Raycaster(new Vector3(2.204,.51,-.59),new Vector3(0,-1,0))
  for(const name of ['PortSeatDeck','PortLockerFloor','PortSalonSole','PortAftLidFlange','PortBilgeLidRebate'])
   assert(!ray.intersectObject(boat.getObjectByName(name)).length,name)
  for(const lid of [upper,lower])assert(ray.intersectObject(lid).length)
@@ -3073,4 +3073,39 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    console.log(id,'exterior only, depth (mm)',(1000*deepest).toFixed(1))
   }
  }
+}
+{
+ const bounds=m=>new Box3().setFromObject(m,true)
+ for(const model of [boat,scene]){
+  model.updateMatrixWorld(true)
+  for(const side of ['Port','Starboard'])for(const bank of ['Inner','Outer']){
+   const id=side+bank,web=model.getObjectByName(id+'CabinWeb'),b=bounds(web)
+   const bed=bounds(model.getObjectByName(id+'Stringer'))
+   assert(Math.abs(b.min.y-bed.max.y)<1e-6 && Math.abs(b.min.z-bed.min.z)<1e-6 && Math.abs(b.max.z-bed.max.z)<1e-6)
+   for(const x of [2.22,2.89,3.88,4.3,4.96,5.52,6.1]){
+    const up=new Raycaster(new Vector3(x,.02,(b.min.z+b.max.z)/2),new Vector3(0,1,0))
+    const cap=up.intersectObject(web)[0],sole=up.intersectObject((model===boat?boat.children:groups)[7])[0]
+    assert(cap&&sole&&Math.abs(cap.distance-sole.distance)<1e-6,id+' sole contact '+x)
+   }
+   if(model!==boat)continue
+   // Compare every nearby triangle to the solid web, including bore walls.
+   const shape=web.geometry.parameters.shapes
+   const holes=shape.holes.map(h=>h.curves[0])
+   const box=b.clone().expandByScalar(-.0001)
+   const t=new Triangle()
+   for(const layer of model.children.slice(1))layer.traverse(m=>{
+    if(!m.isMesh||/Stringer$|CabinWeb$|^BilgeFrame|^DinetteAftWeb/.test(m.name)||!box.intersectsBox(bounds(m)))return
+    const {index,attributes:{position:p}}=m.geometry
+    for(let k=0;k<(index?.count??p.count);k+=3){
+     const v=[t.a,t.b,t.c]
+     v.forEach((a,j)=>a.fromBufferAttribute(p,index?index.getX(k+j):k+j).applyMatrix4(m.matrixWorld))
+     if(!box.intersectsTriangle(t))continue
+     if(id==='PortInner'&&v.every(p=>p.x>=4.05199&&p.x<=4.70601&&p.y>=.03149))continue
+     if(holes.some(h=>v.every(p=>Math.hypot(p.x-h.aX,p.y-h.aY)<h.xRadius*.997)))continue
+     throw new Error(id+' interference '+(m.name||layer.name)+' '+JSON.stringify(v))
+    }
+   })
+  }
+ }
+ console.log('Cabin web bearing, service passages and equipment clearance verified')
 }

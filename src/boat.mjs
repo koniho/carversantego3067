@@ -2730,7 +2730,8 @@ group('Canvas • navy bimini')
  }
 }
 // Same section through the fixed sole and locker floor below the square aft lid.
-const aftHatchShift=2.5*.0254
+// Keep the full lower cutout outboard of the 437.5 mm web face.
+const aftHatchShift=-.113
 const bilgePort=-.58+aftHatchShift,bilgeInboard=-.337+aftHatchShift
 function dinetteCut(d=0){
  const a=2.11+d,b=2.344-d,c=bilgePort+d,e=bilgeInboard-d,r=.019,q=new T.Shape()
@@ -2743,7 +2744,7 @@ function dinetteCut(d=0){
 group('Salon • carpet and companionway')
 box(4.054,.058,.8975,4.126,.026,1.155,F)
 // Step the carpet seam inboard so the entire aperture lies in one panel.
-const waterStart=2.49,aftSeam=bilgeInboard+.04
+const waterStart=2.49,aftSeam=-.2335
 carpetPanel([[1.991,-1.475],[6.117,-1.475],[6.117,-.32],[5.003,-.32],
  [5.003,-.44],[3.967,-.44],[3.967,-.32],[waterStart,-.32],[waterStart,aftSeam],[1.991,aftSeam]],dinetteCut()).name="PortSalonSole"
 // Rectangular lift-out panel with a 2.5 mm carpet reveal on all four sides.
@@ -4949,6 +4950,31 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
  section.computeVertexNormals()
  add(s>0&&z===innerAxis?aftLimber(section):section,K,0,0,0,name+'Stringer')
 }
+// Cabin webs continue the full bed width up to the underside of the sole.
+// Estimate local service bores from the routed lines. The port inner cap
+// bears on the underside of the sump hatch landing along its length.
+for(const s of S)for(const axis of [innerAxis,outerAxis]){
+ const port=s<0,inner=axis===innerAxis
+ const name=(port?'Port':'Starboard')+(inner?'Inner':'Outer')+'CabinWeb'
+ const top=port?.0455:.045
+ const edge=[[1.994,engineBedY],[6.117,engineBedY],[6.117,top]]
+ if(port&&inner)edge.push([4.706,top],[4.706,.0315],[4.052,.0315],[4.052,top])
+ edge.push([1.994,top])
+ const shape=new T.Shape(edge.map(p=>new T.Vector2(...p)))
+ const ports=port?
+  (inner?[[4.509,-.029,.021],[4.713,-.101,.039],[5.157,-.03,.016],[5.203,-.027,.018],
+    [5.737,-.132,.039],[5.915,-.031,.017]]:
+   [[5.157,-.031,.016],[5.203,-.031,.016]]):
+  (inner?[[3.858,-.11,.019],[4.64,-.035,.015],[4.705,-.035,.015]]:
+   [[5.223,-.026,.019],[5.269,-.026,.019]])
+ for(const [x,y,r] of ports){
+  const hole=new T.Path()
+  hole.absarc(x,y,r,0,2*P,true)
+  shape.holes.push(hole)
+ }
+ const web=new T.ExtrudeGeometry(shape,{depth:stringerWidth,bevelEnabled:false,curveSegments:24})
+ add(web,K,0,0,s*axis-stringerWidth/2,name)
+}
 // Aft pump to the smaller starboard outlet. The portion beyond the
 // inner stringer and the outlet assignment are inferred from the photos.
 {
@@ -5015,20 +5041,32 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
    [.183+d,-.349,-.119],[.163+d,-.277,-.208],[.146+d,-.197,-.29]],.0024,c).name='AftBilgeLead'+j
  }
 }
+function waterPass(){
+ const slot=new T.Path()
+ slot.absarc(-.111,-.321,.03,P/2,3*P/2)
+ slot.absarc(-.011,-.321,.03,-P/2,P/2)
+ return slot
+}
 for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  // Local port well below the aft dinette return. The after web is pierced
  // through to the engine bay, offset outboard of the port engine bed.
  if(x===2.06&&s<0){
-  const wall=new T.Shape([[-.525,0],[-.194,-1.34],[.011,-1.34],[.011,0]].map(p=>new T.Vector2(...p)))
+  const wall=new T.Shape([[-.525,0],[-.194,-1.34],[.011,-1.34],[.011,-.355],[.023,-.355],[.023,-.287],[.011,-.287],[.011,0]].map(p=>new T.Vector2(...p)))
   const bore=new T.Path()
   bore.absarc(-.353,-.505,.023,0,2*P,true)
-  wall.holes.push(bore)
+  wall.holes.push(bore,waterPass())
   const web=new T.ExtrudeGeometry(wall,{depth:.012,bevelEnabled:false,curveSegments:32})
   web.applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0)))
   add(web,K,x-.006,0,0,'DinetteAftWeb')
   const tube=add(new T.CylinderGeometry(.022,.022,.04,40,1,true),'686d70',x,-.353,-.505,'DinetteLimber')
   tube.rotation.z=P/2
   for(const u of [x-.019,x+.019])add(new T.TorusGeometry(.023,.002,8,40),K,u,-.353,-.505).rotation.y=P/2
+  continue
+ }
+ if(x===2.47&&s<0){
+  const frame=new T.Shape([[-.525,0],[-.194,-1.34],[.011,-1.34],[.011,-.355],[.023,-.355],[.023,-.287],[.011,-.287],[.011,0]].map(p=>new T.Vector2(...p)))
+  frame.holes.push(waterPass())
+  add(new T.ShapeGeometry(frame).applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),K,x).name='BilgeFrame'+x+'_'+s
   continue
  }
  if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K).name='BilgeFrame'+x+'_'+s;continue}
@@ -5470,7 +5508,7 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
   box(u+.005,y+.014,.048,.008,.005,.015,C)
  }
  rod([x+.094,y,.048],[x+.126,y,.048],.013,brass).name='PumpPressureOutlet'
- pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.181,.148],[x+.22,-.113,.29]],.011,'418cb7').name='HousePressureLine'
+ pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.148,.148],[x+.22,-.113,.19],[x+.22,-.113,.32]],.011,'418cb7').name='HousePressureLine'
  for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
  // Keep the motor accessible on the starboard side of the opening.
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
@@ -6616,10 +6654,10 @@ group('Fresh water fill and vent • estimated')
  const line=[[x+.002,y-.046,z],[1.68,1.26,-1.496],[1.634,1.151,-1.49],
  [1.542,1.043,-1.488],[1.395,.868,-1.483],[1.316,.701,-1.49],
  [1.302,.506,-1.481],[1.368,.337,-1.432],
- [1.525,.19,-1.397],[1.708,.007,-1.393],[1.91,-.008,-1.31],[2.034,.002,-1.144],
- [2.203,-.017,-.651],[2.314,-.029,-.438],[2.45,-.046,-.347],
- // Over the port stringer, then down ahead of the tank to the larger port.
- [2.61,-.057,-.343],[3.18,-.077,-.343],[3.389,-.095,-.343],
+ [1.525,.19,-1.397],[1.708,.007,-1.393],[1.825,-.049,-1.31],[1.858,-.061,-1.144],
+ // Cross behind the raised webs, then use the slot between tank and bed.
+ [1.858,-.061,-.65],[1.858,-.061,-.44],[1.89,-.061,-.35],[1.96,-.061,-.321],
+ [2.06,-.061,-.321],[2.47,-.061,-.321],[2.61,-.061,-.321],[3.18,-.077,-.321],[3.389,-.095,-.321],
  [tankFore+.084,-.099,-.311],[tankFore+.129,-.111,-.255],[tankFore+.153,-.225,-.227],
  [tankFore+.146,-.303,-.198],[tankFore+.116,-.311,-.15],
  [tankFore+.065,-.311,-.115],[tankFore-.005,-.311,-.115]]
@@ -6636,13 +6674,13 @@ group('Fresh water fill and vent • estimated')
  rod(at(.002),at(.007),.019,C)
  rod(at(.007),at(.019),.012,K)
  rod(at(.019),at(.024),.016,C,.014).name='FreshwaterVentCap'
- // The upper tank port is confirmed. Follow the fill above the stringer,
+ // The upper tank port is confirmed. Follow the fill inboard of the stringer,
  // then along the forward side of its climb through the port coaming.
  const vent=[[tankFore-.005,-.05,-.115],[tankFore+.055,-.05,-.115],
   [tankFore+.089,-.047,-.176],[tankFore+.076,-.045,-.276],
-  [3.389,-.042,-.343],[3.18,-.025,-.343],[2.61,-.012,-.343],
-  [2.46,-.001,-.359],[2.36,.015,-.452],[2.255,.021,-.66],
-  [2.09,.036,-1.146],[1.962,.045,-1.316],[1.76,.062,-1.397],
+  [3.389,-.042,-.321],[3.18,-.025,-.321],[2.61,-.011,-.321],
+  [2.47,-.011,-.321],[2.06,-.011,-.321],[1.984,-.011,-.321],[1.93,-.011,-.35],
+  [1.915,-.011,-.44],[1.915,-.011,-.66],[1.915,-.011,-1.146],[1.89,.004,-1.316],[1.76,.041,-1.397],
   [1.59,.22,-1.398],[1.431,.367,-1.432],[1.364,.52,-1.479],
   [1.38,.705,-1.49],[1.457,.868,-1.483],[1.607,1.043,-1.488],
   [1.701,1.151,-1.49],[1.754,1.249,-1.479],[1.779,1.304,-1.478],
@@ -7418,10 +7456,10 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
  rod(spur(0),spur(.034),.014,brass).name='ShoreWaterBranch'
  hose('ShoreWaterSupply',[[.709,.863,-1.484],[.74,.863,-1.503],[.94,.85,-1.503],
   [1.151,.806,-1.5],[1.247,.687,-1.493],[1.25,.492,-1.48],[1.316,.32,-1.43],
-  [1.472,.167,-1.396],[1.66,-.032,-1.39],[1.864,-.055,-1.31],[1.984,-.042,-1.144],
-  [2.15,-.052,-.651],[2.268,-.063,-.436],[2.43,-.079,-.392],
-  [2.61,-.076,-.391],[3.18,-.089,-.391],[3.415,-.094,-.391],
-  [3.591,-.109,-.338],[joint.x,-.154,-.232],[joint.x,-.265,-.103],
+  [1.472,.167,-1.396],[1.66,-.032,-1.39],[1.78,-.101,-1.31],[1.795,-.111,-1.144],
+  [1.795,-.111,-.65],[1.795,-.111,-.44],[1.835,-.111,-.35],[1.92,-.111,-.321],
+  [2.06,-.111,-.321],[2.47,-.111,-.321],[2.61,-.111,-.321],[3.18,-.125,-.321],[3.415,-.143,-.321],
+  [3.591,-.152,-.303],[joint.x,-.154,-.232],[joint.x,-.265,-.103],
   spur(.195),spur(.08),spur(.024)],cold,.01)
  // The Crown Head branches from the cold crossover inside the sump bay.
  const tee=4.64,ty=-.035,tz=-.155,port=crownFeedZ,rear=crownFeedX
@@ -7429,20 +7467,20 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
  rod([tee,ty,tz],[tee-.04,ty,tz],.014,brass).name='CrownTeeBranch'
  rod([tee-.04,ty,tz],[tee-.03,ty,tz],.015,'3985ac')
  const feed=[[tee,ty,tz],[tee-.053,ty,tz],[4.531,ty,-.18],[4.509,ty,-.236],
-  [4.509,-.018,-.328],[4.509,level,-.516],[4.509,level,-.68],
+  [4.509,-.027,-.328],[4.509,-.027,-.467],[4.509,level,-.58],[4.509,level,-.68],
   [4.535,level,-.749],[4.606,level,port],[4.75,level,port],
   [4.95,level,port],[5.12,level,port],[5.79,level,port],[rear-.079,level,port],
   ...seq(16,t=>[rear-.055+.055*Math.sin(t*P/2),level+.055*(1-Math.cos(t*P/2)),port]),
   [rear,.096,port],[rear,.117,port],[rear,.138,port]]
  pipe(feed,.011,cold).name='CrownFreshSupply'
  const outlet=tankFore+.461
- hose('ColdMain',[[outlet,-.113,.433],[outlet,-.075,.466],[outlet+.022,.005,.49],
+ hose('ColdMain',[[outlet,-.113,.463],[outlet,-.075,.485],[outlet+.022,.005,.49],
   [outlet+.055,level,.49],[3.95,level,.49],[4.02,level,.49],[4.21,-.035,.49],[tee,ty,.49]],cold)
  for(const side of S){
   const warm=side>0,c=warm?hot:cold,k=warm?'Hot':'Cold'
-  const x=warm?4.705:tee,z=warm?-.428:-.395,offset=side*.023
-  hose(k+'Crossover',[[x,ty,.49],[x,ty,.32],[x,ty,tz+.07],[x,ty,tz],[x,ty,tz-.07],[x,ty,-.28],
-   [x,-.02,z+.035],[x,.014,z],[x+.045,level,z],[4.88,level,z],[5.03,level,z],[5.18,level,z]],c)
+  const x=warm?4.705:tee,z=warm?-.315:-.275,offset=side*.023
+  hose(k+'Crossover',[[x,ty,.49],[x,ty,.32],[x,ty,tz+.07],[x,ty,tz],[x,ty,tz-.07],[x,ty,-.231],
+   [x,-.02,z+.025],[x,.014,z],[x+.045,level,z],[4.88,level,z],[5.03,level,z],[5.18,level,z]],c)
   // The pair stays above the holding tank and turns under the heater platform.
   const end=warm?.248:-.028
   hose('Heater'+k,[[5.18,level,z],[5.54,level,z],[5.94,level,z],[6.1,level,z],
@@ -7456,7 +7494,7 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
   const u=5.245+offset
   hose('Galley'+k,[[x,-.035,.49],[x,-.035,.57],[x,-.035,.68+offset],
    [x+.075,-.035,.748+offset],[4.91,level,.748+offset],[5.03,level,.748+offset],
-   [u-.055,level,.82],[u,.023,1.095],[u,.053,1.222],[u+offset,.178,1.24],
+   [u-.055,level,.82],[u,-.022,.958],[u,-.022,1.095],[u,.053,1.222],[u+offset,.178,1.24],
    [u+offset,.56,1.24],[u,.77,1.24],[u,.898,1.24],[5.245,.928,1.24]],c)
   for(const [a,b,d] of [[x,-.035,.49],[ax,level,z]]){
    rod([a,b-.012,d],[a,b+.012,d],.013,brass)
