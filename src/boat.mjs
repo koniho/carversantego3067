@@ -1581,7 +1581,9 @@ grid(arc.map(([b,p])=>[[4.371+helmAdvance,2.64,p[2]],p]),W)
 const consoleStart=root.children.length
 // Recess the port backing with the locker, leaving the helm face fixed.
 const lockerAdvance=.148
-box(4.281,2.4535,.62325,.271,.379,1.3605,W,.012)
+// Keep the starboard travel pocket clear under the same sill as the port locker.
+const consoleBottom=2.314
+box(4.281,(2.643+consoleBottom)/2,.62325,.271,2.643-consoleBottom,1.3605,W,.012)
 box(4.246+lockerAdvance/2,2.35,-.6805,.341-lockerAdvance,.072,1.246,W,.002)
 
 export const panelPrinters=[]
@@ -2140,8 +2142,13 @@ const lowerHelmX=4.083
 // The lower console is one recessed fascia. Its starboard half is the
 // landing for the sliding acrylic panel, clear of the ignition and shifters.
 {
- const front=lowerHelmX,back=4.695,base=2.0135,port=-.666,y=2.132
- const width=1.084,height=.199,travel=width-.09,slideX=front+.046
+ const front=lowerHelmX,back=4.695,base=2.0135,port=-.666
+ // One inch of visible fascia above the opening. Acrylic overlaps the
+ // reveal by 9.5 mm at each edge, with the lower guide fixed.
+ const openingBase=2.0445,openingTop=consoleBottom-.0254
+ const y=(openingBase+openingTop)/2,openingHeight=openingTop-openingBase
+ const ceiling=openingTop+.0155,insideHeight=ceiling-2.0255,insideY=ceiling-insideHeight/2
+ const width=1.084,height=openingHeight+.019,travel=width-.09,slideX=front+.046
  const wall=h=>mix(1.322,1.295,(h-2.018)/.662)
  // Shape X maps to starboard, extrusion runs aft.
  function panel(shape,x,depth,c,name){
@@ -2160,23 +2167,22 @@ const lowerHelmX=4.083
  const faceShape=new T.Shape([[-wall(base),base],[wall(base),base],[wall(2.143+dashLift),2.143+dashLift],
   [1.082,2.143+dashLift],[1.082,2.264+dashLift],[.096,2.264+dashLift],[.096,2.248+dashLift],[-.057,2.248+dashLift],
   [-.057,2.314],[-wall(2.314),2.314],[-wall(2.235),2.235]].map(p=>new T.Vector2(...p)))
- faceShape.holes.push(outline(width-.028,height-.024,.038))
+ faceShape.holes.push(outline(width-.028,openingHeight,.038))
  panel(faceShape,front+.016,.016,W,'LowerHelmFront')
  const lining='d6d1c3',depth=back-front-.016,mid=back-depth/2
  box(mid,2.022,-.091,depth,.015,2.404,lining,.003,'HelmStorageFloor')
- box(mid,2.241,-.091,depth,.012,2.404,lining,.002,'HelmStorageCeiling')
- box(back,2.131,-.091,.015,.211,2.404,lining,.002,'HelmStorageBack')
- box(mid,2.131,1.111,depth,.211,.014,lining,.002)
- box((back+front+.20)/2,2.131,-1.293,depth-.184,.211,.014,lining,.002)
- box(4.159,2.28,-.68,.13,.068,1.247,W,.002)
+ box(mid,(consoleBottom+ceiling)/2,-.091,depth,consoleBottom-ceiling,2.404,lining,.002,'HelmStorageCeiling')
+ box(back,insideY,-.091,.015,insideHeight,2.404,lining,.002,'HelmStorageBack')
+ box(mid,insideY,1.111,depth,insideHeight,.014,lining,.002)
+ box((back+front+.20)/2,insideY,-1.293,depth-.184,insideHeight,.014,lining,.002)
  for(const s of S){
   // Concealed guides inside the floor and ceiling returns.
-  const railY=y+s*.100
+  const railY=y+s*(height/2+.003)
   box(slideX-.004,railY,port+travel/2,.018,.004,width+travel+.014,B,.001,'HelmSliderTrack')
   for(const side of S)box(slideX-.004+side*.007,railY-s*.004,port+travel/2,.003,.009,width+travel+.014,K,.001)
  }
  movable('HelmStorage',[slideX,y,port],'z',travel,()=>{
-  const door=panel(outline(width,height-.005,.05),slideX,.008,B,'SmokedPlexiglass')
+  const door=panel(outline(width,height,.05),slideX,.008,B,'SmokedPlexiglass')
   door.material=new T.MeshStandardMaterial({color:0x172333,roughness:.17,transparent:true,opacity:.86,side:T.DoubleSide})
   const pull=port-width/2+.047
   box(slideX-.011,y,pull,.007,.083,.032,K,.003)

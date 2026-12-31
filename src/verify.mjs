@@ -2491,3 +2491,16 @@ for(const [id,pull,frame,axis,sign] of [
  boat.updateMatrixWorld(true)
 }
 console.log('Both sliders travel behind the fascia with accessible pulls')
+{
+ const panel=scene.getObjectByName('LowerHelmFront')
+ const sill=railBounds('HelmLockerSill').min.y
+ const door=railBounds('SmokedPlexiglass')
+ assert(Math.abs(door.min.y-2.035)<.00001)
+ for(const z of [-1.09,-.666,-.24]){
+  const ray=new Raycaster(new Vector3(panel.position.x-.008,2.16,z),new Vector3(0,1,0))
+  const edge=ray.intersectObject(panel)[0].point.y
+  assert(Math.abs(sill-edge-.0254)<.00001)
+  assert(door.max.y>edge && door.max.y<railBounds('HelmStorageCeiling').min.y)
+ }
+ console.log('Front slider retains lower edge and one inch of exposed fascia under console')
+}
