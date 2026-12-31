@@ -2860,9 +2860,9 @@ function liftOut(side,name,parts,lid=false){
  g.name=side+name
  root.add(g)
  g.add(...parts)
- const action={g,side,lid,axis:'y',amount:lid?.07:.105,pose(t){
+ const action={g,side,lid,axis:'y',amount:lid?.97:1.035,pose(t){
   g.position.y=t*action.amount
-  g.visible=t<1
+  // The parked set clears the low edge of the overhead lockers.
  }}
  openings.push(action)
  return action
@@ -2893,7 +2893,7 @@ function loungeStorage(paths,blue,side){
  const deck=strip(0,.541)
  // x and z bounds of the lids, above the same continuous void.
  const apertures=blue?[
-  ['AftLid',2.085,2.353,-.806,-.083],
+  ['AftLid',2.078,2.376,-.613,-.289],
   ['MiddleLid',2.536,3.397,-1.175,-.922],
   ['ForwardLid',3.628,3.878,-.872,-.548]
  ]:[['MiddleLid',2.646,4.007,.965,1.229]]
@@ -6136,13 +6136,7 @@ for(let s of S){
 }
 export {hull}
 
-function openingClip({g,axis,amount,side}){
- if(side && /(?:Cushions|Lid)$/.test(g.name)){
-  return new T.AnimationClip('Open '+g.name,.75,[
-   new T.VectorKeyframeTrack(g.name+'.position',[0,.65],[0,0,0,0,amount,0]),
-   new T.VectorKeyframeTrack(g.name+'.scale',[0,.67,.75],[1,1,1,1,1,1,0,0,0])
-  ])
- }
+function openingClip({g,axis,amount}){
  const articulated=openings.find(a=>a.g===g&&(a.tambour||a.rope))
  if(articulated){
   const times=seq(32,u=>u*.75)

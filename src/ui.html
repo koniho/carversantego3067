@@ -184,7 +184,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Service':[[.485,3.931,0],[.966,.59,0],[4,5,6,26,27],'Click the inset aft hatch or either forward panel. The port panel slides clear of the ladder.',55],
 'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,41,42,32,33].includes(i)),'Two 80 US gal tanks · 24 in deep · 8 in center gap · Hose routes estimated.',56],
 'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
-'Salon seating':[[3.61,5.11,0],[3.51,.39,0],cabin,'Tap a seat cushion to lift the set. Tap a hatch to remove it and its ledge to refit it.',54],
+'Salon seating':[[3.61,5.11,0],[3.51,.39,0],cabin,'Tap cushions or lids to lift them. Tap a raised piece or use Lower to put it back.',54],
 'Aft bench':[[1.658,1.987,.486],[.296,1.2,-.372],[26,4,5,6],'Click the seat base to lift or close it. The back and sides stay fixed.',72],
 'Helm bench':[[3.291,3.516,-.394],[2.292,2.581,.253],[26,6],'Matching flybridge bench · Canvas hidden.',77],
 'Looking aft':[[4.732,1.348,.041],[1.824,.839,.214],[],'Companionway and salon looking aft toward the cockpit.',86],
@@ -442,8 +442,10 @@ const sumpLayers=boat.children.map((_,i)=>i).filter(i=>![14,39,46].includes(i))
 views['Sump connections']=[[4.31,.55,-.04],[4.49,-.34,0],sumpLayers,'Shower forward · AC forward on starboard · PAR pickup on the starboard wall. Discharge appears to loop to port. Outlet unknown.',51]
 views['Float switch']=[[4.506,.044,.008],[4.572,-.354,.021],sumpLayers,'Rule-style float inside the sump controls the external PAR pump. Wire path estimated.',54]
 views['Ron-Vik 5733390']=[[4.268,-.156,-.002],[4.405,-.334,-.211],sumpLayers,'Port AC intake · Vertical 305 µm strainer on the port wall bracket.',45]
-views['Port storage']=[[2.945,2.835,-.45],[2.98,.35,-.72],boat.children.map((_,i)=>i).filter(i=>i!==8),'One continuous dinette locker. Tap a ledge to refit a lid or use the buttons to restore the cushions.',61]
+views['Port storage']=[[2.945,2.835,-.45],[2.98,.35,-.72],boat.children.map((_,i)=>i).filter(i=>i!==8),'Three openings into one locker. Orbit down to see raised pieces or use Lower to put them back.',61]
 views['Starboard storage']=[[3.24,2.98,.47],[3.38,.32,1.065],boat.children.map((_,i)=>i).filter(i=>i!==9),'The raised floor is outboard. The locker continues under the fixed seat base at both ends.',58]
+views['Port seats raised']=[[2.98,1.05,1.9],[2.98,.85,-.7],views['Port storage'][2],'Tap a raised lid to lower it. Tap a cushion to lower all three lids and the seat set.',64]
+views['Starboard seats raised']=[[3.68,1.05,-1.65],[3.42,.84,1.08],views['Starboard storage'][2],'The lid parks below the cushions. Tap either to lower it.',69]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -546,7 +548,14 @@ for(const [axis,name,ends,initial] of [
  flip.onclick=()=>{sign*=-1;enabled.checked=true;sync();updateCuts()}
 }
 document.querySelector('#clearCuts').onclick=()=>{cuts.forEach(c=>c.reset());updateCuts()}
-function draw(){syncMirror?.();renderer.render(scene,camera)}
+// In overhead cutaways the raised pieces would mask the openings and
+// catch every tap. Keep them visible and pickable from inside the cabin.
+const seatLifts=openings.filter(a=>a.side)
+function updateLiftVisibility(){
+ const overhead=camera.position.y>1.63 && controls.target.y<1.38
+ for(const a of seatLifts)a.g.visible=!(overhead && a.t>=.999)
+}
+function draw(){updateLiftVisibility();syncMirror?.();renderer.render(scene,camera)}
 // Isolated toilet components retain their world-space positions.
 
 const retainer=boat.getObjectByName('SwimRetainer')
@@ -718,6 +727,9 @@ if(typeof Reflector!=='undefined'){
  }
 }
 // These two fronts share the inside corner. Clear the swing before extending.
+function isSeatView(view,set){
+ return view===set.side+' storage'||view===set.side+' seats raised'
+}
 const seatSets=openings.filter(a=>a.side&&!a.lid)
 for(const set of seatSets){
  const row=document.createElement('div')
@@ -737,10 +749,10 @@ for(const set of seatSets){
 }
 function seatControls(){
  for(const set of seatSets){
-  set.row.hidden=!set.g.parent.visible||(!set.target&&current!==set.side+' storage')
+  set.row.hidden=!set.g.parent.visible||(!set.target&&!isSeatView(current,set))
   for(const a of [set,...set.lids]){
    const label=a.lid?(a.g.name.replace(set.side,'').replace('Lid','').toLowerCase()+' lid'):'cushions'
-   const verb=a.target?'Refit':'Lift'
+   const verb=a.target?'Lower':'Lift'
    a.button.textContent=verb+' '+a.side.toLowerCase()+' '+label
    a.quick.textContent=a.lid?verb+' '+(set.lids.length===1?'lid':label.split(' ')[0]):verb+' '+set.side.toLowerCase()+' seats'
    a.quick.hidden=a.lid&&!set.target
@@ -1160,16 +1172,16 @@ canvas.addEventListener('pointermove',e=>{
 for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(look?.id===e.pointerId)look=null})
 
 function frameView(fov){
- const width=current==='Port storage'?1.19:current==='Starboard storage'?1.22:['Sump connections','Float switch','Ron-Vik 5733390'].includes(current)?.84:current==='Sink drains'?1.42:current==='Helm profile'?1.2:current==='Helm plan'?.86:fov===38?1.31:0
+ const width=current?.endsWith('seats raised')?1.04:current==='Port storage'?1.19:current==='Starboard storage'?1.22:['Sump connections','Float switch','Ron-Vik 5733390'].includes(current)?.84:current==='Sink drains'?1.42:current==='Helm profile'?1.2:current==='Helm plan'?.86:fov===38?1.31:0
  camera.fov=2*Math.atan(Math.tan(fov*Math.PI/360)*Math.max(1,width/camera.aspect))*180/Math.PI
  camera.updateProjectionMatrix()
 }
 function applyCutaway(k,hide){
  for(const set of seatSets){
-  if(k===set.side+' storage'){
+  if(isSeatView(k,set)){
    toggle(set,1)
    for(const lid of set.lids)toggle(lid,1)
-  }else if(current===set.side+' storage'||k==='Salon seating'||k==='Dinette bed')toggle(set,0)
+  }else if(isSeatView(current,set)||k==='Salon seating'||k==='Dinette bed')toggle(set,0)
  }
  if(k!=='Cooling circuit')hide=hide.filter(i=>i!==47&&i!==48).concat([47,48].filter(i=>hide.includes(i===47?19:21)))
  if(k==='Crown Head'||k==='Head discharge')toggle(openings.find(a=>a.g.name==='CrownSeat'),k==='Crown Head'?1:0)
@@ -1223,7 +1235,7 @@ const areas=[
  ['Flybridge',14,[241,240,168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[250,251,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[247,248,249,224,199,190,192,196,193,194,195,191,180,132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[244,245,246,242,232,229,230,221,219,220,209,216,217,218,214,215,210,211,212,213,207,208,203,204,205,206,197,198,130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]

@@ -76,9 +76,10 @@ for(let a of openings){
  mixer.update(.76)
  let k=a.axis.at(-1)
  if(a.side){
-  assert.equal(node.scale.y,0)
+  assert.equal(node.scale.y,1)
   assert(Math.abs(node.position.y-a.amount)<1e-5)
-  a.pose(1);assert(!a.g.visible);a.pose(0);assert(a.g.visible)
+  a.pose(1);assert(a.g.visible && a.g.position.y===a.amount)
+  a.pose(0);assert(a.g.visible && a.g.position.y===0)
  }else if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
   assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
  }else if(a.bedding){
@@ -2725,4 +2726,24 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   assert(ray(x,1.06).intersectObject(boat.getObjectByName('StarboardLockerFloor')).length)
  }
  console.log('Six removable sets and lids, four clear apertures, covered ends and raised outboard floor verified')
+}
+
+{
+ const bounds=g=>{g.updateWorldMatrix(true,true);return new Box3().setFromObject(g,true)}
+ const lifts=openings.filter(a=>a.side)
+ for(const a of lifts)a.pose(1)
+ for(const set of lifts.filter(a=>!a.lid)){
+  const seats=bounds(set.g)
+  assert(seats.max.y<bounds(boat.getObjectByName(set.side+'LockerBase')).min.y)
+  for(const a of lifts.filter(a=>a.lid&&a.side===set.side)){
+   const lid=bounds(a.g)
+   assert(lid.min.y>1.35 && lid.max.y<seats.min.y-.05)
+   if(a.g.name==='PortAftLid'){
+    const size=lid.getSize(new Vector3())
+    assert(Math.abs(size.x/size.z-1)<.1)
+   }
+  }
+ }
+ for(const a of lifts)a.pose(0)
+ console.log('Parked cushions clear overhead lockers, lids clear seats and port aft lid is nearly square')
 }
