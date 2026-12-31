@@ -272,7 +272,7 @@ for(let i=0;i<2;i++){
 }
 console.log('Both selector feeds clear the locker opening and reach separate positive boots')
 const cover=scene.getObjectByName('WaterCover')
-const hatchBounds=new Box3().setFromObject(cover.children[0],true)
+const hatchBounds=new Box3().setFromObject(cover.getObjectByName('WaterCarpet'),true)
 for(const end of ['Aft','Forward']){
  const foot=scene.getObjectByName('TableFoot'+end)
  const bb=new Box3().setFromObject(foot,true)
@@ -3121,4 +3121,18 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   console.log(name,'tank to hatch (mm)',(gap*1000).toFixed(1))
  }
  assert(Math.abs(bounds(scene.getObjectByName('SumpMountPlywood')).max.y-bounds(scene.getObjectByName('SumpBase')).min.y)<1e-6)
+}
+{
+ const bounds=m=>new Box3().setFromObject(m,true)
+ for(const name of ['Water','Sump','Holding']){
+  const lid=scene.getObjectByName(name+'Cover')
+  const ply=lid.getObjectByName(name+'Plywood'),pile=lid.getObjectByName(name+'Carpet')
+  const a=bounds(ply),b=bounds(pile)
+  assert(Math.abs(a.max.y-b.min.y)<1e-6 && Math.abs(b.max.y-.0685)<1e-6)
+  assert(Math.abs(a.min.y-.0455)<1e-6 && Math.abs(b.min.y-.0625)<1e-6)
+  for(const axis of ['x','z'])for(const edge of ['min','max'])assert(Math.abs(a[edge][axis]-b[edge][axis])<1e-6)
+  assert(ply.material.map && pile.material.map && ply.material.map!==pile.material.map)
+  assert(pile.material.map===scene.getObjectByName('PortSalonSole').material.map)
+ }
+ console.log('Carpet and wood layers meet on all three salon hatches')
 }

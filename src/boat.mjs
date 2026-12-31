@@ -2742,28 +2742,79 @@ function dinetteCut(d=0){
  return q
 }
 group('Salon • carpet and companionway')
-box(4.054,.058,.8975,4.126,.026,1.155,F)
-// Step the carpet seam inboard so the entire aperture lies in one panel.
+// The carpet follows the vessel axes across the fixed panels and lids.
+// Separate meshes keep the wood underside visible when a hatch opens.
+const carpetTop=.0685,pile=.006
+const carpetMat=new T.MeshStandardMaterial({color:0x625e5b,roughness:1})
+const boardMat=new T.MeshStandardMaterial({color:0xa67a52,roughness:.76})
+function floorTexture(mat,wood){
+ function paint(canvas){
+  const n=wood?128:192
+  canvas.width=canvas.height=n
+  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(n,n)
+  let seed=179
+  const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const x=2*P*i/n,y=2*P*j/n
+   let c
+   if(wood){
+    const grain=14*y+1.6*Math.sin(x+.7*Math.sin(2*y))+.52*Math.cos(3*x+y)
+    c=3*Math.round((7*Math.sin(grain)+4*Math.cos(3*grain)+6*Math.cos(3*y)+11*noise())/3)
+    if(j>=108)c=(Math.floor((j-108)/4)%2?14:-17)+(j%4===0?-19:0)
+    pixels.data.set([158+c,114+c,76+c*.8,255],4*(j*n+i))
+   }else{
+    // Short heathered pile with a mix of light and dark yarns.
+    c=4*Math.round((98+42*noise()+31*noise()+22*noise()+5*Math.sin(x*4+3*y)+4*Math.cos(7*x-5*y))/4)
+    pixels.data.set([c,c-4,c-7,255],4*(j*n+i))
+   }
+  }
+  ctx.putImageData(pixels,0,0)
+  const map=new T.CanvasTexture(canvas)
+  map.name=wood?'Cabin plywood':'Heathered cabin carpet'
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=8
+  mat.map=map
+  mat.color.setHex(0xffffff)
+ }
+ panelPrinters.push(paint)
+ if(typeof document!=='undefined')paint(document.createElement('canvas'))
+}
+floorTexture(carpetMat,false)
+floorTexture(boardMat,true)
+function carpetPanel(points,opening,name,base=.0455){
+ const shape=points instanceof T.Shape?points:new T.Shape(points.map(([x,z])=>new T.Vector2(x,z)))
+ if(opening)shape.holes.push(opening)
+ function layer(y,h,wood){
+  const g=new T.ExtrudeGeometry(shape,{depth:h,curveSegments:24,bevelEnabled:false})
+  const {position:p,uv}=g.attributes
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),z=p.getY(i),d=p.getZ(i)
+   if(wood)uv.setXY(i,x/1.6,i<g.groups[0].count ? .40+.38*z/1.5:(108.5+19*d/h)/128)
+   else uv.setXY(i,(x+d)/.32,(z+d)/.32)
+  }
+  g.rotateX(P/2)
+  const mesh=add(g,wood?'a67a52':F,0,y,0,name+(wood?'Plywood':'Carpet'))
+  mesh.material=wood?boardMat:carpetMat
+  return mesh
+ }
+ layer(carpetTop-pile,carpetTop-pile-base,true)
+ return layer(carpetTop,pile,false)
+}
+function floorRect(a,b,c,d,name,base){
+ return carpetPanel([[a,c],[b,c],[b,d],[a,d]],null,name,base)
+}
+floorRect(1.991,6.117,.32,1.475,'StarboardSalon',.045)
 const waterStart=2.49,aftSeam=-.2335
 carpetPanel([[1.991,-1.475],[6.117,-1.475],[6.117,-.32],[5.003,-.32],
- [5.003,-.44],[3.967,-.44],[3.967,-.32],[waterStart,-.32],[waterStart,aftSeam],[1.991,aftSeam]],dinetteCut()).name="PortSalonSole"
-// Rectangular lift-out panel with a 2.5 mm carpet reveal on all four sides.
-function carpetPanel(points,opening){
- const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,z)))
- if(opening)shape.holes.push(opening)
- const geometry=new T.ExtrudeGeometry(shape,{depth:.023,bevelEnabled:false})
- geometry.rotateX(Math.PI/2)
- geometry.computeBoundingBox()
- const center=geometry.boundingBox.getCenter(new T.Vector3())
- return add(geometry.center(),F,center.x,.057,center.z)
-}
-box((1.991+waterStart)/2,.058,(.32+aftSeam)/2,waterStart-1.991,.026,.32-aftSeam,F)
-box(6.069,.058,0,.096,.026,.64,F)
+ [5.003,-.44],[3.967,-.44],[3.967,-.32],[waterStart,-.32],[waterStart,aftSeam],[1.991,aftSeam]],dinetteCut(),'PortSalon').name='PortSalonSole'
+floorRect(1.991,waterStart,aftSeam,.32,'AftSalon',.045)
+floorRect(6.021,6.117,-.32,.32,'ForwardSalon',.045)
 for(let [a,b,name] of [[waterStart,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.021,'Holding']]){
  let x=(a+b)/2
  if(name==='Sump'){
   // Photo estimate for the removable carpeted board, independent of bay size.
-  const l=24*.0254,w=18*.0254,gap=.0025,top=.0685,depth=.023
+  const l=24*.0254,w=18*.0254,gap=.0025,top=carpetTop,depth=.023
   const cx=4.379,cz=-.165
   const rect=(dx,dz,u=cx,v=cz)=>new T.Path([[u-dx,v-dz],[u+dx,v-dz],[u+dx,v+dz],[u-dx,v+dz]].map(q=>new T.Vector2(...q)))
   const surround=new T.Shape(rect((b-a)/2,.38,x,-.06).getPoints())
@@ -2774,30 +2825,28 @@ for(let [a,b,name] of [[waterStart,3.967,'Water'],[3.967,5.003,'Sump'],[5.003,6.
    const geo=new T.ExtrudeGeometry(shape,{depth:h,curveSegments:24,bevelEnabled:false})
    add(geo.rotateX(P/2),color,0,y,0,title)
   }
-  board(surround,top,depth,F,'SumpSurround')
+  carpetPanel(surround,null,'SumpSurround').name='SumpSurround'
   board(land,top-depth,.014,W,'SumpLanding')
   // Pivot at the carpet line so the lower edge swings inboard of the lip.
   movable('SumpCover',[cx,top,cz-w/2],'rx',-1.76,()=>{
    const lid=new T.Shape(rect(l/2,w/2).getPoints()),pull=new T.Path()
    pull.absarc(cx,cz+.145,.016,0,2*P,true)
    lid.holes.push(pull)
-   board(lid,top-.006,depth-.006,'896745','SumpPlywood')
-   board(lid,top,.006,F,'SumpCarpet')
+   carpetPanel(lid,null,'Sump')
   })
   continue
  }
  movable(name+'Cover',[x,.068,-.316],name==='Water'?'y':'rx',name==='Water'?.91:-1.42,()=>{
-  if(name==='Water'){
-   carpetPanel([[a+.0025,-.3175],[b-.0025,-.3175],[b-.0025,.3175],[a+.0025,.3175]])
-  }else box(x,.057,0,b-a-.005,.023,.635,F)
+  floorRect(a+.0025,b-.0025,-.3175,.3175,name)
   rod([x,.068,.241],[x,.071,.241],.028,C)
   box(x,.071,.241,.032,.002,.009,K)
  })
 }
-box(1.869,.058,0,.25,.026,2.88,F);box(1.766,.333,0,.04,.576,2.87,W)
+floorRect(1.744,1.991,-1.44,1.44,'Companionway',.045)
+box(1.766,.333,0,.04,.576,2.87,W)
 // The open glass panel is to starboard. Use common stair edges for both returns.
 const stairPort=0,stairStar=.73,stairAft=1.906
-for(let i=0;i<3;i++)box(2.335-i*.221,.16+i*.092,(stairPort+stairStar)/2,.222,.184+i*.184,stairStar-stairPort,F,.012)
+for(let i=0;i<3;i++)box(2.335-i*.221,.16+i*.092,(stairPort+stairStar)/2,.222,.184+i*.184,stairStar-stairPort,F,.012).material=carpetMat
 function glazing(a,b,offset){
  return face([[.621,a],[.621,b],[1.94,b],[1.94,a]].map(([y,z])=>[doorX(y)+offset,y,z]),glass)
 }
@@ -4386,7 +4435,7 @@ root=boat.children[7]
 const floorEnd=7.125
 const floorEdge=bed.filter(([x])=>x<floorEnd).map(([x,a])=>[x,a])
 floorEdge.push([floorEnd,mix(bed[2][1],bed[3][1],(floorEnd-bed[2][0])/(bed[3][0]-bed[2][0]))])
-carpetPanel([[6.117,-1.18],[6.117,1.18],[footX,1.18],...floorEdge,[floorEnd,-1.18]]).name='BerthSole'
+carpetPanel([[6.117,-1.18],[6.117,1.18],[footX,1.18],...floorEdge,[floorEnd,-1.18]],null,"BerthFloor").name='BerthSole'
 root=berthRoot
 const bedOutline=[...bed.map(([x,z])=>[x,z]),...bed.map(([x,,z])=>[x,z]).reverse()]
 const bedShape=new T.Shape(bedOutline.map(p=>new T.Vector2(...p)))
@@ -4886,7 +4935,7 @@ const bedY=.451-fuelHeight,bedThickness=.019
 const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
 // The closed center hatches set the tank datum. Board thickness and
 // continuation of the freshwater platform height into the sump are estimates.
-const inch=.0254,tankTop=.0685-.023-.5*inch,blackPly='25272a'
+const inch=.0254,tankTop=carpetTop-.023-.5*inch,blackPly='25272a'
 const th=15.5*inch,waterDeck=tankTop-th,wasteDeck=tankTop-11*inch
 const pickupY=wasteDeck+5.5*inch-.077
 function bilgePly(name,a,b,y,half){
