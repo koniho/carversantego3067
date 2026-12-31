@@ -2930,20 +2930,20 @@ function loungeStorage(paths,blue,side){
    q.lineTo(a,c+r);q.quadraticCurveTo(a,c,a+r,c)
    return q
   }
-  // A folded metal section wraps the cut edge. The upper rim sits
-  // flush in the base and the lower flange carries the lift-out lid.
+  // The metal section belongs to the lid. Its projecting lip bears
+  // on the shallow recess in the fixed base, outside the opening.
   deck.holes.push(rim(-.013))
   function band(name,outside,inside,top,h,material){
    const outline=rim(outside)
    outline.holes.push(rim(inside))
    return panel(key+name,outline,top,h,material)
   }
-  band('Rebate',-.013,0,.445,.037,W)
+  const seat=band('Rebate',-.013,0,.445,.037,W)
   const first=root.children.length
-  band('Trim',-.013,.002,.4475,.0025,C)
-  band('Web',0,.002,.445,.016,C)
-  band('Bearing',0,.021,.429,.003,C)
-  for(const u of [x0+.033,x1-.033])for(const v of [z0-.0065,z1+.0065]){
+  band('Trim',-.012,.015,.4475,.0025,C)
+  band('Web',.001,.003,.445,.016,C)
+  band('Bearing',.001,.017,.429,.003,C)
+  for(const u of [x0+.033,x1-.033])for(const v of [z0+.009,z1-.009]){
    rod([u,.4475,v],[u,.4478,v],.004,'74818b')
    rod([u,.4478,v],[u,.448,v],.0033,C)
    box(u,.4481,v,.004,.0002,.0007,K)
@@ -2955,10 +2955,11 @@ function loungeStorage(paths,blue,side){
   const cover=rim(.003)
   const x=(x0+x1)/2,z=(z0+z1)/2
   fingerHole(cover,x,z)
-  const lid=panel(key+'Panel',cover,.447,.018)
-  const a=liftOut(side,key,[lid],true)
+  const lid=panel(key+'Panel',cover,.445,.016)
+  const a=liftOut(side,key,[lid,frame],true)
+  a.rebate=seat
   a.flange=frame
-  a.g.userData.fingerHole=[x,.447,z]
+  a.g.userData.fingerHole=[x,.445,z]
 
  }
  panel('SeatDeck',deck,.4475,.0395)

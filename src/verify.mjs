@@ -2708,7 +2708,18 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert.equal(lift.length,6)
  const ray=(x,z)=>new Raycaster(new Vector3(x,.48,z),new Vector3(0,-1,0))
  for(const a of lift.filter(a=>a.lid)){
-  const b=new Box3().setFromObject(a.g,true)
+  const b=new Box3().setFromObject(a.g.getObjectByName(a.g.name+'Panel'),true)
+  assert.equal(a.flange.parent,a.g)
+  assert.equal(scene.getObjectByName(a.flange.name).parent.name,a.g.name)
+  const trim=a.flange.getObjectByName(a.g.name+'Trim')
+  const fixed=new Box3().setFromObject(a.rebate,true)
+  const lip=new Box3().setFromObject(trim,true)
+  assert(Math.abs(lip.min.y-fixed.max.y)<1e-6 && lip.min.x<b.min.x && lip.max.x>b.max.x)
+  for(const t of [.5,1,0]){
+   a.pose(t);a.g.updateMatrixWorld(true)
+   assert(Math.abs(new Box3().setFromObject(trim,true).min.y-fixed.max.y-t*a.amount)<1e-6)
+   assert(Math.abs(new Box3().setFromObject(a.rebate,true).max.y-fixed.max.y)<1e-6)
+  }
   const p=b.getCenter(new Vector3())
   const deck=boat.getObjectByName(a.side+'SeatDeck')
   const support=boat.getObjectByName(a.g.name+'Bearing')
