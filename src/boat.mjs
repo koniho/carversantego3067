@@ -1099,7 +1099,14 @@ for(let s of S){
  const pts=outline.map(([x,y])=>new T.Vector2(x,y))
  const at=(p,d)=>[p.x,p.y,s*(1.49+.113*(1.96-p.y)-taper(p.x)+d)]
  const alloy=windowSilver,seal='262c31'
- face(pts.map(p=>at(p,0)),G).name='Salon glazing'
+ // Split the glazing at the sliding joint and the fixed bulkhead.
+ const pane=(points,d)=>{
+  const glass=face(points.map(([x,y])=>at(new T.Vector2(x,y),d)),G)
+  glass.name='Salon glazing'
+  return glass
+ }
+ const aftGlass=pane([...outline.slice(0,3),[3.746,1.591],[3.746,1.37]],0)
+ pane([[4.778,1.37],[4.778,1.591],...outline.slice(3)],0)
  // Thin satin flanges, recessed glazing and a flat inside retaining ring.
  flatTrim(pts,.017,-.016,.006,-.001,at,alloy,side+'WindowFrame')
  flatTrim(pts,.014,-.015,-.006,-.018,at,windowSilver,side+'WindowRetainer')
@@ -1113,12 +1120,24 @@ for(let s of S){
   g.computeVertexNormals()
   add(g,color,0,0,0,side+name)
  }
- // Narrow sliding joint and a wider fixed divider at the head bulkhead.
- for(const [x,w] of [[3.742,.021],[4.778,.078]]){
-  plate(x,1.4805,w+.008,.188,-.005,.016,seal,'WindowGasket')
-  plate(x,1.4805,w,.1895,.0045,.003,alloy,'WindowMullion')
-  plate(x,1.4805,w,.19,-.0155,.005,windowSilver,'InnerMullion')
- }
+ // Fixed outer track. The smaller sash moves on the cabin side of it.
+ plate(4.778,1.4805,.086,.188,-.005,.016,seal,'WindowGasket')
+ plate(4.778,1.4805,.078,.1895,.0045,.003,alloy,'WindowMullion')
+ plate(4.778,1.4805,.078,.19,-.0155,.005,windowSilver,'InnerMullion')
+ plate(3.742,1.4805,.021,.189,.001,.006,alloy,'WindowMullion')
+ for(const y of [1.392,1.569])plate(3.797,y,1.88,.005,-.01,.011,seal,'WindowTrack')
+ const travel=-.867
+ movable(side+'SalonWindow',[0,0,0],'x',travel,()=>{
+  pane([[3.735,1.392],[3.735,1.569],[4.734,1.569],[4.734,1.392]],-.008)
+  plate(3.742,1.4805,.021,.176,-.009,.010,alloy,'InnerMullion')
+  plate(4.723,1.4805,.024,.176,-.009,.011,alloy,'WindowStile')
+  plate(4.72,1.48,.016,.084,-.019,.01,seal,'WindowPull')
+  plate(4.715,1.48,.009,.084,-.026,.008,alloy,'WindowGrip')
+ })
+ const slide=openings.at(-1)
+ slide.aftGlass=aftGlass
+ slide.offset=V(travel,0,s*(taper(4.723)-taper(4.723+travel)))
+ slide.pose=t=>slide.g.position.copy(slide.offset).multiplyScalar(t)
  for(const x of [3.018,3.461,3.971,4.453,4.778,5.09,5.432,5.714]){
   for(const y of [1.37,1.591]){
    const p=new T.Vector2(x,y)
@@ -4848,7 +4867,7 @@ group('Bilge • estimated stringers')
 // Keep each bed level under the engine feet through the tank platform.
 const engineBedY=bedY-bedThickness
 const runEnd=6.133,innerAxis=.397,outerAxis=1.017
-const stringerWidth=.081,wellEdge=-innerAxis-stringerWidth/2
+const stringerWidth=.081
 // Fit the entire lip between the raked stern and the first bottom span.
 // The outboard face is higher on the V and limits a level through bore.
 const aftDrainR=.032,lipRadius=aftDrainR+.002,fitRadius=lipRadius+.0002
@@ -5007,9 +5026,17 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
 }
 {
  const dark='34373c',black='151a20',x=2.325,z=-.507
- box(2.268,-.384,(wellEdge-.6195)/2,.404,.016,wellEdge+.6195,dark,.002,'DinetteBilgeFloor')
- box(2.268,-.192,-.624,.404,.382,.011,dark,.004)
- // The continuous inner stringer forms the inboard wall of the well.
+ // The port bay is open between the longitudinal stringers. Only the
+ // pump and switch have a local level landing on the inclined hull.
+ const top=-.468
+ const shoe=box(2.302,0,z,.276,1,.126,dark,0,'DinettePumpLanding')
+ const pos=shoe.geometry.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const u=shoe.position.x+pos.getX(i),w=z+pos.getZ(i)
+  pos.setY(i,pos.getY(i)>0?top:hull(u)[0][1]+Math.abs(w)*.265/.922+.003)
+ }
+ shoe.geometry.computeVertexNormals()
+ const equipmentStart=root.children.length
  box(x,-.37,z,.106,.012,.109,'c6af8b',.003,'DinettePumpPad')
  box(2.407,-.368,z,.057,.017,.111,W,.003)
  for(const s of S)rod([2.424,-.36,z+s*.044],[2.424,-.357,z+s*.044],.004,C)
@@ -5057,6 +5084,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
   [2.365,-.34,-.535],[2.361,-.346,-.48],[2.333,-.338,-.456]],.0023,black).name='DinetteFloatLead'
  for(const s of S)pipe([[x+s*.008,-.324,-.479],[2.341+s*.006,-.33,-.45],
   [2.398,-.34,-.456+s*.005],[2.445,-.322,-.454+s*.004],[2.462,-.249,-.452+s*.004]],.0024,s<0?black:'696263')
+ for(const part of root.children.slice(equipmentStart))part.position.y+=top+.376
 }
 group('Midships • sump and pumps')
 box(4.49,-.433,0,.927,.039,.569,K)
@@ -6457,7 +6485,9 @@ for(let s of S){
 }
 export {hull}
 
-function openingClip({g,axis,amount}){
+function openingClip({g,axis,amount,offset}){
+ if(offset?.isVector3)return new T.AnimationClip('Open '+g.name,.75,[
+  new T.VectorKeyframeTrack(g.name+'.position',[0,.75],[0,0,0,...offset.toArray()])])
  const articulated=openings.find(a=>a.g===g&&(a.tambour||a.rope))
  if(articulated){
   const times=seq(32,u=>u*.75)

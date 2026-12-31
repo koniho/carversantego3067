@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,67)
+assert.equal(loaded.animations.length,69)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -80,7 +80,7 @@ for(let a of openings){
   assert(Math.abs(node.position.y-a.amount)<1e-5)
   a.pose(1);assert(a.g.visible && a.g.position.y===a.amount)
   a.pose(0);assert(a.g.visible && a.g.position.y===0)
- }else if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
+ }else if(a.aftGlass){assert(node.position.distanceTo(a.offset)<1e-6)}else if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
   assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
  }else if(a.bedding){
   assert(scene.getObjectByName("BerthBedding").scale.y===0 && Math.abs(node.rotation.x-a.amount)<.001)
@@ -3012,4 +3012,34 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert.equal(boat.getObjectByName('HeadWindowTrim').material,silver)
  assert.notEqual(boat.getObjectByName('HeadRecessTrim').material,silver)
  console.log('Interior frames and dividers match exterior silver')
+}
+{
+ const sliders=openings.filter(a=>a.aftGlass)
+ assert.equal(sliders.length,2)
+ for(const a of sliders){
+  const s=a.g.name.startsWith('Port')?-1:1
+  const blind=openings.find(b=>b.g.name===(s<0?'PortBlind':'StarboardBlind'))
+  const probe=new Raycaster(new Vector3(4.57,1.48,s*1.7),new Vector3(0,0,-s),0,.32)
+  for(const t of [0,.25,.5,.75,1,0]){
+   a.pose(t);a.g.updateMatrixWorld(true)
+   assert.equal(!!probe.intersectObject(boat.children[3]).length,t===0)
+   assert(sliders.find(b=>b!==a).g.position.length()===0)
+   const sash=new Box3().setFromObject(a.g,true)
+   for(const f of [0,.5,1,0]){
+    blind.pose(f);blind.g.updateMatrixWorld(true)
+    assert(!sash.intersectsBox(new Box3().setFromObject(blind.g,true)))
+   }
+  }
+ }
+ for(const model of [boat,scene]){
+  const web=model.getObjectByName('PortOuterStringer')
+  const ray=new Raycaster(new Vector3(2.21,-.29,-.47),new Vector3(0,0,-1),0,.6)
+  const hits=ray.intersectObject(web.parent)
+  assert.equal(hits[0]?.object.name,web.name,'open bay to port outer stringer')
+  assert(!model.getObjectByName('DinetteBilgeFloor'))
+  const floorRay=new Raycaster(new Vector3(2.21,-.15,-.8),new Vector3(0,-1,0))
+  assert(!floorRay.intersectObject(web.parent).length)
+  assert(floorRay.intersectObject(model.getObjectByName('PortBottomPaint0')).length)
+ }
+ console.log('Independent salon sliders, blind clearance and open port bilge verified')
 }
