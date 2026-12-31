@@ -2907,19 +2907,36 @@ function loungeStorage(paths,blue,side){
    q.lineTo(a,c+r);q.quadraticCurveTo(a,c,a+r,c)
    return q
   }
-  deck.holes.push(rim(0))
-  const bearing=rim(0)
-  bearing.holes.push(rim(.019))
-  const frame=panel(key+'Ledge',bearing,.429,.021,'d4c1a2')
+  // A folded metal section wraps the cut edge. The upper rim sits
+  // flush in the base and the lower flange carries the lift-out lid.
+  deck.holes.push(rim(-.013))
+  function band(name,outside,inside,top,h,material){
+   const outline=rim(outside)
+   outline.holes.push(rim(inside))
+   return panel(key+name,outline,top,h,material)
+  }
+  band('Rebate',-.013,0,.445,.037,W)
+  const first=root.children.length
+  band('Trim',-.013,.002,.4475,.0025,C)
+  band('Web',0,.002,.445,.016,C)
+  band('Bearing',0,.021,.429,.003,C)
+  for(const u of [x0+.033,x1-.033])for(const v of [z0-.0065,z1+.0065]){
+   rod([u,.4475,v],[u,.4478,v],.004,'74818b')
+   rod([u,.4478,v],[u,.448,v],.0033,C)
+   box(u,.4481,v,.004,.0002,.0007,K)
+  }
+  const frame=new T.Group()
+  frame.name=side+key+'Flange'
+  frame.add(...root.children.slice(first))
+  root.add(frame)
   const cover=rim(.003)
   const x=(x0+x1)/2,z=(z0+z1)/2
   fingerHole(cover,x,z)
   const lid=panel(key+'Panel',cover,.447,.018)
   const a=liftOut(side,key,[lid],true)
-  a.ledge=frame
+  a.flange=frame
   a.g.userData.fingerHole=[x,.447,z]
-  for(const u of [x0+.032,x1-.032])for(const v of [z0+.013,z1-.013])
-   rod([u,.429,v],[u,.43,v],.004,C)
+
  }
  panel('SeatDeck',deck,.4475,.0395)
 }

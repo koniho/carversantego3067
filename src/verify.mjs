@@ -2711,10 +2711,16 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   const b=new Box3().setFromObject(a.g,true)
   const p=b.getCenter(new Vector3())
   const deck=boat.getObjectByName(a.side+'SeatDeck')
+  const support=boat.getObjectByName(a.g.name+'Bearing')
+  assert(support.material.metalness>.5)
+  for(const [x,z] of [[p.x,b.min.z+.009],[p.x,b.max.z-.009],[b.min.x+.009,p.z],[b.max.x-.009,p.z]]){
+   const contact=ray(x,z).intersectObject(support)[0]
+   assert(contact && Math.abs(contact.point.y-b.min.y)<1e-6,a.g.name+' seated on silver flange')
+  }
   for(const x of [b.min.x+.03,p.x,b.max.x-.03])for(const z of [b.min.z+.03,p.z,b.max.z-.03]){
    const r=ray(x,z)
    assert(!r.intersectObject(deck).length,a.g.name+' clear opening')
-   assert(!r.intersectObject(a.ledge).length)
+   assert(!r.intersectObject(a.flange).length)
    if(x!==p.x||z!==p.z)assert(r.intersectObject(a.g).length)
    assert(r.intersectObject(boat.getObjectByName(a.side+'LockerFloor')).length,a.g.name+' inside bin')
   }
