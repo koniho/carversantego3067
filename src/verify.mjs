@@ -2171,7 +2171,7 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
    assert(Math.abs(part('Snubber').min.y-top-(d===1?.0016:0))<1e-6)
   }
   const panel=scene.getObjectByName('MCCKBlackPlywood')
-  for(const x of [.19,.52,1.052]){
+  for(const x of [.32,.52,1.052]){
    const ray=new Raycaster(new Vector3(x,0,s*.379),new Vector3(0,-1,0))
    assert(ray.intersectObject(panel).length,'Bearing on '+side+' stringer')
   }
@@ -2188,7 +2188,7 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
    assert(beds.every(b=>b.distanceToPoint(p)>r),'Stringer clearance')
    for(let j=0;j<i;j++)assert(samples[j].every(q=>q.distanceTo(p)>r+lines[j].radius),'Hose separation')
   }
-  const run=pts.filter(p=>i===1?p.z>.28&&p.z<.8:p.x>.62&&p.x<1.02)
+  const run=pts.filter(p=>i===1?p.z>.28&&p.z<.8:p.x>(i===2?.67:.62)&&p.x<1.02)
   assert(run.length>80 && run.every(p=>p.y-r>deck.max.y && p.y-r<deck.max.y+.025),'Generator hoses follow plywood height')
   if(i!==1){
    assert(run.every(p=>Math.abs(p.z)>.28 && Math.abs(p.z)<.415))
@@ -2854,7 +2854,11 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   for(let k=0;k<(index?.count??p.count);k+=3){
    const vertex=(v,j)=>v.fromBufferAttribute(p,index?index.getX(k+j):k+j).applyMatrix4(m.matrixWorld)
    vertex(tri.a,0);vertex(tri.b,1);vertex(tri.c,2)
-   assert(!box.intersectsTriangle(tri),'Stringer interference with '+(m.name||m.parent.name))
+   if(!box.intersectsTriangle(tri))continue
+   // The port and starboard sides of the bore have a 2 mm rim.
+   const r=m.geometry.type==='TorusGeometry'?.0341:.0315
+   assert(box.min.z>0 && box.min.z<.36 && [tri.a,tri.b,tri.c].every(p=>Math.hypot(p.x-.248,p.y+.397)<r),
+    'Stringer interference with '+(m.name||m.parent.name))
   }
  }
  boat.updateMatrixWorld(true)
@@ -2877,7 +2881,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
     assert(Math.abs(v.y-b.max.y)<1e-6,id+' unbroken bearing plane')
     continue
    }
-   if(v.x<.25)continue // raked end checked against stern above
+   if(v.x<.25||id==='StarboardInner'&&Math.abs(v.x-.248)<.033&&v.y>-.43)continue // raked end checked against stern above
    const hit=new Raycaster(v,new Vector3(0,-1,0)).intersectObject(skin)[0]
    assert(hit && hit.distance>.004 && hit.distance<.018,id+' hull fit')
   }
@@ -2897,4 +2901,30 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   console.log(tank.name,'minimum clearance (mm)',(gap*1000).toFixed(2))
  }
  console.log('Four continuous 81 mm stringers verified against hull, tanks, bilge fittings, plumbing and wiring')
+}
+
+{
+ const deck=berthBox('MCCKBlackPlywood')
+ const gap=deck.min.x-.205*(.37-deck.min.y)
+ assert(gap>.15 && deck.max.x<berthBox('FuelTankPlatform').min.x)
+ const pump=berthBox('AftBilgePump')
+ assert(pump.max.y<deck.min.y && pump.min.x>.205*(.37-pump.min.y))
+ assert(Math.abs(berthBox('AftBilgePickup').min.y-berthBox('AftBilgePad').max.y)<1e-6)
+ const view=new Raycaster(new Vector3(.24,.21,.043),new Vector3(0,-1,0))
+ assert(!view.intersectObject(scene.getObjectByName('MCCKBlackPlywood')).length)
+ assert(view.intersectObject(scene.getObjectByName('AftBilgeCap')).length)
+ for(const model of [boat,scene]){
+  const web=model.getObjectByName('StarboardInnerStringer')
+  const ray=new Raycaster(new Vector3(.248,-.397,.31),new Vector3(0,0,1),0,.16)
+  assert(!ray.intersectObject(web).length,'through bore')
+  ray.ray.origin.y+=.04
+  assert(ray.intersectObject(web).length,'intact web above bore')
+ }
+ const line=boat.getObjectByName('AftBilgeDischarge').geometry.parameters.path
+ assert(line.getPoint(1).z>.44)
+ for(const v of line.getSpacedPoints(400)){
+  if(v.z>.34&&v.z<.454)assert(Math.hypot(v.x-.248,v.y+.397)+.015<.031)
+  assert(v.x>.205*(.37-v.y)+.015 && v.y>-.61+.265*v.z/.922+.015)
+ }
+ console.log('Generator clearance (mm)',Math.round(gap*1000),'and aft pump discharge through starboard limber verified')
 }

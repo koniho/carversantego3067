@@ -329,6 +329,8 @@ Views 259 and 260 show the stringers alone and with tanks and sump fitted. The f
 
 Generator platform (#219) and pan (#220). Owner confirms black-painted plywood across the inner stringers and low generator hose runs. Estimated sheet thickness of 30 mm fills the gap to the drip pan. Edge reliefs clear the V8 feet. The waterlift base and side inlet are lowered to preserve the descending wet hose while keeping the hull outlet fixed. Dimensions, clips, bends and waterlift details are inferred.
 
+Views 261–263 show the aft bilge pump, starboard limber hole and transom clearance. The generator assembly moves forward 150 mm relative to the previous estimate, leaving about 160 mm at the aft edge of the plywood. The pump and corrugated discharge follow the owner photo, with the generator on the left in view 261. The modeled hose stops beyond the starboard inner stringer. Its eventual outlet is unknown. The pump size, limber bore, wire routing and platform gap are visual estimates.
+
 Generator mounts (#221). Onan MCCK operator manual, mounting cushions (Figure 2), https://www.acmerevival.com/wp-content/uploads/2022/09/Onan-MCCK-Marine-Genset-Manual.pdf . Engine-end tubular and generator-end conical cushions, 1.6 mm generator snubber gap and pan end clamps. Pan, foot profiles, fastener locations and bonding strap path estimated from references. The owner confirms the shared AC and heater base (#68) is also black-painted plywood.
 
 Painted equipment plywood (#68 and #219) uses an estimated charcoal finish with face grain and visible plies on cut edges. Interior joinery shares a lengthwise grain texture, with curved edges mapped by distance along the perimeter. The port shelf retains its separate plank texture in the viewer and GLB.

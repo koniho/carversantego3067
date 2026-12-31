@@ -4782,6 +4782,42 @@ group('Bilge • estimated stringers')
 const engineBedY=bedY-bedThickness
 const runEnd=6.133,innerAxis=.397,outerAxis=1.017
 const stringerWidth=.081,wellEdge=-innerAxis-stringerWidth/2
+const aftDrainX=.248,aftDrainY=-.397,aftDrainR=.032
+// Retain both caps and the scribed sole. Rebuild just the side faces with
+// matching cutouts and join their rims through the thickness of the web.
+function aftLimber(g){
+ const pos=g.attributes.position,xyz=[],uv=[]
+ function vertex(x,y,z){xyz.push(x,y,z);uv.push(x,y)}
+ for(const {start,count,materialIndex} of g.groups){
+  if(materialIndex>3)continue
+  for(let j=start;j<start+count;j++){
+   const i=g.index.getX(j)
+   vertex(pos.getX(i),pos.getY(i),pos.getZ(i))
+  }
+ }
+ const rim=Array.from({length:40},(_,j)=>new T.Vector2(aftDrainX+aftDrainR*Math.cos(j*P/20),aftDrainY+aftDrainR*Math.sin(j*P/20)))
+ for(const s of S){
+  const z=innerAxis+s*stringerWidth/2
+  const side=Array.from({length:pos.count},(_,j)=>j).filter(i=>Math.abs(pos.getZ(i)-z)<1e-6)
+  const top=side.filter(i=>pos.getY(i)>-.2).map(i=>pos.getX(i))
+  const bottom=[...new Map(side.filter(i=>pos.getY(i)<-.2).map(i=>[pos.getX(i),pos.getY(i)])).entries()].sort((a,b)=>a[0]-b[0])
+  const loop=bottom.map(([x,y])=>new T.Vector2(x,y))
+  loop.push(new T.Vector2(Math.max(...top),engineBedY),new T.Vector2(Math.min(...top),engineBedY))
+  const points=loop.concat(rim)
+  for(const face of T.ShapeUtils.triangulateShape(loop,[rim])){
+   for(const i of s<0?face.reverse():face)vertex(points[i].x,points[i].y,z)
+  }
+ }
+ for(let i=0;i<rim.length;i++){
+  const a=rim[i],b=rim[(i+1)%rim.length],lo=innerAxis-stringerWidth/2,hi=lo+stringerWidth
+  for(const [v,z] of [[a,lo],[a,hi],[b,lo],[b,lo],[a,hi],[b,hi]])vertex(v.x,v.y,z)
+ }
+ const out=new T.BufferGeometry()
+ out.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ out.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ out.computeVertexNormals()
+ return out
+}
 // One solid per side and bank. The engine bearing plane continues forward
 // without a splice, width change or cap step. Only the underside varies.
 for(const s of S)for(const z of [innerAxis,outerAxis]){
@@ -4797,7 +4833,65 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
   v.setXYZ(i,x||sternX(y)+.018,y,w)
  }
  section.computeVertexNormals()
- add(section,K,0,0,0,name+'Stringer')
+ add(s>0&&z===innerAxis?aftLimber(section):section,K,0,0,0,name+'Stringer')
+}
+// Looking down aft of the MCCK. The hull outlet beyond the starboard
+// inner stringer is unconfirmed. Stop the modeled run outside the bore.
+{
+ const x=.252,z=.043,dark='1e2225',pump='edece6'
+ const pad=box(x+.008,-.563,z,.112,.02,.132,'3a4041',0,'AftBilgePad')
+ const p=pad.geometry.attributes.position
+ for(let i=0;i<p.count;i++)if(p.getY(i)<0){
+  const u=x+p.getX(i),w=z+p.getZ(i)
+  p.setY(i,hull(u)[0][1]+Math.abs(w)*.265/.922+.005-pad.position.y)
+ }
+ pad.geometry.computeVertexNormals()
+ const body=(y,h,r,c,name)=>rod([x,y,z],[x,y+h,z],r,c).name=name
+ body(-.553,.024,.044,dark,'AftBilgePickup')
+ for(let i=0;i<18;i++){
+  const a=i*P/9
+  box(x+.043*Math.cos(a),-.545,z+.043*Math.sin(a),.004,.015,.006,'090c10',.001).rotation.y=-a
+ }
+ body(-.529,.062,.042,pump,'AftBilgePump')
+ body(-.47,.006,.044,'c6c5bc','AftBilgeBand')
+ body(-.464,.012,.04,pump,'AftBilgeCap')
+ for(const s of S)rod([x,-.453,z+s*.031],[x,-.451,z+s*.031],.003,C)
+ const mark=add(new T.PlaneGeometry(.05,.022),W,x,-.4515,z,'AftBilgeMark')
+ mark.rotation.set(-P/2,0,P)
+ helmPrint(mark,200,88,(ctx,text)=>{
+  ctx.fillStyle='#edece6';ctx.fillRect(0,0,200,88)
+  text('Rule',100,37,40,160,'#224378')
+  ctx.fillStyle='#b93236';ctx.fillRect(37,61,126,6)
+ })
+ rod([x,-.505,z+.028],[x,-.505,.121],.016,pump)
+ const hose=pipe([[x,-.505,.106],[x,-.505,.145],[.243,-.491,.191],
+  [.246,-.421,.262],[aftDrainX,aftDrainY,.313],[aftDrainX,aftDrainY,.351],
+  [aftDrainX,aftDrainY,.444],[aftDrainX,aftDrainY,.49],[.265,-.373,.543],[.305,-.333,.576]],.014,dark)
+ hose.name='AftBilgeDischarge'
+ const path=hose.geometry.parameters.path
+ for(let i=0;i<76;i++){
+  const u=i/76
+  rod(path.getPointAt(u).toArray(),path.getPointAt(u+.005).toArray(),.015,'313538')
+ }
+ rod([x,-.505,.112],[x,-.505,.12],.017,C)
+ const sleeve=add(new T.CylinderGeometry(.031,.031,stringerWidth+.002,40,1,true),'505657',aftDrainX,aftDrainY,innerAxis,'AftBilgeLimber')
+ sleeve.rotation.x=P/2
+ for(const s of S)add(new T.TorusGeometry(.032,.002,8,40),'484e50',aftDrainX,aftDrainY,innerAxis+s*stringerWidth/2)
+ // Corrugated loom follows the transom beside the visible pump leads.
+ const loom=pipe([[.205,-.48,.141],[.195,-.445,.105],[.188,-.418,.017],
+  [.172,-.362,-.102],[.153,-.263,-.226],[.131,-.16,-.32]],.014,dark)
+ loom.name='AftBilgeLoom'
+ const conduit=loom.geometry.parameters.path
+ for(let i=0;i<88;i++){
+  const t=i/88,tie=[26,48,68].includes(i)
+  rod(conduit.getPointAt(t).toArray(),conduit.getPointAt(t+.005).toArray(),tie?.017:.0155,tie?'d3cdb6':'39393b')
+ }
+ // Short visible wiring bundle along the raked transom.
+ for(const [j,c] of [dark,'bb5929','90969b'].entries()){
+  const d=.005*j
+  pipe([[x+d,-.468,.015],[.228+d,-.443,-.012],[.199+d,-.395,-.044],
+   [.183+d,-.349,-.119],[.163+d,-.277,-.208],[.146+d,-.197,-.29]],.0024,c).name='AftBilgeLead'+j
+ }
 }
 for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  // Local port well below the aft dinette return. The after web is pierced
@@ -5886,24 +5980,25 @@ function printPlywood(canvas){
  }
 }
 const genDeck=engineBedY+.0301
+const genShift=.15
 group('Onan • MCCK generator')
 {
  const paint='e3dfcf',trim='c9c6b9',iron='414140',rubber='252c30'
  const shaft=(a,b,y,z,r,c)=>rod([a,y,z],[b,y,z],r,c)
  // Black-painted plywood spans the inner beds, with reliefs for the
  // two inboard V8 feet. Its underside bears directly on both stringers.
- const edge=[[.122,.408],[.692,.408],[.711,.35],[.885,.35],[.904,.408],[1.12,.408]]
+ const edge=[[.122+genShift,.408],[.692,.408],[.711,.35],[.885,.35],[.904,.408],[1.12+genShift,.408]]
  const outline=edge.concat([...edge].reverse().map(([x,d])=>[x,-d]))
  const sheet=new T.Shape(outline.map(([x,d])=>new T.Vector2(x,-d)))
  const ply=new T.ExtrudeGeometry(sheet,{depth:genDeck-engineBedY-.002,bevelThickness:.001,bevelSize:.001,bevelSegments:2})
  add(ply,blackPly,0,engineBedY+.001,0,'MCCKBlackPlywood').rotation.x=-P/2
  // Onan MCCK operator manual, Fig. 2. Heights measured from the plywood.
- const y=genDeck
+ const movingStart=root.children.length,y=genDeck
  box(.618,y+.002,0,.924,.004,.47,trim,.0018,'MCCKDripPan')
  for(const s of S){
   box(.618,y+.012,s*.233,.924,.022,.004,paint,.0015)
   box(.618+s*.46,y+.012,0,.004,.022,.463,paint,.0015)
-  for(const x of [.166,.48,1.067])rod([x,y,s*.394],[x,y+.002,s*.394],.009,F)
+  for(const x of [.166,.403,1.067])rod([x,y,s*.394],[x,y+.002,s*.394],.009,F)
   // Folded hold-downs hook over the pan rim at each end.
   for(const end of S){
    const at=d=>.618+end*(.46+d),z=s*.15
@@ -6036,17 +6131,22 @@ group('Onan • MCCK generator')
  rod([.587,.235,-.185],[.587,.347,-.185],.052,paint)
  rod([.587,.347,-.185],[.587,.362,-.185],.036,C)
  pipe([[.587,.34,-.15],[.56,.383,-.131],[.391,.381,-.128],[.311,.353,-.112]],.012,rubber)
+ // Translate the pan, clamps and machinery together. The V8 reliefs
+ // and transom fittings remain in hull coordinates.
+ for(const part of root.children.slice(movingStart))part.position.x+=genShift
  // The existing forward fitting in the aft starboard pair.
  const z=hull(.59)[2][2]
  rod([.59,.19,z-.093],[.59,.19,z+.05],.036,C).name='OnanDischargePort'
  rod([.59,.19,z+.006],[.59,.19,z+.046],.054,C,.049)
  rod([.59,.19,z+.05],[.59,.19,z+.054],.035,B)
  add(new T.TorusGeometry(.041,.005,10,40),C,.59,.19,z+.05)
+ const elbowStart=root.children.length
  rod([.32,.329,.16],[.32,.329,.258],.031,trim)
  pipe([[.32,.329,.245],[.329,.329,.278],[.349,.324,.297],[.379,.316,.298]],.029,iron).name='MCCKMixingElbow'
  rod([.316,.343,.271],[.316,.383,.271],.015,brass)
  pipe([[.375,.275,.179],[.389,.333,.195],[.387,.399,.244],[.328,.406,.271],[.316,.376,.271]],.013,rubber)
  rod([.316,.381,.271],[.316,.39,.271],.015,C)
+ for(const part of root.children.slice(elbowStart))part.position.x+=genShift
 }
 group('Holding tank • 30 US gal')
 const wasteX=5.52, wasteY=-.219, top=wasteY+5.5*inch
@@ -6508,12 +6608,12 @@ group('Generator cooling • sea strainer and pump')
   [1.253,.15,.961],[1.254,-.062,.939],[1.254,supply+.009,.895],
   [1.254,supply,.817],[1.254,supply,.49],[1.254,supply,.25],
   [1.261,py-.021,.129],[1.292,py,.084],[1.33,py,.074],[px-.047,py,.074]],hose)
- waterLine('PumpToOnan',[[px-.074,py,0],[1.298,py,0],[1.226,py-.019,-.033],
-  [1.187,supply,-.153],[1.157,supply,-.32],[1.105,supply,-.377],
+ waterLine('PumpToOnan',[[px-.074,py,0],[1.31,py,0],[1.293,py-.019,-.054],
+  [1.29,supply,-.153],[1.222,supply,-.32],[1.105,supply,-.377],
   [.994,supply,-.38],[.926,supply,-.362],[.856,supply,-.318],[.745,supply,-.318],
-  [.656,supply,-.37],[.55,supply,-.38],[.427,supply,-.379],
-  [.335,-.099,-.348],[.276,.052,-.301],[.265,.206,-.293],
-  [.265,.256,-.281],[.265,.268,-.244]],hose)
+  [.656,supply,-.37],[.577,supply,-.379],
+  [.485,-.099,-.348],[.426,.052,-.301],[.415,.206,-.293],
+  [.415,.256,-.281],[.415,.268,-.244]],hose)
  // Wet exhaust drops into a waterlift beside the starboard engine.
  const outlet=hull(.59)[2][2],mx=.929,mz=1.295
  const drum=(a,b,r,c)=>rod([mx,a,mz],[mx,b,mz],r,c)
@@ -6533,9 +6633,9 @@ group('Generator cooling • sea strainer and pump')
  rod(inlet(.12),inlet(.182),.03,K).name='WaterliftInlet'
  rod(exit(.09),exit(.147),.03,K).name='WaterliftOutlet'
  // Descend immediately after the elbow, maintaining fall into the side inlet.
- waterLine('OnanWetExhaust',[[.372,.318,.298],[.419,.298,.294],
-  [.457,.24,.29],[.47,.04,.303],[.482,-.04,.326],[.519,wetY+.021,.359],
-  [.578,wetY+.004,.377],[.647,wetY,.369],[.728,wetY-.002,.31],
+ waterLine('OnanWetExhaust',[[.522,.318,.298],[.569,.298,.294],
+  [.59,.24,.29],[.597,.04,.303],[.605,-.04,.326],[.622,wetY+.021,.353],
+  [.646,wetY+.004,.354],[.675,wetY,.34],[.728,wetY-.002,.31],
   [.863,wetY-.004,.31],[.939,wetY-.005,.33],[1.047,wetY-.006,.338],
   [1.117,wetY-.007,.36],[1.163,wetY-.008,.529],
   [1.163,wetY-.01,.945],[1.126,wetY-.011,1.081],
@@ -6546,7 +6646,7 @@ group('Generator cooling • sea strainer and pump')
  // Rubber-lined clips on short tabs, located from the hose centre lines.
  for(const [name,side] of [['PumpToOnan',-1],['OnanWetExhaust',1]]){
   const {path,radius}=root.getObjectByName(name).geometry.parameters
-  for(const station of [.607,1.016]){
+  for(const station of [.68,1.016]){
    const p=path.getSpacedPoints(1200).find(q=>side*q.z>.3&&side*(q.x-station)>=0)
    const base=p.y-radius-.003
    box(p.x,genDeck+.002,p.z-side*.016,.024,.004,.06,C,.002)
@@ -6848,9 +6948,9 @@ group('Onan • starboard fuel supply')
  rod([fillX,.446,z],[fillX,.489,z],.016,brass).name='MCCKPickup'
  rod([fillX,.483,z],[fillX-.039,.483,z],.011,brass)
  const fuel=pipe([[fillX-.033,.483,z],[1.29,.479,z],[1.24,.458,.327],[1.165,.416,.277],
-   [1.093,.317,.223],[.98,.182,.216],[.922,.166,.216],[.878,.166,.216]],.008,'ab4936')
+   [1.139,.317,.223],[1.107,.182,.216],[1.072,.166,.216],[1.028,.166,.216]],.008,'ab4936')
  fuel.name='MCCKFuelFeed'
- for(const x of [.894,.908])rod([x,.166,.216],[x+.007,.166,.216],.01,C)
+ for(const x of [1.044,1.058])rod([x,.166,.216],[x+.007,.166,.216],.01,C)
 }
 
 // Four independent control runs. The shift interrupter and the lower
