@@ -83,6 +83,10 @@ Both the night broadside and haul-out photos guide the tapered navy band, higher
 ## Exterior upholstery
 Aft bench, Helm bench and Helm seats show the shared triangular side profile. Piping wraps the beveled side panels and follows the ribbed seat and back inserts. The pedestal chairs each have one divided insert per cushion. Each bench has two five-channel inserts. Only the cockpit seat base pivots.
 
+Views 290 and 291 show the paired gear lube reservoirs mounted through individual shelf cutouts and their separate runs to the drive braids. The owner confirmed the bottom outlets and destinations. Bottle dimensions, left-to-right assignment, brackets, floor penetrations and concealed paths are estimates. Each reservoir stays visible with its drive when the shelf fades.
+
+Views 292 and 293 show the upper bridge grab rails. The estimated 25.4 mm tubing has 45 mm centerline bends with five oval feet on each sloped side.
+
 In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.
 
 Control panel, DC power and AC power show the starboard salon distribution boards. Most breakers have round black bases. ON and OFF are printed on opposite sides of each lever. The legends and meter numbers are printed textures in the viewer and GLB. Tap any fitted branch or main toggle to flip it right for on or left for off. View #164 shows the switches close up. Matching green pilot lights follow the toggles. The controls are illustrative and do not energize equipment. Selectors and meters remain static.

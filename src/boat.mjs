@@ -243,6 +243,8 @@ mould([[stepX,.613],[stepX,landingHeight],[.086,1.059],[.086,.969],[.122,.969],[
 const floorY=.649-2*.0254, rimY=1.058
 const wallY=(floorY+rimY)/2, wallH=rimY-floorY
 box((benchFace+benchInner)/2,wallY,-.347,benchFace-benchInner,wallH,2.056,W,.005,'BenchFront')
+// Looking aft, the two monitors sit to the left, above the battery bay.
+const monitorStations=[.16,.36]
 box(.111,wallY,-.2125,.022,wallH,1.787,W)
 for(let z of [-1.364,-1.095])box((.122+benchInner)/2,wallY,z,benchInner-.122,wallH,.022,W,.004)
 // Through opening in the starboard end of the bench tub.
@@ -253,7 +255,15 @@ for(let z of [-1.364,-1.095])box((.122+benchInner)/2,wallY,z,benchInner-.122,wal
  end.holes.push(hole)
  add(new T.ExtrudeGeometry(end,{depth:.022,bevelEnabled:false,curveSegments:32}),W,0,0,.659,'StarboardLockerEnd')
 }
-box((.101+benchFace)/2,floorY-.008,-.2125,benchFace-.101,.016,1.787,'777e81',0,'LockerFloor')
+{
+ const panel=new T.Shape([[.101,-.681],[benchFace,-.681],[benchFace,1.106],[.101,1.106]].map(v=>new T.Vector2(...v)))
+ for(const station of monitorStations){
+  const cut=new T.Path()
+  cut.absarc(.201,-station,.012,0,2*P,true)
+  panel.holes.push(cut)
+ }
+ add(new T.ExtrudeGeometry(panel,{depth:.016,bevelEnabled:false}), '777e81',0,floorY-.016,0,'LockerFloor').rotation.x=-P/2
+}
 box((.123+benchInner)/2,floorY+.153,-.017,benchInner-.123,.306,.021,W)
 const contentStart=root.children.length
 for(let z of [-.813,-.285]){
@@ -1676,15 +1686,38 @@ for(const s of S){
  }
  badge.computeVertexNormals()
  add(badge,W,0,0,0,side+'30Santego')
- // The grab rail curves back into the moulding at both ends.
- const at=(x,z)=>[x,2.292,z*s]
- pipe([at(2.268,1.435),at(2.268,1.531),at(2.279,1.565),at(2.308,1.584),
-       at(2.36,1.587),at(2.58,1.587),at(3.259,1.587),at(3.94,1.587),at(4.202,1.587),
-       at(4.254,1.584),at(4.283,1.565),at(4.294,1.531),at(4.294,1.435)],.013).name=side+'GrabRail'
- for(const x of [2.56,3.28,4.006]){
-  const foot=sideWidth(2.26)
-  rod(at(x,1.587),[x,2.26,s*(foot-.019)],.009)
-  rod([x,2.26,s*(foot-.017)],[x,2.26,s*(foot+.01)],.018)
+ // Constant-radius returns, straight grip and feet normal to the raked wing.
+ const h=2.292,outer=1.587,r=.045,left=2.268,right=4.294
+ const normal=V(0,.224/.662,s).normalize()
+ const at=(x,d)=>V(x,h,s*sideWidth(h)).addScaledVector(normal,d)
+ const rise=(outer-sideWidth(h))/Math.abs(normal.z),stem=rise-r-.008
+ const arc=P*r/2,run=right-left-2*r,total=2*(stem+arc)+run
+ const railPath=new T.Curve()
+ railPath.getPoint=t=>{
+  const d=Math.min(t,1-t)*total,x=t<.5?left:right,sign=t<.5?1:-1
+  if(d<stem)return at(x,.008+d)
+  if(d>=stem+arc)return at(x+sign*(r+d-stem-arc),rise)
+  const a=(d-stem)/r
+  return at(x+sign*r*(1-Math.cos(a)),rise-r+r*Math.sin(a))
+ }
+ add(new T.TubeGeometry(railPath,480,.0127,24),C,0,0,0,side+'UpperGrabRail')
+ for(const [i,x] of [left,2.56,3.28,4.006,right].entries()){
+  const pos=(d,dx=0)=>at(x+dx,d).toArray()
+  const foot=side+'UpperRailFoot'+i
+  for(const [d,color] of [[.001,K],[.0045,C]]){
+   const plate=add(new T.CylinderGeometry(.018,.019,.0035,48),color,...pos(d),color===C?foot:foot+'Seal')
+   plate.scale.x=1.94
+   plate.quaternion.setFromUnitVectors(V(0,1,0),normal)
+  }
+  for(const dx of [-.026,.026]){
+   rod(pos(.006,dx),pos(.008,dx),.004,C,.003)
+   box(...pos(.008,dx),.004,.0006,.0008,K).quaternion.setFromUnitVectors(V(0,1,0),normal)
+  }
+  rod(pos(.006),pos(.014),.016,C,.0135)
+  if(i>0&&i<4){
+   rod(pos(.013),pos(rise),.0095,C)
+   rod(pos(rise-.019),pos(rise-.006),.010,C,.013)
+  }
  }
 }
 for(const s of S){
@@ -6161,6 +6194,41 @@ for(const m of root.children.slice(0,rakeCount)){
  rakeMount(m)
 }
 root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
+// Fixed monitor, hose and transom union share the matching drive layer.
+{
+ const v=monitorStations[s<0?0:1],x=.174,poly='dad9c9',black='181819'
+ box(.126,.914,v,.008,.13,.165,'999e98',.003,leg+'LubeBracket')
+ for(const k of S){
+  box(.151,.91,v+k*.062,.047,.084,.004,C,.002)
+  rod([.129,.964,v+k*.074],[.134,.964,v+k*.074],.004,K)
+ }
+ box(x,.916,v,.086,.156,.119,poly,.015,leg+'LubeReservoir')
+ box(x,.846,v,.067,.029,.095,poly,.012)
+ const neck=(lo,hi,r,c,r2=r)=>rod([x,lo,v],[x,hi,v],r,c,r2)
+ neck(.991,1.005,.032,poly,.029)
+ neck(1.001,1.024,.034,black).name=leg+'LubeCap'
+ neck(1.024,1.027,.034,black,.031)
+ for(let i=0;i<12;i++){
+  const a=i*P/6
+  box(x+.033*Math.cos(a),1.012,v+.033*Math.sin(a),.006,.021,.01,'222225',.0025).rotation.y=-a
+ }
+ rod([.142,.808,v],[.142,.846,v],.009,'ad915f').name=leg+'LubeOutlet'
+ rod([.142,.809,v],[.142,.817,v],.010,C)
+ const u=z-.19,union=V(sternX(.035),.035,u),axis=V(1,sternRake,0).normalize()
+ const tap=d=>union.clone().addScaledVector(axis,d).toArray()
+ rod(tap(-.003),tap(.053),.009,'ac8b55').name=leg+'LubeUnion'
+ rod(tap(.018),tap(.026),.019,C,.016)
+ rod(tap(.047),tap(.056),.009,C)
+ const boot=add(new T.TorusGeometry(.01,.004,10,28),B,.201,floorY,v,leg+'LubeGrommet')
+ boot.rotation.x=P/2
+ // Estimated runs behind the tub, descending along the inside of the transom.
+ const y=s<0?.483:.464
+ const points=[[.142,.814,v],[.142,.76,v],[.152,.734,v],[.191,.705,v],[.201,.674,v],[.201,.615,v],
+  [.201,.547,v],[.193,.507,v],[.168,y+.004,v],[.097,y,v],[.046,y,v+s*.025],[.03,y,v+s*.066],
+  [.032,y,u-s*.071],[.037,y-.013,u-s*.018],[.045,y-.06,u],[.083,.237,u],[.115,.121,u],
+  [.144,.077,u],tap(.083),tap(.049)]
+ add(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>V(...p))),220,.0064,12),'353536',0,0,0,leg+'LubeFeed')
+}
 // The hinge follows the actual bottom panel, rising outboard on each side.
 {
  const [,keel]=hull(0)[0], [,chine,beam]=hull(0)[1]
@@ -6827,9 +6895,13 @@ group('Fresh water fill and vent • estimated')
 }
 
 group('Slatted shelf • full locker width')
+// Transverse battens tie each set of short slats to the uncut boards.
+for(const v of [.064,.26,.456])box(.305,.8815,v,.336,.018,.024,'99613d',.002)
 for(let j=0;j<7;j++){
  let x=.156+j*.0515
- box(x,.90,-.2125,.041,.019,1.735,j%2?'aa7147':'99613d',.003)
+ const spans=j<2?[[-1.08,monitorStations[0]-.071],[monitorStations[0]+.071,monitorStations[1]-.071],[monitorStations[1]+.071,.655]]:[[-1.08,.655]]
+ for(const [a,b] of spans)box(x,.90,(a+b)/2,.041,.019,b-a,j%2?'aa7147':'99613d',.003)
+
  for(let z of [-1.069,.644])rod([x,.9095,z],[x,.911,z],.003,C)
 }
 // Isolate the two feeds together with their endpoints for the cable view.

@@ -192,7 +192,15 @@ const shelf=new Box3().setFromObject(groups[35])
 assert(shelf.min.z < -1.068 && shelf.max.z > .644)
 const tub=new Box3(new Vector3(.1,bottom.min.y,-1.106),new Vector3(.569,.65,.681))
 for(const g of groups.slice(17,24))g.traverse(m=>{
- if(m.isMesh)assert(!new Box3().setFromObject(m,true).intersectsBox(tub),g.name)
+ if(!m.isMesh)return
+ if(/^(Port|Starboard)Lube(Feed|Grommet)$/.test(m.name)){
+  const station=m.name.startsWith('Port')?.16:.36
+  const p=m.geometry.attributes.position
+  for(let j=0;j<p.count;j++){
+   const v=new Vector3().fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld)
+   if(tub.containsPoint(v))assert(Math.hypot(v.x-.201,v.z-station)<(m.name.endsWith('Feed')?.012:.015))
+  }
+ }else assert(!new Box3().setFromObject(m,true).intersectsBox(tub),g.name)
 })
 console.log('Fixed back and sides, 2 inches below sole, full shelf and engine-room clearance checked')
 for(const [prefix,total] of [['BenchSupport',2],['HelmSide',2],['ChairSide',4]]){
@@ -3238,3 +3246,23 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  })
  console.log('Smooth borders checked against fittings, sidelights, rail shoes, cleats and keeper lanyard')
 }
+for(const side of ['Port','Starboard']){
+ const bottle=railBounds(side+'LubeReservoir'),cap=railBounds(side+'LubeCap')
+ assert(bottle.min.y<shelf.min.y && bottle.max.y>shelf.max.y && cap.max.y<board.min.y)
+ for(const piece of groups[35].children)
+  assert(!new Box3().setFromObject(piece,true).intersectsBox(bottle.clone().expandByScalar(.006)))
+ const feed=scene.getObjectByName(side+'LubeFeed'),p=feed.geometry.attributes.position
+ const point=i=>new Vector3().fromBufferAttribute(p,i).applyMatrix4(feed.matrixWorld)
+ assert(railBounds(side+'LubeOutlet').containsPoint(point(0)))
+ assert(railBounds(side+'LubeUnion').containsPoint(point(p.count-1)))
+ assert(railBounds(side+'LubeUnion').intersectsBox(railBounds(side+'LubeFlange')))
+ const grommet=railBounds(side+'LubeGrommet').getCenter(new Vector3())
+ assert(new Raycaster(grommet.clone().add(new Vector3(0,.04,0)),new Vector3(0,-1,0),0,.08).intersectObject(scene.getObjectByName('LockerFloor')).length===0)
+ const grip=railBounds(side+'UpperGrabRail')
+ assert(grip.max.x-grip.min.x>2)
+ for(let i=0;i<5;i++){
+  const foot=railBounds(side+'UpperRailFoot'+i).getCenter(new Vector3())
+  assert(Math.abs(Math.abs(foot.z)-(1.584-.224*(foot.y-2.018)/.662))<.006)
+ }
+}
+console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrations and ten wing mounts checked')

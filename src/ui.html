@@ -481,6 +481,10 @@ views['Starboard non-skid']=[[5.12,2.95,2.15],[5.19,1.28,1.56],[26],'Starboard s
 views['Port light clearance']=[[7.25,2.36,-1.54],[7.25,1.29,-1.22],[26],'Smooth gelcoat around the port navigation light and nearby rail bases.',52]
 views['Starboard light clearance']=[[7.21,2.35,1.55],[7.21,1.29,1.25],[26],'The textured panels stop short of both sides of the starboard light.',52]
 views['Anchor keeper clearance']=[[9.16,2.16,-.135],[9.16,1.29,-.1],[26],'The port panel starts beyond the keeper lanyard. The center strip stays smooth around the roller guides.',56]
+views['Gear lube reservoirs']=[[.535,1.328,.295],[.192,.966,.26],onlyLayers(1,20,22,35,36),'Looking aft under the cockpit bench. Tap the slats to see the two bottom feeds.',52]
+views['Gear lube routing']=[[1.92,.68,.26],[.04,.415,-.16],onlyLayers(20,22),'Each bottle feeds its own transom union and braided drive line. Interior paths are estimated.',62]
+views['Port upper grab rail']=[[1.95,2.67,-2.01],[2.52,2.31,-1.55],[26],'Port bridge side · Rounded stainless return and oval mounting plates.',44]
+views['Starboard upper grab rail']=[[1.95,2.67,2.01],[2.52,2.31,1.55],[26],'Starboard bridge side · Rounded stainless return and oval mounting plates.',44]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1234,7 +1238,7 @@ function applyCutaway(k,hide){
  if(k==='Berth edge'||k==='Starboard berth cabinet')toggle(openings.find(a=>a.g.name==='BerthDoor'),1)
  if(k==='Bedside step'||k==='Headboard'||k==='Stateroom bench'||k==='Berth tambour'||k==='Berth layout'||k.endsWith('berth cabinet')||k==='Berth hatch'||k==='Berth'||k==='Berth edge'||k==='Berth light'||k==='Anchor locker')toggle(openings.find(a=>a.bedding),(k==='Berth hatch'||k==='Headboard')?1:0)
  if(k==='Bench hinge'||k==='Aft bench')toggle(openings.find(a=>a.g.name==='AftBench'),0)
- if(['Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
+ if(['Gear lube reservoirs','Bench locker','Batteries','Locker floor'].includes(k))toggle(openings.find(a=>a.g.name==='AftBench'),1)
  if(k==='Battery selector'||k==='Selector detail')toggle(openings.find(a=>a.g.name==='StarboardLower'),1)
  if(k==='Cabin doors'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),0)
  if(k==='Head'&&current!==k)toggle(openings.find(a=>a.g.name==='HeadDoor'),1)
@@ -1292,8 +1296,8 @@ const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[241,240,168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
- ['Foredeck',59,[287,288,289,283,286,284,285,266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
- ['Cockpit',13,[279,280,281,234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
+ ['Foredeck',59,[292,293,287,288,289,283,286,284,285,266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
+ ['Cockpit',13,[290,291,279,280,281,234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[277,278,282,274,275,276,269,270,271,272,273,268,258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[247,248,249,224,199,190,192,196,193,194,195,191,180,132,113,16,10,11,12,53,55,71,73,114]],
