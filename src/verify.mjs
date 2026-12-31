@@ -2819,6 +2819,13 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   assert(a.getPoint(1).distanceTo(b.getPoint(0))<1e-6)
   assert(a.getTangent(1).dot(b.getTangent(0))>.99999,'Smooth dining table join '+i)
  }
+ const sweep=edges.find(c=>c.isCubicBezierCurve)
+ assert(sweep.getPoint(0).y<-.26 && sweep.getPoint(.7).y>-.04)
+ for(const end of ['Aft','Forward']){
+  const foot=boat.getObjectByName('TableFoot'+end).getWorldPosition(new Vector3())
+  for(const p of shape.getPoints(96))
+   assert(Math.hypot(p.x-foot.x,p.y-foot.z)>.09,'Top plate clearance '+end)
+ }
  const rounds=edges.filter(c=>c.isEllipseCurve)
  assert.equal(rounds.length,4)
  const deck=boat.getObjectByName('PortSeatDeck'),lip=boat.getObjectByName('DinetteSupportLip')

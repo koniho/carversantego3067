@@ -3115,7 +3115,7 @@ function slab(sh,y,h,c,r=.004){
 function counterTop(sh,y){slab(sh,y-.009,.029,D);slab(sh,y,.007,W,.003)}
 // The pedestal feet stay on the hatch. Each intermediate tube travels
 // half as far as the top, keeping all three sections engaged at both stops.
-const tableAxis=-.201,tableStart=root.children.length
+const tableAxis=-.246,tableStart=root.children.length
 const tableHatch=boat.getObjectByName('WaterCover')
 const tableTop=new T.Group(),middlePosts=new T.Group()
 tableTop.name='DinetteTable'
@@ -3143,17 +3143,17 @@ dining.moveTo(aftXTable,turnZ)
 dining.absarc(aftCentre,turnZ,edgeR,P,1.5*P,false)
 dining.lineTo(frontCentre,turnZ-edgeR)
 dining.absarc(frontCentre,turnZ,edgeR,-P/2,-frontAngle,false)
-// A broad sweep along the aisle with eased corners at both ends.
-const dineZ=-.104,dineX=frontCentre+frontSlope*(dineZ-turnZ)+edgeR*frontScale
+// Owner trace in plan. Start the sweep well inboard and flatten it aft.
+const dineZ=-.343,dineX=frontCentre+frontSlope*(dineZ-turnZ)+edgeR*frontScale
 dining.lineTo(dineX,dineZ)
 // Both aisle rounds meet the bowed edge on its tangent. The aft corner
 // is broader than the forward one in the view from the companionway.
-const aftRound=.123,foreRound=.086,aftZ=-.141
-const a0=P/2-.144,a1=P/2+.18
+const aftRound=.123,foreRound=.065,aftZ=-.163
+const a0=P/2-.74,a1=P/2+.068
 const fx=dineX-foreRound*Math.cos(frontAngle),fz=dineZ+foreRound*Math.sin(frontAngle)
 dining.absarc(fx,fz,foreRound,-frontAngle,a0,false)
 const p0=dining.currentPoint.clone(),p1=new T.Vector2(aftXTable+aftRound+aftRound*Math.cos(a1),aftZ+aftRound*Math.sin(a1))
-dining.bezierCurveTo(p0.x-.31,p0.y+.31/Math.tan(a0),p1.x+.31,p1.y-.31/Math.tan(a1),p1.x,p1.y)
+dining.bezierCurveTo(p0.x-.29,p0.y+.29/Math.tan(a0),p1.x+.39,p1.y-.39/Math.tan(a1),p1.x,p1.y)
 dining.absarc(aftXTable+aftRound,aftZ,aftRound,a1,P,false)
 dining.closePath()
 counterTop(dining,.812)
