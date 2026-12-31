@@ -419,6 +419,9 @@ views['Open dash locker']=[[3.398,3.031,-.63],[4.253,2.626,-.677],[],'Port conso
 views['Drive lube line']=[[-.56,.102,-1.17],[-.095,-.045,-.806],boat.children.map((_,i)=>i).filter(i=>![0,20].includes(i)),'Port drive · Braided upper gear lube line to transom. Fitting position estimated.',42]
 views['Starboard padding']=[[2.74,2.626,.544],[3.01,2.516,1.245],[],'Padded starboard coaming beside the helm seat.',64]
 views['Boarding rope']=[[-1.04,1.665,1.07],[.024,1.075,1.068],[26],'Tap the rope or outboard eye to release or reconnect the gate.',55]
+views['Port services']=[[.853,.967,-.803],[.853,.863,-1.453],[26],'Shore water on the left, power outlet on the right. Hardware style estimated.',48]
+views['Shore water']=[[1.42,3.16,1.12],[2.2,.17,-.75],boat.children.map((_,i)=>i).filter(i=>![15,34,46].includes(i)),'Estimated blue supply beside the white fill hose to the pump discharge tee.',54]
+views['Pump tee']=[[3.95,.132,-.061],[3.777,-.302,.191],boat.children.map((_,i)=>i).filter(i=>![15,34,46].includes(i)),'Shore water joins the pressure line after the freshwater pump.',51]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1100,6 +1103,7 @@ function applyCutaway(k,hide){
  if(k==='Sump access'||k==='Table hatch'||k==='Floor covers')toggle(openings.find(a=>a.g.name==='SumpCover'),k==='Sump access'?1:0)
  if(k==='Connected lockers')for(const a of openings)if(['PortWingStorage','HelmStorage'].includes(a.g.name))toggle(a,1)
  if(k==='Inside helm locker'||k==='Open dash locker')toggle(openings.find(a=>a.g.name==='PortHelmLocker'),1)
+ if(k==='Port services')for(const a of openings)if(a.g.name==='PortLower')toggle(a,1)
  if(k==='Aft hatches')for(const a of openings)if(/^Port(Upper|Lower)$/.test(a.g.name))toggle(a,0)
  if(k==='Inside overheads')for(const a of openings)if(a.g.name.startsWith('StarboardLocker'))toggle(a,1)
  if(k==='AC splitter')toggle(openings.find(a=>a.g.name==='BerthStarboardUpper'),1)

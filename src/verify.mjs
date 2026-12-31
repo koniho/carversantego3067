@@ -1128,7 +1128,9 @@ for(const side of ['Port','Starboard']){
  const sign=side==='Port'?-1:1
  for(const h of [.134,.323])for(const dy of [-.0225,.0225])for(const dz of [-.0225,.0225]){
   const ray=new Raycaster(new Vector3(-.3,.953+(h+.081+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
-  assert(ray.intersectObject(end).length,'Incomplete grab pad support on '+side)
+  const hit=ray.intersectObject(end)[0]
+  assert(hit,'Incomplete grab pad support on '+side)
+  assert(Math.abs(hit.point.x-.169*(hit.point.y-.912)/.462-.0254)<1e-5,side+' grab face setback')
  }
  const v=liner.geometry.attributes.position
  assert(Math.abs(v.getZ(0)-v.getZ(12))<.006)
@@ -2533,3 +2535,19 @@ for(const id of ['PortUpper','PortLower','StarboardUpper','StarboardLower','Port
  assert(ray.intersectObject(door).length,id)
 }
 console.log('Six tinted acrylic panels have open finger holes and solid rims')
+{
+ const shore=boat.getObjectByName('ShoreWaterSupply').geometry.parameters.path
+ assert(railBounds('ShoreWaterTail').containsPoint(shore.getPoint(0)))
+ assert(railBounds('ShoreWaterBranch').containsPoint(shore.getPoint(1)))
+ assert(railBounds('ShoreWaterTee').intersectsBox(railBounds('ShoreWaterBranch')))
+ const pressure=boat.getObjectByName('HousePressureLine')
+ assert(railBounds('ShoreWaterTee').containsPoint(pressure.localToWorld(pressure.geometry.parameters.path.getPoint(.25))))
+ const route=shore.getSpacedPoints(1000)
+ for(const [id,r] of [['Freshwater supply from deck',.023],['FreshwaterVentHose',.014]]){
+  const points=boat.getObjectByName(id).geometry.parameters.path.getSpacedPoints(1000)
+  let gap=Infinity,pos
+  for(const v of route)for(const p of points)if(v.distanceTo(p)<gap){gap=v.distanceTo(p);pos=v}
+  console.log(id,gap,pos)
+  assert(gap>r+.01)
+ }
+}

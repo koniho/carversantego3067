@@ -166,6 +166,7 @@ const benchFace=.521,benchInner=benchFace-.027,benchPin=benchFace+.011
 box((.594+benchFace)/2,.615,-.2125,.594-benchFace,.068,1.787,W,0,'BenchSoleReturn')
 const landingEnd=.22, landingHeight=1.059
 // Shared plane from the aft rub rail to the bench and boarding tread.
+const grabSetback=.0254 // Fore-aft inset above the transom fascia, both quarters.
 const stepX=.169*(landingHeight-.912)/.462
 const fasciaAngle=Math.atan2(stepX,landingHeight-railY)
 const fasciaPoint=(y,z,d=0,v=0)=>[
@@ -404,12 +405,12 @@ for(let s of S){
  const wall=new T.Shape([[stepX,.648],[stepX,landingHeight],[heel,landingHeight],
    [heel,1.327],[heelX,1.405],...rising,[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
  // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
- const footX=stepX
+ const footX=stepX+grabSetback
 
  // The grab rail sits on a full-width transom end. Keep the inside
  // nearly plumb there and open the step gradually toward the cabin.
  const sideY=capHeight
- const sternXAt=y=>.169*(y-.912)/.462
+ const sternXAt=y=>grabSetback+.169*(y-.912)/.462
  const innerAt=(x,y)=>{
   const t=T.MathUtils.clamp((x-sternXAt(y))/(heelX-sternXAt(y)),0,1)
   const h=T.MathUtils.clamp((y-landingHeight)/(sideY(x)-landingHeight),0,1)
@@ -422,8 +423,8 @@ for(let s of S){
   const edge=sheer(u),z=halfDeck(u)
   const width=capBreadth(x)
   const radius=.014
-  const p=(v,w)=>[x-(1-t)*(y-v)*.169/.462,v,s*w]
-  return [[u,edge,s*z],[u+.006*(1-t)*.169/.462,edge+.006,s*(z-stepLip(u))],
+  const p=(v,w)=>[x+grabSetback*(1-t)**2-(1-t)*(y-v)*.169/.462,v,s*w]
+  return [[u,edge,s*z],[u+(1-t)*(grabSetback+.006*.169/.462),edge+.006,s*(z-stepLip(u))],
     p(y-radius,width),...seq(5,k=>p(y-radius+radius*Math.sin(k*P/2),width-radius+radius*Math.cos(k*P/2))),
     p(y,width-radius-(capBreadth(heelX)-radius-heelPoint[2])*t**2),
     p(y,innerAt(x,y)+.008)]
@@ -452,7 +453,13 @@ for(let s of S){
  grid(liner,W).name=side+'CoamingLiner'
  // Trace both radii around the flat end, including the actual liner
  // boundary. A straight chord across the lip would leave a thin fin.
- const endLoop=[...aftEdge.slice(0,-1),...lip[0],...liner[0].slice(0,-1).reverse()]
+ // Leave a flat shelf above the inlet and fills. Its outer edge
+ // meets the reveal and its inner edge meets the existing landing.
+ const toe=[footX,landingHeight,s*(halfDeck(stepX)-stepLip(stepX))]
+ grid([[aftEdge[0],[stepX,landingHeight,s*ledgeBack]],
+       [toe,[footX,landingHeight,s*ledgeBack]]],W).name=side+'GrabShelf'
+ face([toe,aftEdge[0],aftEdge[1]],W)
+ const endLoop=[toe,...aftEdge.slice(1,-1),...lip[0],...liner[0].slice(0,-1).reverse()]
  const hub=[sternXAt(1.21),1.21,s*1.426]
  grid([...endLoop,endLoop[0]].map(p=>[p,hub]),W).name=side+'GrabFace'
  const corner=liner.at(-1)
@@ -463,7 +470,7 @@ for(let s of S){
  grid(corner.map((p,i)=>[p,close[i][0]]),W)
  grid(close,W)
  face([...close.at(-1),[heelX,1.405,s*lockerFace],...lip.at(-1)],W)
- const aft=s>0?landingEnd:footX
+ const aft=s>0?landingEnd:stepX
  box((aft+heel)/2,landingHeight-.008,s*(lockerFace+lockerStep/2),heel-aft,.016,lockerStep,W,0,side+'LockerStep')
  for(let [x,y,l,h,label] of [[.853,.863,.621,.204,'Lower'],[1.464,1.349,.256,.137,'Upper']]){
   let cut=slot(x,y,l,h)
@@ -488,6 +495,19 @@ for(let s of S){
  }
  add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.416,side+'CockpitWall')
 
+}
+// Looking into the port locker, forward is right. Receptacle style estimated.
+{
+ const x=1.005,y=.863
+ box(x,y,-1.453,.092,.142,.012,K,.006,'PortLockerOutlet')
+ box(x,y,-1.445,.084,.133,.008,W,.003)
+ for(const a of S){
+  const h=y+a*.029
+  box(x,h,-1.439,.04,.05,.007,'d7d5c9',.003)
+  for(const b of S)box(x+b*.007,h+.005,-1.435,.003,.012,.002,K,.001)
+  rod([x,h-.011,-1.436],[x,h-.011,-1.434],.0035,K)
+  rod([x,y+a*.06,-1.442],[x,y+a*.06,-1.439],.003,C)
+ }
 }
 // Local +Z points aft and up, normal to the sloped starboard return.
 {
@@ -524,7 +544,7 @@ for(let s of S){
  parent.add(root)
  root.name='BoardingGrabRail'
  root.rotation.set(0,-P/2,-Math.atan(.169/.462),'ZYX')
- root.position.set(.169*.041/.462,.953,1.411)
+ root.position.set(grabSetback+.169*.041/.462,.953,1.411)
  const grabX=.018
  for(const y of [.134,.323]){
   const z=.011+(y===.134?0:.024)
@@ -867,7 +887,7 @@ for(const m of root.children){
   eye.rotation.y=P/2
   eye.name=point===grab?'BoardingLatchEye':'BoardingAnchorEye'
  }
- const cable=new T.QuadraticBezierCurve3(hook,V(.067,1.189,1.065),grab)
+ const cable=new T.QuadraticBezierCurve3(hook,V((hook.x+grab.x)/2,1.189,1.065),grab)
  const count=24,links=[],axis=V(0,0,1)
  movable('BoardingRope',hook.toArray(),'rx',0,()=>{
   for(let i=0;i<count;i++){
@@ -6573,6 +6593,40 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
    rod(p.toArray(),p.add(d).toArray(),r+.002,brass)
   }
  }
+ // Shore water enters aft of the outlet. The concealed run is inferred.
+ const inlet=(a,b,r,c)=>rod([.709,.863,a],[.709,.863,b],r,c)
+ inlet(-1.492,-1.45,.014,brass).name='ShoreWaterTail'
+ inlet(-1.459,-1.451,.055,K)
+ inlet(-1.451,-1.444,.052,C).name='ShoreWaterInlet'
+ for(const a of S)for(const b of S){
+  const x=.709+a*.03,y=.863+b*.03
+  rod([x,y,-1.445],[x,y,-1.441],.0035,K)
+ }
+ inlet(-1.444,-1.427,.031,C)
+ inlet(-1.427,-1.408,.025,K)
+ for(let j=0;j<16;j++){
+  const t=j*P/8,x=.709+.025*Math.cos(t),y=.863+.025*Math.sin(t)
+  rod([x,y,-1.426],[x,y,-1.41],.0025,B)
+ }
+ inlet(-1.409,-1.404,.019,brass)
+ inlet(-1.405,-1.403,.014,B)
+ inlet(-1.404,-1.402,.01,K)
+ // Use a point on the pump discharge, including its installed lateral offset.
+ const discharge=boat.getObjectByName('HousePressureLine')
+ const path=discharge.geometry.parameters.path
+ const joint=discharge.localToWorld(path.getPoint(.25))
+ const along=path.getTangent(.25)
+ const end=t=>joint.clone().addScaledVector(along,t).toArray()
+ rod(end(-.023),end(.023),.015,brass).name='ShoreWaterTee'
+ const spur=d=>[joint.x,joint.y,joint.z-d]
+ rod(spur(0),spur(.034),.014,brass).name='ShoreWaterBranch'
+ hose('ShoreWaterSupply',[[.709,.863,-1.484],[.74,.863,-1.503],[.94,.85,-1.503],
+  [1.151,.806,-1.5],[1.247,.687,-1.493],[1.25,.492,-1.48],[1.316,.32,-1.43],
+  [1.472,.167,-1.396],[1.66,-.032,-1.39],[1.864,-.055,-1.31],[1.984,-.042,-1.144],
+  [2.15,-.052,-.651],[2.268,-.063,-.436],[2.43,-.079,-.392],
+  [2.61,-.076,-.391],[3.18,-.089,-.391],[3.415,-.094,-.391],
+  [3.591,-.109,-.338],[joint.x,-.154,-.232],[joint.x,-.265,-.103],
+  spur(.195),spur(.08),spur(.024)],cold,.01)
  // The Crown Head branches from the cold crossover inside the sump bay.
  const tee=4.64,ty=-.035,tz=-.155,port=crownFeedZ,rear=crownFeedX
  rod([tee,ty,tz-.034],[tee,ty,tz+.034],.014,brass).name='CrownFreshTee'
