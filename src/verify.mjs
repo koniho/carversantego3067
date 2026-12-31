@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,60)
+assert.equal(loaded.animations.length,66)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -75,7 +75,11 @@ for(let a of openings){
  action.setLoop(LoopOnce,1).play()
  mixer.update(.76)
  let k=a.axis.at(-1)
- if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
+ if(a.side){
+  assert.equal(node.scale.y,0)
+  assert(Math.abs(node.position.y-a.amount)<1e-5)
+  a.pose(1);assert(!a.g.visible);a.pose(0);assert(a.g.visible)
+ }else if(a.blind){assert(node.children[13].position.y>-.09) }else if(a.g.name==='PortFuel'){
   assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
  }else if(a.bedding){
   assert(scene.getObjectByName("BerthBedding").scale.y===0 && Math.abs(node.rotation.x-a.amount)<.001)
@@ -104,7 +108,7 @@ for(let a of openings){
  }else if(a.table){
   node.updateWorldMatrix(true,true)
   const top=new Box3().setFromObject(node.getObjectByName('DinetteLaminate'),true)
-  const base=new Box3().setFromObject(scene.getObjectByName('PortCushionBase2'),true)
+  const base=new Box3().setFromObject(scene.getObjectByName('PortSeatDeck'),true)
   assert(Math.abs(top.max.y-base.max.y)<1e-5)
   assert(Math.abs(scene.getObjectByName('TableSleeves').position.y+.068-a.amount/2)<1e-5)
  }else if(a.pose){
@@ -142,7 +146,7 @@ assert.equal(steps.length,3)
 for(const step of steps){
  const limits=new Box3().setFromObject(step,true)
  for(const [group,seatEdge,stepEdge] of [[8,'max','min'],[9,'min','max']]){
-  const seat=new Box3().setFromObject(groups[group].children[6],true)
+  const seat=new Box3().setFromObject(groups[group].getObjectByName(group===8?'PortSeat0':'StarboardSeat0'),true)
   assert(Math.abs(seat[seatEdge].z-limits[stepEdge].z)<.001)
  }
 }
@@ -343,7 +347,7 @@ for (const name of ['SelectorFeed1','SelectorFeed2']){
 console.log('Both cable jackets pass inside the wall gap, clear of the aft deck')
 for(const [side,index,seats,backs] of [['Port',8,6,22],['Starboard',9,5,7]]){
  const parts=groups[index].children
- assert.equal(parts.filter(p=>p.name.startsWith(side+'Seat')).length,seats)
+ assert.equal(groups[index].getObjectByName(side+'Cushions').children.filter(p=>p.name.startsWith(side+'Seat')).length,seats)
  assert.equal(parts.filter(p=>p.name.startsWith(side+'Back')).length,backs)
  const shelf=groups[index].getObjectByName(side+'CornerShelf')
  assert(shelf && new Box3().setFromObject(shelf).getSize(new Vector3()).x>.6)
@@ -1856,7 +1860,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const action=openings.find(a=>a.table),lid=action.g.parent
  const edge=action.g.getObjectByName('DinetteTeakEdge')
  const outline=edge.geometry.parameters.shapes.getPoints(24)
- for(const section of boat.children[8].children.filter(m=>/^Port(Seat|CushionBase)\d+$/.test(m.name))){
+ for(const section of [boat.getObjectByName('PortSeatDeck'),...boat.getObjectByName('PortCushions').children.filter(m=>/^PortSeat\d+$/.test(m.name))]){
   const p=section.geometry.attributes.position
   for(let i=0;i<p.count;i++){
    const v=planar(section,i)
@@ -2695,4 +2699,30 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert(Math.abs(head.max.y-bowl.min.y-5.375*.0254)<1e-5)
  assert(bowl.min.y>-.4135 && bowl.max.y<head.min.y && bowl.max.z<tub.min.z)
  console.log('Verified sump connections, switch lead, discharge bend and vertical Ron-Vik clearance')
+}
+
+{
+ boat.updateMatrixWorld(true)
+ const lift= openings.filter(a=>a.side)
+ assert.equal(lift.length,6)
+ const ray=(x,z)=>new Raycaster(new Vector3(x,.48,z),new Vector3(0,-1,0))
+ for(const a of lift.filter(a=>a.lid)){
+  const b=new Box3().setFromObject(a.g,true)
+  const p=b.getCenter(new Vector3())
+  const deck=boat.getObjectByName(a.side+'SeatDeck')
+  for(const x of [b.min.x+.03,p.x,b.max.x-.03])for(const z of [b.min.z+.03,p.z,b.max.z-.03]){
+   const r=ray(x,z)
+   assert(!r.intersectObject(deck).length,a.g.name+' clear opening')
+   assert(!r.intersectObject(a.ledge).length)
+   if(x!==p.x||z!==p.z)assert(r.intersectObject(a.g).length)
+   assert(r.intersectObject(boat.getObjectByName(a.side+'LockerFloor')).length,a.g.name+' inside bin')
+  }
+ }
+ const step=boat.getObjectByName('StarboardRaisedFloor')
+ assert(ray(3.2,1.18).intersectObject(step).length && !ray(3.2,1.02).intersectObject(step).length)
+ for(const x of [2.61,4.17]){
+  assert(ray(x,1.06).intersectObject(boat.getObjectByName('StarboardSeatDeck')).length)
+  assert(ray(x,1.06).intersectObject(boat.getObjectByName('StarboardLockerFloor')).length)
+ }
+ console.log('Six removable sets and lids, four clear apertures, covered ends and raised outboard floor verified')
 }

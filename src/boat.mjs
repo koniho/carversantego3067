@@ -2853,14 +2853,75 @@ for(const x of [1.801,windowAft])
  grid(cableCover.map(([y,z])=>[[x,y,z],[x,y,z+.056]]),W)
 group('Dinette • port')
 // Sweep radiused upholstery around the plan curves. End seams follow the local normal.
-function cushion(path,y,h,depth,c,round){
- let shape=seq(32,t=>{
-  const u=2*P*t,f=v=>Math.sign(v)*Math.abs(v)**round
-  return [depth*(1+f(Math.cos(u)))/2,h*f(Math.sin(u))/2]
- })
- const rows=path.map(([x,z,n,m])=>shape.map(([d,v])=>[x+d*n,y+v,z+d*m]))
- grid(rows,c)
- for(let row of [rows[0],rows.at(-1)])face(row.slice(0,-1),c)
+// Lift-outs share one action per seat set and one per cover. Keep the
+// fixed bearing ledges in place even when the entire set is removed.
+function liftOut(side,name,parts,lid=false){
+ const g=new T.Group()
+ g.name=side+name
+ root.add(g)
+ g.add(...parts)
+ const action={g,side,lid,axis:'y',amount:lid?.07:.105,pose(t){
+  g.position.y=t*action.amount
+  g.visible=t<1
+ }}
+ openings.push(action)
+ return action
+}
+function loungeStorage(paths,blue,side){
+ const run=paths.flatMap((p,i)=>i?p.slice(1):p)
+ const edge=d=>run.map(([x,z,n,m])=>blue?dinettePlan(x+n*d,z+m*d):new T.Vector2(x+n*d,z+m*d))
+ const strip=(a,b)=>new T.Shape([...edge(a),...edge(b).reverse()])
+ const panel=(name,shape,y,h,color=W)=>{
+  const part=add(new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:24}),color,0,y,0,side+name)
+  part.rotation.x=P/2
+  return part
+ }
+ // Sweep both walls continuously around the returns. Only the two ends
+ // receive closure panels. No crosswalls under cushion seams or deck webs.
+ const inner=blue?.492:.516
+ panel('LockerFloor',strip(0,inner),.098,.026,'ab9679')
+ panel('LockerOuter',strip(0,.016),.408,.31,'ded3bb')
+ panel('LockerFront',strip(inner-.017,inner),.408,.31)
+ for(const i of [0,run.length-1]){
+  const a=edge(0)[i],b=edge(inner)[i],offset=edge(0)[i?i-1:1].clone().sub(a).setLength(.015)
+  panel(i?'ForwardEnd':'AftEnd',new T.Shape([a,b,b.clone().add(offset),a.clone().add(offset)]),.408,.31)
+ }
+ if(!blue){
+  panel('RaisedFloor',strip(.016,.282),.226,.019,'d2bd9f')
+  panel('StepRiser',strip(.265,.282),.207,.109,'99815e')
+ }
+ const deck=strip(0,.541)
+ // x and z bounds of the lids, above the same continuous void.
+ const apertures=blue?[
+  ['AftLid',2.085,2.353,-.806,-.083],
+  ['MiddleLid',2.536,3.397,-1.175,-.922],
+  ['ForwardLid',3.628,3.878,-.872,-.548]
+ ]:[['MiddleLid',2.646,4.007,.965,1.229]]
+ for(const [key,x0,x1,z0,z1] of apertures){
+  function rim(d){
+   const a=x0+d,b=x1-d,c=z0+d,e=z1-d,r=.013
+   const q=new T.Shape()
+   q.moveTo(a+r,c);q.lineTo(b-r,c);q.quadraticCurveTo(b,c,b,c+r)
+   q.lineTo(b,e-r);q.quadraticCurveTo(b,e,b-r,e)
+   q.lineTo(a+r,e);q.quadraticCurveTo(a,e,a,e-r)
+   q.lineTo(a,c+r);q.quadraticCurveTo(a,c,a+r,c)
+   return q
+  }
+  deck.holes.push(rim(0))
+  const bearing=rim(0)
+  bearing.holes.push(rim(.019))
+  const frame=panel(key+'Ledge',bearing,.429,.021,'d4c1a2')
+  const cover=rim(.003)
+  const x=(x0+x1)/2,z=(z0+z1)/2
+  fingerHole(cover,x,z)
+  const lid=panel(key+'Panel',cover,.447,.018)
+  const a=liftOut(side,key,[lid],true)
+  a.ledge=frame
+  a.g.userData.fingerHole=[x,.447,z]
+  for(const u of [x0+.032,x1-.032])for(const v of [z0+.013,z1-.013])
+   rod([u,.429,v],[u,.43,v],.004,C)
+ }
+ panel('SeatDeck',deck,.4475,.0395)
 }
 function arcRun(cx,cz,r,start,end){
  return seq(24,t=>{let a=mix(start,end,t);return [cx+r*Math.cos(a),cz+r*Math.sin(a),-Math.cos(a),-Math.sin(a)]})
@@ -2920,13 +2981,12 @@ function dinettePlan(x,z){
  return new T.Vector2(x+rake,v)
 }
 function lounge(paths,blue){
- const side=blue?'Port':'Starboard',color=blue?A:W
+ const side=blue?'Port':'Starboard',color=blue?A:W,pads=[]
+ loungeStorage(paths,blue,side)
  for(const [index,line] of paths.entries()){
   const seatStart=root.children.length
-  cushion(line,.22425,.3045,.48,W,.13)
-  cushion(line,.412,.071,.541,A,.22)
-  root.children.at(-3).name=side+'CushionBase'+index
-  salonPad(line,.498,.133,.535,color,side+'Seat'+index,false,blue,index===0)
+  salonPad(line,.5125,.112,.535,color,side+'Seat'+index,false,blue,index===0)
+  pads.push(...root.children.slice(seatStart))
   // Taper the forward seat and supporting plinth together. Feather the
   // change into the long port run and preserve the backrest and cabinet.
   if(blue)for(const part of root.children.slice(seatStart)){
@@ -2953,6 +3013,7 @@ function lounge(paths,blue){
    }
   }
  }
+ liftOut(side,'Cushions',pads)
  // Fill the aft corner between the sloping door, hull liner and curved back.
  const sign=blue?-1:1,arc=paths[blue?1:0]
  const edge=arc.map(([x,z,n,m])=>{
@@ -6075,7 +6136,13 @@ for(let s of S){
 }
 export {hull}
 
-function openingClip({g,axis,amount}){
+function openingClip({g,axis,amount,side}){
+ if(side && /(?:Cushions|Lid)$/.test(g.name)){
+  return new T.AnimationClip('Open '+g.name,.75,[
+   new T.VectorKeyframeTrack(g.name+'.position',[0,.65],[0,0,0,0,amount,0]),
+   new T.VectorKeyframeTrack(g.name+'.scale',[0,.67,.75],[1,1,1,1,1,1,0,0,0])
+  ])
+ }
  const articulated=openings.find(a=>a.g===g&&(a.tambour||a.rope))
  if(articulated){
   const times=seq(32,u=>u*.75)

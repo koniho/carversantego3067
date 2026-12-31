@@ -340,3 +340,8 @@ The fixed shield follows the transom rake. The steering yoke surrounds the bello
 
 ### Sump connections (247–249)
 The shower enters forward. AC condensate enters on starboard near the forward corner. The external PAR draws from the starboard side outlet aft of the condensate inlet and is controlled by a float inside the container. The discharge appears to loop toward port. Its destination is unknown. Hose bends, wire routing, switch position and bracket dimensions are estimates. The port AC intake has a vertical Ron-Vik 5733390 with a 305 µm screen on a port wall bracket. The PAR motor faces port and the pump head faces starboard. The forward port draws from the sump, and the aft port discharges toward port. The Little Giant AC pump mounts on the forward wall. The mounting foot and hardware are estimated.
+
+### Salon storage (250–251)
+Tap a seat pad to remove that side’s seat cushions together. The backrests stay fixed. Tap each lid to lift it out or its recessed ledge to refit it. The on-screen buttons restore individual lids or the entire set. Refitting the cushions first closes the lids. Both storage views start open unless Keep layers and access is enabled.
+
+The port dinette has one continuous locker around both returns, accessed through three openings. The starboard locker extends beyond its long center hatch, with the floor higher on the outboard side. Hatch dimensions, pulls, liner thicknesses and the roughly 5-inch step are visual estimates. Six lift-out clips are included in the GLB.
