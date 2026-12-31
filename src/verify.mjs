@@ -2845,6 +2845,20 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  console.log('All eight table joins tangent. Port corner clearances and ledge checked at 38 positions.')
 }
 {
+ // The through hole has to clear the bottom on both faces and the
+ // sloped aft end. Check the actual web edges, including the raised side.
+ const {x:cx,y:cy}=boat.getObjectByName('AftBilgeLimber').position
+ const webPos=boat.getObjectByName('StarboardInnerStringer').geometry.attributes.position
+ for(const z of [.3565,.4375]){
+  const vertices=Array.from({length:webPos.count},(_,i)=>new Vector3().fromBufferAttribute(webPos,i))
+   .filter(v=>Math.abs(v.z-z)<1e-5 && v.x<.271)
+  const low=vertices.filter(v=>v.y<cy&&Math.hypot(v.x-cx,v.y-cy)>.033).sort((a,b)=>a.x-b.x)
+  const a=low[0],b=low.at(-1)
+  const floor=((cy-a.y)*(b.x-a.x)-(cx-a.x)*(b.y-a.y))/a.distanceTo(b)
+  const stern=(cx-.205*(.37-cy)-.018)/Math.hypot(1,.205)
+  assert(stern>.034 && stern<.0343 && floor>.034 && (z<.4||floor<.0343))
+  console.log('Aft limber rim margins (mm)',z,[(stern-.034)*1000,(floor-.034)*1000])
+ }
  // Test closed geometry. Exclude transverse frame joints and check the
  // sloping hull separately, since the rectangular envelope includes air.
  const bounds=m=>new Box3().setFromObject(m,true)
@@ -2857,7 +2871,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    if(!box.intersectsTriangle(tri))continue
    // The port and starboard sides of the bore have a 2 mm rim.
    const r=m.geometry.type==='TorusGeometry'?.0341:.0315
-   assert(box.min.z>0 && box.min.z<.36 && [tri.a,tri.b,tri.c].every(p=>Math.hypot(p.x-.248,p.y+.397)<r),
+   assert(box.min.z>0 && box.min.z<.36 && [tri.a,tri.b,tri.c].every(p=>Math.hypot(p.x-cx,p.y-cy)<r),
     'Stringer interference with '+(m.name||m.parent.name))
   }
  }
@@ -2881,7 +2895,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
     assert(Math.abs(v.y-b.max.y)<1e-6,id+' unbroken bearing plane')
     continue
    }
-   if(v.x<.25||id==='StarboardInner'&&Math.abs(v.x-.248)<.033&&v.y>-.43)continue // raked end checked against stern above
+   if(v.x<.25||id==='StarboardInner'&&Math.hypot(v.x-cx,v.y-cy)<.033)continue // raked end checked against stern above
    const hit=new Raycaster(v,new Vector3(0,-1,0)).intersectObject(skin)[0]
    assert(hit && hit.distance>.004 && hit.distance<.018,id+' hull fit')
   }
@@ -2913,9 +2927,10 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  const view=new Raycaster(new Vector3(.24,.21,.043),new Vector3(0,-1,0))
  assert(!view.intersectObject(scene.getObjectByName('MCCKBlackPlywood')).length)
  assert(view.intersectObject(scene.getObjectByName('AftBilgeCap')).length)
+ const {x:cx,y:cy}=boat.getObjectByName('AftBilgeLimber').position
  for(const model of [boat,scene]){
   const web=model.getObjectByName('StarboardInnerStringer')
-  const ray=new Raycaster(new Vector3(.248,-.397,.31),new Vector3(0,0,1),0,.16)
+  const ray=new Raycaster(new Vector3(cx,cy,.31),new Vector3(0,0,1),0,.16)
   assert(!ray.intersectObject(web).length,'through bore')
   ray.ray.origin.y+=.04
   assert(ray.intersectObject(web).length,'intact web above bore')
@@ -2923,7 +2938,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  const line=boat.getObjectByName('AftBilgeDischarge').geometry.parameters.path
  assert(line.getPoint(1).z>.44)
  for(const v of line.getSpacedPoints(400)){
-  if(v.z>.34&&v.z<.454)assert(Math.hypot(v.x-.248,v.y+.397)+.015<.031)
+  if(v.z>.34&&v.z<.454)assert(Math.hypot(v.x-cx,v.y-cy)+.015<.031)
   assert(v.x>.205*(.37-v.y)+.015 && v.y>-.61+.265*v.z/.922+.015)
  }
  console.log('Generator clearance (mm)',Math.round(gap*1000),'and aft pump discharge through starboard limber verified')

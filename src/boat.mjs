@@ -4782,7 +4782,15 @@ group('Bilge • estimated stringers')
 const engineBedY=bedY-bedThickness
 const runEnd=6.133,innerAxis=.397,outerAxis=1.017
 const stringerWidth=.081,wellEdge=-innerAxis-stringerWidth/2
-const aftDrainX=.248,aftDrainY=-.397,aftDrainR=.032
+// Fit the entire lip between the raked stern and the first bottom span.
+// The outboard face is higher on the V and limits a level through bore.
+const aftDrainR=.032,lipRadius=aftDrainR+.002,fitRadius=lipRadius+.0002
+const webBottom=(x,w)=>hull(x)[0][1]+Math.abs(w)*.265/.922+.009
+const highSide=innerAxis+stringerWidth/2
+const heelWebY=webBottom(0,highSide),heelWebX=sternX(heelWebY)+.018
+const webSlope=(webBottom(.27,highSide)-heelWebY)/(.27-heelWebX)
+const aftDrainY=heelWebY+fitRadius*(Math.hypot(1,webSlope)+webSlope*Math.hypot(1,sternRake))/(1+webSlope*sternRake)
+const aftDrainX=sternX(aftDrainY)+.018+fitRadius*Math.hypot(1,sternRake)
 // Retain both caps and the scribed sole. Rebuild just the side faces with
 // matching cutouts and join their rims through the thickness of the web.
 function aftLimber(g){
@@ -4828,7 +4836,7 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
   const u=v.getX(i)/runEnd+.5,w=s*z+v.getZ(i)
   // Reserve the first span for the raked transom.
   const x=u<.001?0:mix(.27,runEnd,(72*u-1)/71)
-  const bottom=hull(x)[0][1]+Math.abs(w)*.265/.922+.009
+  const bottom=webBottom(x,w)
   const y=v.getY(i)>0?engineBedY:bottom
   v.setXYZ(i,x||sternX(y)+.018,y,w)
  }
@@ -4864,9 +4872,9 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
   ctx.fillStyle='#b93236';ctx.fillRect(37,61,126,6)
  })
  rod([x,-.505,z+.028],[x,-.505,.121],.016,pump)
- const hose=pipe([[x,-.505,.106],[x,-.505,.145],[.243,-.491,.191],
-  [.246,-.421,.262],[aftDrainX,aftDrainY,.313],[aftDrainX,aftDrainY,.351],
-  [aftDrainX,aftDrainY,.444],[aftDrainX,aftDrainY,.49],[.265,-.373,.543],[.305,-.333,.576]],.014,dark)
+ const hose=pipe([[x,-.505,.106],[x,-.505,.145],[.244,-.497,.191],
+  [.226,-.457,.262],[aftDrainX,aftDrainY,.313],[aftDrainX,aftDrainY,.351],
+  [aftDrainX,aftDrainY,.444],[aftDrainX,aftDrainY,.472],[.242,-.415,.533],[.305,-.333,.576]],.014,dark)
  hose.name='AftBilgeDischarge'
  const path=hose.geometry.parameters.path
  for(let i=0;i<76;i++){
@@ -4876,7 +4884,7 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
  rod([x,-.505,.112],[x,-.505,.12],.017,C)
  const sleeve=add(new T.CylinderGeometry(.031,.031,stringerWidth+.002,40,1,true),'505657',aftDrainX,aftDrainY,innerAxis,'AftBilgeLimber')
  sleeve.rotation.x=P/2
- for(const s of S)add(new T.TorusGeometry(.032,.002,8,40),'484e50',aftDrainX,aftDrainY,innerAxis+s*stringerWidth/2)
+ for(const s of S)add(new T.TorusGeometry(aftDrainR,lipRadius-aftDrainR,8,40),'484e50',aftDrainX,aftDrainY,innerAxis+s*stringerWidth/2)
  // Corrugated loom follows the transom beside the visible pump leads.
  const loom=pipe([[.205,-.48,.141],[.195,-.445,.105],[.188,-.418,.017],
   [.172,-.362,-.102],[.153,-.263,-.226],[.131,-.16,-.32]],.014,dark)
