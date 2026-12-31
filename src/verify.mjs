@@ -2551,3 +2551,11 @@ console.log('Six tinted acrylic panels have open finger holes and solid rims')
   assert(gap>r+.01)
  }
 }
+for(const name of ['HelmTread1','HelmTread2','HelmTread3','HelmTread4','HelmTread5','SwimTreadTop','SwimTreadLower']){
+ const tread=scene.getObjectByName(name)
+ assert(tread.material.map && tread.material.roughness===.34,name)
+ assert.equal(tread.material,scene.getObjectByName('HelmTread1').material)
+ const {position,uv}=tread.geometry.attributes
+ for(let i=1;i<position.count;i++)assert(Math.abs((uv.getX(i)-uv.getX(0))*.62-(position.getZ(i)-position.getZ(0)))<.007)
+}
+console.log('Oiled teak shared by seven treads with grain along the span')

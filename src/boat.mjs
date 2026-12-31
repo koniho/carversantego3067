@@ -1608,9 +1608,10 @@ for(const z of [-1.264,-.801]){
   rod([x+.147,y,z],[x+.159,y,z],.032)
  }
 }
+const oiledTeak='754323'
 for(let i=1;i<=5;i++){
  const x=ladderX(i/5),y=ladderY(i/5)
- box(x,y,-1.0325,.155,.022,.45,'b58c62',.006)
+ box(x,y,-1.0325,.155,.022,.45,oiledTeak,.006,'HelmTread'+i)
  for(const z of [-1.264,-.801]){
   box(x,y-.014,z,.151,.008,.048,C,.003)
   for(const d of [-.06,.06]){
@@ -5688,8 +5689,8 @@ for(const z of swimRails){
  }
 }
 for(const [name,y] of [['Lower',lowerTreadY-pinY],['Top',topTreadY]]){
- box(reach,y,0,.086,treadThickness,.454,D,.004,'SwimTread'+name)
- for(const j of [-1,0,1])box(reach+j*.019,y-.0125,0,.003,.001,.37,'684125',.0004)
+ box(reach,y,0,.086,treadThickness,.454,oiledTeak,.004,'SwimTread'+name)
+ for(const j of [-1,0,1])box(reach+j*.019,y-.0125,0,.003,.001,.37,'432716',.0004)
 }
 const eyeY=lowerTreadY-pinY+treadThickness/2
 box(reach,eyeY+.002,0,.025,.004,.034,C,.001)
@@ -6835,15 +6836,17 @@ function printJoinery(canvas){
  const tones=new Set([D,'574937','896745','63351f','ac6e43','784527','40271b','945a34',
   '714738','61432e','75432e','804c36','784632','834d36','99613d','aa7147','896044'])
  const finishes=new Map()
- for(const layer of [1,3,7,8,9,10,11,12,15,35])boat.children[layer].traverse(mesh=>{
-  if(!mesh.isMesh||mesh.material.map||!tones.has(mesh.material.color.getHexString()))return
+ for(const layer of [1,3,7,8,9,10,11,12,15,35,4,30])boat.children[layer].traverse(mesh=>{
+  if(!mesh.isMesh||mesh.material.map)return
+  const tread=/^(Helm|Swim)Tread/.test(mesh.name)
+  if(!tread&&(layer===4||layer===30||!tones.has(mesh.material.color.getHexString())))return
   const g=mesh.geometry,{position:p,uv}=g.attributes
   const finish=mesh.material
   if(!finishes.has(finish)){
    const mat=finish.clone()
    mat.map=map
    mat.color.multiplyScalar(1.42)
-   mat.roughness=.43
+   mat.roughness=tread?.34:.43
    finishes.set(finish,mat)
   }
   mesh.material=finishes.get(finish)
@@ -6853,7 +6856,7 @@ function printJoinery(canvas){
   const size=g.boundingBox.getSize(V()).toArray()
   const [long,wide,short]=[0,1,2].sort((i,j)=>size[j]-size[i])
   const u=random(),v=random()
-  const put=(i,a,b)=>coords.setXY(i,u+a/.92,v+b/.46)
+  const put=(i,a,b)=>coords.setXY(i,u+a/(tread?.62:.92),v+b/(tread?.245:.46))
   // Run grain along the longest local dimension. Fold it around the
   // narrow return so both the broad and thin faces have visible grain.
   for(let i=0;i<p.count;i++){
