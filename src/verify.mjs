@@ -3164,3 +3164,47 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   console.log(pad.name,'inset verified')
  }
 }
+{
+ const skins=groups[3].children.filter(m=>m.name.endsWith('NonSkid'))
+ assert.equal(skins.length,10)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.01)
+ for(const side of ['Port','Starboard']){
+  const s=side==='Port'?-1:1
+  const pads=['SideDeck','BowFace','BowSlope','Pulpit'].map(k=>scene.getObjectByName(side+k+'NonSkid'))
+  for(const [j,pad] of pads.entries()){
+   const src=scene.getObjectByName(side+['SideDeck','','BowSlope','PulpitDeck'][j])
+   const p=pad.geometry.attributes.position
+   assert(p.count>20&&pad.material===scene.getObjectByName('CenterSwimGripPad').material)
+   for(let i=0;i<p.count;i++){
+    const v=new Vector3().fromBufferAttribute(p,i)
+    if(j===3)assert(s*v.z>.12&&v.y>1.26,'Pulpit slot and underside clear')
+    if(j===1)assert(s*v.z>.49,'Inset from center roll')
+    if(j!==1){
+     ray.ray.origin.copy(v).y+=.003
+     const hit=ray.intersectObject(src)[0]
+     assert(hit&&Math.abs(hit.distance-.00385)<.00002,pad.name+' surface fit '+v.toArray())
+    }
+   }
+  }
+  const test=(x,z,pad,expected)=>{
+   ray.ray.origin.set(x,2,s*z)
+   ray.far=1
+   assert.equal(ray.intersectObject(pad).length>0,expected,pad.name+' '+[x,z])
+  }
+  for(let i=0;i<6;i++){
+   const shoe=scene.getObjectByName(side+'BowPost'+i+'Base'),p=shoe.geometry.attributes.position
+   for(let j=0;j<p.count;j+=6){
+    const v=new Vector3().fromBufferAttribute(p,j).applyMatrix4(shoe.matrixWorld)
+    test(v.x,s*v.z,pads[i===5?3:0],false)
+   }
+  }
+  for(const x of [8.32,8.54,8.76,9.02,9.32,9.56,9.67]){
+   test(x,.14,pads[3],true)
+   test(x,.105,pads[3],false)
+  }
+  test(4.11,1.58,pads[0],true)
+  test(7.5,.7,pads[1],true)
+  ray.far=.01
+ }
+ console.log('Deck non-skid matched to the side decks, bow slopes and pulpit, clear of rail shoes and rollers')
+}

@@ -170,6 +170,8 @@ Views 24 and 25 show four-inch returns above the lower cockpit lockers and narro
 
 The helm windshield is positioned relative to the wheel and compass independently of the salon roof. Its rake and distance from the dashboard are photo estimates.
 
+Views 283–286 show the same molded diamond finish on both side decks, the raised foredeck, the sloping bow panels, the ramp and both sides of the pulpit. The layout preserves a smooth border at the edges and breaks at fittings. Panel outlines and margins are estimates.
+
 Views 279–281 show the modeled diamond non-skid on the swim platform, molded boarding steps and coaming caps. Smooth gelcoat separates each patch from the edges, ladder recesses and water fill. The pattern and inset distances are estimates. The folding ladder and bridge ladder keep their teak treads.
 
 The starboard four-inch locker ledge meets the upper swim-platform stair in a level L. The molded landing depth and nonskid margin are estimated.

@@ -474,6 +474,10 @@ views['Swim platform non-skid']=[[-2.53,2.89,.001],[-.5,.28,0],[26],'Inset diamo
 views['Step non-skid']=[[-1.077,1.76,1.09],[-.29,.538,.98],[26],'Starboard boarding steps · Smooth borders at the risers and fender rack.',50]
 views['Coaming non-skid']=[[.72,2.72,-1.77],[1.04,1.37,-1.45],[26],'Port cap · The grip strips follow the roll and stop clear of the water fill.',73]
 views['Carpet pile']=[[4.75,.303,.23],[4.68,.075,.062],onlyLayers(7,13,14,15,24,25),'Longer gray pile on the cabin floor and hatch tops. Tap the panel to see the plywood underneath.',45]
+views['Side deck non-skid']=[[4.62,2.96,-2.15],[4.73,1.28,-1.575],[26],'Port side · Smooth gelcoat borders around the cleat, stanchion bases and window sill.',65]
+views['Bow non-skid']=[[7.22,5.08,-.48],[7.22,1.34,0],[26],'Raised foredeck, sloping bow faces and the short ramp to the pulpit. The hatch surround stays smooth.',55]
+views['Pulpit non-skid']=[[8.994,3.17,.23],[8.994,1.31,0],[26],'Two tapered paths beside the anchor hardware. Smooth borders around the rail feet and roller slot.',53]
+views['Starboard non-skid']=[[5.12,2.95,2.15],[5.19,1.28,1.56],[26],'Starboard side · The diamond pattern follows the curve of the side deck.',65]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1285,7 +1289,7 @@ const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[241,240,168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
- ['Foredeck',59,[266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
+ ['Foredeck',59,[283,286,284,285,266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[279,280,281,234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[277,278,282,274,275,276,269,270,271,272,273,268,258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],

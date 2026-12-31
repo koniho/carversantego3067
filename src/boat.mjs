@@ -1292,7 +1292,10 @@ for(let s of S){
   const at=(u,v)=>[a,b-rise*v,c+s*run*u]
   return [[a,b,c],at(.08,.025),at(.49,.55),at(.58,.58),at(.64,.62),base]
  })
- for(let j=0;j<5;j++)grid(folds.map(r=>r.slice(j,j+2)),W)
+ for(let j=0;j<5;j++){
+  const panel=grid(folds.map(r=>r.slice(j,j+2)),W)
+  if(j===1)panel.name=(s<0?'Port':'Starboard')+'BowSlope'
+ }
  face([edge[0],line[0],[browStart,1.34,cabinWidth(browStart,1.34)*s],[browStart,1.657,cabinWidth(browStart,1.657)*s]],W)
 }
 // Clear space between the tubes matches the outside of the hatch frame.
@@ -7932,5 +7935,96 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   strip(side+'WindowStep',rows,1.353,side==='Port'?1.604:1.935,.013,.009)
   if(side==='Port')strip('PortCapForward',rows,1.756,1.935,.015,.015)
  }
+ // Trim each source triangle in its own plane. Distances to the two
+ // sides interpolate with the surface, including across station diagonals.
+ root=boat.children[3]
+ function patch(name,sources,s,ranges,limits,r=.022){
+  const vertices=[]
+  function trim(poly,distance){
+   const out=[]
+   for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],u=distance(a),v=distance(b)
+    if(u>=0)out.push(a)
+    if((u<0)!==(v<0))out.push(a.map((value,k)=>mix(value,b[k],u/(u-v))))
+   }
+   return out
+  }
+  for(const mesh of sources){
+   const {index,attributes:{position:p}}=mesh.geometry
+   const pts=Array.from({length:p.count},(_,i)=>{
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)*s
+    const [lo,hi]=limits(x,z,i)
+    return [x,y,z,z-lo,hi-z]
+   })
+   for(let i=0;i<index.count;i+=3){
+    // Only the last two columns of each pulpit row form the top.
+    if(mesh.name.endsWith("PulpitDeck")&&[0,1,2].some(j=>index.getX(i+j)%4<2))continue
+    const tri=[0,1,2].map(j=>pts[index.getX(i+j)])
+    if(tri.every(v=>v[3]<0)||tri.every(v=>v[4]<0))continue
+    for(const [start,end] of ranges){
+     if(tri.every(v=>v[0]<=start)||tri.every(v=>v[0]>=end))continue
+     let poly=trim(trim(tri,v=>v[0]-start),v=>end-v[0])
+     for(const side of [3,4]){
+      poly=trim(poly,v=>v[side])
+      // Quarter-round ends measured in the longitudinal and edge axes.
+      for(let j=1;j<6&&poly.length;j++){
+       const a=j*P/12,u=Math.cos(a),w=Math.sin(a)
+       poly=trim(poly,v=>u*(v[0]-start-r)+w*(v[side]-r)+r)
+       poly=trim(poly,v=>u*(end-v[0]-r)+w*(v[side]-r)+r)
+      }
+     }
+     for(let j=2;j<poly.length;j++){
+      const [a,b,c]=[poly[0],poly[j-1],poly[j]]
+      const area=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
+      if(Math.abs(area)<1e-12)continue
+      for(const [x,y,z] of area*s<0?[a,b,c]:[a,c,b])vertices.push(x,y+.00085,s*z)
+     }
+    }
+   }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  g.computeVertexNormals()
+  finish(add(g,W,0,0,0,name+'NonSkid'))
+ }
+ const field=[forwardRoof[0],...forwardRoof.slice(3),forwardRoof[1]]
+ const station=(rows,x,k)=>{
+  const j=rows.findIndex(a=>a[0]>=x)
+  if(j<0)return rows.at(-1)[k]
+  if(!j)return rows[0][k]
+  const a=rows[j-1],b=rows[j]
+  return mix(a[k],b[k],(x-a[0])/(b[0]-a[0]))
+ }
+ const deckLines=shoulders.map(([x])=>deckFoot(x,1))
+ for(const s of S){
+  const side=s<0?'Port':'Starboard'
+  // Smooth bands at each rail shoe and cleat. The port deck also
+  // carries the pump-out cap just aft of the forward shoe.
+  patch(side+'SideDeck',[boat.getObjectByName(side+'SideDeck')],s,
+   [[2.826,3.651],[3.789,4.363],[4.817,5.755],
+    [5.893,6.776],[6.934,s<0?7.61:7.689],[8.113,8.395]],
+   x=>{
+    const foot=x<6.164?cabinWidth(x,sheer(x)-.002)-.009*sillWiden(x):station(deckLines,x,2)
+    return [foot+.022,halfDeck(x)-.023]
+   },.015)
+  patch(side+'BowFace',field,s,[[6.315,8.078]],
+   x=>[.492,station(shoulders,x,2)-.039],.035)
+  // Upper walking cheek between the shoulder roll and the lower crease.
+  const cheek=boat.getObjectByName(side+'BowSlope')
+  patch(side+'BowSlope',[cheek],s,[[6.35,8.168]],(x,z,i)=>{
+   const p=cheek.geometry.attributes.position,j=i-i%2
+   const a=p.getZ(j)*s,b=p.getZ(j+1)*s
+   const t=.014/Math.hypot(b-a,p.getY(j)-p.getY(j+1))
+   return [mix(a,b,t),mix(b,a,t)]
+  },.006)
+  patch(side+'Pulpit',[boat.getObjectByName(side+'PulpitDeck')],s,
+   [[8.251,8.828],[8.993,9.703]],x=>[.121,station(nose,x,2)-.026],.014)
+ }
+ patch('ForedeckCenter',[forwardRoof[0],boat.getObjectByName('BowHatchRecess')],1,
+  [[6.292,hatchX-.377]],()=>[-.246,.246],.032)
+ patch('BowRamp',[forwardRoof[1]],1,[[8.12,8.2]],x=>{
+  const w=station(shoulders,x,2)-.045
+  return [-w,w]
+ },.023)
  root=previous
 }
