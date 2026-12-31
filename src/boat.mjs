@@ -2890,17 +2890,43 @@ function loungeStorage(paths,blue,side){
  // receive closure panels. No crosswalls under cushion seams or deck webs.
  const inner=blue?.492:.516
  const floor=strip(0,inner)
+ function flangedLid(base,key,rim,x0,x1,z0,z1,top,depth){
+  // The metal section belongs to the lid. Its projecting lip bears
+  // on the shallow recess in the fixed base, outside the opening.
+  base.holes.push(rim(-.013))
+  function band(name,outside,inside,top,h,material){
+   const outline=rim(outside)
+   outline.holes.push(rim(inside))
+   return panel(key+name,outline,top,h,material)
+  }
+  const seat=band('Rebate',-.013,0,top-.0025,depth-.0025,W)
+  const first=root.children.length
+  band('Trim',-.012,.015,top,.0025,C)
+  band('Web',.001,.003,top-.0025,.016,C)
+  band('Bearing',.001,.017,top-.0185,.003,C)
+  for(const u of [x0+.033,x1-.033])for(const v of [z0+.009,z1-.009]){
+   rod([u,top,v],[u,top+.0003,v],.004,'74818b')
+   rod([u,top+.0003,v],[u,top+.0005,v],.0033,C)
+   box(u,top+.0006,v,.004,.0002,.0007,K)
+  }
+  const frame=new T.Group()
+  frame.name=side+key+'Flange'
+  frame.add(...root.children.slice(first))
+  root.add(frame)
+  const cover=rim(.003)
+  const x=(x0+x1)/2,z=(z0+z1)/2
+  fingerHole(cover,x,z)
+  const lid=panel(key+'Panel',cover,top-.0025,.016)
+  const a=liftOut(side,key,[lid,frame],true)
+  a.rebate=seat
+  a.flange=frame
+  a.g.userData.fingerHole=[x,top-.0025,z]
+  return a
+ }
  if(blue){
-  floor.holes.push(dinetteCut())
-  const rim=dinetteCut()
-  rim.holes.push(dinetteCut(.016))
-  const flange=panel('FloorFlange',rim,.079,.033,W)
-  const lid=panel('BilgeCover',fingerHole(dinetteCut(.003),2.226,-.458),.098,.019,W)
-  const access=liftOut(side,'BilgeLid',[lid],true)
-  access.flange=flange
+  const access=flangedLid(floor,'BilgeLid',dinetteCut,2.11,2.344,-.58,-.337,.098,.026)
   access.inner=true
   access.amount=1.19
-  access.g.userData.fingerHole=[2.226,.098,-.458]
  }
  panel('LockerFloor',floor,.098,.026,'ab9679')
  panel('LockerOuter',strip(0,.016),.408,.31,'ded3bb')
@@ -2930,37 +2956,7 @@ function loungeStorage(paths,blue,side){
    q.lineTo(a,c+r);q.quadraticCurveTo(a,c,a+r,c)
    return q
   }
-  // The metal section belongs to the lid. Its projecting lip bears
-  // on the shallow recess in the fixed base, outside the opening.
-  deck.holes.push(rim(-.013))
-  function band(name,outside,inside,top,h,material){
-   const outline=rim(outside)
-   outline.holes.push(rim(inside))
-   return panel(key+name,outline,top,h,material)
-  }
-  const seat=band('Rebate',-.013,0,.445,.037,W)
-  const first=root.children.length
-  band('Trim',-.012,.015,.4475,.0025,C)
-  band('Web',.001,.003,.445,.016,C)
-  band('Bearing',.001,.017,.429,.003,C)
-  for(const u of [x0+.033,x1-.033])for(const v of [z0+.009,z1-.009]){
-   rod([u,.4475,v],[u,.4478,v],.004,'74818b')
-   rod([u,.4478,v],[u,.448,v],.0033,C)
-   box(u,.4481,v,.004,.0002,.0007,K)
-  }
-  const frame=new T.Group()
-  frame.name=side+key+'Flange'
-  frame.add(...root.children.slice(first))
-  root.add(frame)
-  const cover=rim(.003)
-  const x=(x0+x1)/2,z=(z0+z1)/2
-  fingerHole(cover,x,z)
-  const lid=panel(key+'Panel',cover,.445,.016)
-  const a=liftOut(side,key,[lid,frame],true)
-  a.rebate=seat
-  a.flange=frame
-  a.g.userData.fingerHole=[x,.445,z]
-
+  flangedLid(deck,key,rim,x0,x1,z0,z1,.4475,.0395)
  }
  panel('SeatDeck',deck,.4475,.0395)
 }
@@ -3010,16 +3006,12 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
  for(const row of [rows[0],rows.at(-1)])face(row.slice(0,-1),color)
  if(!back)pipe(rows.map(row=>row[0]),.0028,blue?'6284a2':'e3ded4')
 }
-// Shared plan for the two oblique edges. The port run narrows toward
-// the bow and the forward return rakes toward the aisle. Fade the change
-// behind the seats so that the existing backrests still meet the liner.
+// Keep the aft and port runs perpendicular. Only the forward return
+// rakes toward the aisle. The back of the cushions stays against the liner.
 function dinettePlan(x,z){
- const along=T.MathUtils.clamp((x-2.447)/1.035,0,1)
- const nose=T.MathUtils.clamp((portEdge-z)/(portEdge+.839),0,1)
- const outer=T.MathUtils.clamp((z+1.419)/.48,0,1)
- const v=z+(.222*along-.035)*nose*outer
- const rake=(3.653+.53*(z+.187*nose)-3.521)*along*T.MathUtils.clamp((4.062-x)/.48,0,1)
- return new T.Vector2(x+rake,v)
+ const along=T.MathUtils.clamp((x-2.486)/(3.482-2.486),0,1)
+ const rake=(3.653+.53*z-3.521)*along*T.MathUtils.clamp((4.062-x)/.48,0,1)
+ return new T.Vector2(x+rake,z)
 }
 function lounge(paths,blue){
  const side=blue?'Port':'Starboard',color=blue?A:W,pads=[]

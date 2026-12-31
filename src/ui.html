@@ -336,7 +336,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Dinette bed':[[2.115,1.626,.245],[3.013,.463,-.515],[],'Table lowered to the cushion base · Tap the tabletop to raise it.',75],
 'Dinette table':[[2.026,1.471,.147],[3.073,.722,-.432],[],'Tap the tabletop to lower it for a bed. Tap the carpeted hatch to lift the assembly.',74],
 'Dinette lip':[[3.055,.332,.437],[3.051,.382,-.835],[],'Wooden support lip · Tap the tabletop to lower it onto the ledge.',83],
-'Dinette plan':[[2.987,2.85,-.407],[2.993,.48,-.407],cabin,'Bow at top · Tap the table to check the fit against both angled seats.',47],
+'Dinette plan':[[2.987,2.85,-.407],[2.993,.48,-.407],cabin,'Bow at top · The port edge meets the aft edge at 90°. Tap the table to lower it.',47],
 'Crown Head':[[5.305,.914,-.555],[5.8,.428,-.771],[],'Raritan Crown Head · Tap the seat ring to lower or raise it.',69],
 'Head discharge':[[5.38,.32,-.477],[5.761,.218,-.609],[],'The exposed starboard elbow turns down through the shower pan.',61],
 'Head inlet':[[6.039,.311,-.474],[6.009,.276,-.774],[],'Freshwater inlet · The rear hose passes through the floor behind the Crown Head.',72],
@@ -442,7 +442,7 @@ views['Starboard storage']=[[3.24,2.98,.47],[3.38,.32,1.065],boat.children.map((
 views['Port seats raised']=[[2.98,1.05,1.9],[2.98,.85,-.7],views['Port storage'][2],'Tap a raised lid to lower it. Tap the exposed floor hatch under the aft lid for bilge access.',64]
 views['Starboard seats raised']=[[3.68,1.05,-1.65],[3.42,.84,1.08],views['Starboard storage'][2],'The lid parks below the cushions. Tap either to lower it.',69]
 const onlyLayers=(...ids)=>boat.children.map((_,i)=>i).filter(i=>!ids.includes(i))
-views['Aft locker floor']=[[2.223,.766,-.419],[2.227,.09,-.459],onlyLayers(7,8,13),'Tap the lower lid inside the square aft port opening to reach the bilge. Tap its cream rim to put it back.',44]
+views['Aft locker floor']=[[2.223,.766,-.419],[2.227,.09,-.459],onlyLayers(7,8,13),'Tap the lower lid inside the square aft port opening to reach the bilge. The silver flange lifts with the lid. Tap the exposed opening edge to lower it.',44]
 views['Dinette bilge']=[[2.215,.285,-.432],[2.227,-.29,-.477],onlyLayers(7,8,13),'Separate bilge pump and paddle float under the port dinette. The limber hole leads aft toward the engine bay.',57]
 views['Aft limber hole']=[[2.345,-.196,-.407],[2.06,-.346,-.505],onlyLayers(0,13),'Looking aft through the drain in the transverse frame. Bore and position are estimated.',48]
 views['Possible bilge outlet']=[[-.07,2.12,-.91],[1.42,-.15,-.946],onlyLayers(0,13),'Dashed amber line shows a possible route to the forward fitting of the port stern pair. Both route and fitting are unconfirmed.',60]
@@ -739,7 +739,7 @@ for(const set of seatSets){
  // When looking down, the fixed base and opening edges stand in for the raised parts.
  for(const a of [set,...set.lids]){
   a.set=set
-  const surface=a.lid?(a.rebate??a.flange):boat.getObjectByName(set.side+'SeatDeck')
+  const surface=a.lid?a.rebate:boat.getObjectByName(set.side+'SeatDeck')
   surface.traverse(m=>{if(m.isMesh)m.material=m.material.clone()})
   parts.set(surface,a)
  }

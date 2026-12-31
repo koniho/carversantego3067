@@ -289,7 +289,7 @@ View #162 shows the stainless handrail from the starboard fender rack to the coc
 - View 183 shows the fitted teak step, continuous port nightstand and upholstered berth edge.
 - View 184 opens the salon sump access. The carpeted board is estimated from the aisle photo at 24 × 18 inches fore-and-aft by athwartships. The lip reduces the clear opening by 26 mm on each dimension. The adjacent covers and sump equipment retain their positions.
 
-View 189 looks down on the tapered dinette. The port and forward edges, cushion bases, and wooden support follow the same estimated plan.
+View 189 looks down on the dinette. The port edge runs perpendicular to the aft edge. The forward edge retains its angle. The cushions, seat base and wooden table support follow the same plan.
 
 Views 190–191 show the lidless Raritan Crown Head and its exposed starboard discharge elbow. Tap the seat to swing it on the rear hinge. Marine-size dimensions assumed from Raritan's [Crown Head drawing](https://raritaneng.com/pdf_files/crown_head/L1005crownheadv0203.pdf). Base details, hinge travel and underfloor hose routing are estimated.
 
@@ -348,6 +348,6 @@ The port dinette has one continuous locker around both returns, accessed through
 
 ### Aft port dinette bilge (254–257)
 
-The aft port seat opening exposes a second lid in the locker floor. Tap it to lift it through the seat opening. Closing the upper lid closes the floor lid first. The cutout continues through the salon sole. View 255 shows the separate bilge pump and float, and view 256 looks aft through the limber hole toward the engine compartment. The hole, liners, pump pad and wiring are visual estimates based on the owner's photo. The pump model and exact dimensions are unknown.
+The aft port seat opening exposes a second lid in the locker floor. Its silver flange and four screws lift with the panel, just like the seat lids. Tap it to lift it through the seat opening. Closing the upper lid closes the floor lid first. The cutout continues through the salon sole. View 255 shows the separate bilge pump and float, and view 256 looks aft through the limber hole toward the engine compartment. The hole, liners, pump pad and wiring are visual estimates based on the owner's photo. The pump model and exact dimensions are unknown.
 
 The pump discharges overboard. The forward fitting of the port stern pair is a candidate only. View 257 shows a dashed amber illustration of that possibility. The trace is excluded from the GLB and all other views. The shower sump and its external PAR pump remain separate.

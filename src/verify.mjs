@@ -1861,6 +1861,14 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const action=openings.find(a=>a.table),lid=action.g.parent
  const edge=action.g.getObjectByName('DinetteTeakEdge')
  const outline=edge.geometry.parameters.shapes.getPoints(24)
+ const lines=edge.geometry.parameters.shapes.curves.filter(c=>c.isLineCurve)
+ const aft=lines.find(c=>Math.abs(c.v1.x-c.v2.x)<1e-6 && c.getLength()>.5)
+ const port=lines.find(c=>Math.abs(c.v1.y-c.v2.y)<1e-6 && c.getLength()>.5)
+ assert(aft && port && Math.abs(aft.getTangent(.5).dot(port.getTangent(.5)))<1e-8)
+ for(const name of ['PortSeat2','PortSeat3']){
+  const cushion=boat.getObjectByName(name)
+  assert(Math.abs(new Box3().setFromObject(cushion,true).max.z-port.v1.y+.018)<.001)
+ }
  for(const section of [boat.getObjectByName('PortSeatDeck'),...boat.getObjectByName('PortCushions').children.filter(m=>/^PortSeat\d+$/.test(m.name))]){
   const p=section.geometry.attributes.position
   for(let i=0;i<p.count;i++){
@@ -1886,7 +1894,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
  lid.position.y=y
  action.pose(0)
  lid.updateWorldMatrix(true,true)
- console.log('Tapered dinette table clears the seating and travels with the hatch')
+ console.log('Square port and aft edges verified. Dinette table clears the seating and travels with the hatch')
 }
 
 {
@@ -1896,7 +1904,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const contact=railBounds('DinetteSupportLip').max.y
  const lowering=openings.find(a=>a.table).amount
  assert(Math.abs(contact-railBounds('DinetteTeakEdge').min.y-lowering)<1e-5)
- for(const [x,z] of [[2.47,-.22],[2.466,-.805],[2.528,-.868],[2.881,-.771],[3.188,-.688],[3.298,-.63],[3.35,-.532]]){
+ for(const [x,z] of [[2.47,-.22],[2.466,-.805],[2.528,-.857],[2.831,-.857],[3.094,-.857],[3.274,-.68],[3.353,-.532]]){
   const ray=new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0))
   const hit=ray.intersectObject(lip)[0]
   assert(hit&&Math.abs(hit.point.y-contact)<1e-5&&ray.intersectObject(edge).length,'Bearing at '+x+','+z)
@@ -2736,8 +2744,8 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    const floor=boat.getObjectByName(a.side+'LockerFloor')
    assert(r.intersectObject(floor).length||a.g.name==='PortAftLid'&&(
     r.intersectObject(boat.getObjectByName('PortBilgeLid')).length||
-    r.intersectObject(boat.getObjectByName('PortFloorFlange')).length||
-    Math.hypot(x-2.226,z+.458)<.014),a.g.name+' inside bin')
+    r.intersectObject(boat.getObjectByName('PortBilgeLidRebate')).length||
+    Math.hypot(x-2.227,z+.4585)<.014),a.g.name+' inside bin')
   }
  }
  const step=boat.getObjectByName('StarboardRaisedFloor')
@@ -2772,8 +2780,27 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
 {
  boat.updateMatrixWorld(true)
  const lower=boat.getObjectByName('PortBilgeLid'),upper=boat.getObjectByName('PortAftLid')
+ const access=openings.find(a=>a.g===lower)
+ assert.equal(access.flange.parent,lower)
+ assert.equal(scene.getObjectByName('PortBilgeLidFlange').parent.name,lower.name)
+ const trim=lower.getObjectByName('PortBilgeLidTrim')
+ assert(trim.material.metalness>.5)
+ const fixedTop=new Box3().setFromObject(access.rebate,true).max.y
+ const lip=new Box3().setFromObject(trim,true)
+ assert(Math.abs(lip.min.y-fixedTop)<1e-6)
+ // All four corners of the widest outline must pass through the upper opening.
+ for(const x of [lip.min.x,lip.max.x])for(const z of [lip.min.z,lip.max.z]){
+  const down=new Raycaster(new Vector3(x,.55,z),new Vector3(0,-1,0))
+  assert(!down.intersectObject(boat.getObjectByName('PortSeatDeck')).length)
+  assert(!down.intersectObject(boat.getObjectByName('PortAftLidRebate')).length)
+ }
+ for(const t of [0,.3,.5,1,0]){
+  access.pose(t);lower.updateMatrixWorld(true)
+  assert(Math.abs(new Box3().setFromObject(trim,true).min.y-fixedTop-t*access.amount)<1e-6)
+ }
+ console.log('Silver floor hatch flange travels with the panel and clears the aft seat opening')
  const ray=new Raycaster(new Vector3(2.204,.51,-.485),new Vector3(0,-1,0))
- for(const name of ['PortSeatDeck','PortLockerFloor','PortSalonSole','PortAftLidFlange','PortFloorFlange'])
+ for(const name of ['PortSeatDeck','PortLockerFloor','PortSalonSole','PortAftLidFlange','PortBilgeLidRebate'])
   assert(!ray.intersectObject(boat.getObjectByName(name)).length,name)
  for(const lid of [upper,lower])assert(ray.intersectObject(lid).length)
  const web=boat.getObjectByName('DinetteAftWeb')
