@@ -2669,15 +2669,19 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert(tub.containsPoint(path('FloatToPAR').getPoint(0)))
  // Motor end cap extends 12 mm beyond the labeled barrel.
  const motor=bounds('PAR37202')
- motor.max.z+=.012
+ motor.min.z-=.012
  assert(motor.containsPoint(path('FloatToPAR').getPoint(1)))
  for(const [line,port] of [['ShowerToSump','ShowerInlet'],['ACCondensateDrain','CondensateInlet'],['SumpSuction','PARPickup']]){
   const end=path(line).getPoint(1)
   assert(bounds(port).containsPoint(end),line)
   if(line==='ShowerToSump')assert(end.x>tub.max.x)
   if(line==='ACCondensateDrain')assert(end.x>center.x&&end.z>tub.max.z)
-  if(line==='SumpSuction')assert(end.x<tub.min.x&&end.z>center.z)
+  if(line==='SumpSuction')assert(Math.abs(end.x-4.573)<.001&&end.z>tub.max.z)
  }
+ assert(motor.max.z<bounds('PARSuctionBarb').min.z)
+ assert(bounds('PARSuctionBarb').containsPoint(path('SumpSuction').getPoint(0)))
+ assert(bounds('PARDischargeBarb').containsPoint(path('PARDischargeLoop').getPoint(0)))
+ assert(bounds('PortSumpLining').intersectsBox(bounds('RonVikWallPlate')))
  assert(path('PARDischargeLoop').getPoint(1).z<-.2 && !boat.getObjectByName('SumpOutlet'))
  const head=bounds('RonVikHead'),bowl=bounds('RonVikBowl')
  assert(Math.abs(head.max.y-bowl.min.y-5.375*.0254)<1e-5)

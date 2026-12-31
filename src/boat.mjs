@@ -4732,9 +4732,10 @@ const brass='b18a42'
  // Estimated switched lead follows the starboard rim to the external PAR motor.
  pipe([[4.547,-.367,.059],[4.531,-.373,.102],[4.49,-.359,.158],
   [4.475,-.3,.168],[4.466,-.259,.17],[4.44,-.258,.172],[4.42,-.33,.18],
-  [4.39,-.384,.207],[4.31,-.395,.223],[4.253,-.37,.22],[4.237,-.33,.192]],.0036,'191719').name='FloatToPAR'
- for(const [x,z,r,side,name] of [[4.702,-.06,.016,1,'ShowerInlet'],[4.458,.136,.014,-1,'PARPickup'],[4.645,.196,.011,0,'CondensateInlet']]){
-  const p=d=>[x+side*d,side===-1?-.365:-.301,z+(side?0:d)]
+  [4.398,-.392,.159],[4.398,-.398,.02],[4.346,-.396,-.073],
+  [4.266,-.381,-.089],[4.217,-.332,-.047]],.0036,'191719').name='FloatToPAR'
+ for(const [x,z,r,side,name] of [[4.702,-.06,.016,1,'ShowerInlet'],[4.573,.196,.014,0,'PARPickup'],[4.645,.196,.011,0,'CondensateInlet']]){
+  const p=d=>[x+side*d,name==='PARPickup'?-.32:-.301,z+(side?0:d)]
   rod(p(-.018),p(.031),r+.002,H).name=name
   rod(p(-.016),p(-.009),r+.007,'cfbf99')
   rod(p(-.019),p(-.018),r-.003,'454037')
@@ -4810,6 +4811,7 @@ function pumpMount(x,z,w,l){
 {
  const x=4.227,y=-.323,gold='d3ab58',black='312b28'
  const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
+ const start=root.children.length
  pumpMount(x,.072,.164,.252)
  box(x,-.362,.053,.108,.083,.006,C,.003)
  box(x,-.362,.014,.103,.08,.066,'725441',.009)
@@ -4831,22 +4833,30 @@ function pumpMount(x,z,w,l){
  barrel(-.061,-.059,.025,K)
  barrel(-.066,-.059,.009,C)
  rod([x+.019,y,-.054],[x,-.336,-.017],.009,C)
- pipe([[x,y,.19],[x,-.346,.218],[4.27,-.388,.232],[4.408,-.392,.257],[4.57,-.365,.277],[4.785,-.327,.247],[4.898,-.306,.277]],.004,B)
- rod([x+.042,-.375,-.017],[x+.084,-.375,-.017],.018,H)
- pipe([[x+.073,-.375,-.017],[4.342,-.375,-.017],[4.363,-.371,.012],
-  [4.381,-.368,.105],[4.4,-.365,.134],[4.434,-.365,.136]],.014,'e0d9c7').name='SumpSuction'
- // Last visible bend only. The final discharge location is unknown.
- rod([x-.04,-.375,-.017],[x-.079,-.375,-.017],.017,H)
- pipe([[x-.075,-.375,-.017],[4.13,-.37,-.02],[4.111,-.356,-.066],
-  [4.127,-.346,-.117],[4.19,-.35,-.151],[4.258,-.369,-.154],[4.302,-.38,-.183],[4.312,-.387,-.236]],.014,'d5c8a8').name='PARDischargeLoop'
- rod([4.145,-.374,-.018],[4.153,-.375,-.017],.018,C)
- for(const u of [4.31,4.324])rod([u,-.375,-.017],[u+.008,-.375,-.017],.0165,C)
+ // Turn the mount, head, fittings, lettering and motor together around the pad.
+ rod([x+.042,-.375,-.017],[x+.084,-.375,-.017],.018,H).name='PARSuctionBarb'
+ rod([x-.04,-.375,-.017],[x-.079,-.375,-.017],.017,H).name='PARDischargeBarb'
+ const turn=new T.Matrix4().makeRotationY(P).setPosition(2*x,0,.144)
+ for(const part of root.children.slice(start))part.applyMatrix4(turn)
+ pipe([[x,y,-.046],[x,-.347,-.076],[4.265,-.39,-.108],[4.381,-.39,-.129],
+  [4.427,-.35,-.15],[4.541,-.318,-.16],[4.68,-.309,-.157]],.004,B)
+ // Aft-facing suction turns outboard to the photographed starboard side outlet.
+ pipe([[x-.074,-.375,.161],[4.124,-.375,.161],[4.107,-.368,.2],
+  [4.134,-.354,.243],[4.25,-.347,.259],[4.47,-.336,.268],
+  [4.546,-.324,.258],[4.571,-.32,.24],[4.573,-.32,.219]],.014,'e0d9c7').name='SumpSuction'
+ // Trace only the visible return bend toward port.
+ pipe([[x+.074,-.375,.161],[4.342,-.375,.161],[4.366,-.373,.124],
+  [4.37,-.369,.051],[4.358,-.358,-.063],[4.327,-.371,-.143],
+  [4.303,-.386,-.225]],.014,'d5c8a8').name='PARDischargeLoop'
+ for(const u of [4.13,4.143,4.306,4.319])rod([u,-.375,.161],[u+.008,-.375,.161],.0165,C)
 }
 // Ron-Vik 5733390. Overall 5 3/8 in high, 3 5/8 in across the ports.
 {
  const x=4.405,z=-.211,y=-.298,nylon='e4eee4'
  const axis=(a,b,r,c,r2=r)=>rod([x,a,z],[x,b,z],r,c,r2)
  const top=-.272,base=top-5.375*.0254,R=3.5625*.0254/2
+ box(x,-.341,-.289,.34,.15,.012,K,.003).name='PortSumpLining'
+ box(x,-.328,-.281,.158,.063,.006,'443f3d',.002).name='RonVikWallPlate'
  const bowl=axis(base,-.318,.038,'99bec3',.043)
  bowl.name='RonVikBowl'
  bowl.material=bowl.material.clone()
@@ -4866,7 +4876,12 @@ function pumpMount(x,z,w,l){
  for(const s of S){
   const p=d=>[x+s*d,y,z]
   rod(p(.045),p(.072),.016,H)
-  for(const t of S)box(x+s*.052,-.374,z+t*.046,.004,.079,.01,'443f3d')
+  // Cantilever the collar from the port lining, leaving the bowl free below.
+  box(x+s*.052,-.332,-.271,.006,.015,.027,'443f3d')
+  for(const y of [-.349,-.308]){
+   rod([x+s*.067,y,-.281],[x+s*.067,y,-.275],.007,C)
+   add(new T.CylinderGeometry(.0045,.0045,.005,6),K,x+s*.067,y,-.274).rotation.x=P/2
+  }
   const end=s<0?4.25:4.742
   pipe([p(.066),p(.098),[x+s*.135,-.33,z],[end,-.332,z]],.017,'222932')
   for(const d of [.07,.084]){
@@ -4957,7 +4972,6 @@ for(let z of [-.212,.171]){
  ballValve(id,4.058,z,bottom,-.352,z<0)
 }
 pipe([[4.058,-.252,-.212],[4.058,-.232,-.212],[4.083,-.219,-.212],[4.138,-.239,-.212],[4.181,-.31,-.212],[4.209,-.332,-.211],[4.26,-.332,-.211]],.017,'dedbd0')
-pipe([[4.573,-.32,.19],[4.612,-.311,.299],[4.917,-.19,.389]],.018,W)
 group('Fresh water • 45 US gal')
 const inch=.0254,tl=33*inch,tw=22.5*inch,th=15.5*inch
 const tankX=2.978,tankAft=tankX-tl/2,tankFore=tankX+tl/2
