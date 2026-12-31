@@ -3260,9 +3260,17 @@ for(const side of ['Port','Starboard']){
  assert(new Raycaster(grommet.clone().add(new Vector3(0,.04,0)),new Vector3(0,-1,0),0,.08).intersectObject(scene.getObjectByName('LockerFloor')).length===0)
  const grip=railBounds(side+'UpperGrabRail')
  assert(grip.max.x-grip.min.x>2)
- for(let i=0;i<5;i++){
+ for(const i of [0,4])assert(!scene.getObjectByName(side+'UpperRailFoot'+i))
+ for(const end of ['Aft','Forward']){
+  const tip=railBounds(side+'UpperRailTip'+end).getCenter(new Vector3())
+  const inward=new Vector3(0,-.224/.662,side==='Port'?1:-1).normalize()
+  const wing=groups[4].children.filter(m=>m.name.startsWith(side+'WingFacet0_'))
+  const hit=new Raycaster(tip,inward).intersectObjects(wing)[0]
+  assert(hit && Math.abs(hit.distance-.032)<.001)
+ }
+ for(let i=1;i<=3;i++){
   const foot=railBounds(side+'UpperRailFoot'+i).getCenter(new Vector3())
   assert(Math.abs(Math.abs(foot.z)-(1.584-.224*(foot.y-2.018)/.662))<.006)
  }
 }
-console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrations and ten wing mounts checked')
+console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrations and six wing mounts and four free rail ends checked')

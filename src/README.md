@@ -85,7 +85,7 @@ Aft bench, Helm bench and Helm seats show the shared triangular side profile. Pi
 
 Views 290 and 291 show the paired gear lube reservoirs mounted through individual shelf cutouts and their separate runs to the drive braids. The owner confirmed the bottom outlets and destinations. Bottle dimensions, left-to-right assignment, brackets, floor penetrations and concealed paths are estimates. Each reservoir stays visible with its drive when the shelf fades.
 
-Views 292 and 293 show the upper bridge grab rails. The estimated 25.4 mm tubing has 45 mm centerline bends with five oval feet on each sloped side.
+Views 292 and 293 show the upper bridge grab rails. The estimated 25.4 mm tubing has 45 mm centerline bends with three intermediate supports per side. Both ends are free with an estimated 31 mm clearance to the sloped side.
 
 In Bench locker, click a slat or use Fade shelf under Access to switch between 5% and full opacity. The galley has a 12-inch stainless basin and four inboard-facing stove controls.
 

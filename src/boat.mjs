@@ -1690,20 +1690,24 @@ for(const s of S){
  const h=2.292,outer=1.587,r=.045,left=2.268,right=4.294
  const normal=V(0,.224/.662,s).normalize()
  const at=(x,d)=>V(x,h,s*sideWidth(h)).addScaledVector(normal,d)
- const rise=(outer-sideWidth(h))/Math.abs(normal.z),stem=rise-r-.008
+ const gap=.032,rise=(outer-sideWidth(h))/Math.abs(normal.z),stem=rise-r-gap
  const arc=P*r/2,run=right-left-2*r,total=2*(stem+arc)+run
  const railPath=new T.Curve()
  railPath.getPoint=t=>{
   const d=Math.min(t,1-t)*total,x=t<.5?left:right,sign=t<.5?1:-1
-  if(d<stem)return at(x,.008+d)
+  if(d<stem)return at(x,gap+d)
   if(d>=stem+arc)return at(x+sign*(r+d-stem-arc),rise)
   const a=(d-stem)/r
   return at(x+sign*r*(1-Math.cos(a)),rise-r+r*Math.sin(a))
  }
  add(new T.TubeGeometry(railPath,480,.0127,24),C,0,0,0,side+'UpperGrabRail')
- for(const [i,x] of [left,2.56,3.28,4.006,right].entries()){
+ // Free ends turn toward the cabin side without touching it.
+ for(const x of [left,right]){
+  rod(at(x,gap-.001).toArray(),at(x,gap+.001).toArray(),.012,C,.0127).name=side+'UpperRailTip'+(x===left?'Aft':'Forward')
+ }
+ for(const [i,x] of [2.56,3.28,4.006].entries()){
   const pos=(d,dx=0)=>at(x+dx,d).toArray()
-  const foot=side+'UpperRailFoot'+i
+  const foot=side+'UpperRailFoot'+(i+1)
   for(const [d,color] of [[.001,K],[.0045,C]]){
    const plate=add(new T.CylinderGeometry(.018,.019,.0035,48),color,...pos(d),color===C?foot:foot+'Seal')
    plate.scale.x=1.94
@@ -1714,10 +1718,8 @@ for(const s of S){
    box(...pos(.008,dx),.004,.0006,.0008,K).quaternion.setFromUnitVectors(V(0,1,0),normal)
   }
   rod(pos(.006),pos(.014),.016,C,.0135)
-  if(i>0&&i<4){
-   rod(pos(.013),pos(rise),.0095,C)
-   rod(pos(rise-.019),pos(rise-.006),.010,C,.013)
-  }
+  rod(pos(.013),pos(rise),.0095,C)
+  rod(pos(rise-.019),pos(rise-.006),.010,C,.013)
  }
 }
 for(const s of S){
