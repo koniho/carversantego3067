@@ -1449,7 +1449,7 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
  rod([9.19,pinY,-.094],[9.19,pinY,.044],.005,C).name='KeeperPin'
  rod([9.19,pinY,-.095],[9.19,pinY,-.081],.009,C)
  add(new T.TorusGeometry(.015,.0015,8,28),C,9.19,pinY,-.107).rotation.y=P/2
- pipe([[9.19,pinY,-.121],[9.212,1.298,-.172],[9.136,1.298,-.217],[9.067,1.3,-.149],[9.131,1.303,-.07],[9.19,1.302,-.05]],.0013,C)
+ pipe([[9.19,pinY,-.121],[9.212,1.298,-.172],[9.136,1.298,-.217],[9.067,1.3,-.149],[9.131,1.303,-.07],[9.19,1.302,-.05]],.0013,C).name='KeeperLanyard'
  // Flat shank with a pierced eye, shackle and transverse crown stock.
  const eye=new T.Shape()
  eye.moveTo(-.018,.031);eye.lineTo(.757,.031);eye.lineTo(.757,-.031);eye.lineTo(-.018,-.031)
@@ -6672,7 +6672,7 @@ export const ladderClip=new T.AnimationClip('Deploy swim ladder',1.4,[
 group('Navigation • mirrored sidelights')
 for(let s of S){
  let x=7.196,[,h,b]=hull(x)[4],y=h+b*.27/1.68,z=s*(b-.09)
- rod([x,y-.004,z],[x,y+.013,z],.05,C)
+ rod([x,y-.004,z],[x,y+.013,z],.05,C).name=(s<0?'Port':'Starboard')+'SidelightBase'
  let lens=rod([x,y+.013,z],[x,y+.056,z],.041,s<0?'dc122a':'028450',.034)
  lens.name=s<0?'Port red':'Starboard green'
  rod([x,y+.056,z],[x,y+.064,z],.037,C)
@@ -7932,8 +7932,8 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   for(let i=2;i<step.count;i+=2)rows.push([step.getX(i),step.getY(i),step.getZ(i+1),step.getZ(i)])
   // The port strip stops before the 98 mm water fill flange.
   strip(side+'Cap',rows,.222,heelX-.02,.015,.015)
-  strip(side+'WindowStep',rows,1.353,side==='Port'?1.604:1.935,.013,.009)
-  if(side==='Port')strip('PortCapForward',rows,1.756,1.935,.015,.015)
+  strip(side+'WindowStep',rows,1.353,side==='Port'?1.585:1.935,.013,.009)
+  if(side==='Port')strip('PortCapForward',rows,1.775,1.935,.015,.015)
  }
  // Trim each source triangle in its own plane. Distances to the two
  // sides interpolate with the surface, including across station diagonals.
@@ -7998,11 +7998,28 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
  const deckLines=shoulders.map(([x])=>deckFoot(x,1))
  for(const s of S){
   const side=s<0?'Port':'Starboard'
-  // Smooth bands at each rail shoe and cleat. The port deck also
-  // carries the pump-out cap just aft of the forward shoe.
+  // End each panel outside the full mounting footprint, including
+  // rotated shoes and overhanging cleat horns. Merge adjacent breaks.
+  function clearRuns(start,end,ids){
+   const cuts=ids.map(id=>{
+    const part=boat.getObjectByName(id)
+    part.updateWorldMatrix(true,true)
+    const b=new T.Box3().setFromObject(part,true)
+    return [b.min.x-.045,b.max.x+.045]
+   }).sort((a,b)=>a[0]-b[0])
+   const runs=[]
+   for(const [lo,hi] of cuts){
+    if(lo-start>.085)runs.push([start,lo])
+    start=Math.max(start,hi)
+   }
+   if(end-start>.085)runs.push([start,end])
+   return runs
+  }
+  const fittings=['AftWindowCleat','SpringCleat','BowCleat','SidelightBase',
+   ...seq(4,t=>'BowPost'+Math.round(t*4)+'Base')].map(id=>side+id)
+  if(s<0)fittings.push('WasteDeckFitting')
   patch(side+'SideDeck',[boat.getObjectByName(side+'SideDeck')],s,
-   [[2.826,3.651],[3.789,4.363],[4.817,5.755],
-    [5.893,6.776],[6.934,s<0?7.61:7.689],[8.113,8.395]],
+   clearRuns(2.612,8.395,fittings),
    x=>{
     const foot=x<6.164?cabinWidth(x,sheer(x)-.002)-.009*sillWiden(x):station(deckLines,x,2)
     return [foot+.022,halfDeck(x)-.023]
@@ -8018,10 +8035,11 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
    return [mix(a,b,t),mix(b,a,t)]
   },.006)
   patch(side+'Pulpit',[boat.getObjectByName(side+'PulpitDeck')],s,
-   [[8.251,8.828],[8.993,9.703]],x=>[.121,station(nose,x,2)-.026],.014)
+   clearRuns(8.251,9.703,s<0?[side+'BowPost5Base','KeeperLanyard']:[side+'BowPost5Base']),
+   x=>[.136,station(nose,x,2)-.026],.009)
  }
  patch('ForedeckCenter',[forwardRoof[0],boat.getObjectByName('BowHatchRecess')],1,
-  [[6.292,hatchX-.377]],()=>[-.246,.246],.032)
+  [[6.292,hatchX-.377]],()=>[-.226,.226],.032)
  patch('BowRamp',[forwardRoof[1]],1,[[8.12,8.2]],x=>{
   const w=station(shoulders,x,2)-.045
   return [-w,w]

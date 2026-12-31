@@ -3199,7 +3199,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    }
   }
   for(const x of [8.32,8.54,8.76,9.02,9.32,9.56,9.67]){
-   test(x,.14,pads[3],true)
+   test(x,.144,pads[3],s>0||x!==9.02)
    test(x,.105,pads[3],false)
   }
   test(4.11,1.58,pads[0],true)
@@ -3207,4 +3207,34 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   ray.far=.01
  }
  console.log('Deck non-skid matched to the side decks, bow slopes and pulpit, clear of rail shoes and rollers')
+}
+{
+ // Intersect triangles with expanded hardware envelopes. A ray at a shoe's
+ // center alone doesn't catch partial coverage at the ends or sides.
+ const surface=name=>scene.getObjectByName(name)
+ function clearance(item,pad,margin){
+  const b=new Box3().setFromObject(item,true).expandByScalar(margin)
+  const p=pad.geometry.attributes.position,idx=pad.geometry.index,t=new Triangle()
+  for(let j=0;j<(idx?.count??p.count);j+=3){
+   const load=(v,k)=>v.fromBufferAttribute(p,idx?idx.getX(j+k):j+k).applyMatrix4(pad.matrixWorld)
+   load(t.a,0);load(t.b,1);load(t.c,2)
+   assert(!b.intersectsTriangle(t),item.name+' clearance on '+pad.name)
+  }
+ }
+ for(const side of ['Port','Starboard']){
+  const deck=surface(side+'SideDeckNonSkid'),nose=surface(side+'PulpitNonSkid')
+  for(const id of ['AftWindowCleat','SpringCleat','BowCleat','SidelightBase'])
+   clearance(surface(side+id),deck,.044)
+  for(let i=0;i<=5;i++)clearance(surface(side+'BowPost'+i+'Base'),i===5?nose:deck,.044)
+  clearance(surface('HawsePipe'),nose,.04)
+  clearance(surface('PulpitCleat'),nose,.04)
+ }
+ clearance(surface('KeeperLanyard'),surface('PortPulpitNonSkid'),.044)
+ clearance(surface('WasteDeckFitting'),surface('PortSideDeckNonSkid'),.044)
+ for(const id of ['PortWindowStepGripPad','PortCapForwardGripPad'])
+  clearance(surface('Water_deck_fill'),surface(id),.044)
+ scene.traverse(m=>{
+  if(m.name.startsWith('GrabRailFoot'))clearance(m,surface('ForedeckCenterNonSkid'),.04)
+ })
+ console.log('Smooth borders checked against fittings, sidelights, rail shoes, cleats and keeper lanyard')
 }
