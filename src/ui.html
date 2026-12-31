@@ -447,7 +447,7 @@ views['Dinette bilge']=[[2.215,.285,-.393],[2.227,-.29,-.477],onlyLayers(7,8,13)
 views['Aft limber hole']=[[2.345,-.196,-.407],[2.06,-.346,-.505],onlyLayers(0,13),'Looking aft through the drain in the transverse frame. Bore and position are estimated.',48]
 views['Possible bilge outlet']=[[-.07,2.12,-.91],[1.42,-.15,-.946],onlyLayers(0,13),'Dashed amber line shows a possible route to the forward fitting of the port stern pair. Both route and fitting are unconfirmed.',60]
 views['Dinette from stairs']=[[1.92,1.66,.315],[3.21,.81,-.29],[],'Looking forward from the companionway. Tap the tabletop to check its fit between the cushions.',77]
-views['Stringer alignment']=[[3.09,8.1,0],[3.1,-.25,0],onlyLayers(13),'Looking forward along the four engine beds and cabin stringers. Frame and stringer profiles are estimated.',48]
+views['Stringer alignment']=[[3.09,8.1,0],[3.1,-.25,0],onlyLayers(13),'Four continuous 81 mm stringers from the transom through the cabin. Frame and stringer profiles are estimated.',48]
 views['Tank clearances']=[[3.09,8.1,0],[3.1,-.25,0],onlyLayers(13,14,15,16,24),'Fuel tanks aft, then the dinette bilge, freshwater tank, shower sump and holding tank. Estimated layout.',48]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
@@ -1207,7 +1207,7 @@ const possibleOutlet=new T.Group()
  const fitting=boat.children[0].children.find(m=>Math.abs(m.position.x-.59)<1e-5&&Math.abs(m.position.y-.19)<1e-5&&m.position.z<0&&m.geometry?.parameters.radiusTop===.033)
  const start=boat.getObjectByName('DinettePumpHose').geometry.parameters.path.getPoint(1)
  const end=fitting.position.clone()
- const path=new T.CatmullRomCurve3([start,...[[2.27,-.13,-.446],[2.396,-.038,-.455],
+ const path=new T.CatmullRomCurve3([start,...[[2.27,-.13,-.462],[2.396,-.038,-.455],
   [2.406,.021,-.481],[2.374,.027,-.65],[2.32,.027,-1.2],[2.18,.027,-1.374],
   [1.958,.027,-1.38],[1.748,.153,-1.389],[1.189,.243,-1.392],[.67,.224,-1.38]].map(v=>new T.Vector3(...v)),end])
  const amber=new T.MeshBasicMaterial({color:0xffac28,depthTest:false,depthWrite:false,transparent:true})

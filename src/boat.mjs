@@ -4780,35 +4780,24 @@ const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
 group('Bilge • estimated stringers')
 // Keep each bed level under the engine feet through the tank platform.
 const engineBedY=bedY-bedThickness
-const bedEnd=2.009,runEnd=6.133,innerAxis=.397,outerAxis=1.017
-const stringerWidth=.049,wellEdge=-innerAxis-stringerWidth/2
-for(let s of S){
-for(let z of [innerAxis,outerAxis]){
- const name=(s<0?'Port':'Starboard')+(z<.7?'Inner':'Outer')
- // Scribe the aft ends inside the raked transom and the underside
- // along the V. Preserve the level bearing plane under the engine feet.
- const bed=box(0,0,0,1,1,.081,K,0,name+'EngineBed')
- const p=bed.geometry.attributes.position
- for(let i=0;i<p.count;i++){
-  const aft=p.getX(i)<0,w=s*z+p.getZ(i)
-  const keel=hull(aft?0:bedEnd)[0][1]
-  const y=p.getY(i)>0?engineBedY:keel+Math.abs(w)*.265/.922+.006
-  p.setXYZ(i,aft?sternX(y)+.018:bedEnd,y,w)
- }
- bed.geometry.computeVertexNormals()
- // Same center plane and joint station as the wider engine bed. Keep
- // the estimated caps below the transverse plumbing and scribe to the V.
- const top=z===innerAxis?-.19:-.082
- const section=new T.BoxGeometry(runEnd-bedEnd,1,stringerWidth,48)
+const runEnd=6.133,innerAxis=.397,outerAxis=1.017
+const stringerWidth=.081,wellEdge=-innerAxis-stringerWidth/2
+// One solid per side and bank. The engine bearing plane continues forward
+// without a splice, width change or cap step. Only the underside varies.
+for(const s of S)for(const z of [innerAxis,outerAxis]){
+ const name=(s<0?'Port':'Starboard')+(z===innerAxis?'Inner':'Outer')
+ const section=new T.BoxGeometry(runEnd,1,stringerWidth,72)
  const v=section.attributes.position
  for(let i=0;i<v.count;i++){
-  const x=(bedEnd+runEnd)/2+v.getX(i),w=s*z+v.getZ(i)
+  const u=v.getX(i)/runEnd+.5,w=s*z+v.getZ(i)
+  // Reserve the first span for the raked transom.
+  const x=u<.001?0:mix(.27,runEnd,(72*u-1)/71)
   const bottom=hull(x)[0][1]+Math.abs(w)*.265/.922+.009
-  v.setXYZ(i,x,v.getY(i)>0?top:bottom,w)
+  const y=v.getY(i)>0?engineBedY:bottom
+  v.setXYZ(i,x||sternX(y)+.018,y,w)
  }
  section.computeVertexNormals()
  add(section,K,0,0,0,name+'Stringer')
-}
 }
 for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  // Local port well below the aft dinette return. The after web is pierced
@@ -4878,8 +4867,8 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  })
  rod([x,-.332,z+.023],[x,-.332,-.45],.013,W)
  // End the trace where the black hose disappears from the photo.
- const hose=pipe([[x,-.332,-.459],[x,-.332,-.446],[2.305,-.32,-.44],
-  [2.279,-.286,-.441],[2.272,-.241,-.442]],.011,black)
+ const hose=pipe([[x,-.332,-.459],[x,-.332,-.454],[2.305,-.32,-.456],
+  [2.279,-.286,-.46],[2.272,-.241,-.462]],.011,black)
  hose.name='DinettePumpHose'
  const curve=hose.geometry.parameters.path
  for(let i=0;i<28;i++){
@@ -4890,7 +4879,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  pipe([[2.261,-.358,-.528],[2.278,-.341,-.55],[2.34,-.323,-.562],
   [2.365,-.34,-.535],[2.361,-.346,-.48],[2.333,-.338,-.456]],.0023,black).name='DinetteFloatLead'
  for(const s of S)pipe([[x+s*.008,-.324,-.479],[2.341+s*.006,-.33,-.45],
-  [2.398,-.34,-.446+s*.005],[2.445,-.322,-.438+s*.004],[2.462,-.249,-.436+s*.004]],.0024,s<0?black:'696263')
+  [2.398,-.34,-.456+s*.005],[2.445,-.322,-.454+s*.004],[2.462,-.249,-.452+s*.004]],.0024,s<0?black:'696263')
 }
 group('Midships • sump and pumps')
 box(4.49,-.433,0,.927,.039,.569,K)
@@ -5256,7 +5245,7 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
   box(u+.005,y+.014,.048,.008,.005,.015,C)
  }
  rod([x+.094,y,.048],[x+.126,y,.048],.013,brass).name='PumpPressureOutlet'
- pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.216,.148],[x+.22,-.113,.29]],.011,'418cb7').name='HousePressureLine'
+ pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.181,.148],[x+.22,-.113,.29]],.011,'418cb7').name='HousePressureLine'
  for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
  // Keep the motor accessible on the starboard side of the opening.
  for(const m of root.children.slice(pumpStart))m.position.z+=.143
@@ -5419,7 +5408,7 @@ function motorBadge(id,z){
 // ears bolt to the inner transom plate, independent of the stringers.
 function engineMount(s,t,z){
  const id=(s<0?'Port':'Starboard')+(t===s?'Outer':'Inner')
- const x=.798,d=t===s?1.017:.397,u=s*d,base=engineBedY
+ const x=.798,d=t===s?outerAxis:innerAxis,u=s*d,base=engineBedY
  const paint='252b31',rubber='13171b',zinc='a69e8a'
  const vertical=(x,z,a,b,r,c,n=24,name='')=>add(new T.CylinderGeometry(r,r,b-a,n),c,x,(a+b)/2,z,name)
  const stud=(a,b,r,c,n,name)=>vertical(x,u,base+a,base+b,r,c,n,name)

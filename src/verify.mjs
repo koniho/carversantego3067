@@ -2155,7 +2155,7 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
   assert(rows.some(v=>v<.1)&&rows.some(v=>v>.97)&&rows.some(v=>v>.8&&v<.81),n+' face and edge UVs')
  }
  for(const s of [-1,1]){
-  const side=s<0?'Port':'Starboard',bed=berthBox(side+'InnerEngineBed')
+  const side=s<0?'Port':'Starboard',bed=berthBox(side+'InnerStringer')
   assert(Math.abs(deck.min.y-bed.max.y)<1e-6)
   const tray=berthBox('MCCKDripPan')
   assert(Math.abs(deck.max.y-tray.min.y)<1e-6)
@@ -2258,11 +2258,11 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
  console.log('Alpha water tubes, thermostat feeds, steering cooler, exhaust legs and stringer clearances verified')
 }
 {
- const beds=groups[13].children.filter(m=>m.name.endsWith('EngineBed'))
+ const beds=groups[13].children.filter(m=>m.name.endsWith('Stringer'))
  assert.equal(beds.length,4)
  for(const id of ['Port','Starboard'])for(const bank of ['Inner','Outer']){
   const part=key=>berthBox(id+bank+key)
-  const bed=part('EngineBed'),foot=part('MountFoot')
+  const bed=part('Stringer'),foot=part('MountFoot')
   assert(Math.abs(bed.max.y-foot.min.y)<1e-6)
   assert(foot.min.z>bed.min.z&&foot.max.z<bed.max.z&&foot.min.x>bed.min.x&&foot.max.x<bed.max.x)
   for(const k of ['BearingPad','Adjuster'])assert(part('MountStud').intersectsBox(part(k)))
@@ -2647,7 +2647,7 @@ for(const side of ['Port','Starboard']){
  door.updateMatrixWorld(true)
  console.log('All four teak edges follow the head door throughout the swing')
 }
-for(const bed of groups[13].children.filter(m=>m.name.endsWith('EngineBed'))){
+for(const bed of groups[13].children.filter(m=>m.name.endsWith('Stringer'))){
  const p=bed.geometry.attributes.position
  for(let i=0;i<p.count;i++){
   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(bed.matrixWorld)
@@ -2862,19 +2862,27 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  for(const side of ['Port','Starboard'])for(const pair of ['Inner','Outer']){
   const id=side+pair
   const run=boat.getObjectByName(id+'Stringer'),b=bounds(run)
-  const bed=bounds(boat.getObjectByName(id+'EngineBed'))
+  const expected=(side==='Port'?-1:1)*(pair==='Inner'?.397:1.017)
+  assert(b.min.x<.14 && Math.abs(b.max.x-6.133)<1e-6)
+  assert(Math.abs(b.max.z-b.min.z-.081)<1e-6)
   const center=box=>(box.min.z+box.max.z)/2
-  assert(Math.abs(center(b)-center(bed))<1e-6 && Math.abs(b.min.x-bed.max.x)<1e-6)
-  assert(b.max.y>bed.min.y && b.min.y<bed.max.y)
+  assert(Math.abs(center(b)-expected)<1e-6)
   assert(bounds(scene.getObjectByName(run.name)).equals(b))
   const skin=boat.getObjectByName(side+'BottomPaint0')
   const p=run.geometry.attributes.position
   for(let i=0;i<p.count;i++){
    const v=new Vector3().fromBufferAttribute(p,i)
-   if(v.y>b.max.y-.001)continue
+   assert(Math.abs(Math.abs(v.z-expected)-.0405)<1e-6,id+' constant width')
+   if(v.y>-.2){
+    assert(Math.abs(v.y-b.max.y)<1e-6,id+' unbroken bearing plane')
+    continue
+   }
+   if(v.x<.25)continue // raked end checked against stern above
    const hit=new Raycaster(v,new Vector3(0,-1,0)).intersectObject(skin)[0]
    assert(hit && hit.distance>.004 && hit.distance<.018,id+' hull fit')
   }
+  // Exclude the transom hardware behind the raked ends.
+  b.min.x=.22
   runs.push(b.expandByScalar(-.0001))
  }
  for(const layer of boat.children.slice(1))layer.traverse(m=>{
@@ -2885,6 +2893,8 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  for(const tank of [boat.children[15].children[0],boat.children[24].children[0],...['Port','Starboard'].map(s=>boat.getObjectByName(s+'FuelTank'))]){
   const b=bounds(tank)
   assert(runs.every(r=>!b.intersectsBox(r)),tank.name)
+  const gap=Math.min(...runs.map(r=>Math.max(r.min.z-b.max.z,b.min.z-r.max.z,b.min.y-r.max.y)))-.0001
+  console.log(tank.name,'minimum clearance (mm)',(gap*1000).toFixed(2))
  }
- console.log('Four aligned stringers verified against hull, tanks, bilge fittings, plumbing and wiring')
+ console.log('Four continuous 81 mm stringers verified against hull, tanks, bilge fittings, plumbing and wiring')
 }
