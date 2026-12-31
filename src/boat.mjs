@@ -4778,12 +4778,12 @@ function pumpMount(x,z,w,l){
  const x=4.874,y=-.332,head='b5d1ce',black='282528',grey='647580'
  const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
  // Forward bulkhead and vertical motor foot. Keep the discharge above the pump.
- box(4.96,-.331,0,.014,.171,.566,K,.003).name='SumpForwardWall'
- box(4.947,y,.033,.012,.14,.158,'c6cecd',.004).name='ACWallMount'
+ box(4.96,-.306,0,.014,.219,.566,K,.003).name='SumpForwardWall'
+ box(4.947,-.302,.006,.012,.173,.138,'eff2ee',.006).name='ACWallMount'
  box(4.929,y,.022,.034,.072,.084,head,.005).name='ACMotorFoot'
  for(const s of S)for(const t of S){
-  const a=y+s*.054,b=.033+t*.063
-  rod([4.938,a,b],[4.942,a,b],.009,K)
+  const a=s>0?-.235:-.37,b=.006+t*.046
+  rod([4.938,a,b],[4.942,a,b],.011,K)
   add(new T.CylinderGeometry(.006,.006,.006,6),C,4.936,a,b).rotation.z=P/2
  }
  barrel(-.054,.052,.051,black).name='LittleGiant3-MD-SC'
@@ -4803,17 +4803,29 @@ function pumpMount(x,z,w,l){
  motorPlate(x,y,.0514,-.016,.023,1.54,'dbdcd5','3-MD-SC',.0026,B)
  motorPlate(x,y,.0514,.004,.015,1.54,'e2dfd2','581503',.002,B)
  motorPlate(x,y,.0575,.086,.034,1.14,'d9d7c4','CAUTION',.0023,R)
- pipe([[x,y,.152],[x,y,.197],[4.882,-.312,.24],[4.902,-.303,.29],[4.95,-.31,.32]],.005,B)
+ // The black lead runs across the face of the white mount above the motor.
+ pipe([[4.928,-.277,-.036],[4.927,-.262,-.014],[4.927,-.26,.046],
+  [4.91,-.267,.119],[4.891,-.296,.154]],.005,'141719').name='ACMotorLead'
+ rod([4.919,-.277,-.036],[4.942,-.277,-.036],.011,B)
+ for(const z of [-.036,.046]){
+  rod([4.91,-.284,z],[4.941,-.284,z],.009,K)
+  rod([4.905,-.284,z],[4.911,-.284,z],.005,C)
+ }
  // Axial intake and tangential discharge with a short grey street elbow.
  pipe([[4.742,y,-.211],[4.833,y,-.211],[x,y,-.197],[x,y,-.153]],.019,'303031')
  for(const u of [-.163,-.177]){
   barrel(u-.005,u+.005,.021,C)
   box(x,y+.021,u,.023,.009,.009,C,.002)
  }
- const out=x+.037
- rod([out,y,-.109],[out,-.259,-.109],.018,head)
- pipe([[out,-.272,-.109],[out,-.249,-.109],[out,-.242,-.097],[out,-.242,-.072]],.017,grey)
- rod([out,-.242,-.087],[out,-.242,-.066],.019,grey)
+ // The photograph shows the elbow on the aft side of the pump head.
+ const out=x-.037
+ rod([out,y,-.109],[out,-.269,-.109],.018,head)
+ rod([out,-.277,-.109],[out,-.264,-.109],.021,H)
+ pipe([[out,-.268,-.109],[out,-.252,-.109],[out,-.246,-.099],[out,-.246,-.078]],.017,'384149')
+ rod([out,-.246,-.091],[out,-.246,-.071],.019,'384149').name='ACStreetElbow'
+ for(const [a,z] of [[4.84,-.052],[4.844,-.036]])
+  box(a,-.229,z,.019,.008,.008,C,.002)
+
 }
 {
  const x=4.227,y=-.323,gold='d3ab58',black='312b28'
@@ -6518,13 +6530,13 @@ group('Berth equipment • water heater and AC')
   for(const d of [.024,.04,curve.getLength()-.035,curve.getLength()-.018])
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
  }
- line('ACCoolingSupply',[[4.911,-.242,-.075],[4.911,-.242,-.026],[4.894,-.222,.079],
-  [4.865,-.14,.217],[4.941,-.14,.265],[5.003,-.14,.265],[5.125,-.14,.265],
+ line('ACCoolingSupply',[[4.837,-.246,-.076],[4.84,-.246,-.049],[4.852,-.243,-.007],
+  [4.889,-.232,.069],[4.924,-.196,.144],[4.947,-.157,.214],[4.971,-.14,.259],[5.003,-.14,.265],[5.125,-.14,.265],
   [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.324,-.077,.142],
   [6.513,-.019,.102],[6.556,.049,.098],[6.562,.107,.098],
   [6.606,.158,.099],[6.81,.182,.118],[6.984,.194,.157],
   at(-.072,.188,-.299),at(.05,.191,-.311),at(.294,.187,-.31),
-  at(.35,.183,-.24),at(.358,.175,-.098),at(.319,.169,-.048),at(.193,.164,-.047)],.015,'d5bd95')
+  at(.35,.183,-.24),at(.358,.175,-.098),at(.319,.169,-.048),at(.193,.164,-.047)],.015,'e1d6b6')
  // Estimated starboard discharge, normal to the hull beside the berth.
  ray.set(V(6.84,.235,0),V(0,0,1))
  const hit=ray.intersectObjects(shell,false)[0]
@@ -6540,7 +6552,7 @@ group('Berth equipment • water heater and AC')
  // Straight off the upper condenser port, then aft to the hull fitting.
  line('ACCoolingDischarge',[at(.193,.393,-.047),at(.3,.389,-.047),at(.436,.377,-.043),
   [7.109,.352,.906],[7.053,.311,1.094],[6.887,.278,1.21],
-  port(-.137),port(-.081)],.015,'d5bd95')
+  port(-.137),port(-.081)],.015,'e1d6b6')
  // Only the cooling supply and the gravity drain use the shared notch.
  rod(at(.085,.121,half-.005),at(.085,.121,half+.032),.014,H).name='ACPanDrainFitting'
  rod(at(.085,.121,half+.003),at(.085,.121,half+.008),.017,C)
