@@ -1807,9 +1807,10 @@ for(let i=1;i<=5;i++){
 group('Helm • starboard console and lounges')
 // Two pedestal seats, cockpit-style arm bolsters, aft bench facing the bow.
 const seatDrop=.12,dashLift=.065
-for(let z of [-.663,.59]){
- let x=3.316+helmAdvance
- rod([x,2.02,z],[x,2.045,z],.139,C)
+const helmSeatZ=[-.663,.59],helmSeatX=3.316+helmAdvance,helmFootRadius=.139
+for(const z of helmSeatZ){
+ const x=helmSeatX
+ rod([x,2.02,z],[x,2.045,z],helmFootRadius,C).name=(z<0?'Port':'Starboard')+'HelmSeatFoot'
  rod([x,2.045,z],[x,2.427-seatDrop,z],.049,C)
  rod([x,2.385-seatDrop,z],[x,2.43-seatDrop,z],.109,K)
  for(let i=0;i<6;i++)rod([x+.108*Math.cos(i*P/3),2.045,z+.108*Math.sin(i*P/3)],[x+.108*Math.cos(i*P/3),2.051,z+.108*Math.sin(i*P/3)],.007,K)
@@ -7970,6 +7971,35 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   finish(add(g.rotateX(P/2),W,0,y+.0009,0,name+'GripPad'))
  }
  const previous=root
+ // The flybridge sole is the upper face of the salon roof. Follow the
+ // ladder landing, bench plinth and control base in a single molded field.
+ root=boat.children[4]
+ {
+  const border=.045,benchEdge=ceilingAft+.49+border
+  const consoleEdge=lowerHelmX+helmAdvance-border,controlEdge=shifterAft+helmAdvance-border
+  const q=new T.Shape()
+  const corners=[[ceilingAft+.055,-1.19],[2.33,-1.19],[2.33,-1.26],
+   [consoleEdge,-1.26],[consoleEdge,1.082-border],[controlEdge,1.082-border],
+   [controlEdge,1.26],[benchEdge,1.26],[benchEdge,-.602-border],
+   [2.33,-.602-border],[2.33,-.876],[ceilingAft+.055,-.876]]
+  const n=corners.length
+  for(let i=0;i<n;i++){
+   const [x,z]=corners[i]
+   const toward=([a,b])=>[x+.032*Math.sign(a-x),z+.032*Math.sign(b-z)]
+   const start=toward(corners[(i+n-1)%n])
+   if(i)q.lineTo(...start)
+   else q.moveTo(...start)
+   q.quadraticCurveTo(x,z,...toward(corners[(i+1)%n]))
+  }
+  q.closePath()
+  for(const z of helmSeatZ){
+   const ring=new T.Path()
+   ring.absarc(helmSeatX,z,helmFootRadius+border,0,2*P,true)
+   q.holes.push(ring)
+  }
+  const panel=new T.ExtrudeGeometry(q,{depth:.0009,curveSegments:36,bevelEnabled:false})
+  finish(add(panel.rotateX(P/2),W,0,salonCeiling.position.y+.091/2+.0009,0,'HelmSoleNonSkid'))
+ }
  root=boat.children[2]
  for(const id of ['BoardingTread','StarboardStepTread'])finish(boat.getObjectByName(id))
  pad('CenterSwim',-.862,-.478,-.141,.141,.209,.035)

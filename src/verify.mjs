@@ -3274,3 +3274,21 @@ for(const side of ['Port','Starboard']){
  }
 }
 console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrations and six wing mounts and four free rail ends checked')
+{
+ const pad=scene.getObjectByName('HelmSoleNonSkid')
+ assert(pad.material===scene.getObjectByName('CenterSwimGripPad').material)
+ const floor=railBounds('SalonCeiling'),bounds=railBounds(pad.name)
+ assert(Math.abs(bounds.min.y-floor.max.y)<.00001 && Math.abs(bounds.max.y-floor.max.y-.0009)<.00001)
+ const covered=(x,z)=>new Raycaster(new Vector3(x,2.03,z),new Vector3(0,-1,0),0,.03).intersectObject(pad).length>0
+ for(const [x,z] of [[2.13,-1.035],[2.42,-.77],[2.84,1.18],[3.55,0],[4.2,-1.2],[4.2,.97]])assert(covered(x,z))
+ for(const [x,z] of [[2.5,.2],[3.4,1.07],[4.28,0],[2.086,-1.25],[2.25,-.82],[2.42,-.62]])assert(!covered(x,z))
+ for(const side of ['Port','Starboard']){
+  const c=railBounds(side+'HelmSeatFoot').getCenter(new Vector3())
+  assert(!covered(c.x,c.z))
+  for(let j=0;j<72;j++){
+   const a=Math.PI*j/36,at=r=>covered(c.x+r*Math.cos(a),c.z+r*Math.sin(a))
+   assert(!at(.182)&&at(.186))
+  }
+ }
+ console.log('Helm sole finish, ladder landing, seat rings and console margins verified')
+}
