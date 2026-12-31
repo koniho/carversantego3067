@@ -1772,19 +1772,25 @@ for(const s of S){
 }
 // Reference the stiles to the same glass plane as the end brackets.
 // The aft tube carries the tall grab loop. The glass-side tube returns just above the landing.
-const ladderY=t=>.64+1.313*t,ladderX=t=>doorX(ladderY(t))-.169
+// The port landing shares the bench plinth height and forward edge.
+const bridgeSole=salonCeiling.position.y+.091/2,plinthTop=2.346,plinthDepth=.49,benchPort=-.602
+const landingOutboard=-1.309,landingRise=plinthTop-bridgeSole
+box(ceilingAft+plinthDepth/2,bridgeSole+landingRise/2,(landingOutboard+benchPort)/2,
+ plinthDepth,landingRise,benchPort-landingOutboard,W,.015,'HelmLanding')
+const ladderY=t=>.64+1.405*t,ladderX=t=>doorX(ladderY(t))-.169
 for(const z of [-1.264,-.801]){
  for(const d of [-.06,.06]){
   const top=[ladderX(1)+d,ladderY(1),z]
   const name=(z<-1?'Outer':'Inner')+(d<0?'Grab':'Short')
   rod([ladderX(.14)+d,ladderY(.14),z],top,.013).name=name+'Stile'
-  const bend=d<0?[[1.79,2.212],[1.856,2.342],[1.959,2.389],[2.069,2.346],[2.132,2.221],[2.15,2.013]]:
-   [[1.875,2.043],[1.898,2.096],[1.944,2.114],[1.987,2.087],[1.998,2.013]]
-  pipe([top,...bend.map(([x,y])=>[x+headerShift,y,z])],.013).name=name+'Return'
-  const foot=bend.at(-1)[0]+headerShift
-  rod([foot,2.011,z],[foot,2.022,z],.027)
+  const bend=d<0?[[1.878,2.298],[1.937,2.52],[2.006,2.661],[2.096,2.714],
+   [2.187,2.677],[2.241,2.552],[2.248,2.425],[2.248,plinthTop+.005]]:
+   [[1.983,2.297],[1.99,2.385],[2.01,2.433],[2.046,2.45],[2.083,2.433],[2.096,2.396],[2.096,plinthTop+.005]]
+  pipe([top,...bend.map(([x,y])=>[x,y,z])],.013).name=name+'Return'
+  const foot=bend.at(-1)[0]
+  rod([foot,plinthTop,z],[foot,plinthTop+.011,z],.027).name=name+'Socket'
  }
- for(const t of [.14,.94]){
+ for(const t of [.14,.875]){
   const x=ladderX(t),y=ladderY(t)
   rod([x-.06,y,z],[x+.159,y,z],.011)
   rod([x+.147,y,z],[x+.159,y,z],.032)
@@ -1820,9 +1826,9 @@ for(const z of helmSeatZ){
 // The cockpit roof carries the helm sole. Keep the ladder-side edge
 // fixed while extending the seat, bolsters and plinth to the wing.
 {
- const port=-.602,starboard=1.309,depth=.49
+ const port=benchPort,starboard=1.309,depth=plinthDepth
  const x=ceilingAft+depth/2,z=(port+starboard)/2,width=starboard-port
- box(x,2.18,z,depth,.332,width,W,.033,'HelmBenchBase')
+ box(x,bridgeSole+landingRise/2,z,depth,landingRise,width,W,.033,'HelmBenchBase')
  bench(x,2.411,z,width+.017)
 }
 grid(arc.map(([b,p])=>[[4.371+helmAdvance,2.64,p[2]],p]),W)
@@ -7971,17 +7977,15 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   finish(add(g.rotateX(P/2),W,0,y+.0009,0,name+'GripPad'))
  }
  const previous=root
- // The flybridge sole is the upper face of the salon roof. Follow the
- // ladder landing, bench plinth and control base in a single molded field.
+ // Separate inset fields leave the step edge and vertical riser smooth.
  root=boat.children[4]
  {
-  const border=.045,benchEdge=ceilingAft+.49+border
+  const border=.045,benchEdge=ceilingAft+plinthDepth+border
+  pad('HelmLanding',ceilingAft+border,ceilingAft+plinthDepth-border,-1.19,-.876,plinthTop,.033)
   const consoleEdge=lowerHelmX+helmAdvance-border,controlEdge=shifterAft+helmAdvance-border
   const q=new T.Shape()
-  const corners=[[ceilingAft+.055,-1.19],[2.33,-1.19],[2.33,-1.26],
-   [consoleEdge,-1.26],[consoleEdge,1.082-border],[controlEdge,1.082-border],
-   [controlEdge,1.26],[benchEdge,1.26],[benchEdge,-.602-border],
-   [2.33,-.602-border],[2.33,-.876],[ceilingAft+.055,-.876]]
+  const corners=[[benchEdge,-1.26],[consoleEdge,-1.26],[consoleEdge,1.082-border],
+   [controlEdge,1.082-border],[controlEdge,1.26],[benchEdge,1.26]]
   const n=corners.length
   for(let i=0;i<n;i++){
    const [x,z]=corners[i]

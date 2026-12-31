@@ -481,7 +481,10 @@ for(const side of ['Outer','Inner']){
   const bend=boat.getObjectByName(side+type+'Return').geometry.parameters.path
   const top=leg.localToWorld(new Vector3(0,leg.geometry.parameters.height/2,0))
   assert(top.distanceTo(bend.getPoint(0))<.0001)
-  assert(Math.abs(bend.getPoint(1).y-2.013)<.0001)
+  const socket=railBounds(side+type+'Socket')
+  assert(socket.containsPoint(bend.getPoint(1)))
+  assert(Math.abs(socket.min.y-railBounds('HelmLanding').max.y)<.00001)
+  assert(!socket.expandByScalar(.04).intersectsBox(railBounds('HelmLandingGripPad')))
  }
 }
 console.log('Four ladder rails meet their returns and reach the bridge deck')
@@ -3280,8 +3283,8 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  const floor=railBounds('SalonCeiling'),bounds=railBounds(pad.name)
  assert(Math.abs(bounds.min.y-floor.max.y)<.00001 && Math.abs(bounds.max.y-floor.max.y-.0009)<.00001)
  const covered=(x,z)=>new Raycaster(new Vector3(x,2.03,z),new Vector3(0,-1,0),0,.03).intersectObject(pad).length>0
- for(const [x,z] of [[2.13,-1.035],[2.42,-.77],[2.84,1.18],[3.55,0],[4.2,-1.2],[4.2,.97]])assert(covered(x,z))
- for(const [x,z] of [[2.5,.2],[3.4,1.07],[4.28,0],[2.086,-1.25],[2.25,-.82],[2.42,-.62]])assert(!covered(x,z))
+ for(const [x,z] of [[2.56,-1.035],[2.84,1.18],[3.55,0],[4.2,-1.2],[4.2,.97]])assert(covered(x,z))
+ for(const [x,z] of [[2.13,-1.035],[2.42,-.77],[2.5,.2],[3.4,1.07],[4.28,0],[2.086,-1.25],[2.25,-.82],[2.42,-.62]])assert(!covered(x,z))
  for(const side of ['Port','Starboard']){
   const c=railBounds(side+'HelmSeatFoot').getCenter(new Vector3())
   assert(!covered(c.x,c.z))
@@ -3290,5 +3293,11 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
    assert(!at(.182)&&at(.186))
   }
  }
+ const step=railBounds('HelmLanding'),bench=railBounds('HelmBenchBase'),tread=railBounds('HelmLandingGripPad')
+ assert(Math.abs(step.max.y-bench.max.y)<1e-5 && Math.abs(step.min.y-floor.max.y)<1e-5)
+ assert(Math.abs(step.max.x-bench.max.x)<1e-5 && Math.abs(step.max.z-bench.min.z)<1e-5)
+ assert(Math.abs(tread.min.y-step.max.y)<1e-5 && bounds.min.x-step.max.x>.044)
+ assert(tread.min.x-step.min.x>.044 && step.max.x-tread.max.x>.044)
+ assert(scene.getObjectByName('HelmLandingGripPad').material===pad.material)
  console.log('Helm sole finish, ladder landing, seat rings and console margins verified')
 }
