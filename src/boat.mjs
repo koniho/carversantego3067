@@ -1045,6 +1045,7 @@ function trimOffset(loop,d){
   return p.clone().addScaledVector(a.add(b),scale)
  })
 }
+const windowSilver='bfc2bf'
 function flatTrim(loop,outer,inner,front,back,project,color,name){
  const a=trimOffset(loop,outer),b=trimOffset(loop,inner)
  const rows=a.map((p,i)=>[project(p,front),project(b[i],front),project(b[i],back),project(p,back),project(p,front)])
@@ -1097,11 +1098,11 @@ for(let s of S){
  const side=s<0?'Port':'Starboard'
  const pts=outline.map(([x,y])=>new T.Vector2(x,y))
  const at=(p,d)=>[p.x,p.y,s*(1.49+.113*(1.96-p.y)-taper(p.x)+d)]
- const alloy='bfc2bf',seal='262c31'
+ const alloy=windowSilver,seal='262c31'
  face(pts.map(p=>at(p,0)),G).name='Salon glazing'
  // Thin satin flanges, recessed glazing and a flat inside retaining ring.
  flatTrim(pts,.017,-.016,.006,-.001,at,alloy,side+'WindowFrame')
- flatTrim(pts,.014,-.015,-.006,-.018,at,'dedbd0',side+'WindowRetainer')
+ flatTrim(pts,.014,-.015,-.006,-.018,at,windowSilver,side+'WindowRetainer')
  flatTrim(pts,-.014,-.021,.0035,-.013,at,seal,side+'WindowSeal')
  function plate(x,y,w,h,d,t,color,name){
   const g=new T.BoxGeometry(w,h,t),v=g.attributes.position
@@ -1116,7 +1117,7 @@ for(let s of S){
  for(const [x,w] of [[3.742,.021],[4.778,.078]]){
   plate(x,1.4805,w+.008,.188,-.005,.016,seal,'WindowGasket')
   plate(x,1.4805,w,.1895,.0045,.003,alloy,'WindowMullion')
-  plate(x,1.4805,w,.19,-.0155,.005,'dedbd0','InnerMullion')
+  plate(x,1.4805,w,.19,-.0155,.005,windowSilver,'InnerMullion')
  }
  for(const x of [3.018,3.461,3.971,4.453,4.778,5.09,5.432,5.714]){
   for(const y of [1.37,1.591]){
@@ -2907,7 +2908,7 @@ for(let i=0;i<vertices.count;i++)vertices.setZ(i,s*rakeAt(vertices.getY(i))-(s>0
 wallGeometry.computeVertexNormals()
 add(wallGeometry,W,0,0,0,side+'SillWall')
 flatTrim(cut.getPoints(12).slice(0,-1),.008,0,-.012,-.009,
- (p,d)=>[p.x,p.y,s*(rakeAt(p.y)+d)],'e5dfd1',side+'SillTrim')
+ (p,d)=>[p.x,p.y,s*(rakeAt(p.y)+d)],windowSilver,side+'SillTrim')
 // Suspend the slats inside the pocket, near the back lining.
 const blindZ=s*(rear-.023),railY=1.65
 const width=span-.042,loweredPitch=(railY-1.306-.023)/12
@@ -4211,7 +4212,7 @@ let berthPartition
   frame.holes.push(cut)
   add(new T.ExtrudeGeometry(frame,{depth:sillDepth,bevelEnabled:false,curveSegments:12}),W,0,0,front-sillDepth,name+'Liner')
   flatTrim(cut.getPoints(12).slice(0,-1),.008,0,.002,-.0005,
-   (p,d)=>[p.x,p.y,front+d],'e5dfd1',name+'Trim')
+   (p,d)=>[p.x,p.y,front+d],glazed?windowSilver:'e5dfd1',name+'Trim')
   if(!glazed)box(5.449,(hi+lo)/2,front-sillDepth-.004,1.165,hi-lo+.02,.008,'b9ab92',0,'HeadRecessBack')
   else{
    // Continue the reveal to the inside of the glazing. The old fixed

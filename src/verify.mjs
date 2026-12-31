@@ -3000,3 +3000,16 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   }
  }
 }
+{
+ const silver=boat.getObjectByName('PortWindowFrame').material
+ for(const side of ['Port','Starboard']){
+  for(const key of ['WindowFrame','WindowRetainer','SillTrim','InnerMullion']){
+   const trim=boat.getObjectsByProperty('name',side+key)
+   assert.equal(trim.length,key==='InnerMullion'?2:1)
+   assert(trim.every(m=>m.material===silver))
+  }
+ }
+ assert.equal(boat.getObjectByName('HeadWindowTrim').material,silver)
+ assert.notEqual(boat.getObjectByName('HeadRecessTrim').material,silver)
+ console.log('Interior frames and dividers match exterior silver')
+}
