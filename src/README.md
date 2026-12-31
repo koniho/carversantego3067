@@ -303,7 +303,7 @@ Views 194–195 isolate estimated domestic plumbing. The pressure pump supplies 
 
 The lines cross above the frames below the fixed floor and share the sump bay. No additional limber holes are modeled. Two small service penetrations in the removable equipment platform align with the existing heater tails. Supply colors identify circuit function. These are illustrative routes, not a verified installation schematic.
 
-Views 197 and 198 show the two port stripe vents and their separate fuel tank connections. The forward fitting is assigned to the starboard tank, with a crossover alongside its fill hose. The aft fitting serves the port tank. View 199 shows the holding tank vent leaving its own top fitting and passing above the forward frame. The waste vent trace ends under the floor. Its hull exit is unknown. Fuel vent positions, assignment and concealed paths are estimated from the owner's photos and model clearances.
+Views 197 and 198 show the two port stripe vents and their separate fuel tank connections. The forward fitting is assigned to the starboard tank, with a crossover alongside its fill hose. The aft fitting serves the port tank. View 199 shows the holding tank vent leaving an estimated upper port-side fitting and passing above the forward frame. The waste vent trace ends under the floor. Its hull exit is unknown. Fuel vent positions, assignment and concealed paths are estimated from the owner's photos and model clearances.
 
 View 48 frames the complete aft starboard locker opening. The 284 × 108 mm selector panel is estimated from the photograph, slightly below center and toward the aft end. Its lettering and breaker ratings use a texture atlas.
 
@@ -330,6 +330,8 @@ https://www.mercruiserparts.com/Attachment/DownloadFile?downloadId=13
 https://www.marineengine.com/parts/mercruiser-sterndrive-parts/57l-gm-350-v8-19881995/0b525982-thru-0f600999/standard-cooling-system-design-ii
 
 Engine room views 216–218 show the estimated MerCruiser front mounts and rear flywheel housing supports. Two adjustable isolator feet per engine sit on level stringers. The aft mounts land on the inner transom plate. The bed height follows the underside of the shared tank platform. Bracket dimensions and fastener locations are approximate.
+
+Views 274–276 isolate the black-painted plywood supports. Both tank shells sit ½ in below the closed salon hatches. The holding tank is 4½ in shallower and its platform sits 4½ in higher. The sump platform is shown level with the freshwater base. The ¾ in plywood thickness, low-profile lids, vent location and exact equipment positions are estimates.
 
 Views 272 and 273 show the rise from the engine beds and the fit under the salon floor. Views 259 and 260 show the stringers alone and with tanks and sump fitted. The four modeled stringers continue the engine-bed centerlines at 397 and 1,017 mm either side of center. Each continuous 81 mm wide lower member follows the hull. Above the level engine beds the webs rise to meet the cabin floor, with local relief under the sump hatch landing. The deck fill, vent and shore line turn inboard behind the raised webs. The hot and cold lines follow the inboard face of the port inner web above the holding tank. Service holes for crossovers, drains and supplies are inferred for visualization. Width, height and hull fit are estimates. The port dinette well ends at the inner stringer, with the pump discharge and leads on the outboard side. The transverse frames meet the stringers by design. These checks describe model geometry only.
 

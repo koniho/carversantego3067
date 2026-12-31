@@ -4884,6 +4884,16 @@ const fuelFore=1.728, fuelAft=fuelFore-fuelLength
 const bedY=.451-fuelHeight,bedThickness=.019
 // Estimated freshwater route under the head, outboard of the sump.
 const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
+// The closed center hatches set the tank datum. Board thickness and
+// continuation of the freshwater platform height into the sump are estimates.
+const inch=.0254,tankTop=.0685-.023-.5*inch,blackPly='25272a'
+const th=15.5*inch,waterDeck=tankTop-th,wasteDeck=tankTop-11*inch
+const pickupY=wasteDeck+5.5*inch-.077
+function bilgePly(name,a,b,y,half){
+ const outline=new T.Shape([[a,-half],[b,-half],[b,half],[a,half]].map(p=>new T.Vector2(...p)))
+ const board=new T.ExtrudeGeometry(outline,{depth:.75*inch,bevelEnabled:false})
+ add(board,blackPly,0,y,0,name).rotation.x=P/2
+}
 group('Bilge • estimated stringers')
 // Keep each bed level under the engine feet through the tank platform.
 const engineBedY=bedY-bedThickness
@@ -5069,6 +5079,14 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
   add(new T.ShapeGeometry(frame).applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),K,x).name='BilgeFrame'+x+'_'+s
   continue
  }
+ if(x===6.036&&s<0){
+  const frame=new T.Shape([[-.525,0],[-.194,-1.34],[.011,-1.34],[.011,0]].map(p=>new T.Vector2(...p)))
+  const bore=new T.Path()
+  bore.absarc(pickupY,-.119,.039,0,2*P,true)
+  frame.holes.push(bore)
+  add(new T.ShapeGeometry(frame).applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),K,x).name='BilgeFrame'+x+'_'+s
+  continue
+ }
  if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K).name='BilgeFrame'+x+'_'+s;continue}
  // Starboard hose passages in the two holding-bay frames.
  const web=new T.Shape([[-.525,0],[-.194,1.34],[.011,1.34],[.011,0]].map(p=>new T.Vector2(...p)))
@@ -5145,7 +5163,9 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  for(const part of root.children.slice(equipmentStart))part.position.y+=top+.376
 }
 group('Midships • sump and pumps')
-box(4.49,-.433,0,.927,.039,.569,K)
+bilgePly('SumpMountPlywood',4.115,4.967,waterDeck,.346)
+const sumpLift=waterDeck+.4135
+const sumpStart=root.children.length
 const brass='b18a42'
 {
  // Rounded open tub. Sweep the inside and outside together around the lip.
@@ -5240,7 +5260,7 @@ function pumpMount(x,z,w,l){
  const x=4.874,y=-.332,head='b5d1ce',black='282528',grey='647580'
  const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
  // Forward bulkhead and vertical motor foot. Keep the discharge above the pump.
- box(4.96,-.306,0,.014,.219,.566,K,.003).name='SumpForwardWall'
+ box(4.96,-.305,0,.014,.217,.566,K,.003).name='SumpForwardWall'
  box(4.947,-.302,.006,.012,.173,.138,'eff2ee',.006).name='ACWallMount'
  box(4.929,y,.022,.034,.072,.084,head,.005).name='ACMotorFoot'
  for(const s of S)for(const t of S){
@@ -5335,7 +5355,7 @@ function pumpMount(x,z,w,l){
  const x=4.405,z=-.211,y=-.298,nylon='e4eee4'
  const axis=(a,b,r,c,r2=r)=>rod([x,a,z],[x,b,z],r,c,r2)
  const top=-.272,base=top-5.375*.0254,R=3.5625*.0254/2
- box(x,-.341,-.289,.34,.15,.012,K,.003).name='PortSumpLining'
+ box(x,-.33975,-.289,.34,.1475,.012,K,.003).name='PortSumpLining'
  box(x,-.328,-.281,.158,.063,.006,'443f3d',.002).name='RonVikWallPlate'
  const bowl=axis(base,-.318,.038,'99bec3',.043)
  bowl.name='RonVikBowl'
@@ -5371,6 +5391,16 @@ function pumpMount(x,z,w,l){
   box(x+s*.052,-.333,z,.004,.013,.097,'443f3d')
   box(x,-.333,z+s*.049,.108,.013,.004,'443f3d')
  }
+}
+// Lift the mounted assemblies as a set. Preserve world coordinates for
+// the hose paths used by the viewer, with the valve stems still on the hull.
+for(const m of root.children.slice(sumpStart)){
+ const path=m.geometry?.parameters?.path
+ if(path?.isCatmullRomCurve3){
+  m.geometry.translate(0,sumpLift,0)
+  for(const p of path.points)p.y+=sumpLift
+  path.updateArcLengths()
+ }else m.position.y+=sumpLift
 }
 // Each skin fitting is centered on the vertical valve. Tilt its seat to
 // the local bottom tangent in both axes and recess the screen inside the lip.
@@ -5449,23 +5479,24 @@ function ballValve(id,x,z,bottom,y,connected){
 }
 for(let z of [-.212,.171]){
  const id=z<0?'AC':'Unused',bottom=skinIntake(id,4.058,z)
- ballValve(id,4.058,z,bottom,-.352,z<0)
+ ballValve(id,4.058,z,bottom,-.352+sumpLift,z<0)
 }
-pipe([[4.058,-.252,-.212],[4.058,-.232,-.212],[4.083,-.219,-.212],[4.138,-.239,-.212],[4.181,-.31,-.212],[4.209,-.332,-.211],[4.26,-.332,-.211]],.017,'dedbd0')
+pipe([[4.058,-.252,-.212],[4.058,-.232,-.212],[4.083,-.219,-.212],[4.138,-.239,-.212],[4.181,-.31,-.212],[4.209,-.332,-.211],[4.26,-.332,-.211]].map(([x,y,z])=>[x,y+sumpLift,z]),.017,'dedbd0')
 group('Fresh water • 45 US gal')
-const inch=.0254,tl=33*inch,tw=22.5*inch,th=15.5*inch
+const tl=33*inch,tw=22.5*inch
 const tankX=2.978,tankAft=tankX-tl/2,tankFore=tankX+tl/2
-box(tankX,-.174,0,tl,th,tw,'eee5ca',.018,'Freshwater 33 x 22.5 x 15.5 in')
+box(tankX,tankTop-th/2,0,tl,th,tw,'eee5ca',.018,'Freshwater 33 x 22.5 x 15.5 in')
+bilgePly('WaterTankPlywood',2.49,3.924,waterDeck,.346)
 for(let x of [tankX-.23,tankX+.24]){
- box(x,.026,0,.022,.006,tw,B)
- for(let s of S)box(x,-.173,s*tw/2,.022,th,.005,B)
+ box(x,tankTop+.003,0,.022,.006,tw,B)
+ for(let s of S)box(x,tankTop-th/2,s*(tw/2+.0025),.022,th,.005,B)
 }
-rod([tankX+.039,.022,0],[tankX+.039,.033,0],.081,B)
-rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
+rod([tankX+.039,tankTop-.001,0],[tankX+.039,tankTop+.006,0],.081,B)
+rod([tankX+.039,tankTop+.006,0],[tankX+.039,tankTop+.009,0],.072,C)
 // Forward service bay, transverse diaphragm pump on a plywood pad.
 {
  const x=tankFore+.241,y=-.302,blue='214689'
- box(tankFore+.203,-.384,0,.402,.021,.569,'896044',.003,'WaterPumpPad')
+ const pumpLift=waterDeck+.373
  const pumpStart=root.children.length
  for(const s of S)for(const z of [-.075,.059]){
   const u=x+s*.052
@@ -5508,10 +5539,13 @@ rod([tankX+.039,.033,0],[tankX+.039,.036,0],.072,C)
   box(u+.005,y+.014,.048,.008,.005,.015,C)
  }
  rod([x+.094,y,.048],[x+.126,y,.048],.013,brass).name='PumpPressureOutlet'
- pipe([[x+.124,y,.048],[x+.16,y,.047],[x+.2,-.29,.082],[x+.22,-.148,.148],[x+.22,-.113,.19],[x+.22,-.113,.32]],.011,'418cb7').name='HousePressureLine'
+ pipe([[x+.124,y+pumpLift,.048],[x+.16,y+pumpLift,.047],[x+.2,-.29+pumpLift,.082],[x+.22,-.148,.148],[x+.22,-.113,.19],[x+.22,-.113,.32]],.011,'418cb7').name='HousePressureLine'
  for(const s of S)pipe([[x+s*.021,y,.095],[x+s*.025,y,.119],[x-.06,y,.109],[x-.076,y-.026*s,.014],[x-.076,y-.012*s,-.18],[x-.076,y-.012*s,-.227],[x-.06,-.236,-.325]],.0026,s<0?R:B)
  // Keep the motor accessible on the starboard side of the opening.
- for(const m of root.children.slice(pumpStart))m.position.z+=.143
+ for(const m of root.children.slice(pumpStart)){
+  m.position.z+=.143
+  if(m.name!=='HousePressureLine')m.position.y+=pumpLift
+ }
  for(const v of [-.05,-.311]){
   const r=v<-.2?.023:.014
   rod([tankFore,v,-.115],[tankFore+.025,v,-.115],r+.005,H)
@@ -6098,7 +6132,6 @@ root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
 }
 // The two painted sheets share one atlas. Map face grain in the plane of
 // each extrusion and the veneer stack by depth on all edges and cutouts.
-const blackPly='25272a'
 function printPlywood(canvas){
  const w=canvas.width=768,h=canvas.height=768,ctx=canvas.getContext('2d')
  const pixels=ctx.createImageData(w,h)
@@ -6130,7 +6163,7 @@ function printPlywood(canvas){
  map.colorSpace=T.SRGBColorSpace
  map.anisotropy=8
  map.name='Black painted plywood'
- for(const name of ['MCCKBlackPlywood','BerthEquipmentBase']){
+ for(const name of ['MCCKBlackPlywood','BerthEquipmentBase','WaterTankPlywood','HoldingTankPlywood','SumpMountPlywood']){
   const mesh=boat.getObjectByName(name),g=mesh.geometry
   g.computeBoundingBox()
   const {min,max}=g.boundingBox,{position:p,uv}=g.attributes
@@ -6318,31 +6351,32 @@ group('Onan • MCCK generator')
  for(const part of root.children.slice(elbowStart))part.position.x+=genShift
 }
 group('Holding tank • 30 US gal')
-const wasteX=5.52, wasteY=-.219, top=wasteY+5.5*inch
+const wasteX=5.52, top=tankTop,wasteY=top-5.5*inch
 box(wasteX,wasteY,0,37.5*inch,11*inch,18.5*inch,'e6d7b5',.015,'Holding tank 37.5 x 18.5 x 11 in')
+bilgePly('HoldingTankPlywood',5.015,6.016,wasteDeck,.346)
 for(let x of [5.225,5.824]){
  box(x,top+.003,0,.032,.006,.482,K)
- for(let s of S)box(x,wasteY,s*.238,.032,.281,.007,K)
+ for(let s of S)box(x,wasteY,s*(9.25*inch+.0035),.032,11*inch,.007,K)
 }
-rod([5.538,top,0],[5.538,top+.012,0],.069,H)
-rod([5.538,top+.012,0],[5.538,top+.018,0],.058,W)
+rod([5.538,top,0],[5.538,top+.006,0],.069,H)
+rod([5.538,top+.006,0],[5.538,top+.01,0],.058,W)
 for(let i=0;i<6;i++){
  let x=5.538+.061*Math.cos(i*P/3),z=.061*Math.sin(i*P/3)
- rod([x,top+.012,z],[x,top+.017,z],.0035,K)
+ rod([x,top+.006,z],[x,top+.009,z],.0035,K)
 }
 group('Sanitation • port inlet, vent and bow pump-out')
 {
- // Separate tank-top connection, clear of both retaining straps and the pickup.
- const x=5.915,z=-.157
- rod([x,top-.006,z],[x,top+.011,z],.022,H).name='WasteVentBoss'
- rod([x,top+.009,z],[x,top+.031,z],.012,H)
- tankVent('WasteVent',[[x,top,z],[x,top+.027,z],[x,-.037,-.203],[x,-.031,-.304],
+ // Estimated high port-side vent fitting below the low-clearance lid.
+ const x=5.915,z=-9.25*inch,y=-.031
+ rod([x,y,z+.006],[x,y,z-.016],.022,H).name='WasteVentBoss'
+ rod([x,y,z-.014],[x,y,z-.043],.012,H)
+ tankVent('WasteVent',[[x,y,z+.001],[x,y,z-.027],[x,y,-.304],
   [x,-.029,-.46],[x,-.015,-.522],[5.946,.023,-.598],[5.994,.027,-.613],
   [6.037,.028,-.614],[6.131,.029,-.633]],W,false)
  // Stop the trace under the sole until the outlet is identified.
 }
 {
- const port=-9.25*inch, inlet=top-.061
+ const port=-9.25*inch, inlet=-.1403
  rod([5.737,inlet,port+.004],[5.737,inlet,port-.048],.034,H).name='PortToiletInlet'
  // Starboard-facing discharge and exposed quarter bend down through the shower pan.
  { const x=5.737,drop=-.525
@@ -6360,9 +6394,9 @@ group('Sanitation • port inlet, vent and bow pump-out')
  // Port side deck beside the cleat. Run aft beneath the bunk to an
  // estimated low pickup on the forward end of the holding tank.
  const x=7.697,[,h,w]=hull(x)[4],y=h+.27*w/1.68,z=.106-w
- const end=wasteX+18.75*inch,low=wasteY-.077
+ const end=wasteX+18.75*inch,low=pickupY
  rod([end-.005,low,-.119],[end+.054,low,-.119],.033,H).name='WastePickup'
- pipe([[end+.038,low,-.119],[6.158,low,-.119],[6.51,-.231,-.111],[6.94,-.112,-.139],
+ pipe([[end+.038,low,-.119],[6.158,low,-.119],[6.51,-.151,-.111],[6.94,-.112,-.139],
        [7.233,-.024,-.194],[7.399,.129,-.311],[7.47,.277,-.522],[7.531,.365,-.842],
        [7.582,.452,z],[7.65,.762,z],[x,y-.187,z],[x,y-.051,z]],.024,'e7ddbc').name='BowPumpOutHose'
  for(let d of [.067,.087])rod([end+d,low,-.119],[end+d+.011,low,-.119],.026,C)
@@ -7000,8 +7034,8 @@ group('Berth equipment • water heater and AC')
   for(const d of [.024,.04,curve.getLength()-.035,curve.getLength()-.018])
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
  }
- line('ACCoolingSupply',[[4.837,-.246,-.076],[4.84,-.246,-.049],[4.852,-.243,-.007],
-  [4.889,-.232,.069],[4.924,-.196,.144],[4.947,-.157,.214],[4.971,-.14,.259],[5.003,-.14,.265],[5.125,-.14,.265],
+ line('ACCoolingSupply',[[4.837,-.246+sumpLift,-.076],[4.84,-.246+sumpLift,-.049],[4.852,-.243+sumpLift,-.007],
+  [4.889,-.179,.069],[4.924,-.159,.144],[4.947,-.146,.214],[4.971,-.14,.259],[5.003,-.14,.265],[5.125,-.14,.265],
   [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.324,-.077,.142],
   [6.513,-.019,.102],[6.556,.049,.098],[6.562,.107,.098],
   [6.606,.158,.099],[6.81,.182,.118],[6.984,.194,.157],
@@ -7032,8 +7066,8 @@ group('Berth equipment • water heater and AC')
   [6.522,.126,.397],[6.531,.115,.354],[6.531,.076,.345],
   [6.497,.009,.343],[6.302,-.048,.336],[6.173,-.086,.318],
   [6.093,-.096,.302],[6.036,-.102,.302],[5.916,-.115,.302],[5.103,-.179,.302],
-  [5.003,-.186,.302],[4.948,-.192,.287],[4.855,-.214,.254],[4.71,-.26,.26],
-  [4.658,-.29,.247],[4.645,-.301,.219]],.011,'f1e6c5')
+  [5.003,-.186,.302],[4.948,-.192,.287],[4.855,-.207,.254],[4.71,-.226,.26],
+  [4.658,-.238,.247],[4.645,-.301+sumpLift,.219]],.011,'f1e6c5')
 }
 
 // Each sink drains athwartships at its own basin station.
@@ -7516,8 +7550,8 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
  }
  hose('ShowerToSump',[[dx,.086,dz],[dx,.02,dz],[4.893,-.035,dz],[4.762,-.067,-.58],
   [4.721,-.093,-.444],[4.704,-.109,-.342],[4.694,-.156,-.248],
-  [4.702,-.201,-.156],[4.742,-.258,-.099],[4.746,-.291,-.067],
-  [4.722,-.301,-.06]],'e6ddc0',.016)
+  [4.702,-.185,-.156],[4.742,-.219,-.099],[4.746,-.239,-.067],
+  [4.722,-.301+sumpLift,-.06]],'e6ddc0',.016)
 }
 
 // Alpha One Gen I water tube and seawater-cooled GM V8, Design I style.

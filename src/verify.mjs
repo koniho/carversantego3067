@@ -1965,7 +1965,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const points=name=>path(name).getSpacedPoints(500)
  const drain=points('ShowerToSump')
  assert(drain.every((p,i)=>!i||p.y<=drain[i-1].y+.000001))
- assert(drain.at(-1).y<-.29 && drain.at(-1).z>-.131)
+ assert(Math.abs(drain.at(-1).y-(-.301+.0526))<1e-5 && drain.at(-1).z>-.131)
  assert(path('ColdMain').getPoint(0).distanceTo(boat.getObjectByName('HousePressureLine').localToWorld(path('HousePressureLine').getPoint(1)))<.001)
  for(const k of ['Cold','Hot']){
   const end=path('Heater'+k).getPoint(1),port=boat.getObjectByName('Heater'+k+'Port')
@@ -2148,7 +2148,7 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
 {
  const beds=boat.children[13].children.map(m=>new Box3().setFromObject(m,true))
  const deck=berthBox('MCCKBlackPlywood')
- for(const n of ['MCCKBlackPlywood','BerthEquipmentBase']){
+ for(const n of ['MCCKBlackPlywood','BerthEquipmentBase','WaterTankPlywood','HoldingTankPlywood','SumpMountPlywood']){
   const m=scene.getObjectByName(n),uv=m.geometry.attributes.uv
   assert.equal(m.material.map.image.width,768)
   const rows=Array.from({length:uv.count},(_,i)=>1-uv.getY(i))
@@ -2699,7 +2699,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert(bounds('ACStreetElbow').containsPoint(supply.getPoint(0)))
  const crossing=supply.getPointAt(.035)
  assert(crossing.y>bounds('LittleGiant3-MD-SC').max.y+.015 && crossing.x>4.85)
- assert(mount.intersectsBox(bounds('SumpForwardWall')) && mount.min.y>-.4135)
+ assert(mount.intersectsBox(bounds('SumpForwardWall')) && mount.min.y>bounds('SumpMountPlywood').max.y)
  assert(foot.intersectsBox(mount) && foot.intersectsBox(bounds('LittleGiant3-MD-SC')))
  assert(bounds('PARSuctionBarb').min.x>bounds('PARDischargeBarb').max.x)
  assert(motor.max.z<bounds('PARSuctionBarb').min.z)
@@ -2709,7 +2709,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert(path('PARDischargeLoop').getPoint(1).z<-.2 && !boat.getObjectByName('SumpOutlet'))
  const head=bounds('RonVikHead'),bowl=bounds('RonVikBowl')
  assert(Math.abs(head.max.y-bowl.min.y-5.375*.0254)<1e-5)
- assert(bowl.min.y>-.4135 && bowl.max.y<head.min.y && bowl.max.z<tub.min.z)
+ assert(bowl.min.y>bounds('SumpMountPlywood').max.y && bowl.max.y<head.min.y && bowl.max.z<tub.min.z)
  console.log('Verified sump connections, switch lead, discharge bend and vertical Ron-Vik clearance')
 }
 
@@ -3108,4 +3108,17 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   }
  }
  console.log('Cabin web bearing, service passages and equipment clearance verified')
+}
+{
+ const bounds=m=>new Box3().setFromObject(m,true)
+ for(const [i,name,cover] of [[15,'WaterTankPlywood','WaterCover'],[24,'HoldingTankPlywood','HoldingCover']]){
+  const tank=bounds(groups[i].children[0]),board=bounds(scene.getObjectByName(name))
+  const lid=bounds(scene.getObjectByName(cover).children[0])
+  const gap=lid.min.y-tank.max.y
+  assert(Math.abs(gap-.0127)<1e-6 && Math.abs(board.max.y-tank.min.y)<1e-6,name+' bearing and clearance')
+  assert(board.min.x<tank.min.x && board.max.x>tank.max.x && board.max.z>tank.max.z && board.min.z<tank.min.z)
+  assert(bounds(groups[i]).max.y<lid.min.y,name+' cap and straps clear closed cover')
+  console.log(name,'tank to hatch (mm)',(gap*1000).toFixed(1))
+ }
+ assert(Math.abs(bounds(scene.getObjectByName('SumpMountPlywood')).max.y-bounds(scene.getObjectByName('SumpBase')).min.y)<1e-6)
 }

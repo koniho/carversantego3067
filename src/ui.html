@@ -161,9 +161,9 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Engine room':[[1.95,3.73,.012],[.89,.106,0],[1,...cabin,7,8,9,17,29,30],'Looking aft · Starboard at left, Onan MCCK between the two MerCruiser 350s. Hatch frame hidden.',53],
 'Drives':[[-3.49,-.61,-.95],[-.28,-.176,0],[],'Twin Alpha One Gen I stern drives · Approximate propellers and trim tabs.',56],
 'Bilge':[[4.42,11.35,-2.06],[4.42,-.21,0],open,'Soles removed · Stringers, tank shapes and concealed plumbing are estimates.'],
-'Sump':[[4.466,.936,-.219],[4.49,-.337,0],open,'Port intake feeds the AC pump · Starboard through-hull has no hose attached.',54],
+'Sump':[[4.466,.936,-.219],[4.49,-.284,0],open,'Port intake feeds the AC pump · Starboard through-hull has no hose attached.',54],
 'Water tank':[[3.687,1.323,.472],[3.168,-.124,0],open,'Centerline · 45 US gal · 33 × 22.5 × 15.5 in · Pressure pump forward of tank.',53],
-'Holding tank':[[5.511,1.394,-.187],[5.511,-.205,-.17],open,'30 US gal · 37.5 × 18.5 × 11 in · Center bay ahead of sump. Toilet inlet on the port side.',55],
+'Holding tank':[[5.511,1.394,-.187],[5.511,-.11,-.17],open,'30 US gal · 37.5 × 18.5 × 11 in · Center bay ahead of sump. Toilet inlet on the port side.',55],
 'Cockpit':[[-2.071,2.32,-.38],[1.343,1.249,-.062],[26],'Port ladder alongside fixed glass · Starboard boarding steps · Shade hidden.',65],
 'Flybridge':[[1.338,3.804,-1.178],[3.46,2.455,.11],[6,26],'Two pedestal chairs and a forward-facing bench · Canvas hidden.',69],
 'Galley':[[3.936,1.434,-.252],[5.449,.954,.864],[],'Starboard galley · Two-burner stove, round sink and wood-trimmed peninsula.',69],
@@ -223,8 +223,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Port shelf':[[2.88,1.374,-.159],[4.586,1.012,-.791],[],'Full-height mirror around the shelf · Dinette and shelf recessed 4 inches from the head wall.',59],
 'AC plumbing':[[6.131,3.695,.689],[6.138,.013,.343],boat.children.map((_,i)=>i).filter(i=>![14,24,38,39].includes(i)),'Tan cooling lines from pump to AC and overboard · Cream pan drain returns to the sump.',44],
 'Sink drains':[[4.04,2.58,.02],[5.2,.45,0],boat.children.map((_,i)=>i).filter(i=>i!==40),'Each sink drains directly outboard · Head to port and galley to starboard.',53],
-'AC pump':[[4.59,.145,-.152],[4.878,-.301,-.016],boat.children.map((_,i)=>i).filter(i=>![14,39].includes(i)),'Forward wall · Little Giant 3-MD-SC · Cat. 581503 · 115 V, 50/60 Hz, single phase. Cream hose crosses the motor to the berth AC.',38],
-'PAR sump pump':[[4.134,.247,.054],[4.31,-.33,.063],boat.children.map((_,i)=>i).filter(i=>i!==14),'PAR 37202 · Forward inlet from starboard pickup · Aft discharge turns to port. Outlet unknown.',38],
+'AC pump':[[4.59,.145,-.152],[4.878,-.248,-.016],boat.children.map((_,i)=>i).filter(i=>![14,39].includes(i)),'Forward wall · Little Giant 3-MD-SC · Cat. 581503 · 115 V, 50/60 Hz, single phase. Cream hose crosses the motor to the berth AC.',38],
+'PAR sump pump':[[4.134,.247,.054],[4.31,-.277,.063],boat.children.map((_,i)=>i).filter(i=>i!==14),'PAR 37202 · Forward inlet from starboard pickup · Aft discharge turns to port. Outlet unknown.',38],
 'AC discharge':[[7.371,.873,1.528],[6.68,.258,1.023],boat.children.map((_,i)=>i).filter(i=>![38,39].includes(i)),'Upper coil to starboard through-hull · Outlet position estimated. Condensate returns separately to the sump.',47],
 'Onan MCCK':[[.044,1.201,.799],[.611,.127,0],boat.children.map((_,i)=>i).filter(i=>![23,37,42].includes(i)),'Onan MCCK between the engines · Generator end, controls, opposed heads and air cleaner.',48],
 'Generator discharge':[[.684,2.245,.737],[.595,.174,.641],boat.children.map((_,i)=>i).filter(i=>![21,23,37].includes(i)),'Wet exhaust rounds the starboard pulleys, enters the waterlift side and rises to the hull outlet.',54],
@@ -428,15 +428,15 @@ views['Bench aft edge']=[[.72,3.21,.97],[2.32,2.372,.33],[6,26],'Aft edge of the
 views['Helm glass']=[[3.51,2.39,7.4],[3.51,2.39,0],[6,26],'Starboard profile · Forward windscreen rake estimated from the owner photo.',31]
 views['Between drives']=[[-1.03,-.438,0],[.12,-.24,0],[],'Aft transom between the Alpha One drives.',56]
 views['Inside curved cabinet']=[[4.52,.635,-.465],[4.836,.437,.268],[],'Two curved teak-edged shelves · Tap either round pull to close its door.',62]
-for(const [label,x,y,z,index] of [['AC intake valve',4.058,-.352,-.212,14],['Unused sump valve',4.058,-.352,.171,14],['Generator inlet valve',1.22573,-.19,1.185,37]]){
+for(const [label,x,y,z,index] of [['AC intake valve',4.058,-.2994,-.212,14],['Unused sump valve',4.058,-.2994,.171,14],['Generator inlet valve',1.22573,-.19,1.185,37]]){
  views[label]=[[x-.123,y+.089,z+.31],[x-.028,y+.025,z+.018],
   boat.children.map((_,i)=>i).filter(i=>i!==index),
   'Tap the yellow lever to turn it 90°. Vertical is open. Horizontal is closed.',49]
 }
 const sumpLayers=boat.children.map((_,i)=>i).filter(i=>![14,39,46].includes(i))
-views['Sump connections']=[[4.31,.55,-.04],[4.49,-.34,0],sumpLayers,'Shower forward · AC forward on starboard · PAR pickup on the starboard wall. Discharge appears to loop to port. Outlet unknown.',51]
-views['Float switch']=[[4.506,.044,.008],[4.572,-.354,.021],sumpLayers,'Rule-style float inside the sump controls the external PAR pump. Wire path estimated.',54]
-views['Ron-Vik 5733390']=[[4.268,-.156,-.002],[4.405,-.334,-.211],sumpLayers,'Port AC intake · Vertical 305 µm strainer on the port wall bracket.',45]
+views['Sump connections']=[[4.31,.55,-.04],[4.49,-.287,0],sumpLayers,'Shower forward · AC forward on starboard · PAR pickup on the starboard wall. Discharge appears to loop to port. Outlet unknown.',51]
+views['Float switch']=[[4.506,.044,.008],[4.572,-.301,.021],sumpLayers,'Rule-style float inside the sump controls the external PAR pump. Wire path estimated.',54]
+views['Ron-Vik 5733390']=[[4.268,-.103,-.002],[4.405,-.281,-.211],sumpLayers,'Port AC intake · Vertical 305 µm strainer on the port wall bracket.',45]
 views['Port storage']=[[2.945,2.835,-.45],[2.98,.35,-.72],boat.children.map((_,i)=>i).filter(i=>![7,8,13].includes(i)),'The aft opening has a second hatch in the locker floor. Tap its lid to see the bilge.',61]
 views['Starboard storage']=[[3.24,2.98,.47],[3.38,.32,1.065],boat.children.map((_,i)=>i).filter(i=>i!==9),'The raised floor is outboard. Tap the opening’s edge to lower the lid or the seat base to restore the set.',58]
 views['Port seats raised']=[[2.98,1.05,1.9],[2.98,.85,-.7],views['Port storage'][2],'Tap a raised lid to lower it. Tap the exposed floor hatch under the aft lid for bilge access.',64]
@@ -463,6 +463,9 @@ for(const [side,s] of [['Port',-1],['Starboard',1]]){
 views['Open port bilge']=[[2.265,.56,-.696],[2.268,-.389,-.696],onlyLayers(0,13),'Below the port aft seat, looking down between the stringers. The pump and switch share a small pad on the hull.',53]
 views['Cabin stringers']=[[1.48,.59,-1.7],[2.32,-.15,-.46],onlyLayers(13,15,34,46),'Looking forward from port. The water lines turn behind the raised stringers. Concealed routes are estimated.',52]
 views['Under the cabin floor']=[[1.46,-.098,-.68],[2.27,-.055,-.61],onlyLayers(7,13),'The stringers rise from engine bed height to the underside of the salon floor. The pump sits beyond the transverse frame.',62]
+views['Freshwater platform']=[[2.02,.78,1.72],[3.36,-.162,0],onlyLayers(15,34),'45 US gal · Black-painted plywood under the tank and pressure pump. Tank top ½ in below the closed hatch.',48]
+views['Holding platform']=[[4.69,.62,1.33],[5.52,-.105,0],onlyLayers(24,25,39),'30 US gal · The shallower tank sits on a higher platform for the same ½ in clearance. Vent position estimated.',50]
+views['Bilge platforms']=[[4.24,.65,4.3],[4.24,-.17,0],onlyLayers(14,15,24),'Black-painted plywood · Freshwater and sump equipment share an estimated height. The holding tank base is 4½ in higher.',52]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1272,7 +1275,7 @@ const areas=[
  ['Flybridge',14,[241,240,168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[269,270,271,272,273,268,258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[274,275,276,269,270,271,272,273,268,258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[247,248,249,224,199,190,192,196,193,194,195,191,180,132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[261,262,264,265,263,259,260,244,245,246,242,232,229,230,221,219,220,209,216,217,218,214,215,210,211,212,213,207,208,203,204,205,206,197,198,130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
