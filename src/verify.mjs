@@ -2576,3 +2576,15 @@ for(const side of ['Port','Starboard']){
  assert(badge.material.transparent && badge.material.map.image.width===1360)
  assert.equal(badge.material.map,scene.getObjectByName('Port30Santego').material.map)
 }
+{
+ const base=railBounds('HelmBenchBase'),deck=railBounds('SalonCeiling')
+ assert(Math.abs(base.min.x-deck.min.x)<.0001)
+ assert(Math.abs(base.min.z+.602)<.0001)
+ assert(Math.abs(base.min.y-deck.max.y)<.001)
+ const wall=scene.getObjectByName('StarboardWingFacet2_3')
+ const hit=new Raycaster(new Vector3(base.min.x+.035,2.058,0),new Vector3(0,0,1)).intersectObject(wall)[0]
+ assert(hit && hit.distance>=base.max.z && hit.distance-base.max.z<.013)
+ assert(railBounds('HelmSideStarboard').max.x<railBounds('StarboardHelmPad').min.x)
+ assert(Math.abs(railBounds('HelmBack').getCenter(new Vector3()).z-base.getCenter(new Vector3()).z)<.001)
+ console.log('Helm bench meets deck edge and starboard wing',base)
+}

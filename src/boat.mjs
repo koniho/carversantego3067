@@ -1675,8 +1675,14 @@ for(let z of [-.663,.59]){
  box(x,2.427-seatDrop,z,.413,.033,.46,K,.015)
  bench(x,2.516-seatDrop,z,.63,false,true)
 }
-box(2.338,2.18,.303,.49,.332,1.81,W,.033)
-bench(2.338,2.411,.303,1.827)
+// The cockpit roof carries the helm sole. Keep the ladder-side edge
+// fixed while extending the seat, bolsters and plinth to the wing.
+{
+ const port=-.602,starboard=1.309,depth=.49
+ const x=ceilingAft+depth/2,z=(port+starboard)/2,width=starboard-port
+ box(x,2.18,z,depth,.332,width,W,.033,'HelmBenchBase')
+ bench(x,2.411,z,width+.017)
+}
 grid(arc.map(([b,p])=>[[4.371+helmAdvance,2.64,p[2]],p]),W)
 const consoleStart=root.children.length
 // Recess the port backing with the locker, leaving the helm face fixed.
