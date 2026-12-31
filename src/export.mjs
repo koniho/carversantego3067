@@ -4,15 +4,17 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Box3} from 'three'
 import fs from 'node:fs'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
-global.OffscreenCanvas=createCanvas(1,1).constructor
+// Hide Napi's data() method on both source canvases and the exporter's
+// intermediate canvases when it converts the normal-map green channel.
+global.OffscreenCanvas=class extends createCanvas(1,1).constructor{
+ constructor(w,h){
+  super(w,h)
+  Object.defineProperty(this,'data',{value:undefined})
+ }
+}
 global.self=globalThis
 global.createImageBitmap=async blob=>loadImage(Buffer.from(await blob.arrayBuffer()))
-for(const print of panelPrinters){
- const canvas=createCanvas(1,1)
- // GLTFExporter treats a .data property as raw pixels. Napi uses a method.
- Object.defineProperty(canvas,'data',{value:undefined})
- print(canvas)
-}
+for(const print of panelPrinters)print(new OffscreenCanvas(1,1))
 global.FileReader=class{async readAsArrayBuffer(b){this.result=await b.arrayBuffer();this.onloadend()}}
 let data=await new GLTFExporter().parseAsync(boat,{binary:true,animations:[ladderClip,...clips]})
 let model=(await new GLTFLoader().parseAsync(data,'')).scene

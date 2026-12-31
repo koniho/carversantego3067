@@ -798,9 +798,9 @@ tread.moveTo(.099,.809)
 tread.lineTo(landingEnd-.012,.809)
 tread.lineTo(landingEnd-.012,lockerFace-.023)
 tread.quadraticCurveTo(landingEnd-.012,lockerFace+.012,landingEnd+.023,lockerFace+.012)
-tread.lineTo(heelX+.032,lockerFace+.012)
-tread.lineTo(heelX+.032,ledgeBack-.012)
-tread.lineTo(.099,ledgeBack-.012)
+tread.lineTo(heelX-.008,lockerFace+.012)
+tread.lineTo(heelX-.008,1.397)
+tread.lineTo(.099,1.375)
 tread.closePath()
 slab(tread,landingHeight+.0008,.0008,'edeadd',0)
 root.children.at(-1).name='BoardingTread'
@@ -2744,12 +2744,69 @@ function dinetteCut(d=0){
 group('Salon • carpet and companionway')
 // The carpet follows the vessel axes across the fixed panels and lids.
 // Separate meshes keep the wood underside visible when a hatch opens.
-const carpetTop=.0685,pile=.006
+const carpetTop=.0685,pile=.009
 const carpetMat=new T.MeshStandardMaterial({color:0x625e5b,roughness:1})
 const boardMat=new T.MeshStandardMaterial({color:0xa67a52,roughness:.76})
-function floorTexture(mat,wood){
+// Draw tapered strands in small tufts. Wrap every stroke across tile
+// boundaries and derive the lighting normals from the same raised yarns.
+function carpetTextures(){
+ const n=256,height=new Float32Array(n*n),tone=new Float32Array(n*n).fill(65)
+ let seed=179
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const at=(x,y)=>(y&255)*n+(x&255)
+ for(let k=0;k<5200;k++){
+  const x=rand()*n,y=rand()*n,lean=rand()*2*P,shade=rand()*30
+  for(let j=0;j<5;j++){
+   const a=lean+1.7*(rand()-.5),u=Math.cos(a),v=Math.sin(a)
+   const len=4+rand()*6,bend=(rand()-.5)*4,h=.55+.45*rand(),c=65+shade+rand()*37
+   const ox=x+3*rand(),oy=y+3*rand()
+   for(let l=0;l<=len;l+=.65){
+    const t=l/len,r=1.15-.4*t,dx=ox+u*l-v*bend*t*t,dy=oy+v*l+u*bend*t*t
+    for(let i=Math.floor(dx);i<=Math.ceil(dx);i++)for(let b=Math.floor(dy);b<=Math.ceil(dy);b++){
+     const q=at(i,b),f=Math.max(0,1-((i-dx)**2+(b-dy)**2)/(r*r))
+     if(!f)continue
+     tone[q]+=(c+30*t-14-tone[q])*f
+     height[q]+=(h*(.35+.65*t)-height[q])*f
+    }
+   }
+  }
+ }
+ for(const normal of [false,true]){
+  function paint(canvas){
+   canvas.width=canvas.height=n
+   const ctx=canvas.getContext('2d'),img=ctx.createImageData(n,n)
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=at(x,y)
+    if(normal){
+     const a=1.35*(height[at(x-1,y)]-height[at(x+1,y)])
+     const b=1.35*(height[at(x,y+1)]-height[at(x,y-1)])
+     const scale=127/Math.hypot(a,b,1)
+     img.data.set([128+a*scale,128+b*scale,128+scale,255],4*i)
+    }else{
+     const c=2*Math.round(tone[i]/2)
+     img.data.set([c,c-4,c-7,255],4*i)
+    }
+   }
+   ctx.putImageData(img,0,0)
+   const map=new T.CanvasTexture(canvas)
+   map.name=normal?'Cabin pile normals':'Heathered cabin carpet'
+   map.wrapS=map.wrapT=T.RepeatWrapping
+   map.anisotropy=8
+   if(normal)carpetMat.normalMap=map
+   else{
+    map.colorSpace=T.SRGBColorSpace
+    carpetMat.map=map
+    carpetMat.color.setHex(0xffffff)
+   }
+  }
+  panelPrinters.push(paint)
+  if(typeof document!=='undefined')paint(document.createElement('canvas'))
+ }
+}
+carpetTextures()
+function boardTexture(mat){
  function paint(canvas){
-  const n=wood?128:192
+  const n=128
   canvas.width=canvas.height=n
   const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(n,n)
   let seed=179
@@ -2757,20 +2814,14 @@ function floorTexture(mat,wood){
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
    const x=2*P*i/n,y=2*P*j/n
    let c
-   if(wood){
-    const grain=14*y+1.6*Math.sin(x+.7*Math.sin(2*y))+.52*Math.cos(3*x+y)
-    c=3*Math.round((7*Math.sin(grain)+4*Math.cos(3*grain)+6*Math.cos(3*y)+11*noise())/3)
-    if(j>=108)c=(Math.floor((j-108)/4)%2?14:-17)+(j%4===0?-19:0)
-    pixels.data.set([158+c,114+c,76+c*.8,255],4*(j*n+i))
-   }else{
-    // Short heathered pile with a mix of light and dark yarns.
-    c=4*Math.round((98+42*noise()+31*noise()+22*noise()+5*Math.sin(x*4+3*y)+4*Math.cos(7*x-5*y))/4)
-    pixels.data.set([c,c-4,c-7,255],4*(j*n+i))
-   }
+   const grain=14*y+1.6*Math.sin(x+.7*Math.sin(2*y))+.52*Math.cos(3*x+y)
+   c=3*Math.round((7*Math.sin(grain)+4*Math.cos(3*grain)+6*Math.cos(3*y)+11*noise())/3)
+   if(j>=108)c=(Math.floor((j-108)/4)%2?14:-17)+(j%4===0?-19:0)
+   pixels.data.set([158+c,114+c,76+c*.8,255],4*(j*n+i))
   }
   ctx.putImageData(pixels,0,0)
   const map=new T.CanvasTexture(canvas)
-  map.name=wood?'Cabin plywood':'Heathered cabin carpet'
+  map.name='Cabin plywood'
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=8
@@ -2780,8 +2831,7 @@ function floorTexture(mat,wood){
  panelPrinters.push(paint)
  if(typeof document!=='undefined')paint(document.createElement('canvas'))
 }
-floorTexture(carpetMat,false)
-floorTexture(boardMat,true)
+boardTexture(boardMat)
 function carpetPanel(points,opening,name,base=.0455){
  const shape=points instanceof T.Shape?points:new T.Shape(points.map(([x,z])=>new T.Vector2(x,z)))
  if(opening)shape.holes.push(opening)
@@ -2791,7 +2841,7 @@ function carpetPanel(points,opening,name,base=.0455){
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),z=p.getY(i),d=p.getZ(i)
    if(wood)uv.setXY(i,x/1.6,i<g.groups[0].count ? .40+.38*z/1.5:(108.5+19*d/h)/128)
-   else uv.setXY(i,(x+d)/.32,(z+d)/.32)
+   else uv.setXY(i,(x+d)/.24,(z+d)/.24)
   }
   g.rotateX(P/2)
   const mesh=add(g,wood?'a67a52':F,0,y,0,name+(wood?'Plywood':'Carpet'))
@@ -7792,3 +7842,95 @@ function printJoinery(canvas){
 }
 panelPrinters.push(printJoinery)
 if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
+
+// Fine molded diamond grip. Keep the smooth gelcoat at the perimeter,
+// around hardware and inside the two recessed swim ladder channels.
+{
+ const grip=new T.MeshStandardMaterial({color:0xe4e2d8,roughness:.89,side:T.DoubleSide})
+ grip.name='Molded diamond non-skid'
+ for(const normal of [false,true]){
+  function print(canvas){
+   const n=64
+   canvas.width=canvas.height=n
+   const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(n,n)
+   const dist=t=>Math.abs(t-Math.round(t))
+   const ridge=(x,y)=>T.MathUtils.smoothstep(Math.min(dist((x+y)/16),dist((x-y)/16)),.015,.185)
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const h=ridge(x,y),c=198+34*h
+    const a=.64*(ridge(x-1,y)-ridge(x+1,y)),b=.64*(ridge(x,y+1)-ridge(x,y-1))
+    const k=127/Math.hypot(a,b,1)
+    pixels.data.set(normal?[128+k*a,128+k*b,128+k,255]:[c,c-2,c-11,255],4*(y*n+x))
+   }
+   ctx.putImageData(pixels,0,0)
+   const map=new T.CanvasTexture(canvas)
+   map.wrapS=map.wrapT=T.RepeatWrapping
+   map.anisotropy=8
+   if(normal)grip.normalMap=map
+   else{map.colorSpace=T.SRGBColorSpace;grip.color.setHex(0xffffff);grip.map=map}
+  }
+  panelPrinters.push(print)
+  if(typeof document!=='undefined')print(document.createElement('canvas'))
+ }
+ function finish(mesh){
+  mesh.material=grip
+  const g=mesh.geometry,p=g.attributes.position,uv=new T.BufferAttribute(new Float32Array(p.count*2),2)
+  g.setAttribute("uv",uv)
+  mesh.updateMatrix()
+  for(let i=0;i<p.count;i++){
+   const v=V().fromBufferAttribute(p,i).applyMatrix4(mesh.matrix)
+   uv.setXY(i,v.x/.032,v.z/.032)
+  }
+ }
+ function pad(name,x0,x1,z0,z1,y,r){
+  if(z1<z0)[z0,z1]=[z1,z0]
+  const q=new T.Shape()
+  q.moveTo(x0+r,z0)
+  q.lineTo(x1-r,z0);q.quadraticCurveTo(x1,z0,x1,z0+r)
+  q.lineTo(x1,z1-r);q.quadraticCurveTo(x1,z1,x1-r,z1)
+  q.lineTo(x0+r,z1);q.quadraticCurveTo(x0,z1,x0,z1-r)
+  q.lineTo(x0,z0+r);q.quadraticCurveTo(x0,z0,x0+r,z0)
+  const g=new T.ExtrudeGeometry(q,{depth:.0009,curveSegments:8,bevelEnabled:false})
+  finish(add(g.rotateX(P/2),W,0,y+.0009,0,name+'GripPad'))
+ }
+ const previous=root
+ root=boat.children[2]
+ for(const id of ['BoardingTread','StarboardStepTread'])finish(boat.getObjectByName(id))
+ pad('CenterSwim',-.862,-.478,-.141,.141,.209,.035)
+ for(const s of S){
+  const side=s<0?'Port':'Starboard'
+  pad(side+'Swim',-.862,-.602,s*.273,s*1.255,.209,.042)
+  pad(side+'LowerStep',-.516,-.324,s*.612,s*1.308,.502,.029)
+ }
+ root=boat.children[1]
+ // Round the ends of each strip in the local cross-section of the cap.
+ // Match every station of the molding instead of bridging its changes in slope.
+ function strip(name,rows,start,end,inset,r){
+  const cuts=[...rows.map(a=>a[0]).filter(x=>x>start&&x<end),
+   ...seq(8,t=>start+r*(1-Math.cos(P*t/2))),...seq(8,t=>end-r*(1-Math.cos(P*t/2)))].sort((a,b)=>a-b)
+  const profile=cuts.map(x=>{
+   const i=rows.findIndex(row=>row[0]>=x),a=rows[i-1],b=rows[i]
+   const value=k=>mix(a[k],b[k],(x-a[0])/(b[0]-a[0]))
+   const d=Math.max(0,r-Math.min(x-start,end-x))
+   const offset=inset+r-Math.sqrt(Math.max(0,r*r-d*d))
+   const s=Math.sign(value(2)),z=value(2)+s*offset,w=value(3)-s*offset
+   if(s*(w-z)<.001)throw Error(name+' insufficient width at '+x)
+   return [[x,value(1)+.0008,z],[x,value(1)+.0008,w]]
+  })
+  const panel=grid(profile,W)
+  panel.name=name+'GripPad'
+  finish(panel)
+ }
+ strip('PortLocker',[[.08,landingHeight,-1.35,-1.386],[heelX,landingHeight,-1.35,-1.410]],.103,heelX-.014,.011,.005)
+ for(const side of ['Port','Starboard']){
+  const rows=[]
+  const read=id=>boat.getObjectByName(side+id).geometry.attributes.position
+  const cap=read('CoamingCap'),roll=read('CoamingRoll'),step=read('WindowStep2')
+  for(let i=0;i<cap.count;i+=2)rows.push([cap.getX(i),cap.getY(i),cap.getZ(i+1),roll.getZ(i*4+6)])
+  for(let i=2;i<step.count;i+=2)rows.push([step.getX(i),step.getY(i),step.getZ(i+1),step.getZ(i)])
+  // The port strip stops before the 98 mm water fill flange.
+  strip(side+'Cap',rows,.222,heelX-.02,.015,.015)
+  strip(side+'WindowStep',rows,1.353,side==='Port'?1.604:1.935,.013,.009)
+  if(side==='Port')strip('PortCapForward',rows,1.756,1.935,.015,.015)
+ }
+ root=previous
+}

@@ -170,6 +170,8 @@ Views 24 and 25 show four-inch returns above the lower cockpit lockers and narro
 
 The helm windshield is positioned relative to the wheel and compass independently of the salon roof. Its rake and distance from the dashboard are photo estimates.
 
+Views 279–281 show the modeled diamond non-skid on the swim platform, molded boarding steps and coaming caps. Smooth gelcoat separates each patch from the edges, ladder recesses and water fill. The pattern and inset distances are estimates. The folding ladder and bridge ladder keep their teak treads.
+
 The starboard four-inch locker ledge meets the upper swim-platform stair in a level L. The molded landing depth and nonskid margin are estimated.
 
 Views 119 and 120 show the aft flybridge wings, wraparound rub strip and faceted cockpit shoulders. The projection and moulding dimensions are estimated from the stern photos.
@@ -331,7 +333,7 @@ https://www.marineengine.com/parts/mercruiser-sterndrive-parts/57l-gm-350-v8-198
 
 Engine room views 216–218 show the estimated MerCruiser front mounts and rear flywheel housing supports. Two adjustable isolator feet per engine sit on level stringers. The aft mounts land on the inner transom plate. The bed height follows the underside of the shared tank platform. Bracket dimensions and fastener locations are approximate.
 
-Views 277 and 278 show the closed carpeted floor and open wooden hatch undersides from the same angle. The freshwater, sump and holding tank panels each carry 6 mm of heathered carpet over 17 mm of plywood. The layer thicknesses, grain and color are estimates. The top of the carpet and the underside of the board preserve the existing hatch elevations.
+View 282 shows the longer carpet pile at the sump hatch. Views 277 and 278 show the closed carpeted floor and open wooden hatch undersides from the same angle. The freshwater, sump and holding tank panels each carry 9 mm of heathered carpet over 14 mm of plywood. A matching normal map gives the curled yarns relief under changing light. The layer thicknesses, grain and color are estimates. The top of the carpet and the underside of the board preserve the existing hatch elevations.
 
 Views 274–276 isolate the black-painted plywood supports. Both tank shells sit ½ in below the closed salon hatches. The holding tank is 4½ in shallower and its platform sits 4½ in higher. The sump platform is shown level with the freshwater base. The ¾ in plywood thickness, low-profile lids, vent location and exact equipment positions are estimates.
 

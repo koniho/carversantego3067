@@ -3129,10 +3129,38 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   const ply=lid.getObjectByName(name+'Plywood'),pile=lid.getObjectByName(name+'Carpet')
   const a=bounds(ply),b=bounds(pile)
   assert(Math.abs(a.max.y-b.min.y)<1e-6 && Math.abs(b.max.y-.0685)<1e-6)
-  assert(Math.abs(a.min.y-.0455)<1e-6 && Math.abs(b.min.y-.0625)<1e-6)
+  assert(Math.abs(a.min.y-.0455)<1e-6 && Math.abs(b.max.y-b.min.y-.009)<1e-6)
   for(const axis of ['x','z'])for(const edge of ['min','max'])assert(Math.abs(a[edge][axis]-b[edge][axis])<1e-6)
   assert(ply.material.map && pile.material.map && ply.material.map!==pile.material.map)
+  assert(pile.material.normalMap?.image.width===256)
   assert(pile.material.map===scene.getObjectByName('PortSalonSole').material.map)
  }
  console.log('Carpet and wood layers meet on all three salon hatches')
+}
+{
+ const pads=[],surfaces=[]
+ scene.traverse(m=>{
+  if(!m.isMesh)return
+  if(/(Swim|LowerStep|Cap|CapForward|WindowStep|Locker)GripPad$|^BoardingTread$|^StarboardStepTread$/.test(m.name))pads.push(m)
+  if(/^(RakedLanding|PlatformUnderside|SternStep|StarboardBoardingStep|BoardingLanding|.*LockerStep|.*CoamingCap|.*CoamingRoll|.*WindowStep2)/.test(m.name))surfaces.push(m)
+ })
+ assert.equal(pads.length,13)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.007)
+ for(const pad of pads){
+  assert(pad.material.map&&pad.material.normalMap)
+  const p=pad.geometry.attributes.position,seen=new Set()
+  for(let i=0;i<p.count;i++){
+   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(pad.matrixWorld)
+   const key=[v.x,v.z].join()
+   if(seen.has(key))continue
+   seen.add(key)
+   for(const [dx,dz] of [[0,0],[.006,0],[-.006,0],[0,.006],[0,-.006]]){
+    ray.ray.origin.set(v.x+dx,v.y+.003,v.z+dz)
+    assert(ray.intersectObjects(surfaces,false).length,pad.name+' margin '+ray.ray.origin.toArray())
+   }
+   if(pad.name.includes('Swim'))assert(Math.abs(Math.abs(v.z)-.206)>.05)
+   if(pad.name.includes('PortCap'))assert(Math.hypot(v.x-1.68,v.z+1.498)>.066)
+  }
+  console.log(pad.name,'inset verified')
+ }
 }
