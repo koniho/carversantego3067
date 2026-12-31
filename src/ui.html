@@ -175,7 +175,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Bow':[[10.92,3.855,-1.932],[7.193,1.492,0],[],'Click the forward hatch to open it.',55],
 'Under bow':[[10.33,-1.59,3.764],[7.39,.33,0],[],'Forward hull and keel.',50],
 'Port bow':[[9.176,3.186,-10.967],[4.53,1.568,0],[],'Port bow looking aft. Use Effects to switch lighting.'],
-'Aft hatches':[[.83,1.45,.18],[1.048,1.11,-1.245],[26],'Port cockpit lockers · Tap either lid to inspect the white liner.',62],
+'Aft hatches':[[.83,1.45,.18],[1.048,1.11,-1.245],[26],'Port cockpit lockers · Tap either acrylic door or its finger hole to open.',62],
 'Service':[[.485,3.931,0],[.966,.59,0],[4,5,6,26,27],'Click the inset aft hatch or either forward panel. The port panel slides clear of the ladder.',55],
 'Fuel fills':[[-1.22,3.576,.293],[.954,.571,0],boat.children.map((_,i)=>i).filter(i=>![16,41,42,32,33].includes(i)),'Two 80 US gal tanks · 24 in deep · 8 in center gap · Hose routes estimated.',56],
 'Floor covers':[[4.45,4.689,-.013],[4.45,0,0],[...cabin,8,9,10,11,12,28],'Click a center cover for the holding tank, sump or fresh water tank.',49],
@@ -314,8 +314,8 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Panel switches':[[3.505,1.119,1.012],[3.505,1.053,1.409],[],'Tap a toggle · Right is on, left is off. Switches and pilot lights are illustrative.',23],
 'Port helm locker':[[3.3976,3.109,-.41],[4.2126,2.626,-.61],[],'Tap the black door or latch to lift the lid all the way up.',54],
 'Ignition':[[3.4426,2.908,-.269],[3.9106,2.525,.014],[],'Twin ignition switches beside the port helm locker.',44],
-'Helm storage':[[3.2586,2.332,-.146],[4.3136,2.148,-.116],[],'Tap the door to slide it behind the starboard fascia. Tap the exposed pull to close.',76],
-'Port wing locker':[[2.575,2.503,-.435],[3.14,2.349,-1.317],[],'Tap the door to slide it forward inside the locker. Tap the exposed pull to close.',62],
+'Helm storage':[[3.2586,2.332,-.146],[4.3136,2.148,-.116],[],'Tap the door to slide it behind the starboard fascia. Tap the finger hole to close.',76],
+'Port wing locker':[[2.575,2.503,-.435],[3.14,2.349,-1.317],[],'Tap the door to slide it forward inside the locker. Tap the finger hole to close.',62],
 'Instruments':[[3.9106,3.037,.577],[4.2296,2.679,.59],[],'Twin tachometers, synchronizer and recessed engine gauges. Readings are illustrative.',89],
 'Helm wheel':[[3.5986,2.936,.478],[3.9556,2.67,.586],[],'Slotted spokes, stitched rim and embossed T hub.',60],
 'Port controls':[[3.6906,2.857,.305],[4.0716,2.584,.183],[],'Port gauges, ignition and auxiliary switches.',76],
@@ -418,6 +418,7 @@ views['Gimbal ring']=[[-.39,.158,-1.31],[-.052,-.128,-.713],boat.children.map((_
 views['Open dash locker']=[[3.398,3.031,-.63],[4.253,2.626,-.677],[],'Port console · Tap the raised lid to close it.',56]
 views['Drive lube line']=[[-.56,.102,-1.17],[-.095,-.045,-.806],boat.children.map((_,i)=>i).filter(i=>![0,20].includes(i)),'Port drive · Braided upper gear lube line to transom. Fitting position estimated.',42]
 views['Starboard padding']=[[2.74,2.626,.544],[3.01,2.516,1.245],[],'Padded starboard coaming beside the helm seat.',64]
+views['Boarding rope']=[[-1.04,1.665,1.07],[.024,1.075,1.068],[26],'Tap the rope or outboard eye to release or reconnect the gate.',55]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -755,6 +756,15 @@ function pick(e){
  boat.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
  const hit=ray.intersectObjects(meshes,false).find(h=>kept(h.point))
  let m=hit?.object
+ // Give the thin cable and stationary eye a little extra touch area.
+ const gate=boat.getObjectByName('BoardingRope')
+ if(gate.parent.visible){
+  const eye=boat.getObjectByName('BoardingLatchEye')
+  for(const part of [eye,...gate.children]){
+   const p=part.getWorldPosition(new T.Vector3())
+   if(kept(p)&&ray.ray.distanceToPoint(p)<.029&&(!hit||ray.ray.origin.distanceTo(p)<hit.distance+.03))return gate
+  }
+ }
  if(m?.userData.breaker||m?.userData.switchFor||m?.name.startsWith("Hue"))return m
  for(const a of openings){
   if(!a.blind||!a.g.parent.visible)continue
@@ -763,6 +773,11 @@ function pick(e){
  }
  // A ray through the actual hole would otherwise hit the back of the locker.
  for(const a of openings){
+  const hole=a.g.userData.fingerHole
+  if(hole&&a.g.parent.visible){
+   const centre=new T.Vector3(...hole).applyMatrix4(a.g.matrixWorld)
+   if(kept(centre)&&ray.ray.distanceToPoint(centre)<.016&&(!hit||ray.ray.origin.distanceTo(centre)<hit.distance+.012))return a.g
+  }
   if(!/^(Port|Starboard)Locker[0-9]+$/.test(a.g.name)||!a.g.parent.visible)continue
   let panel=a.g.children[0],point=new T.Vector3(0,-.145,0).applyMatrix4(panel.matrixWorld)
   if(kept(point)&&ray.ray.distanceToPoint(point)<.017&&(!m||ray.ray.origin.distanceTo(point)<hit.distance+.018))return a.g
@@ -1085,7 +1100,7 @@ function applyCutaway(k,hide){
  if(k==='Sump access'||k==='Table hatch'||k==='Floor covers')toggle(openings.find(a=>a.g.name==='SumpCover'),k==='Sump access'?1:0)
  if(k==='Connected lockers')for(const a of openings)if(['PortWingStorage','HelmStorage'].includes(a.g.name))toggle(a,1)
  if(k==='Inside helm locker'||k==='Open dash locker')toggle(openings.find(a=>a.g.name==='PortHelmLocker'),1)
- if(k==='Aft hatches')for(const a of openings)if(/^Port(Upper|Lower)$/.test(a.g.name))toggle(a,1)
+ if(k==='Aft hatches')for(const a of openings)if(/^Port(Upper|Lower)$/.test(a.g.name))toggle(a,0)
  if(k==='Inside overheads')for(const a of openings)if(a.g.name.startsWith('StarboardLocker'))toggle(a,1)
  if(k==='AC splitter')toggle(openings.find(a=>a.g.name==='BerthStarboardUpper'),1)
  if(k==='Anchor locker')toggle(openings.find(a=>a.g.name==='AnchorLocker'),0)
@@ -1124,7 +1139,7 @@ const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
- ['Cockpit',13,[18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
+ ['Cockpit',13,[234,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[224,199,190,192,196,193,194,195,191,180,132,113,16,10,11,12,53,55,71,73,114]],

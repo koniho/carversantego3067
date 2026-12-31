@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,56)
+assert.equal(loaded.animations.length,57)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -79,6 +79,20 @@ for(let a of openings){
   assert(Math.abs(node.position.x-.934)<1e-5 && Math.abs(node.rotation.z-1.48)<1e-5)
  }else if(a.bedding){
   assert(scene.getObjectByName("BerthBedding").scale.y===0 && Math.abs(node.rotation.x-a.amount)<.001)
+ }else if(a.rope){
+  node.updateWorldMatrix(true,true)
+  const released=new Box3().setFromObject(node,true)
+  assert(released.max.z<.81 && released.min.y<.76)
+  const end=()=>a.g.children.at(-1).localToWorld(new Vector3(0,0,.015))
+  const eye=boat.getObjectByName('BoardingLatchEye')
+  for(let i=0;i<=32;i++){
+   a.pose(i/32)
+   const tip=end()
+   if(!i)assert(tip.distanceTo(eye.position)<.003)
+   if(tip.y<.78)assert(tip.x<-.30)
+  }
+  a.pose(0)
+  console.log('Gate releases from outboard eye, clears the step and reconnects')
  }else if(a.tambour){
   assert.equal(node.children.length,a.g.name==="BerthTambour"?33:21)
   a.pose(1)
@@ -2464,8 +2478,8 @@ console.log('Twin braided lines, high arcs and raked transom flanges verified')
  console.log('Helm pads clear the port slider and starboard controls')
 }
 for(const [id,pull,frame,axis,sign] of [
- ['PortWingStorage','WingSliderPull','PortWingFrame','z',-1],
- ['HelmStorage','HelmSliderPull','LowerHelmFront','x',1]
+ ['PortWingStorage','PortWingSlider','PortWingFrame','z',-1],
+ ['HelmStorage','SmokedPlexiglass','LowerHelmFront','x',1]
 ]){
  const {g,axis:slide,amount}=openings.find(a=>a.g.name===id)
  const initial=g.position[slide],wall=railBounds(frame)
@@ -2482,9 +2496,12 @@ for(const [id,pull,frame,axis,sign] of [
     assert(p.z< -1.322+.027*(p.y-2.018)/.662-.012)
    }
   })
-  const target=new Box3().setFromObject(g.getObjectByName(pull),true).getCenter(new Vector3())
+  const target=new Vector3(...g.userData.fingerHole).applyMatrix4(g.matrixWorld)
   const dir=new Vector3();dir[axis]=sign
   const ray=new Raycaster(target.addScaledVector(dir,-.15),dir)
+  assert(!ray.intersectObject(g,true).length)
+  assert(ray.intersectObject(boat,true)[0].distance>.155)
+  ray.ray.origin[slide]+=.019
   assert.equal(ray.intersectObject(boat,true)[0].object.name,pull)
  }
  g.position[slide]=initial
@@ -2504,3 +2521,15 @@ console.log('Both sliders travel behind the fascia with accessible pulls')
  }
  console.log('Front slider retains lower edge and one inch of exposed fascia under console')
 }
+
+for(const id of ['PortUpper','PortLower','StarboardUpper','StarboardLower','PortWingStorage','HelmStorage']){
+ const group=scene.getObjectByName(id),door=group.children[0]
+ assert(door.material.transparent && door.material.opacity<.6)
+ const centre=new Vector3(...group.userData.fingerHole).applyMatrix4(group.matrixWorld)
+ const axis=id==='HelmStorage'?new Vector3(1,0,0):new Vector3(0,0,id.startsWith('Port')?-1:1)
+ const ray=new Raycaster(centre.addScaledVector(axis,-.06),axis,0,.12)
+ assert(!ray.intersectObject(door).length,id)
+ ray.ray.origin.y+=.019
+ assert(ray.intersectObject(door).length,id)
+}
+console.log('Six tinted acrylic panels have open finger holes and solid rims')

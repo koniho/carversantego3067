@@ -133,6 +133,15 @@ function movable(name,p,axis,amount,build){
  root.add(g)
  openings.push({g,axis,amount})
 }
+// Render the outward faces of the closed extrusions once so the back
+// surface doesn't double the smoke tint. All six pulls are through-bores.
+const smoke=new T.MeshStandardMaterial({color:0x192a37,roughness:.18,transparent:true,opacity:.52,depthWrite:false,side:T.FrontSide})
+function fingerHole(shape,u,v){
+ const bore=new T.Path()
+ bore.absarc(u,v,.014,0,2*P,true)
+ shape.holes.push(bore)
+ return shape
+}
 function slot(x,y,l,h){
  let a=seq(20,t=>[x+(l-h)/2+h*.5*Math.cos((t-.5)*P),y+h*.5*Math.sin((t-.5)*P)])
  return [...a,...a.map(([u,v])=>[2*x-u,2*y-v])]
@@ -469,10 +478,12 @@ for(let s of S){
   mould(slot(x,y,l+.035,h+.035),ends[0],ends[1],W).name=side+label+'Back'
   let hinge=y-h/2
   movable((s<0?'Port':'Starboard')+label,[x,hinge,(1.339)*s],'rx',-s*1.53,()=>{
-   mould(slot(x,y,l-.004,h-.004),(1.341)*s-.005,(1.341)*s+.005,G)
-   rod([x,y+.021,s*(1.337)],[x,y+.021,s*(1.321)],.016,C)
-   rod([x,y+.021,s*(1.321)],[x,y+.021,s*(1.319)],.01,B)
+   const shape=new T.Shape(slot(x,y,l-.004,h-.004).map(p=>new T.Vector2(...p)))
+   const door=add(new T.ExtrudeGeometry(fingerHole(shape,x,y+h*.26),{depth:.01,bevelEnabled:false,curveSegments:24}),
+    G,0,0,1.341*s-.005,side+label+'Acrylic')
+   door.material=smoke
   })
+  root.children.at(-1).userData.fingerHole=[0,h*.76,.002*s]
   for(let a of [-1,1])rod([x+a*l*.26-.023,hinge,(1.338)*s],[x+a*l*.26+.023,hinge,(1.338)*s],.01,C)
  }
  add(new T.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false}),W,0,0,s>0?lockerFace:-1.416,side+'CockpitWall')
@@ -848,16 +859,43 @@ for(const m of root.children){
  bend(V(foot,1.173,z),V(foot,1.14,z))
  straight(V(foot,landingHeight+.008,z))
  add(new T.TubeGeometry(path,180,.013,20),C,0,0,0,'SwimHandrail')
- // Removable gate cable shown latched to the grab rail.
+ // The two eyes stay fixed while the snap and cable swing off the outer rail.
  const grab=boat.getObjectByName('BoardingGrabRail').localToWorld(V(.018,.226,.057))
  const hook=V(.069,1.24,z)
  for(const point of [hook,grab]){
   const eye=add(new T.TorusGeometry(.016,.003,8,24),C,...point.toArray())
   eye.rotation.y=P/2
+  eye.name=point===grab?'BoardingLatchEye':'BoardingAnchorEye'
  }
  const cable=new T.QuadraticBezierCurve3(hook,V(.067,1.189,1.065),grab)
- add(new T.TubeGeometry(cable,36,.0035,10),'d5d5ce',0,0,0,'BoardingCable')
- for(const t of [.025,.88])rod(cable.getPoint(t).toArray(),cable.getPoint(t+.087).toArray(),.006,C)
+ const count=24,links=[],axis=V(0,0,1)
+ movable('BoardingRope',hook.toArray(),'rx',0,()=>{
+  for(let i=0;i<count;i++){
+   const delta=cable.getPoint((i+1)/count).sub(cable.getPoint(i/count))
+   const length=delta.length(),metal=i<2||i>=count-3
+   const geo=new T.CylinderGeometry(metal?.006:.0035,metal?.006:.0035,length+.0008,10).rotateX(P/2)
+   const mesh=add(geo,metal?C:'d5d5ce',0,0,0,i?'GateLink'+i:'BoardingCable')
+   links.push({mesh,length,dir:delta.normalize()})
+  }
+ })
+ const gate=openings.at(-1)
+ gate.rope=true
+ gate.pose=t=>{
+  const p=V(0,0,0)
+  // Sweep aft before dropping the free end over the nosing. Preserve
+  // each segment length as the upper span bends into the hanging tail.
+  for(const [i,{mesh,length,dir}] of links.entries()){
+   const angle=.34+1.22/(1+Math.exp(-(i-12)*.48))
+   const down=V(-Math.cos(angle),-Math.sin(angle),.095).normalize()
+   const d=dir.clone().lerp(down,t)
+   d.x-=.37*Math.sin(t*P)
+   d.normalize()
+   mesh.position.copy(p).addScaledVector(d,length/2)
+   mesh.quaternion.setFromUnitVectors(axis,d)
+   p.addScaledVector(d,length)
+  }
+ }
+ gate.pose(0)
 }
 // One planar return from each platform corner to the rub rail.
 // Only the outboard skin carries the blue stripe. No separate cap or pad.
@@ -2182,13 +2220,10 @@ const lowerHelmX=4.083
   for(const side of S)box(slideX-.004+side*.007,railY-s*.004,port+travel/2,.003,.009,width+travel+.014,K,.001)
  }
  movable('HelmStorage',[slideX,y,port],'z',travel,()=>{
-  const door=panel(outline(width,height,.05),slideX,.008,B,'SmokedPlexiglass')
-  door.material=new T.MeshStandardMaterial({color:0x172333,roughness:.17,transparent:true,opacity:.86,side:T.DoubleSide})
-  const pull=port-width/2+.047
-  box(slideX-.011,y,pull,.007,.083,.032,K,.003)
-  box(slideX-.015,y,pull,.003,.071,.022,'090f17',.001)
-  box(slideX-.019,y,pull-.011,.009,.077,.006,C,.002,'HelmSliderPull')
+  const cut=fingerHole(outline(width,height,.05),port-width/2+.047,y)
+  panel(cut,slideX,.008,B,'SmokedPlexiglass').material=smoke
  })
+ root.children.at(-1).userData.fingerHole=[-.004,0,-width/2+.047]
 }
 for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
 
@@ -2233,12 +2268,10 @@ for(const part of root.children.slice(consoleStart))part.position.x+=helmAdvance
   for(const lip of S)box((aft+end)/2,guideY-side*.006,slideZ+.004+lip*.007,end-aft,.011,.003,K,.001)
  }
  movable('PortWingStorage',[x,y,slideZ],'x',travel,()=>{
-  const acrylic=add(new T.ExtrudeGeometry(new T.Shape(profile(w,h,.05).getPoints()),{depth:.008,bevelEnabled:false}),B,0,0,slideZ,'PortWingSlider')
-  acrylic.material=boat.getObjectByName('SmokedPlexiglass').material
-  box(x-w/2+.045,y,slideZ+.010,.031,.082,.005,K,.002)
-  box(x-w/2+.045,y,slideZ+.013,.022,.073,.002,'090f17')
-  box(x-w/2+.034,y,slideZ+.016,.005,.075,.006,C,.001,'WingSliderPull')
+  const shape=fingerHole(new T.Shape(profile(w,h,.05).getPoints()),x-w/2+.045,y)
+  add(new T.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false,curveSegments:24}),B,0,0,slideZ,'PortWingSlider').material=smoke
  })
+ root.children.at(-1).userData.fingerHole=[-w/2+.045,0,.004]
  for(const part of root.children.slice(start)){
   part.position.z+=wall(part.position.y)
   part.traverse(m=>{
@@ -5658,18 +5691,18 @@ for(let s of S){
 export {hull}
 
 export const clips=openings.map(({g,axis,amount})=>{
- const tambour=openings.find(a=>a.g===g&&a.tambour)
- if(tambour){
+ const articulated=openings.find(a=>a.g===g&&(a.tambour||a.rope))
+ if(articulated){
   const times=seq(32,u=>u*.75)
   const samples=g.children.map(()=>({p:[],q:[]}))
   for(const time of times){
-   tambour.pose(time/.75)
+   articulated.pose(time/.75)
    g.children.forEach((m,i)=>{
     samples[i].p.push(...m.position.toArray())
     samples[i].q.push(...m.quaternion.toArray())
    })
   }
-  tambour.pose(0)
+  articulated.pose(0)
   return new T.AnimationClip('Open '+g.name,.75,g.children.flatMap((m,i)=>[
    new T.VectorKeyframeTrack(m.name+'.position',times,samples[i].p),
    new T.QuaternionKeyframeTrack(m.name+'.quaternion',times,samples[i].q)]))
