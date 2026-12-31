@@ -4611,9 +4611,18 @@ group('Bilge • estimated stringers')
 const engineBedY=bedY-bedThickness
 for(let s of S){
 for(let z of [.397,1.017]){
- const bottom=hull(1)[0][1]+(z+.041)*.265/.922
  const name=(s<0?'Port':'Starboard')+(z<.7?'Inner':'Outer')
- box((.043+2.009)/2,(bottom+engineBedY)/2,s*z,2.009-.043,engineBedY-bottom,.081,K,0,name+'EngineBed')
+ // Scribe the aft ends inside the raked transom and the underside
+ // along the V. Preserve the level bearing plane under the engine feet.
+ const bed=box(0,0,0,1,1,.081,K,0,name+'EngineBed')
+ const p=bed.geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const aft=p.getX(i)<0,w=s*z+p.getZ(i)
+  const keel=hull(aft?0:2.009)[0][1]
+  const y=p.getY(i)>0?engineBedY:keel+Math.abs(w)*.265/.922+.006
+  p.setXYZ(i,aft?sternX(y)+.018:2.009,y,w)
+ }
+ bed.geometry.computeVertexNormals()
 
 }
 for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)

@@ -2609,3 +2609,12 @@ for(const side of ['Port','Starboard']){
  door.updateMatrixWorld(true)
  console.log('All four teak edges follow the head door throughout the swing')
 }
+for(const bed of groups[13].children.filter(m=>m.name.endsWith('EngineBed'))){
+ const p=bed.geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(bed.matrixWorld)
+  assert(v.x>.205*(.37-v.y)+.017,bed.name+' outside stern')
+  assert(v.y>-.61-.016*v.x+Math.abs(v.z)*.265/.922,bed.name+' below V bottom')
+ }
+}
+console.log('Four engine beds contained behind transom and above hull bottom')
