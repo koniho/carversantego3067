@@ -1589,9 +1589,12 @@ for(const s of S){
  const w=s*(sideWidth(h)+.001)
  rod([2.058,h,w],[mix(turnX,screenStart,.53),h,w],.004,K)
 }
+// Estimated from the starboard profile. Keep the sill and side stations
+// fixed and taper the forward rake out to the two side returns.
+const screenRise=.252,screenReach=.18+screenRise*Math.tan(41*P/180)
 const arc=bridgeEdge.map((b,i)=>{
  const a=(i/80-.5)*P
- return [b,[screenStart+.18*Math.cos(a),2.68,1.36*Math.sin(a)],[screenStart+.285*Math.cos(a),2.932,1.407*Math.sin(a)]]
+ return [b,[screenStart+.18*Math.cos(a),2.68,1.36*Math.sin(a)],[screenStart+screenReach*Math.cos(a),2.68+screenRise,1.407*Math.sin(a)]]
 })
 // Ease the forebody into the glass and feather the curvature out at the sides.
 function bridgeFace(i,t){
@@ -1603,7 +1606,7 @@ function bridgeFace(i,t){
  return p
 }
 grid(arc.map((_,i)=>seq(32,t=>bridgeFace(i,t).toArray())),W).name='BridgeForebody' 
-grid(arc.map(([b,p,q])=>[p,p.map((x,j)=>mix(x,q[j],.875))]),glass)
+grid(arc.map(([b,p,q])=>[p,p.map((x,j)=>mix(x,q[j],.875))]),glass).name="HelmWindshield"
 pipe(arc.map(a=>a[2])).name='WindscreenRail'
 pipe(arc.map((_,i)=>bridgeFace(i,.53).toArray()),.005,K)
 for(const i of [0,14,34,46,66,80]){
@@ -1626,7 +1629,7 @@ for(const s of S){
   rod([x,y-.004,s*z],[x,y+.009,s*z],.021)
  }
  grid([[3.22,2.68,1.36,3.061,2.845,1.348],[3.65,2.68,1.36,3.65,2.9,1.405],
-       [4.04,2.68,1.36,4.04,2.9,1.406],[screenStart,2.68,1.36,screenStart,2.9005,1.407]]
+       [4.04,2.68,1.36,4.04,2.9,1.406],[screenStart,2.68,1.36,screenStart,2.9005,1.401125]]
        .map(([x,y,w,a,b,c])=>[[x,y,w*s],[a,b,c*s]]),glass)
 }
 // Reference the stiles to the same glass plane as the end brackets.

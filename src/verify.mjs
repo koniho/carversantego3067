@@ -805,9 +805,14 @@ const compassCenter=railBounds('HelmCompass').getCenter(new Vector3())
 const screenFoot=boat.getObjectByName('WindscreenRail').geometry.parameters.path.getPoints(400)
  .reduce((a,b)=>Math.abs(a.z-wheelCenter.z)<Math.abs(b.z-wheelCenter.z)?a:b)
 const railReach=screenFoot.x-wheelCenter.x
-assert(railReach>.89 && railReach<.96)
+const glassVerts=scene.getObjectByName('HelmWindshield').geometry.attributes.position
+const sill=new Vector3().fromBufferAttribute(glassVerts,80)
+const rise=new Vector3().fromBufferAttribute(glassVerts,81).sub(sill)
+assert(Math.abs(sill.x-4.7776)<1e-5 && Math.abs(sill.y-2.68)<1e-5)
+assert(Math.abs(Math.atan2(rise.x,rise.y)*180/Math.PI-41)<.01)
+assert(railReach>.995 && railReach<1.025)
 assert(Math.abs(compassCenter.z-wheelCenter.z)<.001)
-assert(screenFoot.x-compassCenter.x>.3 && screenFoot.x-compassCenter.x<.38)
+assert(screenFoot.x-compassCenter.x>.41 && screenFoot.x-compassCenter.x<.465)
 console.log('Wheel to upper rail along helm centerline (m)',railReach)
 const landing=scene.getObjectByName('BoardingLanding'),lockerLedge=scene.getObjectByName('StarboardLockerStep')
 for(let i=0;i<=100;i++){
