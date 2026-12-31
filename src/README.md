@@ -289,7 +289,7 @@ View #162 shows the stainless handrail from the starboard fender rack to the coc
 - View 183 shows the fitted teak step, continuous port nightstand and upholstered berth edge.
 - View 184 opens the salon sump access. The carpeted board is estimated from the aisle photo at 24 × 18 inches fore-and-aft by athwartships. The lip reduces the clear opening by 26 mm on each dimension. The adjacent covers and sump equipment retain their positions.
 
-View 189 looks down on the dinette. The port edge runs perpendicular to the aft edge. The forward edge retains its angle. The cushions, seat base and wooden table support follow the same plan.
+View 189 looks down on the dinette. The port edge runs perpendicular to the aft edge. The forward taper and bowed aisle edge follow the companionway photos (view 258). Both port table corners share centers with the cushion fronts and wooden ledge. Estimated plan radii are 92 mm at the two port corners, 86 mm at the forward aisle corner and 123 mm at the aft aisle corner. The nominal inner seat radius is 110 mm before upholstery roll-off.
 
 Views 190–191 show the lidless Raritan Crown Head and its exposed starboard discharge elbow. Tap the seat to swing it on the rear hinge. Marine-size dimensions assumed from Raritan's [Crown Head drawing](https://raritaneng.com/pdf_files/crown_head/L1005crownheadv0203.pdf). Base details, hinge travel and underfloor hose routing are estimated.
 

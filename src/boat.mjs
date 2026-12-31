@@ -2966,7 +2966,7 @@ function arcRun(cx,cz,r,start,end){
 // Roll the ends of each pad separately. Measure the setback on each
 // depth contour so the inside of a tight corner retains its fan shape.
 function salonPad(line,y,h,depth,color,name,back,blue,flush){
- const radius=back?.034:.027
+ const radius=blue?(back?.019:.022):back?.034:.027
  const stations=seq(32,i=>{
   const a=2*P*i,f=v=>Math.sign(v)*Math.abs(v)**(back?.48:.37)
   const u=f(Math.cos(a)),v=f(Math.sin(a))
@@ -2982,8 +2982,11 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
  const rows=[]
  function ring(t,angle,side){
   rows.push(stations.map(({u,v,distances,length})=>{
-   const r=Math.min(radius,length*.33)
-   const start=flush?0:.002,end=.002
+   // Short inner seams expand in the final plan. Ease their roll-off
+   // in proportion to arc length so the fitted corners stay full.
+   const tight=blue&&!back&&line.length===25
+   const r=Math.min(radius,length*(tight?.06:.33))
+   const gap=tight?.0008:.002,start=flush?0:gap,end=gap
    const shift=side?r*Math.sin(angle):0
    const s=mix(start+r,length-end-r,t)+side*shift
    let i=1
@@ -2992,13 +2995,16 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
    const [x,z,n,m]=line[i-1].map((q,j)=>mix(q,line[i][j],f))
    const roll=side?r*(1-Math.cos(angle)):0
    const loft=Math.sin(P*s/length)
-   const gather=blue&&back?.0035*Math.sin(57*t+v*1.7+line[0][0]*8)*v*v*loft:0
+   // Narrow folds gather toward the stitched edges of each vinyl bolster.
+   const phase=(s+line[0][0])*121+v*1.2+1.9*Math.sin(33*s+v)
+   const fold=Math.pow(Math.max(0,Math.cos(phase)),4)
+   const gather=blue&&back?(.002-.009*fold)*v*v*loft:0
    const d=depth/2+u*(depth/2-roll)+(back?loft*(.008+gather)*(1+u)/2:0)
    return [x+n*d,y+v*(h/2-roll+(back?0:.009*loft)),z+m*d]
   }))
  }
  for(let j=5;j>0;j--)ring(0,j*P/10,-1)
- const count=Math.max(line.length-1,blue&&back?28:12)
+ const count=Math.max(line.length-1,blue&&back?Math.ceil(stations[0].length*120):18)
  for(let j=0;j<=count;j++)ring(j/count,0,0)
  for(let j=1;j<=5;j++)ring(1,j*P/10,1)
  const mesh=grid(rows,color)
@@ -3006,12 +3012,31 @@ function salonPad(line,y,h,depth,color,name,back,blue,flush){
  for(const row of [rows[0],rows.at(-1)])face(row.slice(0,-1),color)
  if(!back)pipe(rows.map(row=>row[0]),.0028,blue?'6284a2':'e3ded4')
 }
-// Keep the aft and port runs perpendicular. Only the forward return
-// rakes toward the aisle. The back of the cushions stays against the liner.
+// One inner contour for the dinette, the ledge and the tabletop.
+// A normal offset keeps the reveal even through both tangent arcs.
+const frontSlope=.30,frontAngle=Math.atan(frontSlope),frontScale=Math.hypot(1,frontSlope)
+const aftCentre=2.551,turnZ=-.738,turnR=.104
+const frontCentre=3.632+frontSlope*turnZ-turnR*frontScale
 function dinettePlan(x,z){
- const along=T.MathUtils.clamp((x-2.486)/(3.482-2.486),0,1)
- const rake=(3.653+.53*z-3.521)*along*T.MathUtils.clamp((4.062-x)/.48,0,1)
- return new T.Vector2(x+rake,z)
+ const dx=x-T.MathUtils.clamp(x,2.486,3.482),dz=Math.min(0,z+.839)
+ const radial=Math.hypot(dx,dz),depth=.58-radial
+ // Keep the back of the upholstered run aligned with the hull liner.
+ const weight=T.MathUtils.smoothstep(depth,.09,.47)
+ if(!weight)return new T.Vector2(x,z)
+ const r=turnR+.541-depth
+ const at=(a,b)=>new T.Vector2(mix(x,a,weight),mix(z,b,weight))
+ if(x<=2.486){
+  if(z>=-.839)return at(aftCentre-r,-turnZ*z/.839)
+  return at(aftCentre+r*dx/radial,turnZ+r*dz/radial)
+ }
+ if(x<=3.482)return at(mix(aftCentre,frontCentre,(x-2.486)/.996),turnZ-r)
+ const last=-frontAngle
+ if(z<-.839){
+  const t=1+Math.atan2(dz,dx)*2/P,a=mix(-P/2,last,t)
+  return at(frontCentre+r*Math.cos(a),turnZ+r*Math.sin(a))
+ }
+ const v=mix(turnZ-r*Math.sin(frontAngle),portEdge,(z+.839)/(portEdge+.839))
+ return at(frontCentre+frontSlope*(v-turnZ)+r*frontScale,v)
 }
 function lounge(paths,blue){
  const side=blue?'Port':'Starboard',color=blue?A:W,pads=[]
@@ -3037,7 +3062,7 @@ function lounge(paths,blue){
    const offset=blue?.089*Math.max(0,m):0
    return [x+n*offset,z+m*offset,n,m]
   })
-  const pieces=line.length===25?3:line.length===2&&Math.abs(line[0][1]-line[1][1])>.8?2:1
+  const pieces=blue?1:line.length===25?3:line.length===2&&Math.abs(line[0][1]-line[1][1])>.8?2:1
   for(let j=0;j<pieces;j++){
    const segment=pieces===1?back:line.length===25?back.slice(j*8,j*8+9):
     [j/2,(j+1)/2].map(t=>back[0].map((v,k)=>mix(v,back[1][k],t)))
@@ -3113,15 +3138,23 @@ for(const x of [2.697,3.283]){
 // Photo estimate looking forward from the stairs. Keep the exposed
 // aisle edge bowed, with a tighter radius at the forward tip.
 const dining=new T.Shape()
-const aftCorner=dinettePlan(2.459,-.839)
-dining.moveTo(aftCorner.x,aftCorner.y)
-dining.quadraticCurveTo(...dinettePlan(2.459,-.866).toArray(),...dinettePlan(2.486,-.866).toArray())
-dining.lineTo(...dinettePlan(3.482,-.866).toArray())
-dining.quadraticCurveTo(...dinettePlan(3.509,-.866).toArray(),...dinettePlan(3.509,-.839).toArray())
-dining.lineTo(3.641-.53*.104,-.104)
-dining.bezierCurveTo(3.629,-.023,3.6,.009,3.522,.026)
-dining.bezierCurveTo(3.28,.084,2.851,.066,2.573,.005)
-dining.quadraticCurveTo(2.459,-.014,2.459,-.112)
+const edgeR=turnR-.012, aftXTable=aftCentre-edgeR
+dining.moveTo(aftXTable,turnZ)
+dining.absarc(aftCentre,turnZ,edgeR,P,1.5*P,false)
+dining.lineTo(frontCentre,turnZ-edgeR)
+dining.absarc(frontCentre,turnZ,edgeR,-P/2,-frontAngle,false)
+// A broad sweep along the aisle with eased corners at both ends.
+const dineZ=-.104,dineX=frontCentre+frontSlope*(dineZ-turnZ)+edgeR*frontScale
+dining.lineTo(dineX,dineZ)
+// Both aisle rounds meet the bowed edge on its tangent. The aft corner
+// is broader than the forward one in the view from the companionway.
+const aftRound=.123,foreRound=.086,aftZ=-.141
+const a0=P/2-.144,a1=P/2+.18
+const fx=dineX-foreRound*Math.cos(frontAngle),fz=dineZ+foreRound*Math.sin(frontAngle)
+dining.absarc(fx,fz,foreRound,-frontAngle,a0,false)
+const p0=dining.currentPoint.clone(),p1=new T.Vector2(aftXTable+aftRound+aftRound*Math.cos(a1),aftZ+aftRound*Math.sin(a1))
+dining.bezierCurveTo(p0.x-.31,p0.y+.31/Math.tan(a0),p1.x+.31,p1.y-.31/Math.tan(a1),p1.x,p1.y)
+dining.absarc(aftXTable+aftRound,aftZ,aftRound,a1,P,false)
 dining.closePath()
 counterTop(dining,.812)
 const [trim,laminate]=root.children.slice(-2)

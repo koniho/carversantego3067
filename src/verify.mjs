@@ -346,7 +346,7 @@ for (const name of ['SelectorFeed1','SelectorFeed2']){
  assert(gapSamples>0)
 }
 console.log('Both cable jackets pass inside the wall gap, clear of the aft deck')
-for(const [side,index,seats,backs] of [['Port',8,6,22],['Starboard',9,5,7]]){
+for(const [side,index,seats,backs] of [['Port',8,6,12],['Starboard',9,5,7]]){
  const parts=groups[index].children
  assert.equal(groups[index].getObjectByName(side+'Cushions').children.filter(p=>p.name.startsWith(side+'Seat')).length,seats)
  assert.equal(parts.filter(p=>p.name.startsWith(side+'Back')).length,backs)
@@ -1904,7 +1904,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
  const contact=railBounds('DinetteSupportLip').max.y
  const lowering=openings.find(a=>a.table).amount
  assert(Math.abs(contact-railBounds('DinetteTeakEdge').min.y-lowering)<1e-5)
- for(const [x,z] of [[2.47,-.22],[2.466,-.805],[2.528,-.857],[2.831,-.857],[3.094,-.857],[3.274,-.68],[3.353,-.532]]){
+ for(const [x,z] of [[2.47,-.22],[2.468,-.69],[2.572,-.821],[2.831,-.821],[3.28,-.821],[3.408,-.68],[3.453,-.54]]){
   const ray=new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0))
   const hit=ray.intersectObject(lip)[0]
   assert(hit&&Math.abs(hit.point.y-contact)<1e-5&&ray.intersectObject(edge).length,'Bearing at '+x+','+z)
@@ -2810,4 +2810,27 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  assert(aft.intersectObject(web).length)
  assert(boat.getObjectByName('DinetteBilgePump') && boat.getObjectByName('DinetteFloat'))
  console.log('Checked both port dinette lids, sole cutout, bilge hardware and open aft limber passage')
+}
+{
+ const shape=boat.getObjectByName('DinetteTeakEdge').geometry.parameters.shapes
+ const edges=shape.curves
+ for(let i=0;i<edges.length;i++){
+  const a=edges[i],b=edges[(i+1)%edges.length]
+  assert(a.getPoint(1).distanceTo(b.getPoint(0))<1e-6)
+  assert(a.getTangent(1).dot(b.getTangent(0))>.99999,'Smooth dining table join '+i)
+ }
+ const rounds=edges.filter(c=>c.isEllipseCurve)
+ assert.equal(rounds.length,4)
+ const deck=boat.getObjectByName('PortSeatDeck'),lip=boat.getObjectByName('DinetteSupportLip')
+ for(const [i,c] of rounds.slice(0,2).entries()){
+  const pad=boat.getObjectByName(i?'PortSeat4':'PortSeat1')
+  for(let j=1;j<20;j++){
+   const p=c.getPoint(j/20)
+   const hits=(part,r)=>new Raycaster(new Vector3(c.aX+(p.x-c.aX)*r/c.xRadius,.7,c.aY+(p.y-c.aY)*r/c.yRadius),new Vector3(0,-1,0)).intersectObject(part).length
+   assert(hits(lip,.085),'bearing under curved corner')
+   assert(!hits(deck,.101)&&hits(deck,.107),'deck radius')
+   assert(!hits(pad,.107)&&hits(pad,.115),'pad radius')
+  }
+ }
+ console.log('All eight table joins tangent. Port corner clearances and ledge checked at 38 positions.')
 }
