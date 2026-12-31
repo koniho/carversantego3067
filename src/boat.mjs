@@ -4783,7 +4783,7 @@ function pumpMount(x,z,w,l){
  pipe([[x+.073,-.375,-.017],[4.374,-.375,-.016],[4.428,-.363,.011],[4.47,-.354,.011]],.014,'e0d9c7')
  for(const u of [4.31,4.324])rod([u,-.375,-.017],[u+.008,-.375,-.017],.0165,C)
 }
-rod([4.057,-.332,-.211],[4.742,-.332,-.211],.019,B)
+rod([4.25,-.332,-.211],[4.742,-.332,-.211],.019,B)
 rod([4.511,-.332,-.211],[4.623,-.332,-.211],.038,W)
 for(let x of [4.466,4.483,4.642,4.66,4.712,4.729])rod([x,-.332,-.211],[x+.009,-.332,-.211],.022,C)
 // Each skin fitting is centered on the vertical valve. Tilt its seat to
@@ -4808,14 +4808,64 @@ function skinIntake(name,x,z){
  }
  return bottom
 }
-for(let z of [-.212,.171]){
- const bottom=skinIntake(z<0?'AC':'Unused',4.058,z)
- rod([4.058,bottom,z],[4.058,-.295,z],.027,brass)
- rod([4.058,-.281,z],[3.961,-.281,z+.046],.011,Y)
+// Bronze inline valves. Handles start across the vertical waterway.
+function ballValve(id,x,z,bottom,y,connected){
+ const start=root.children.length
+ const bronze='a58b66',gold='b59a6c',steel='a4a5a3',yellow='efbc27'
+ const stem=(a,b,r,c,r2=r)=>rod([x,y+a,z],[x,y+b,z],r,c,r2)
+ const hex=(a,b,r,c)=>add(new T.CylinderGeometry(r,r,b-a,6),c,x,y+(a+b)/2,z)
+ stem(bottom-y,-.032,.015,gold)
+ hex(-.052,-.044,.024,bronze)
+ stem(-.042,-.033,.022,'886041')
+ stem(-.033,.011,.021,bronze,.023).name=id+'ValveBody'
+ hex(.009,.034,.024,bronze)
+ stem(.034,.044,.015,'ccb58b')
+ for(let i=0;i<4;i++)stem(.034+i*.002,.035+i*.002,.0156,gold)
+ hex(.043,.051,.019,gold).name=id==='Unused'?'UnusedStarboardSeacock':id+'Adapter'
+ if(connected){
+  stem(.051,.067,.013,bronze)
+  stem(.061,.105,.017,'dedbd0')
+  for(const [a,sign] of [[.065,1],[.084,-1]]){
+   stem(a,a+.011,.0183,C)
+   box(x+sign*.007,y+a+.005,z+.016,.017,.009,.008,steel,.002)
+   rod([x-.012,y+a+.005,z+.019],[x+.012,y+a+.005,z+.019],.0035,C)
+   for(let j=-3;j<=3;j++){
+    const u=sign*(1.3+j*.18)
+    const slot=box(x+.0183*Math.sin(u),y+a+.005,z+.0183*Math.cos(u),.0012,.007,.0006,F)
+    slot.rotation.y=u;slot.rotateZ(-.28)
+   }
+  }
+ }else{
+  stem(.051,.052,.013,B)
+  add(new T.TorusGeometry(.013,.0015,6,24),gold,x,y+.052,z).rotation.x=P/2
+ }
+ const boss=(a,b,r,c)=>rod([x,y,z+a],[x,y,z+b],r,c)
+ boss(.012,.028,.014,bronze)
+ boss(.028,.043,.006,'786349')
+ const pivot=z+.034
+ movable(id+'BallValve',[x,y,pivot],'rz',-P/2,()=>{
+  box(x-.014,y,pivot,.05,.017,.004,steel,.002)
+  box(x-.028,y,pivot,.018,.019,.004,steel,.001).rotation.y=.35
+  box(x-.073,y,pivot+.003,.084,.021,.008,yellow,.003,id+'Grip')
+  const badge=add(new T.PlaneGeometry(.076,.016),yellow,x-.073,y,pivot+.0072,id+'Mark')
+  helmPrint(badge,256,54,(c,text)=>{
+   c.fillStyle='#efbc27';c.fillRect(0,0,256,54)
+   c.fillStyle='#362d1b';c.font='italic bold 42px Georgia, serif';c.fillText('Apollo',99,29)
+   text('ON',214,13,15,40,'#362d1b');text('OFF',214,41,15,40,'#362d1b')
+  })
+ })
+ const a=openings.at(-1)
+ a.valve=true
+ boss(.036,.038,.011,C)
+ add(new T.CylinderGeometry(.009,.009,.005,6),steel,x,y,z+.0405).rotation.x=P/2
+ boss(.043,.044,.005,'82694f')
+ for(const part of root.children.slice(start))if(part.isMesh)part.userData.valveHandle=a.g.name
 }
-// Starboard sump seacock has no hose attached.
-rod([4.058,-.295,.171],[4.058,-.276,.171],.018,brass).name='UnusedStarboardSeacock'
-rod([4.058,-.276,.171],[4.058,-.275,.171],.012,B)
+for(let z of [-.212,.171]){
+ const id=z<0?'AC':'Unused',bottom=skinIntake(id,4.058,z)
+ ballValve(id,4.058,z,bottom,-.352,z<0)
+}
+pipe([[4.058,-.252,-.212],[4.058,-.232,-.212],[4.083,-.219,-.212],[4.138,-.239,-.212],[4.181,-.31,-.212],[4.209,-.332,-.211],[4.26,-.332,-.211]],.017,'dedbd0')
 pipe([[4.573,-.32,.19],[4.612,-.311,.299],[4.917,-.19,.389]],.018,W)
 group('Fresh water • 45 US gal')
 const inch=.0254,tl=33*inch,tw=22.5*inch,th=15.5*inch
@@ -5095,12 +5145,21 @@ function coolingDrain(name,seat,axis){
  nut(.015,.006,.01,brass).name=name+'Bushing'
  rod(at(.013).toArray(),at(.016).toArray(),.009,'855722')
  for(const d of [.0135,.015])rod(at(d).toArray(),at(d+.0007).toArray(),.0096,brass)
- const head=add(new T.CylinderGeometry(.0115,.0115,.01,6),brass,...at(.021).toArray(),name)
- head.quaternion.setFromUnitVectors(V(0,1,0),axis)
- const bevel=add(new T.CylinderGeometry(.0098,.0115,.0017,6),brass,...at(.02685).toArray())
- bevel.quaternion.copy(head.quaternion)
- rod(at(.02766).toArray(),at(.0278).toArray(),.0056,'60421e',.005)
- rod(at(.0278).toArray(),at(.0279).toArray(),.0047,'2c2118')
+ // Rounded cast thumb wings on a turned stem, with the hex adapter left fixed.
+ const head=rod(at(.0155).toArray(),at(.025).toArray(),.0067,brass,.0062)
+ head.name=name
+ const ears=new T.Shape()
+ ears.moveTo(-.015,.0038)
+ ears.quadraticCurveTo(-.017,-.0047,-.01,-.0047)
+ ears.lineTo(.01,-.0047)
+ ears.quadraticCurveTo(.017,-.0047,.015,.0038)
+ ears.lineTo(.014,.0043)
+ ears.quadraticCurveTo(0,.0026,-.015,.0038)
+ const wings=new T.ExtrudeGeometry(ears,{depth:.0036,bevelThickness:.0006,bevelSize:.0006,bevelSegments:2,curveSegments:6})
+ wings.translate(0,0,-.0018)
+ const thumb=add(wings,brass,...at(.021).toArray(),name+'Wings')
+ thumb.quaternion.setFromUnitVectors(V(0,1,0),axis)
+ thumb.rotateY(axis.y?-.26:.32)
 }
 for(let s of S){
 let z=.713*s
@@ -5893,7 +5952,7 @@ for(let s of S){
 }
 export {hull}
 
-export const clips=openings.map(({g,axis,amount})=>{
+function openingClip({g,axis,amount}){
  const articulated=openings.find(a=>a.g===g&&(a.tambour||a.rope))
  if(articulated){
   const times=seq(32,u=>u*.75)
@@ -5937,7 +5996,8 @@ export const clips=openings.map(({g,axis,amount})=>{
   [...middlePosts.position.toArray(),...middlePosts.position.clone().add(V(0,-drop/2,0)).toArray()]))
  if(g===berthHatch.g)tracks.push(new T.VectorKeyframeTrack('BerthBedding.scale',[0,.001],[1,1,1,0,0,0],T.InterpolateDiscrete))
  return new T.AnimationClip('Open '+g.name,.75,tracks)
-})
+}
+export const clips=openings.map(openingClip)
 // Swing across the face of the wall. The clapper lags the shell and
 // rebounds independently. Both tracks finish exactly at rest.
 const ringTimes=seq(96,u=>u*2.4)
@@ -6074,12 +6134,10 @@ group('Generator cooling • sea strainer and pump')
  const x=fuelAft-.091,z=1.185, bronze='b0884e', shell='b8d6dc', hose='ae4a39'
  const bottom=skinIntake('Generator',x,z)
  const axis=(h,r,c)=>rod([x,h[0],z],[x,h[1],z],r,c)
- axis([bottom,-.088],.019,bronze)
- axis([bottom+.042,bottom+.112],.031,bronze)
- rod([x,bottom+.078,z],[x-.089,bottom+.078,z],.009,bronze)
- box(x-.091,bottom+.121,z,.015,.101,.021,R,.005)
- axis([-.093,.144],.014,K).name='IntakeRiser'
- for(const y of [-.084,-.066,.113,.131])axis([y,y+.008],.016,C)
+ ballValve('Generator',x,z,bottom,-.19,true)
+ clips.push(openingClip(openings.at(-1)))
+ axis([-.09,.144],.017,'dedbd0').name='IntakeRiser'
+ for(const y of [.113,.131])axis([y,y+.008],.019,C)
  axis([.137,.183],.025,bronze)
  // Pale bowl, screened basket and ribbed inspection lid on a mounting bracket.
  box(x+.075,.263,z,.013,.223,.154,W,.004)
@@ -6913,31 +6971,35 @@ for(const s of S){
  tube([.019,.008,-.087],[.031,.008,-.087],.021,B)
  for(const t of S)tube([.021,.008,-.087+t*.029],[.028,.008,-.087+t*.029],.005,C)
  const feed=[[.047,.008,-.087],[.079,.008,-.087],[.088,-.005,-.149],[.083,-.014,-.237],
-  [.114,-.012,-.302],[.242,-.009,-.302],[.417,-.006,-.281]]
+  [.114,-.012,-.302],[.242,-.009,-.302],[.417,-.009,-.247]]
  // MerCruiser Design II (16413 family). Both versions have the same visible
  // bridge under the installed hoses. The check balls are not visible.
  const cast='20252b',tilt=.16
  const cross=(h,d)=>[.95+Math.tan(tilt)*d,h,d]
  const inletPort=cross(.283,-.076)
- const rise=[[.775,0,-.279],[.807,0,-.28],[.822,.008,-.33],[.817,.026,-.381],
+ const rise=[[.775,-.009,-.247],[.808,-.009,-.252],[.822,.008,-.33],[.817,.026,-.381],
   [.817,.069,-.407],[.827,.143,-.412],[.821,.259,-.386],[.826,.298,-.316],
   [.87,.323,-.268],[.911,.329,-.217],[.936,.285,-.152],[.932,.283,-.108],inletPort]
  if(s>0){
   // The cooler barrel carries incoming drive water. The two small ports
   // are the separate hydraulic return from the assist to the reservoir.
-  const barrel=(a,b,r,c)=>tube([a,0,-.279],[b,0,-.279],r,c)
+  const barrel=(a,b,r,c)=>tube([a,-.009,-.247],[b,-.009,-.247],r,c)
   barrel(.46,.785,.014,copper).name='SteeringCoolerWaterCore'
   barrel(.501,.743,.027,'34454a').name='StarboardSteeringCooler'
   for(const x of [.501,.743])barrel(x-.008,x+.008,.029,copper)
   for(const x of [.54,.704]){
    barrel(x-.006,x+.006,.029,C)
-   tube([x,0,-.26],[x,0,-.227],.009,brass)
+   const port=(y,h,r,c)=>tube([x,y,-.247],[x,h,-.247],r,c)
+   port(-.033,-.045,.011,brass)
+   port(-.045,-.069,.008,brass).name=x<.6?'AssistBarb':'ReservoirBarb'
+   port(-.049,-.053,.0095,brass)
   }
-  hose('WaterToCooler',[...feed,[.473,0,-.279]])
+  hose('WaterToCooler',[...feed,[.473,-.009,-.247]])
   hose('CoolerToThermostat',rise)
   hose('AssistReturn',[[.147,.284,.169],[.126,.315,.169],[.101,.321,0],[.096,.289,-.181],
-   [.108,.169,-.247],[.105,.092,-.29],[.146,.063,-.302],[.26,.028,-.288],[.336,.015,-.222],[.504,.01,-.216],[.54,0,-.231]],.007,'343940')
-  hose('ReservoirReturn',[[.704,0,-.231],[.742,-.012,-.22],[.848,-.018,-.239],[.868,.001,-.298],[.877,.036,-.307],[.932,.054,-.29],[.955,.109,-.24]],.007,'343940')
+   [.108,.169,-.247],[.105,.092,-.29],[.146,.063,-.302],[.255,.026,-.319],
+   [.336,-.053,-.302],[.481,-.094,-.269],[.526,-.094,-.25],[.54,-.079,-.247],[.54,-.064,-.247]],.007,'343940')
+  hose('ReservoirReturn',[[.704,-.064,-.247],[.704,-.083,-.247],[.724,-.102,-.25],[.797,-.093,-.266],[.848,-.052,-.282],[.868,.001,-.298],[.877,.036,-.307],[.932,.054,-.29],[.955,.109,-.24]],.007,'343940')
  }else hose('DriveToThermostat',[...feed.slice(0,2),[.087,.042,-.162],[.094,.129,-.22],
   [.107,.152,-.308],[.143,.147,-.387],[.251,.145,-.414],[.485,.144,-.413],
   [.743,.143,-.412],...rise.slice(5)])

@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,57)
+assert.equal(loaded.animations.length,60)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -2109,6 +2109,7 @@ console.log('Forward stripe and lower tier match the forward window rake')
    const id=(s<0?'Port':'Starboard')+'Engine'+(t<0?'Port':'Starboard')+part+'Drain'
    const plug=engine.getObjectByName(id)
    assert(plug && plug.material.color.getHex()===0xb18a42,id)
+   assert(berthBox(id+"Wings").getSize(new Vector3()).x>.028)
    const tip=plug.getWorldPosition(new Vector3())
    const hit=new Raycaster(eye,tip.clone().sub(eye).normalize()).intersectObject(engine)[0]
    assert(hit.point.distanceTo(tip)<.014,id+' visibility')
@@ -2217,6 +2218,11 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
   }
   assert.equal(!!groups[i].getObjectByName('StarboardSteeringCooler'),i===48)
   if(i===48){
+   for(const [key,t] of [['Assist',1],['Reservoir',0]]){
+    const end=line(key+'Return').getPoint(t),barb=berthBox(key+'Barb')
+    assert(barb.distanceToPoint(end)<.001 && end.y<berthBox('StarboardSteeringCooler').min.y)
+    assert(line(key+'Return').getPoint(t? .97:.03).y<end.y)
+   }
    touches(inlet.getPoint(1),'SteeringCoolerWaterCore')
    touches(feed.getPoint(0),'SteeringCoolerWaterCore')
    touches(line('ReservoirReturn').getPoint(1),'StarboardSteeringPump')
@@ -2637,3 +2643,20 @@ for(const bed of groups[13].children.filter(m=>m.name.endsWith('EngineBed'))){
  }
 }
 console.log('Four engine beds contained behind transom and above hull bottom')
+
+for(const id of ['AC','Unused','Generator']){
+ const a=openings.find(v=>v.g.name===id+'BallValve')
+ const grip=a.g.getObjectByName(id+'Grip')
+ for(const t of [0,.25,.5,.75,1,0]){
+  a.g.rotation.z=t*a.amount
+  a.g.parent.updateWorldMatrix(true,true)
+  const eye=a.g.position.clone().add(new Vector3(-.123,.089,.276))
+  const point=grip.getWorldPosition(new Vector3())
+  const hit=new Raycaster(eye,point.clone().sub(eye).normalize()).intersectObject(a.g.parent)[0]
+  assert.equal(hit.object.parent,a.g,id+' lever accessible')
+  const p=point.sub(a.g.position)
+  assert(Math.abs(p.x+.073*Math.cos(t*Math.PI/2))<1e-6)
+  assert(Math.abs(p.y-.073*Math.sin(t*Math.PI/2))<1e-6)
+ }
+}
+console.log('Three independent valve handles sweep from horizontal to vertical and return')
