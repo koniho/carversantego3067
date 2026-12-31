@@ -4019,10 +4019,16 @@ box(5.045,1.014,-1.309,.027,.03,.027,W)
 box(4.866,.725,-1.073,.138,.069,.053,W)
 // Bow-side hinge. Aft jamb keeps the swinging edge clear of the peninsula.
 box(4.843,.842,-.42,.071,1.482,.042,W)
-box(4.875,.842,-.389,.013,1.482,.019,D)
 for(let y of [.225,.84,1.454])rod([5.485,y,-.381],[5.485,y+.067,-.381],.009,C)
 movable('HeadDoor',[5.485,.842,-.381],'ry',P/2,()=>{
- box(5.181,.842,-.391,.600,1.482,.026,W,.006)
+ // Full-depth teak edging follows the leaf on both faces. Keep the
+ // original swing envelope and run each stile through the corners.
+ const width=.6,height=1.482,edge=.013,x=5.181,y=.842,z=-.391
+ box(x,y,z,width-2*edge,height-2*edge,.026,W,.002,'HeadDoorPanel')
+ for(const s of S){
+  box(x+s*(width-edge)/2,y,z,edge,height,.029,D,.0015,s<0?'HeadLatchTrim':'HeadHingeTrim')
+  box(x,y+s*(height-edge)/2,z,width-2*edge,edge,.029,D,.0015,s<0?'HeadBottomTrim':'HeadTopTrim')
+ }
  rod([4.929,.874,-.43],[4.929,.874,-.341],.012,C)
  for(let z of [-.427,-.344])rod([4.922,.874,z],[4.984,.874,z],.009,C)
 })

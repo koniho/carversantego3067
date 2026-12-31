@@ -2593,3 +2593,19 @@ for(const side of ['Port','Starboard']){
  assert(Math.abs(railBounds('HelmBack').getCenter(new Vector3()).z-base.getCenter(new Vector3()).z)<.001)
  console.log('Helm bench meets deck edge and starboard wing',base)
 }
+{
+ const door=scene.getObjectByName('HeadDoor')
+ const parts=['HeadLatchTrim','HeadHingeTrim','HeadBottomTrim','HeadTopTrim'].map(n=>door.getObjectByName(n))
+ const panel=door.getObjectByName('HeadDoorPanel')
+ for(const m of parts)assert(m.parent===door && m.material.map)
+ const initial=door.rotation.y
+ for(const angle of [0,Math.PI/4,Math.PI/2]){
+  door.rotation.y=angle
+  door.updateMatrixWorld(true)
+  const bounds=new Box3().setFromObject(panel,true)
+  for(const m of parts)assert(new Box3().setFromObject(m,true).expandByScalar(.0001).intersectsBox(bounds))
+ }
+ door.rotation.y=initial
+ door.updateMatrixWorld(true)
+ console.log('All four teak edges follow the head door throughout the swing')
+}
