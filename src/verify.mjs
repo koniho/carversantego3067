@@ -2678,6 +2678,10 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   if(line==='ACCondensateDrain')assert(end.x>center.x&&end.z>tub.max.z)
   if(line==='SumpSuction')assert(Math.abs(end.x-4.573)<.001&&end.z>tub.max.z)
  }
+ const mount=bounds('ACWallMount'),foot=bounds('ACMotorFoot')
+ assert(mount.intersectsBox(bounds('SumpForwardWall')) && mount.min.y>-.4135)
+ assert(foot.intersectsBox(mount) && foot.intersectsBox(bounds('LittleGiant3-MD-SC')))
+ assert(bounds('PARSuctionBarb').min.x>bounds('PARDischargeBarb').max.x)
  assert(motor.max.z<bounds('PARSuctionBarb').min.z)
  assert(bounds('PARSuctionBarb').containsPoint(path('SumpSuction').getPoint(0)))
  assert(bounds('PARDischargeBarb').containsPoint(path('PARDischargeLoop').getPoint(0)))

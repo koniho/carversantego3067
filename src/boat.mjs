@@ -4775,10 +4775,17 @@ function pumpMount(x,z,w,l){
  }
 }
 {
- const x=4.819,y=-.332,head='b5d1ce',black='282528',grey='647580'
+ const x=4.874,y=-.332,head='b5d1ce',black='282528',grey='647580'
  const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
- pumpMount(x,.026,.164,.106)
- box(x,-.388,.026,.087,.036,.088,head,.006)
+ // Forward bulkhead and vertical motor foot. Keep the discharge above the pump.
+ box(4.96,-.331,0,.014,.171,.566,K,.003).name='SumpForwardWall'
+ box(4.947,y,.033,.012,.14,.158,'c6cecd',.004).name='ACWallMount'
+ box(4.929,y,.022,.034,.072,.084,head,.005).name='ACMotorFoot'
+ for(const s of S)for(const t of S){
+  const a=y+s*.054,b=.033+t*.063
+  rod([4.938,a,b],[4.942,a,b],.009,K)
+  add(new T.CylinderGeometry(.006,.006,.006,6),C,4.936,a,b).rotation.z=P/2
+ }
  barrel(-.054,.052,.051,black).name='LittleGiant3-MD-SC'
  barrel(.049,.148,.057,'332d2e')
  barrel(.148,.156,.057,black,.05)
@@ -4796,9 +4803,9 @@ function pumpMount(x,z,w,l){
  motorPlate(x,y,.0514,-.016,.023,1.54,'dbdcd5','3-MD-SC',.0026,B)
  motorPlate(x,y,.0514,.004,.015,1.54,'e2dfd2','581503',.002,B)
  motorPlate(x,y,.0575,.086,.034,1.14,'d9d7c4','CAUTION',.0023,R)
- pipe([[x,y,.152],[x,y,.197],[4.847,-.312,.24],[4.902,-.303,.278],[4.95,-.31,.32]],.005,B)
+ pipe([[x,y,.152],[x,y,.197],[4.882,-.312,.24],[4.902,-.303,.29],[4.95,-.31,.32]],.005,B)
  // Axial intake and tangential discharge with a short grey street elbow.
- pipe([[4.742,y,-.211],[4.786,y,-.211],[x,y,-.197],[x,y,-.153]],.019,'303031')
+ pipe([[4.742,y,-.211],[4.833,y,-.211],[x,y,-.197],[x,y,-.153]],.019,'303031')
  for(const u of [-.163,-.177]){
   barrel(u-.005,u+.005,.021,C)
   box(x,y+.021,u,.023,.009,.009,C,.002)
@@ -4834,20 +4841,19 @@ function pumpMount(x,z,w,l){
  barrel(-.066,-.059,.009,C)
  rod([x+.019,y,-.054],[x,-.336,-.017],.009,C)
  // Turn the mount, head, fittings, lettering and motor together around the pad.
- rod([x+.042,-.375,-.017],[x+.084,-.375,-.017],.018,H).name='PARSuctionBarb'
- rod([x-.04,-.375,-.017],[x-.079,-.375,-.017],.017,H).name='PARDischargeBarb'
+ rod([x+.042,-.375,-.017],[x+.084,-.375,-.017],.018,H).name='PARDischargeBarb'
+ rod([x-.04,-.375,-.017],[x-.079,-.375,-.017],.017,H).name='PARSuctionBarb'
  const turn=new T.Matrix4().makeRotationY(P).setPosition(2*x,0,.144)
  for(const part of root.children.slice(start))part.applyMatrix4(turn)
  pipe([[x,y,-.046],[x,-.347,-.076],[4.265,-.39,-.108],[4.381,-.39,-.129],
   [4.427,-.35,-.15],[4.541,-.318,-.16],[4.68,-.309,-.157]],.004,B)
- // Aft-facing suction turns outboard to the photographed starboard side outlet.
- pipe([[x-.074,-.375,.161],[4.124,-.375,.161],[4.107,-.368,.2],
-  [4.134,-.354,.243],[4.25,-.347,.259],[4.47,-.336,.268],
-  [4.546,-.324,.258],[4.571,-.32,.24],[4.573,-.32,.219]],.014,'e0d9c7').name='SumpSuction'
- // Trace only the visible return bend toward port.
- pipe([[x+.074,-.375,.161],[4.342,-.375,.161],[4.366,-.373,.124],
-  [4.37,-.369,.051],[4.358,-.358,-.063],[4.327,-.371,-.143],
-  [4.303,-.386,-.225]],.014,'d5c8a8').name='PARDischargeLoop'
+ // The inlet faces the container. The opposite barb discharges toward port.
+ pipe([[x+.073,-.375,.161],[4.337,-.375,.161],[4.36,-.359,.19],
+  [4.383,-.343,.239],[4.467,-.33,.26],[4.542,-.323,.258],
+  [4.57,-.32,.242],[4.573,-.32,.219]],.014,'e0d9c7').name='SumpSuction'
+ pipe([[x-.075,-.375,.161],[4.122,-.375,.161],[4.101,-.374,.13],
+  [4.102,-.372,.058],[4.113,-.367,-.068],[4.154,-.369,-.136],
+  [4.213,-.383,-.165],[4.243,-.387,-.232]],.014,'d5c8a8').name='PARDischargeLoop'
  for(const u of [4.13,4.143,4.306,4.319])rod([u,-.375,.161],[u+.008,-.375,.161],.0165,C)
 }
 // Ron-Vik 5733390. Overall 5 3/8 in high, 3 5/8 in across the ports.
@@ -6512,7 +6518,7 @@ group('Berth equipment • water heater and AC')
   for(const d of [.024,.04,curve.getLength()-.035,curve.getLength()-.018])
    rod(curve.getPointAt((d-.003)/curve.getLength()).toArray(),curve.getPointAt((d+.003)/curve.getLength()).toArray(),r+.002,C)
  }
- line('ACCoolingSupply',[[4.856,-.242,-.075],[4.856,-.242,-.026],[4.86,-.229,.079],
+ line('ACCoolingSupply',[[4.911,-.242,-.075],[4.911,-.242,-.026],[4.894,-.222,.079],
   [4.865,-.14,.217],[4.941,-.14,.265],[5.003,-.14,.265],[5.125,-.14,.265],
   [5.93,-.14,.265],[6.036,-.14,.265],[6.134,-.14,.265],[6.324,-.077,.142],
   [6.513,-.019,.102],[6.556,.049,.098],[6.562,.107,.098],
