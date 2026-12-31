@@ -2559,3 +2559,20 @@ for(const name of ['HelmTread1','HelmTread2','HelmTread3','HelmTread4','HelmTrea
  for(let i=1;i<position.count;i++)assert(Math.abs((uv.getX(i)-uv.getX(0))*.62-(position.getZ(i)-position.getZ(0)))<.007)
 }
 console.log('Oiled teak shared by seven treads with grain along the span')
+{
+ const rack=scene.getObjectByName('FenderRack')
+ const ray=(x,y,z,dx,dy,dz)=>new Raycaster(new Vector3(x,y,z),new Vector3(dx,dy,dz)).intersectObject(rack)[0]
+ for(const z of [-.417,-.139,.139,.417])assert.equal(ray(-.339,1,z,0,-1,0).object.name,'FenderPan')
+ assert(ray(-.36,.613,-.545,0,0,1).distance>1.11)
+ for(const s of [-1,1]){
+  assert(!ray(-.65,.526,.474*s,1,0,0))
+  assert(ray(-.65,.54,.474*s,1,0,0).object.name.endsWith('WeepWall'))
+ }
+ console.log('Open cross-rack cavity and both aft weep bores verified')
+}
+for(const side of ['Port','Starboard']){
+ const badge=scene.getObjectByName(side+'30Santego')
+ assert.equal(badge.geometry.attributes.position.count,4)
+ assert(badge.material.transparent && badge.material.map.image.width===1360)
+ assert.equal(badge.material.map,scene.getObjectByName('Port30Santego').material.map)
+}

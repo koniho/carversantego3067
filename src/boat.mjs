@@ -670,12 +670,65 @@ for(let z of [-.417,-.139,.139,.417]){
  rack.holes.push(hole)
  const lip=[[.111,.728],[.111,.78],[.114,.789],[.121,.793],[.129,.79],[.134,.781],[.135,.772]]
  add(new T.LatheGeometry(lip.map(v=>new T.Vector2(...v)),48),W,x,0,z)
- add(new T.CylinderGeometry(.112,.112,.158,48,1,true),K,x,.65,z)
- rod([x,.566,z],[x,.572,z],.112,B)
+
  for(let t of [0,2*P/3,4*P/3])rod([x+.111*Math.cos(t),.756,z+.111*Math.sin(t)],[x+.108*Math.cos(t),.756,z+.108*Math.sin(t)],.005,C)
 }
-slab(rack,rackTop,.269,W,.005)
-root.children.at(-1).name='FenderRack'
+// One open chamber. The existing inclined stern step forms the forward
+// boundary. The short necks hang clear of the floor and one another.
+{
+ const parent=root
+ root=new T.Group()
+ root.name='FenderRack'
+ parent.add(root)
+ slab(rack,rackTop,.016,W,.005)
+ root.children.at(-1).name='FenderRackCrown'
+ const bottom=.503,floor=.518,top=rackTop-.016
+ const outline=rack.getPoints(24)
+ if(outline[0].equals(outline.at(-1)))outline.pop()
+ // Stop the floor where it meets the incline under the openings.
+ const pan=new T.Shape(outline.map(p=>new T.Vector2(Math.min(p.x,-.282),p.y)))
+ slab(pan,floor,floor-bottom,'d6d2c5',.001)
+ root.children.at(-1).name='FenderPan'
+ // Sweep a continuous liner round the scallops. Both faces of each
+ // drain and the bore are made by the same pierced extrusion.
+ const outer=outline.map(p=>new T.Vector2(p.x-Math.max(0,-p.x-.04)*.01,p.y*(.585/.584)))
+ const inset=outer.map((p,i)=>{
+  const tangent=outer[Math.min(i+1,outer.length-1)].clone().sub(outer[Math.max(0,i-1)]).normalize()
+  return new T.Vector2(p.x+tangent.y*.012,p.y-tangent.x*.012)
+ })
+ const shell=[],inside=[]
+ for(let i=0;i<outer.length-1;i++){
+  const a=outer[i],b=outer[i+1],length=a.distanceTo(b)
+  if(length<.00001||a.x>-.04&&b.x>-.04)continue
+  const drain=Math.abs(a.y)>.25&&Math.abs(b.y)>.25&&Math.abs(b.y-a.y)>.24
+  if(!drain){
+   for(const [edge,rows] of [[outer,shell],[inset,inside]]){
+    const pair=k=>[[edge[k].x,bottom,edge[k].y],[edge[k].x,top,edge[k].y]]
+    if(!rows.length)rows.push(pair(i))
+    rows.push(pair(i+1))
+   }
+   continue
+  }
+  grid(shell.splice(0),W)
+  grid(inside.splice(0),'d6d2c5')
+  const wall=new T.Shape([[0,bottom],[length,bottom],[length,top],[0,top]].map(v=>new T.Vector2(...v)))
+  const hole=new T.Path()
+  hole.absarc(a.y<0?.046:length-.046,floor+.008,.008,0,2*P,true)
+  wall.holes.push(hole)
+  const g=new T.ExtrudeGeometry(wall,{depth:1,bevelEnabled:false,curveSegments:16})
+  const pos=g.attributes.position
+  for(let k=0;k<pos.count;k++){
+   const edge=pos.getZ(k)?inset:outer,t=pos.getX(k)/length
+   const p=edge[i].clone().lerp(edge[i+1],t)
+   pos.setXYZ(k,p.x,pos.getY(k),p.y)
+  }
+  g.computeVertexNormals()
+  add(g,W,0,0,0,a.y<0?'PortWeepWall':'StarboardWeepWall')
+ }
+ grid(shell,W)
+ grid(inside,'d6d2c5')
+ root=parent
+}
 // The snap hook hangs from the rack and catches an eye on the lower tread.
 const latchY=.604,lowerTreadY=.49,treadThickness=.025
 box(-.488,latchY,0,.007,.033,.048,C,.003,'RackLatchPlate')
@@ -1512,26 +1565,14 @@ for(const s of S){
  face(row.at(-1),W)
  // The photographed 30 Santego script sits below the aft rail foot.
  // Reverse the longitudinal basis on port so both badges read left to right.
- marking(side+'30Santego','737b80',(u,v)=>{
-  const y=2.108+.00132*v
-  return [2.329+s*.00136*(u+.32*v-127),y,s*(sideWidth(y)+.0015)]
- },stroke=>{
-  const digit=(...p)=>stroke(4,...p.map(([x,y])=>[x-.32*y,y+5]))
-  digit([0,23],[14,23],[18,18],[15,13],[7,12],[16,11],[19,6],[15,1],[0,1])
-  digit([33,1],[25,3],[25,21],[34,23],[42,21],[42,3],[33,1])
-  stroke(2.6,[75,56,.55],[80,69],[71,78],[58,71],[57,56,1.5],[75,28,1.65],[74,9],[58,0],[43,5,.5])
-  const oval=x=>stroke(2.5,[x+18,26],[x+14,32],[x+4,26,1.45],[x,9,1.35],[x+5,2],[x+16,12],[x+18,27])
-  oval(84)
-  stroke(3,[103,32],[102,3],[113,11,.45])
-  stroke(3,[114,31],[113,2],[120,23],[131,31,.7],[132,3],[144,13,.45])
-  stroke(3,[146,53,.5],[145,3],[160,12,.45])
-  stroke(1.8,[137,32],[158,32])
-  stroke(2.5,[159,14],[174,25],[171,32],[161,26,1.5],[158,9,1.35],[165,2],[182,13,.5])
-  oval(182)
-  stroke(3,[201,32],[200,-16],[194,-30],[181,-33,.6],[195,-12,.55],[215,10,.55])
-  oval(214)
-  stroke(1.6,[230,27],[235,17],[247,25,.45])
- })
+ const badge=new T.PlaneGeometry(1,1)
+ const {position,uv}=badge.attributes
+ for(let i=0;i<4;i++){
+  const y=2.069+.139*uv.getY(i)
+  position.setXYZ(i,2.329+s*.34*(uv.getX(i)-.5),y,s*(sideWidth(y)+.0015))
+ }
+ badge.computeVertexNormals()
+ add(badge,W,0,0,0,side+'30Santego')
  // The grab rail curves back into the moulding at both ends.
  const at=(x,z)=>[x,2.292,z*s]
  pipe([at(2.268,1.435),at(2.268,1.531),at(2.279,1.565),at(2.308,1.584),
@@ -1646,6 +1687,82 @@ box(4.281,(2.643+consoleBottom)/2,.62325,.271,2.643-consoleBottom,1.3605,W,.012)
 box(4.246+lockerAdvance/2,2.35,-.6805,.341-lockerAdvance,.072,1.246,W,.002)
 
 export const panelPrinters=[]
+// One transparent print shared by both wings. Coordinates follow the
+// owner's photo, retaining the joining stroke from the zero to the S.
+function printSantego(canvas){
+ canvas.width=1360
+ canvas.height=556
+ const c=canvas.getContext('2d')
+ c.scale(2,2)
+ c.translate(-316,-142)
+ c.lineJoin='round'
+ c.lineCap='round'
+ const ink='#252c40'
+ function stroke(width,x,y,...segments){
+  c.beginPath()
+  c.moveTo(x,y)
+  for(const p of segments){
+   if(p.length===2)c.lineTo(...p)
+   else c.bezierCurveTo(...p)
+  }
+  c.lineWidth=width
+  c.stroke()
+ }
+ for(const [w,color] of [[16,'#363e51'],[11,'#626b7c']]){
+  c.strokeStyle=color
+  stroke(w,336,293,[335,283,338,283,366,283],[386,282,384,304,372,305],[360,306],
+   [374,305],[389,305,389,328,375,328],[347,329],[340,329,339,327,339,322])
+  stroke(w,456,323,[453,327,423,326,416,326],[405,326,406,309,405,297],
+   [403,280,410,282,436,281],[456,280,454,286,456,323])
+ }
+ c.strokeStyle=c.fillStyle=ink
+ stroke(5,430,330,[504,329],[547,331,553,287,521,266])
+ c.beginPath()
+ c.moveTo(578,213)
+ c.bezierCurveTo(622,234,623,145,568,165)
+ c.bezierCurveTo(486,201,640,260,584,334)
+ c.bezierCurveTo(548,381,447,326,490,271)
+ c.bezierCurveTo(514,237,566,290,534,319)
+ c.bezierCurveTo(553,279,503,255,491,288)
+ c.bezierCurveTo(473,343,561,365,578,326)
+ c.bezierCurveTo(610,265,478,211,552,162)
+ c.bezierCurveTo(615,129,654,253,578,213)
+ c.fill()
+ // Tilted counters and the finer connecting upstrokes.
+ function oval(x,y){
+  c.save()
+  c.translate(x,y);c.transform(1,0,-.4,1,0,0)
+  c.beginPath()
+  c.ellipse(0,0,26,40,0,0,2*P)
+  c.ellipse(1,0,12,34,0,0,2*P)
+  c.fill('evenodd')
+  c.restore()
+ }
+ oval(641,304)
+ stroke(11,673,269,[651,327],[644,351,660,339,666,330])
+ stroke(4,654,342,[696,299],[719,257])
+ stroke(12,710,271,[685,337])
+ stroke(5,677,348,[707,290,735,247,745,273])
+ stroke(12,741,268,[760,275,704,349,740,332])
+ stroke(4,736,337,[754,331,767,302,782,272],[814,195])
+ stroke(12,789,244,[766,305],[753,339,765,344,787,322])
+ stroke(4,755,244,[827,240])
+ stroke(5,782,328,[809,309,809,262,838,261],[869,259,844,307,810,302])
+ stroke(11,830,265,[807,278,789,337,817,332])
+ stroke(4,815,334,[839,337,864,298,878,275])
+ oval(882,295)
+ stroke(11,915,263,[879,379],[873,401,865,407,852,405])
+ stroke(4,855,406,[831,407,829,382,860,363],[912,330,919,321,939,281])
+ oval(954,292)
+ const map=new T.CanvasTexture(canvas)
+ map.name='30 Santego'
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=8
+ const decal=new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:.43})
+ for(const side of ['Port','Starboard'])boat.getObjectByName(side+'30Santego').material=decal
+}
+panelPrinters.push(printSantego)
+if(typeof document!=='undefined')printSantego(document.createElement('canvas'))
 // Canvas legends remain embedded in the downloadable model as PNGs.
 function helmPrint(mesh,w,h,paint,overlay=false){
  const print=canvas=>{

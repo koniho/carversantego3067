@@ -168,7 +168,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Flybridge':[[1.338,3.804,-1.178],[3.46,2.455,.11],[6,26],'Two pedestal chairs and a forward-facing bench · Canvas hidden.',69],
 'Galley':[[3.936,1.434,-.252],[5.449,.954,.864],[],'Starboard galley · Two-burner stove, round sink and wood-trimmed peninsula.',69],
 'Sanitation':[[4.442,.611,-1.824],[5.667,-.012,-.44],[...open.filter(i=>i!==28),0,13,14,15,16,32,33,34,17,18,19,20,21,22,23],'Toilet discharge enters the port wall of the holding tank. Concealed routing estimated.',51],
-'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four recessed fender wells above the folding ladder.',51],
+'Stern':[[-4.899,2.386,-3.449],[.341,1.415,0],[],'Centerline stern light · Four openings into one hollow fender rack above the folding ladder.',51],
 'Ladder':[[.184,1.624,.593],[1.584,1.342,-.938],[26],'Port ladder · Two rails per side with tall grab loops and short returns.',62],
 'Swim ladder':[[-2.18,1.26,.245],[-.685,.316,0],[],'Two teak treads · Tap the clip or ladder to release and deploy. Tap again to fold and secure.',48],
 'Gen I detail':[[-1.44,-.244,2.375],[-.398,-.383,.714],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,37,38,39],'Starboard Alpha One Gen I · Isolated with trim tab. Drag to inspect the casting and propeller.',46],
@@ -422,6 +422,8 @@ views['Boarding rope']=[[-1.04,1.665,1.07],[.024,1.075,1.068],[26],'Tap the rope
 views['Port services']=[[.853,.967,-.803],[.853,.863,-1.453],[26],'Shore water on the left, power outlet on the right. Hardware style estimated.',48]
 views['Shore water']=[[1.42,3.16,1.12],[2.2,.17,-.75],boat.children.map((_,i)=>i).filter(i=>![15,34,46].includes(i)),'Estimated blue supply beside the white fill hose to the pump discharge tee.',54]
 views['Pump tee']=[[3.95,.132,-.061],[3.777,-.302,.191],boat.children.map((_,i)=>i).filter(i=>![15,34,46].includes(i)),'Shore water joins the pressure line after the freshwater pump.',51]
+views['Fender rack']=[[-1.36,.996,.048],[-.428,.631,0],[26,30],'Shared cavity · One low weep hole at each aft corner. Hole size and placement estimated.',44]
+views['Inside rack']=[[-.349,.66,.522],[-.41,.606,-.49],[26,30],'Looking across the open fender rack toward the port drain.',73]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
