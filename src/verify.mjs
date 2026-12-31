@@ -2441,7 +2441,7 @@ console.log('Morse grips, badges and four under-console cable terminations verif
  assert(vent.getPoint(0).distanceTo(new Vector3(tank.max.x-.005,-.05,-.115))<1e-5)
  for(const v of fill.getSpacedPoints(1000)){
   if(v.x<tank.max.x+.023&&v.z<-.16)assert(tank.distanceToPoint(v)>.023)
-  if(v.x>tank.min.x&&Math.abs(v.z+.347)<.049)assert(v.y>-.327+.347*.27+.095+.023)
+  assert(railBounds("PortInnerStringer").distanceToPoint(v)>.023)
  }
  console.log('Front lower water fill, upper vent and port stringer clearance verified')
 }
@@ -2843,4 +2843,48 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   }
  }
  console.log('All eight table joins tangent. Port corner clearances and ledge checked at 38 positions.')
+}
+{
+ // Test closed geometry. Exclude transverse frame joints and check the
+ // sloping hull separately, since the rectangular envelope includes air.
+ const bounds=m=>new Box3().setFromObject(m,true)
+ const tri=new Triangle()
+ function checkClear(m,box){
+  const {index,attributes:{position:p}}=m.geometry
+  for(let k=0;k<(index?.count??p.count);k+=3){
+   const vertex=(v,j)=>v.fromBufferAttribute(p,index?index.getX(k+j):k+j).applyMatrix4(m.matrixWorld)
+   vertex(tri.a,0);vertex(tri.b,1);vertex(tri.c,2)
+   assert(!box.intersectsTriangle(tri),'Stringer interference with '+(m.name||m.parent.name))
+  }
+ }
+ boat.updateMatrixWorld(true)
+ const runs=[]
+ for(const side of ['Port','Starboard'])for(const pair of ['Inner','Outer']){
+  const id=side+pair
+  const run=boat.getObjectByName(id+'Stringer'),b=bounds(run)
+  const bed=bounds(boat.getObjectByName(id+'EngineBed'))
+  const center=box=>(box.min.z+box.max.z)/2
+  assert(Math.abs(center(b)-center(bed))<1e-6 && Math.abs(b.min.x-bed.max.x)<1e-6)
+  assert(b.max.y>bed.min.y && b.min.y<bed.max.y)
+  assert(bounds(scene.getObjectByName(run.name)).equals(b))
+  const skin=boat.getObjectByName(side+'BottomPaint0')
+  const p=run.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const v=new Vector3().fromBufferAttribute(p,i)
+   if(v.y>b.max.y-.001)continue
+   const hit=new Raycaster(v,new Vector3(0,-1,0)).intersectObject(skin)[0]
+   assert(hit && hit.distance>.004 && hit.distance<.018,id+' hull fit')
+  }
+  runs.push(b.expandByScalar(-.0001))
+ }
+ for(const layer of boat.children.slice(1))layer.traverse(m=>{
+  if(!m.isMesh||m.name.endsWith('Stringer')||m.name.startsWith('BilgeFrame')||m.name==='DinetteAftWeb')return
+  const b=bounds(m)
+  for(const r of runs)if(r.intersectsBox(b))checkClear(m,r)
+ })
+ for(const tank of [boat.children[15].children[0],boat.children[24].children[0],...['Port','Starboard'].map(s=>boat.getObjectByName(s+'FuelTank'))]){
+  const b=bounds(tank)
+  assert(runs.every(r=>!b.intersectsBox(r)),tank.name)
+ }
+ console.log('Four aligned stringers verified against hull, tanks, bilge fittings, plumbing and wiring')
 }

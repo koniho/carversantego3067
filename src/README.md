@@ -325,6 +325,8 @@ https://www.marineengine.com/parts/mercruiser-sterndrive-parts/57l-gm-350-v8-198
 
 Engine room views 216–218 show the estimated MerCruiser front mounts and rear flywheel housing supports. Two adjustable isolator feet per engine sit on level stringers. The aft mounts land on the inner transom plate. The bed height follows the underside of the shared tank platform. Bracket dimensions and fastener locations are approximate.
 
+Views 259 and 260 show the stringers alone and with tanks and sump fitted. The four modeled stringers continue the engine-bed centerlines at 397 and 1,017 mm either side of center. Their 49 mm widths, heights and hull fit are estimates. The port dinette well ends at the inner stringer, with the pump discharge and leads on the outboard side. The transverse frames meet the stringers by design. These checks describe model geometry only.
+
 Generator platform (#219) and pan (#220). Owner confirms black-painted plywood across the inner stringers and low generator hose runs. Estimated sheet thickness of 30 mm fills the gap to the drip pan. Edge reliefs clear the V8 feet. The waterlift base and side inlet are lowered to preserve the descending wet hose while keeping the hull outlet fixed. Dimensions, clips, bends and waterlift details are inferred.
 
 Generator mounts (#221). Onan MCCK operator manual, mounting cushions (Figure 2), https://www.acmerevival.com/wp-content/uploads/2022/09/Onan-MCCK-Marine-Genset-Manual.pdf . Engine-end tubular and generator-end conical cushions, 1.6 mm generator snubber gap and pan end clamps. Pan, foot profiles, fastener locations and bonding strap path estimated from references. The owner confirms the shared AC and heater base (#68) is also black-painted plywood.

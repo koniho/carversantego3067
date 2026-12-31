@@ -4780,8 +4780,10 @@ const crownFeedY=.0275,crownFeedZ=-.774,crownFeedX=6.011
 group('Bilge • estimated stringers')
 // Keep each bed level under the engine feet through the tank platform.
 const engineBedY=bedY-bedThickness
+const bedEnd=2.009,runEnd=6.133,innerAxis=.397,outerAxis=1.017
+const stringerWidth=.049,wellEdge=-innerAxis-stringerWidth/2
 for(let s of S){
-for(let z of [.397,1.017]){
+for(let z of [innerAxis,outerAxis]){
  const name=(s<0?'Port':'Starboard')+(z<.7?'Inner':'Outer')
  // Scribe the aft ends inside the raked transom and the underside
  // along the V. Preserve the level bearing plane under the engine feet.
@@ -4789,14 +4791,24 @@ for(let z of [.397,1.017]){
  const p=bed.geometry.attributes.position
  for(let i=0;i<p.count;i++){
   const aft=p.getX(i)<0,w=s*z+p.getZ(i)
-  const keel=hull(aft?0:2.009)[0][1]
+  const keel=hull(aft?0:bedEnd)[0][1]
   const y=p.getY(i)>0?engineBedY:keel+Math.abs(w)*.265/.922+.006
-  p.setXYZ(i,aft?sternX(y)+.018:2.009,y,w)
+  p.setXYZ(i,aft?sternX(y)+.018:bedEnd,y,w)
  }
  bed.geometry.computeVertexNormals()
-
+ // Same center plane and joint station as the wider engine bed. Keep
+ // the estimated caps below the transverse plumbing and scribe to the V.
+ const top=z===innerAxis?-.19:-.082
+ const section=new T.BoxGeometry(runEnd-bedEnd,1,stringerWidth,48)
+ const v=section.attributes.position
+ for(let i=0;i<v.count;i++){
+  const x=(bedEnd+runEnd)/2+v.getX(i),w=s*z+v.getZ(i)
+  const bottom=hull(x)[0][1]+Math.abs(w)*.265/.922+.009
+  v.setXYZ(i,x,v.getY(i)>0?top:bottom,w)
+ }
+ section.computeVertexNormals()
+ add(section,K,0,0,0,name+'Stringer')
 }
-for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)
 }
 for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  // Local port well below the aft dinette return. The after web is pierced
@@ -4814,7 +4826,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
   for(const u of [x-.019,x+.019])add(new T.TorusGeometry(.023,.002,8,40),K,u,-.353,-.505).rotation.y=P/2
   continue
  }
- if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K);continue}
+ if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K).name='BilgeFrame'+x+'_'+s;continue}
  // Starboard hose passages in the two holding-bay frames.
  const web=new T.Shape([[-.525,0],[-.194,1.34],[.011,1.34],[.011,0]].map(p=>new T.Vector2(...p)))
  const passages=[[-.14,.265],[x<6?-.186:-.102,.302]]
@@ -4825,14 +4837,13 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
   const ring=new T.TorusGeometry(.019,.003,8,24)
   add(ring,B,x,y,z).rotation.y=P/2
  }
- add(new T.ShapeGeometry(web).applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),K,x)
+ add(new T.ShapeGeometry(web).applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),K,x).name='BilgeFrame'+x+'_'+s
 }
 {
  const dark='34373c',black='151a20',x=2.325,z=-.507
- box(2.268,-.384,-.49,.404,.016,.259,dark,.002,'DinetteBilgeFloor')
+ box(2.268,-.384,(wellEdge-.6195)/2,.404,.016,wellEdge+.6195,dark,.002,'DinetteBilgeFloor')
  box(2.268,-.192,-.624,.404,.382,.011,dark,.004)
- box(2.268,-.349,-.368,.404,.06,.012,dark)
- box(2.268,-.061,-.347,.404,.155,.049,K)
+ // The continuous inner stringer forms the inboard wall of the well.
  box(x,-.37,z,.106,.012,.109,'c6af8b',.003,'DinettePumpPad')
  box(2.407,-.368,z,.057,.017,.111,W,.003)
  for(const s of S)rod([2.424,-.36,z+s*.044],[2.424,-.357,z+s*.044],.004,C)
@@ -4867,8 +4878,8 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  })
  rod([x,-.332,z+.023],[x,-.332,-.45],.013,W)
  // End the trace where the black hose disappears from the photo.
- const hose=pipe([[x,-.332,-.459],[x,-.332,-.434],[2.311,-.329,-.408],
-  [2.283,-.294,-.39],[2.272,-.241,-.39]],.011,black)
+ const hose=pipe([[x,-.332,-.459],[x,-.332,-.446],[2.305,-.32,-.44],
+  [2.279,-.286,-.441],[2.272,-.241,-.442]],.011,black)
  hose.name='DinettePumpHose'
  const curve=hose.geometry.parameters.path
  for(let i=0;i<28;i++){
@@ -4879,7 +4890,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  pipe([[2.261,-.358,-.528],[2.278,-.341,-.55],[2.34,-.323,-.562],
   [2.365,-.34,-.535],[2.361,-.346,-.48],[2.333,-.338,-.456]],.0023,black).name='DinetteFloatLead'
  for(const s of S)pipe([[x+s*.008,-.324,-.479],[2.341+s*.006,-.33,-.45],
-  [2.398,-.34,-.416+s*.005],[2.445,-.322,-.406+s*.004],[2.462,-.249,-.397+s*.004]],.0024,s<0?black:'696263')
+  [2.398,-.34,-.446+s*.005],[2.445,-.322,-.438+s*.004],[2.462,-.249,-.436+s*.004]],.0024,s<0?black:'696263')
 }
 group('Midships • sump and pumps')
 box(4.49,-.433,0,.927,.039,.569,K)
