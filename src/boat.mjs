@@ -391,7 +391,10 @@ const sheer=x=>{
 }
 const sillWiden=x=>T.MathUtils.smoothstep(x,1.69,2.14)*(1-T.MathUtils.smoothstep(x,2.94,3.85))
 const stepShoulder=x=>T.MathUtils.smoothstep(x,.32,1.69)*(1-T.MathUtils.smoothstep(x,1.74,2.14))
-const halfDeck=x=>.020*stepShoulder(x)+.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
+// Reduce the tumblehome above the rub rail under the side deck shoes.
+// Fade into the original window step and bow without changing the beam.
+const deckExtension=x=>.034*T.MathUtils.smoothstep(x,2.65,3.62)*(1-T.MathUtils.smoothstep(x,6.05,7.95))
+const halfDeck=x=>deckExtension(x)+.020*stepShoulder(x)+.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
 const fascia=grid([[-1.49,1.49].map(z=>[0,railY,z]),
  S.map(s=>[stepX,landingHeight,s*halfDeck(stepX)])],W)
 fascia.name='TransomFascia'
@@ -1031,6 +1034,32 @@ grid(rim.map(([x,y,z],i)=>[[x-.014,1.924,z*.986],[stripe[i][0]-.012,1.813,stripe
 const tierBase=grid(stripe.map((p,i)=>[p,toe[i]]),W)
 tierBase.name='ForwardTierBase'
 headLinerSurfaces.push(tierBase)
+// Miter adjacent edges in the window plane. Positive offsets enlarge the
+// outline regardless of winding, including around the curved inner liner.
+function trimOffset(loop,d){
+ const sign=T.ShapeUtils.isClockWise(loop)?1:-1
+ return loop.map((p,i)=>{
+  const normal=(a,b)=>new T.Vector2(a.y-b.y,b.x-a.x).normalize().multiplyScalar(sign)
+  const a=normal(loop[(i+loop.length-1)%loop.length],p),b=normal(p,loop[(i+1)%loop.length])
+  const scale=d/(1+a.dot(b))
+  return p.clone().addScaledVector(a.add(b),scale)
+ })
+}
+function flatTrim(loop,outer,inner,front,back,project,color,name){
+ const a=trimOffset(loop,outer),b=trimOffset(loop,inner)
+ const rows=a.map((p,i)=>[project(p,front),project(b[i],front),project(b[i],back),project(p,back),project(p,front)])
+ rows.push(rows[0])
+ // Separate the edges to keep highlights off the broad flat surfaces.
+ const verts=[]
+ for(let i=1;i<rows.length;i++)for(let j=0;j<4;j++){
+  const r=rows[i-1],q=rows[i]
+  verts.push(r[j],q[j],q[j+1],r[j],q[j+1],r[j+1])
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3))
+ g.computeVertexNormals()
+ return add(g,color,0,0,0,name)
+}
 function deckFoot(x,s){
  const [,h,b]=hull(x)[4]
  const inset=.119+.051*Math.max(0,Math.min(1,(x-6.164)/.296,(8.41-x)/.19))
@@ -1050,7 +1079,7 @@ for(let s of S){
  grid(sternSkin,W).name=(s<0?'Port':'Starboard')+'CoamingBase'
  grid(rail.map(a=>a.slice(0,2)),W)
  const windowIndex=rail.findIndex(row=>row[0][0]===2.59)
- grid(rail.slice(windowIndex).map(a=>a.slice(1)),W)
+ grid(rail.slice(windowIndex).map(a=>a.slice(1)),W).name=(s<0?'Port':'Starboard')+'SideDeck'
  let f=(x,y)=>[x,y,s*cabinWidth(x,y)]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
  const outline=[[windowAft+.23,1.37],[windowAft,1.535],[windowAft+.062,1.591],[berthWall-windowRun,1.591],[berthWall,1.37]]
@@ -1065,14 +1094,40 @@ for(let s of S){
   [[2.652,1.813],[2.652,1.96],[roofTurn,1.96],[tierSide(.147),1.813]]]
 
  panels.forEach((a,i)=>face(a.map(p=>f(...p)),i===panels.length-1?L:W))
- const pts=outline.map(p=>f(...p))
- face(pts,G).name='Salon glazing'
- pts.forEach((p,i)=>{rod(p,pts[(i+1)%pts.length],.018,C)})
- for(let x of [3.742,4.741,4.815])rod(f(x,1.37),f(x,1.591),.013)
-
- // The narrow reveal above the vents becomes the tread below the window.
- // Run the top corner inboard first so the riser ends on a diagonal.
  const side=s<0?'Port':'Starboard'
+ const pts=outline.map(([x,y])=>new T.Vector2(x,y))
+ const at=(p,d)=>[p.x,p.y,s*(1.49+.113*(1.96-p.y)-taper(p.x)+d)]
+ const alloy='bfc2bf',seal='262c31'
+ face(pts.map(p=>at(p,0)),G).name='Salon glazing'
+ // Thin satin flanges, recessed glazing and a flat inside retaining ring.
+ flatTrim(pts,.017,-.016,.006,-.001,at,alloy,side+'WindowFrame')
+ flatTrim(pts,.014,-.015,-.006,-.018,at,'dedbd0',side+'WindowRetainer')
+ flatTrim(pts,-.014,-.021,.0035,-.013,at,seal,side+'WindowSeal')
+ function plate(x,y,w,h,d,t,color,name){
+  const g=new T.BoxGeometry(w,h,t),v=g.attributes.position
+  for(let i=0;i<v.count;i++){
+   const p=new T.Vector2(x+v.getX(i),y+v.getY(i))
+   v.setXYZ(i,...at(p,d+s*v.getZ(i)))
+  }
+  g.computeVertexNormals()
+  add(g,color,0,0,0,side+name)
+ }
+ // Narrow sliding joint and a wider fixed divider at the head bulkhead.
+ for(const [x,w] of [[3.742,.021],[4.778,.078]]){
+  plate(x,1.4805,w+.008,.188,-.005,.016,seal,'WindowGasket')
+  plate(x,1.4805,w,.1895,.0045,.003,alloy,'WindowMullion')
+  plate(x,1.4805,w,.19,-.0155,.005,'dedbd0','InnerMullion')
+ }
+ for(const x of [3.018,3.461,3.971,4.453,4.778,5.09,5.432,5.714]){
+  for(const y of [1.37,1.591]){
+   const p=new T.Vector2(x,y)
+   rod(at(p,.0055),at(p,.0072),.0048,C).name=side+'WindowScrew'
+   plate(x,y,.004,.0009,.0074,.0005,K,'FrameSlot')
+  }
+ }
+ for(const x of [2.906,3.592,3.89,4.59,4.957,5.802])
+  plate(x,1.361,.094,.0035,.00625,.0005,seal,'WindowWeep')
+
  const sillFoot=(x,y)=>{
   const p=f(x,y-.002)
   const inset=.009*sillWiden(x)
@@ -1277,7 +1332,7 @@ for(const z of [-.18,.18]){
 // Forked pulpit with a through slot between the two roller cheeks.
 const nose=[[8.22,1.316,.63],[8.474,1.314,.531],[8.594,1.312,.484],[9.035,1.298,.322],[9.31,1.291,.263],[9.565,1.285,.208],[9.739,1.269,.179]]
 for(const s of S){
- grid(nose.map(([x,y,w])=>[[x,y-.095,s*.06],[x,y-.095,s*w*.96],[x,y,s*w],[x,y,s*.06]]),W)
+ grid(nose.map(([x,y,w])=>[[x,y-.095,s*.06],[x,y-.095,s*w*.96],[x,y,s*w],[x,y,s*.06]]),W).name=(s<0?'Port':'Starboard')+'PulpitDeck'
  pipe(nose.map(([x,y,w])=>[x,y-.08,s*w]),.012,B)
  face([[9.739,1.269,s*.06],[9.739,1.269,s*.179],[9.739,1.174,s*.172],[9.739,1.174,s*.06]],W)
  grid(nose.slice(4).map(([x,y])=>[[x,y,s*.06],[x,y-.095,s*.06]]),W)
@@ -2851,10 +2906,8 @@ const vertices=wallGeometry.attributes.position
 for(let i=0;i<vertices.count;i++)vertices.setZ(i,s*rakeAt(vertices.getY(i))-(s>0?.01:0)+vertices.getZ(i))
 wallGeometry.computeVertexNormals()
 add(wallGeometry,W,0,0,0,side+'SillWall')
-const piping=cut.getPoints(12).slice(0,-1).map(p=>V(p.x,p.y,s*(rakeAt(p.y)-.01)))
-const rimPath=new T.CurvePath()
-piping.forEach((p,i)=>rimPath.add(new T.LineCurve3(p,piping[(i+1)%piping.length])))
-add(new T.TubeGeometry(rimPath,380,.0027,8,true),'e5dcc9',0,0,0,side+'SillTrim')
+flatTrim(cut.getPoints(12).slice(0,-1),.008,0,-.012,-.009,
+ (p,d)=>[p.x,p.y,s*(rakeAt(p.y)+d)],'e5dfd1',side+'SillTrim')
 // Suspend the slats inside the pocket, near the back lining.
 const blindZ=s*(rear-.023),railY=1.65
 const width=span-.042,loweredPitch=(railY-1.306-.023)/12
@@ -4157,9 +4210,8 @@ let berthPartition
   }
   frame.holes.push(cut)
   add(new T.ExtrudeGeometry(frame,{depth:sillDepth,bevelEnabled:false,curveSegments:12}),W,0,0,front-sillDepth,name+'Liner')
-  const rim=cut.getPoints(10).map(p=>V(p.x,p.y,front))
-  rim.pop()
-  add(new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),400,.003,8,true),'e8e0cf',0,0,0,name+'Trim')
+  flatTrim(cut.getPoints(12).slice(0,-1),.008,0,.002,-.0005,
+   (p,d)=>[p.x,p.y,front+d],'e5dfd1',name+'Trim')
   if(!glazed)box(5.449,(hi+lo)/2,front-sillDepth-.004,1.165,hi-lo+.02,.008,'b9ab92',0,'HeadRecessBack')
   else{
    // Continue the reveal to the inside of the glazing. The old fixed

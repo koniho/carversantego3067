@@ -2964,3 +2964,39 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  }
  console.log('Generator clearance (mm)',Math.round(gap*1000),'and aft discharge through starboard limber to estimated smaller outlet verified')
 }
+{
+ // Test the rounded base footprint against the triangles in the exported deck.
+ for(const [side,sign] of [['Port',-1],['Starboard',1]]){
+  const margins=[]
+  for(let i=0;i<6;i++){
+   const id=side+'BowPost'+i+'Base'
+   const shoe=scene.getObjectByName(id),deck=scene.getObjectByName(side+(i===5?'PulpitDeck':'SideDeck'))
+   const p=shoe.geometry.attributes.position,probe=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.07)
+   let min=1
+   for(let k=0;k<p.count;k++){
+    const v=new Vector3().fromBufferAttribute(p,k).applyMatrix4(shoe.matrixWorld)
+    probe.ray.origin.copy(v).add(new Vector3(0,.03,sign*.012))
+    assert(probe.intersectObject(deck).length,id+' outboard deck margin')
+    probe.ray.origin.z=v.z
+    const hit=probe.intersectObject(deck)[0]
+    assert(hit && Math.abs(hit.point.y-v.y)<.012,id+' seating')
+    const edge=deck.geometry.attributes.position
+    const stride=i===5?4:2
+    let j=i===5?2:0
+    while(j+stride<edge.count&&edge.getX(j+stride)<v.x)j+=stride
+    const u=(v.x-edge.getX(j))/(edge.getX(j+stride)-edge.getX(j))
+    min=Math.min(min,sign*(edge.getZ(j)*(1-u)+edge.getZ(j+stride)*u-v.z))
+   }
+   margins.push((min*1000).toFixed(1))
+  }
+  console.log(side,'rail base margins in mm',margins)
+  for(const [part,offset] of [['WindowFrame',.006],['WindowRetainer',-.006]]){
+   const p=boat.getObjectByName(side+part).geometry.attributes.position
+   for(let i=0;i<p.count;i+=24)for(let j=i;j<i+6;j++){
+    const y=p.getY(j),x=p.getX(j)
+    const d=sign*p.getZ(j)-(1.49+.113*(1.96-y)-.074*(x-1.038)/(6.092-1.038))
+    assert(Math.abs(d-offset)<.0006,side+part+' flat glazing trim')
+   }
+  }
+ }
+}

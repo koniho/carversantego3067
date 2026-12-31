@@ -454,6 +454,9 @@ views['Starboard limber']=[[.318,-.318,.118],[.2195,-.4426,.395],onlyLayers(0,13
 views['Transom clearance']=[[.58,1.42,-.1],[.58,-.25,0],onlyLayers(0,13,16,23,37),'The opening aft of the generator gives access to the bilge pump. Estimated clearance at the platform is 160 mm.',54]
 views['Aft pump discharge']=[[1.26,1.08,.765],[.18,-.04,.77],onlyLayers(0,13),'Looking aft. Estimated hose route from the starboard limber hole to the smaller hull outlet.',66]
 views['Starboard outlets']=[[.365,.24,2.46],[.377,.19,1.46],onlyLayers(0,13,23,37),'Smaller aft fitting on the left · probable bilge discharge. Larger forward fitting on the right · generator exhaust.',46]
+views['Side deck mounts']=[[4.394,1.86,1.92],[4.748,1.317,1.6],[],'Starboard side deck · The full mounting plate sits inboard of the edge.',41]
+views['Exterior window frame']=[[4.78,1.81,-2.64],[5.331,1.48,-1.48],[],'Port side looking forward · Flat metal frame, dark seal and lower drainage slots.',53]
+views['Interior window frame']=[[3.28,1.44,.48],[3.55,1.49,1.49],[],'Starboard salon window · Flat trim and inset shelf. Tap the blind to lower it.',58]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1166,11 +1169,12 @@ canvas.addEventListener('pointermove',e=>{
 for(let evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{if(look?.id===e.pointerId)look=null})
 
 function frameView(fov){
- const width=['Aft pump discharge','Starboard outlets'].includes(current)?1.12:['Aft bilge pump','Starboard limber','Transom clearance'].includes(current)?.84:['Stringer alignment','Tank clearances'].includes(current)?.47:current==='Dinette from stairs'?.96:['Aft locker floor','Dinette bilge','Aft limber hole','Possible bilge outlet'].includes(current)?.95:current?.endsWith('seats raised')?1.04:current==='Port storage'?1.19:current==='Starboard storage'?1.22:['Sump connections','Float switch','Ron-Vik 5733390'].includes(current)?.84:current==='Sink drains'?1.42:current==='Helm profile'?1.2:current==='Helm plan'?.86:fov===38?1.31:0
+ const width=['Side deck mounts','Exterior window frame','Interior window frame'].includes(current)?.86:['Aft pump discharge','Starboard outlets'].includes(current)?1.12:['Aft bilge pump','Starboard limber','Transom clearance'].includes(current)?.84:['Stringer alignment','Tank clearances'].includes(current)?.47:current==='Dinette from stairs'?.96:['Aft locker floor','Dinette bilge','Aft limber hole','Possible bilge outlet'].includes(current)?.95:current?.endsWith('seats raised')?1.04:current==='Port storage'?1.19:current==='Starboard storage'?1.22:['Sump connections','Float switch','Ron-Vik 5733390'].includes(current)?.84:current==='Sink drains'?1.42:current==='Helm profile'?1.2:current==='Helm plan'?.86:fov===38?1.31:0
  camera.fov=2*Math.atan(Math.tan(fov*Math.PI/360)*Math.max(1,width/camera.aspect))*180/Math.PI
  camera.updateProjectionMatrix()
 }
 function applyCutaway(k,hide){
+ if(k==='Interior window frame')toggle(openings.find(a=>a.g.name==='StarboardBlind'),1)
  for(const set of seatSets){
   if(isSeatView(k,set)){
    toggle(set,1)
@@ -1255,9 +1259,9 @@ const viewNames=Object.keys(views)
 const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[241,240,168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
- ['Foredeck',59,[226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
+ ['Foredeck',59,[266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
  ['Cockpit',13,[234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
- ['Salon',4,[258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
+ ['Salon',4,[268,258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[247,248,249,224,199,190,192,196,193,194,195,191,180,132,113,16,10,11,12,53,55,71,73,114]],
  ['Engine room',7,[261,262,264,265,263,259,260,244,245,246,242,232,229,230,221,219,220,209,216,217,218,214,215,210,211,212,213,207,208,203,204,205,206,197,198,130,126,127,128,8,9,20,65,66,75,76,77,82,83,84,85,86,87,89,92,93,115]]
