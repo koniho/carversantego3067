@@ -2620,14 +2620,24 @@ group('Canvas • navy bimini')
 
  }
 }
+// Same section through the fixed sole and locker floor below the square aft lid.
+function dinetteCut(d=0){
+ const a=2.11+d,b=2.344-d,c=-.58+d,e=-.337-d,r=.019,q=new T.Shape()
+ q.moveTo(a+r,c);q.lineTo(b-r,c);q.quadraticCurveTo(b,c,b,c+r)
+ q.lineTo(b,e-r);q.quadraticCurveTo(b,e,b-r,e)
+ q.lineTo(a+r,e);q.quadraticCurveTo(a,e,a,e-r)
+ q.lineTo(a,c+r);q.quadraticCurveTo(a,c,a+r,c)
+ return q
+}
 group('Salon • carpet and companionway')
 box(4.054,.058,.8975,4.126,.026,1.155,F)
 carpetPanel([[1.991,-1.475],[6.117,-1.475],[6.117,-.32],[5.003,-.32],
- [5.003,-.44],[3.967,-.44],[3.967,-.32],[1.991,-.32]])
+ [5.003,-.44],[3.967,-.44],[3.967,-.32],[1.991,-.32]],dinetteCut()).name="PortSalonSole"
 // Rectangular lift-out panel with a 2.5 mm carpet reveal on all four sides.
 const waterStart=2.49
-function carpetPanel(points){
+function carpetPanel(points,opening){
  const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,z)))
+ if(opening)shape.holes.push(opening)
  const geometry=new T.ExtrudeGeometry(shape,{depth:.023,bevelEnabled:false})
  geometry.rotateX(Math.PI/2)
  geometry.computeBoundingBox()
@@ -2879,7 +2889,20 @@ function loungeStorage(paths,blue,side){
  // Sweep both walls continuously around the returns. Only the two ends
  // receive closure panels. No crosswalls under cushion seams or deck webs.
  const inner=blue?.492:.516
- panel('LockerFloor',strip(0,inner),.098,.026,'ab9679')
+ const floor=strip(0,inner)
+ if(blue){
+  floor.holes.push(dinetteCut())
+  const rim=dinetteCut()
+  rim.holes.push(dinetteCut(.016))
+  const flange=panel('FloorFlange',rim,.079,.033,W)
+  const lid=panel('BilgeCover',fingerHole(dinetteCut(.003),2.226,-.458),.098,.019,W)
+  const access=liftOut(side,'BilgeLid',[lid],true)
+  access.flange=flange
+  access.inner=true
+  access.amount=1.19
+  access.g.userData.fingerHole=[2.226,.098,-.458]
+ }
+ panel('LockerFloor',floor,.098,.026,'ab9679')
  panel('LockerOuter',strip(0,.016),.408,.31,'ded3bb')
  panel('LockerFront',strip(inner-.017,inner),.408,.31)
  for(const i of [0,run.length-1]){
@@ -4747,6 +4770,21 @@ for(let z of [.397,1.017]){
 for(let z of [.347,1.1])box(4.072,-.327+z*.27,s*z,4.122,.19,.049,K)
 }
 for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
+ // Local port well below the aft dinette return. The after web is pierced
+ // through to the engine bay, offset outboard of the port engine bed.
+ if(x===2.06&&s<0){
+  const wall=new T.Shape([[-.525,0],[-.194,-1.34],[.011,-1.34],[.011,0]].map(p=>new T.Vector2(...p)))
+  const bore=new T.Path()
+  bore.absarc(-.353,-.505,.023,0,2*P,true)
+  wall.holes.push(bore)
+  const web=new T.ExtrudeGeometry(wall,{depth:.012,bevelEnabled:false,curveSegments:32})
+  web.applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0)))
+  add(web,K,x-.006,0,0,'DinetteAftWeb')
+  const tube=add(new T.CylinderGeometry(.022,.022,.04,40,1,true),'686d70',x,-.353,-.505,'DinetteLimber')
+  tube.rotation.z=P/2
+  for(const u of [x-.019,x+.019])add(new T.TorusGeometry(.023,.002,8,40),K,u,-.353,-.505).rotation.y=P/2
+  continue
+ }
  if(s<0||x<5){face([[x,-.525,0],[x,-.194,s*1.34],[x,.011,s*1.34],[x,.011,0]],K);continue}
  // Starboard hose passages in the two holding-bay frames.
  const web=new T.Shape([[-.525,0],[-.194,1.34],[.011,1.34],[.011,0]].map(p=>new T.Vector2(...p)))
@@ -4759,6 +4797,60 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
   add(ring,B,x,y,z).rotation.y=P/2
  }
  add(new T.ShapeGeometry(web).applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))),K,x)
+}
+{
+ const dark='34373c',black='151a20',x=2.325,z=-.507
+ box(2.268,-.384,-.49,.404,.016,.259,dark,.002,'DinetteBilgeFloor')
+ box(2.268,-.192,-.624,.404,.382,.011,dark,.004)
+ box(2.268,-.349,-.368,.404,.06,.012,dark)
+ box(2.268,-.061,-.347,.404,.155,.049,K)
+ box(x,-.37,z,.106,.012,.109,'c6af8b',.003,'DinettePumpPad')
+ box(2.407,-.368,z,.057,.017,.111,W,.003)
+ for(const s of S)rod([2.424,-.36,z+s*.044],[2.424,-.357,z+s*.044],.004,C)
+ const barrel=(a,b,r,c,t=r)=>rod([x,a,z],[x,b,z],r,c,t)
+ barrel(-.364,-.344,.033,black).name='DinettePickup'
+ for(let i=0;i<16;i++){
+  const a=i*P/8
+  box(x+.033*Math.sin(a),-.354,z+.033*Math.cos(a),.007,.019,.005,W,.001).rotation.y=a
+ }
+ barrel(-.344,-.334,.037,W)
+ barrel(-.334,-.291,.034,W,.03).name='DinetteBilgePump'
+ barrel(-.291,-.257,.03,'ebebe4')
+ barrel(-.257,-.254,.03,W,.027)
+ for(const [y,c] of [[-.307,N],[-.303,R]])barrel(y,y+.003,.032,c)
+ const badge=add(new T.PlaneGeometry(.036,.017),W,x,-.318,z+.033,'DinettePumpMark')
+ helmPrint(badge,240,110,(ctx,text)=>{
+  ctx.fillStyle='#fffefa';ctx.fillRect(0,0,240,110)
+  text('BILGE',120,34,48,214,'#173451')
+  text('PUMP',120,84,37,200,'#a73a36')
+ })
+ // White paddle with the hinge against the pump pad and free end aft.
+ box(2.257,-.371,z,.041,.01,.05,W,.003)
+ rod([2.261,-.358,z-.022],[2.261,-.358,z+.022],.011,W)
+ for(const s of S)rod([2.261,-.358,z+s*.021],[2.261,-.358,z+s*.025],.004,C)
+ box(2.214,-.361,z,.089,.016,.037,W,.005,'DinetteFloat').rotation.z=.08
+ const label=add(new T.PlaneGeometry(.059,.025),W,2.211,-.3526,z,'DinetteSwitchMark')
+ label.rotation.order='ZXY';label.rotation.set(-P/2,0,.08)
+ helmPrint(label,240,100,(ctx,text)=>{
+  ctx.fillStyle='#fcfcf5';ctx.fillRect(0,0,240,100)
+  text('FLOAT',120,29,41,222,'#1b3554')
+  text('SWITCH',120,73,36,220,'#1b3554')
+ })
+ rod([x,-.332,z+.023],[x,-.332,-.45],.013,W)
+ // End the trace where the black hose disappears from the photo.
+ const hose=pipe([[x,-.332,-.459],[x,-.332,-.434],[2.311,-.329,-.408],
+  [2.283,-.294,-.39],[2.272,-.241,-.39]],.011,black)
+ hose.name='DinettePumpHose'
+ const curve=hose.geometry.parameters.path
+ for(let i=0;i<28;i++){
+  const t=i/29
+  rod(curve.getPointAt(t).toArray(),curve.getPointAt(t+.012).toArray(),.0117,'303038')
+ }
+ rod([x,-.332,-.458],[x,-.332,-.452],.014,C)
+ pipe([[2.261,-.358,-.528],[2.278,-.341,-.55],[2.34,-.323,-.562],
+  [2.365,-.34,-.535],[2.361,-.346,-.48],[2.333,-.338,-.456]],.0023,black).name='DinetteFloatLead'
+ for(const s of S)pipe([[x+s*.008,-.324,-.479],[2.341+s*.006,-.33,-.45],
+  [2.398,-.34,-.416+s*.005],[2.445,-.322,-.406+s*.004],[2.462,-.249,-.397+s*.004]],.0024,s<0?black:'696263')
 }
 group('Midships • sump and pumps')
 box(4.49,-.433,0,.927,.039,.569,K)

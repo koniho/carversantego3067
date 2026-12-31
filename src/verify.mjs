@@ -23,7 +23,7 @@ let count=0
 scene.traverse(m=>{if(m.isMesh){count++;assert(m.geometry.attributes.position.array.every(Number.isFinite))}})
 console.log(count,'valid meshes')
 import {AnimationMixer,LoopOnce} from 'three'
-assert.equal(loaded.animations.length,66)
+assert.equal(loaded.animations.length,67)
 for(const name of ["BatterySelectorPlate","ShorePowerInlet","ShorePowerCover"]) assert.ok(scene.getObjectByName(name),name)
 let hinge=scene.getObjectByName('SwimPivot')
 const treads=hinge.children.filter(m=>m.name.startsWith('SwimTread'))
@@ -2704,7 +2704,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
 
 {
  boat.updateMatrixWorld(true)
- const lift= openings.filter(a=>a.side)
+ const lift= openings.filter(a=>a.side&&!a.inner)
  assert.equal(lift.length,6)
  const ray=(x,z)=>new Raycaster(new Vector3(x,.48,z),new Vector3(0,-1,0))
  for(const a of lift.filter(a=>a.lid)){
@@ -2722,7 +2722,11 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    assert(!r.intersectObject(deck).length,a.g.name+' clear opening')
    assert(!r.intersectObject(a.flange).length)
    if(x!==p.x||z!==p.z)assert(r.intersectObject(a.g).length)
-   assert(r.intersectObject(boat.getObjectByName(a.side+'LockerFloor')).length,a.g.name+' inside bin')
+   const floor=boat.getObjectByName(a.side+'LockerFloor')
+   assert(r.intersectObject(floor).length||a.g.name==='PortAftLid'&&(
+    r.intersectObject(boat.getObjectByName('PortBilgeLid')).length||
+    r.intersectObject(boat.getObjectByName('PortFloorFlange')).length||
+    Math.hypot(x-2.226,z+.458)<.014),a.g.name+' inside bin')
   }
  }
  const step=boat.getObjectByName('StarboardRaisedFloor')
@@ -2743,7 +2747,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   assert(seats.max.y<bounds(boat.getObjectByName(set.side+'LockerBase')).min.y)
   for(const a of lifts.filter(a=>a.lid&&a.side===set.side)){
    const lid=bounds(a.g)
-   assert(lid.min.y>1.35 && lid.max.y<seats.min.y-.05)
+   assert(lid.min.y>(a.inner?1.25:1.35) && lid.max.y<seats.min.y-.05)
    if(a.g.name==='PortAftLid'){
     const size=lid.getSize(new Vector3())
     assert(Math.abs(size.x/size.z-1)<.1)
@@ -2752,4 +2756,20 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  }
  for(const a of lifts)a.pose(0)
  console.log('Parked cushions clear overhead lockers, lids clear seats and port aft lid is nearly square')
+}
+
+{
+ boat.updateMatrixWorld(true)
+ const lower=boat.getObjectByName('PortBilgeLid'),upper=boat.getObjectByName('PortAftLid')
+ const ray=new Raycaster(new Vector3(2.204,.51,-.485),new Vector3(0,-1,0))
+ for(const name of ['PortSeatDeck','PortLockerFloor','PortSalonSole','PortAftLidFlange','PortFloorFlange'])
+  assert(!ray.intersectObject(boat.getObjectByName(name)).length,name)
+ for(const lid of [upper,lower])assert(ray.intersectObject(lid).length)
+ const web=boat.getObjectByName('DinetteAftWeb')
+ const aft=new Raycaster(new Vector3(2.17,-.353,-.505),new Vector3(-1,0,0),0,.21)
+ assert(!aft.intersectObject(boat.children[13]).length)
+ aft.ray.origin.y+=.044
+ assert(aft.intersectObject(web).length)
+ assert(boat.getObjectByName('DinetteBilgePump') && boat.getObjectByName('DinetteFloat'))
+ console.log('Checked both port dinette lids, sole cutout, bilge hardware and open aft limber passage')
 }

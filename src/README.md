@@ -345,3 +345,9 @@ The shower enters forward. AC condensate enters on starboard near the forward co
 Tap a seat pad to lift the set below the overhead lockers. Lids park just below the pads. Tap a raised piece to lower it. From above, tap a silver hatch flange to return its lid or the exposed seat base to return the set. Lowering the seats first closes the lids. In views 250–251 the parked pieces are hidden from above to keep the openings accessible. Views 252–253 show them from the side. The lifting heights are illustrative.
 
 The port dinette has one continuous locker around both returns, accessed through three openings. The starboard locker extends beyond its long center hatch, with the floor higher on the outboard side. The four lids rest on silver flanges. Flange profiles, hatch dimensions, pulls, liner thicknesses and the roughly 5-inch step are visual estimates. Six lift-out clips are included in the GLB.
+
+### Aft port dinette bilge (254–257)
+
+The aft port seat opening exposes a second lid in the locker floor. Tap it to lift it through the seat opening. Closing the upper lid closes the floor lid first. The cutout continues through the salon sole. View 255 shows the separate bilge pump and float, and view 256 looks aft through the limber hole toward the engine compartment. The hole, liners, pump pad and wiring are visual estimates based on the owner's photo. The pump model and exact dimensions are unknown.
+
+The pump discharges overboard. The forward fitting of the port stern pair is a candidate only. View 257 shows a dashed amber illustration of that possibility. The trace is excluded from the GLB and all other views. The shower sump and its external PAR pump remain separate.
