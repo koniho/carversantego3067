@@ -107,7 +107,21 @@ for(let s of S){
  }
  for(let t of [.42,.72])pipe(rows.filter(a=>a[0][0]<7.95).map(([a,b])=>[mix(a[0],b[0],t),mix(a[1],b[1],t),b[2]*t]),.021,B)
 pipe(rows.map(a=>a[4]),.024,B).name=(s<0?"Port":"Starboard")+"HullRail";pipe(rows.map(a=>a[4].map((v,i)=>i==2?v+s*.019:v)),.009,C)
-for(let x of [.42,.59,3.3]){if(s>0&&x===.59)continue;let z=hull(x)[2][2]*s;rod([x,.19,z],[x,.19,z+.05*s],.033,C);rod([x,.19,z+.05*s],[x,.19,z+.054*s],.019,B)}
+for(const x of [.42,.59,3.3]){
+ if(s>0&&x===.59)continue // larger generator outlet
+ if(s>0&&x===.42){
+  // The smaller fitting in the stern photo is aft of the generator.
+  // Position estimated on the raked topside at the same elevation.
+  rod([.19,.19,1.391],[.19,.19,1.479],.016,C).name='AftBilgeOutlet'
+  rod([.19,.19,1.479],[.19,.19,1.481],.013,B).name='AftBilgeOutletMouth'
+  rod([.19,.19,1.45],[.19,.19,1.469],.032,C,.028).name='AftBilgeFlange'
+  add(new T.TorusGeometry(.022,.004,10,36),C,.19,.19,1.47)
+  continue
+ }
+ const z=hull(x)[2][2]*s
+ rod([x,.19,z],[x,.19,z+.05*s],.033,C)
+ rod([x,.19,z+.05*s],[x,.19,z+.054*s],.019,B)
+}
 }
 // Swept U-bolt normal to the raked stem, with two bedding washers.
 {
@@ -4843,8 +4857,8 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
  section.computeVertexNormals()
  add(s>0&&z===innerAxis?aftLimber(section):section,K,0,0,0,name+'Stringer')
 }
-// Looking down aft of the MCCK. The hull outlet beyond the starboard
-// inner stringer is unconfirmed. Stop the modeled run outside the bore.
+// Aft pump to the smaller starboard outlet. The portion beyond the
+// inner stringer and the outlet assignment are inferred from the photos.
 {
  const x=.252,z=.043,dark='1e2225',pump='edece6'
  const pad=box(x+.008,-.563,z,.112,.02,.132,'3a4041',0,'AftBilgePad')
@@ -4872,15 +4886,23 @@ for(const s of S)for(const z of [innerAxis,outerAxis]){
   ctx.fillStyle='#b93236';ctx.fillRect(37,61,126,6)
  })
  rod([x,-.505,z+.028],[x,-.505,.121],.016,pump)
- const hose=pipe([[x,-.505,.106],[x,-.505,.145],[.244,-.497,.191],
+ const path=new T.CatmullRomCurve3([
+  [x,-.505,.106],[x,-.505,.145],[.244,-.497,.191],
   [.226,-.457,.262],[aftDrainX,aftDrainY,.313],[aftDrainX,aftDrainY,.351],
-  [aftDrainX,aftDrainY,.444],[aftDrainX,aftDrainY,.472],[.242,-.415,.533],[.305,-.333,.576]],.014,dark)
- hose.name='AftBilgeDischarge'
- const path=hose.geometry.parameters.path
- for(let i=0;i<76;i++){
-  const u=i/76
-  rod(path.getPointAt(u).toArray(),path.getPointAt(u+.005).toArray(),.015,'313538')
- }
+  [aftDrainX,aftDrainY,.444],[aftDrainX,aftDrainY,.47],
+  // Rise over the inner bed, clear of the exhaust leg and cooler feed.
+  [.209,-.414,.487],[.17,-.318,.472],[.14,-.206,.458],[.143,-.147,.427],
+  [.162,-.092,.342],[.152,.05,.326],[.088,.19,.372],[.052,.269,.511],
+  [.045,.34,.61],[.045,.35,.88],[.05,.35,1.18],[.089,.342,1.303],
+  [.15,.301,1.34],[.19,.217,1.36],[.19,.19,1.403]
+ ].map(p=>V(...p)))
+ const hose=add(new T.TubeGeometry(path,184,.014,12),dark,0,0,0,'AftBilgeDischarge')
+ hose.userData.estimatedAfterLimber=true
+ const length=path.getLength()
+ for(let d=0;d<.375;d+=.0065)
+  rod(path.getPointAt(d/length).toArray(),path.getPointAt((d+.0026)/length).toArray(),.015,'313538')
+ for(const d of [.009,.022])
+  rod(path.getPointAt(1-(d+.006)/length).toArray(),path.getPointAt(1-d/length).toArray(),.016,C)
  rod([x,-.505,.112],[x,-.505,.12],.017,C)
  const sleeve=add(new T.CylinderGeometry(.031,.031,stringerWidth+.002,40,1,true),'505657',aftDrainX,aftDrainY,innerAxis,'AftBilgeLimber')
  sleeve.rotation.x=P/2

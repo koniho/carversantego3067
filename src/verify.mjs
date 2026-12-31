@@ -2203,8 +2203,11 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
  console.log('Low generator hose runs, stringer clearance, separation and wet exhaust fall verified')
 }
 {
- const stringers=boat.children[13].children.map(m=>new Box3().setFromObject(m,true))
- const gen=['OnanWetExhaust','PumpToOnan'].map(name=>boat.getObjectByName(name).geometry.parameters)
+ // A single bounding box encloses the space inside the discharge bends.
+ // Compare this hose by path here and against mesh triangles below.
+ const discharge=boat.getObjectByName('AftBilgeDischarge')
+ const stringers=boat.children[13].children.filter(m=>m!==discharge).map(m=>new Box3().setFromObject(m,true))
+ const nearbyLines=['OnanWetExhaust','PumpToOnan','AftBilgeDischarge'].map(name=>boat.getObjectByName(name).geometry.parameters)
  for(const [i,id] of [[47,'Port'],[48,'Starboard']]){
   const layer=boat.children[i],line=k=>layer.getObjectByName(id+k).geometry.parameters.path
   const inlet=line(i===47?'DriveToThermostat':'WaterToCooler')
@@ -2249,9 +2252,9 @@ console.log('Twin alternators, closed belts, starboard-only steering and both V8
    if(!path)continue
    const points=path.getSpacedPoints(250)
    assert(points.every(p=>stringers.every(b=>b.distanceToPoint(p)>radius)),m.name+' stringer')
-   for(const other of gen){
+   for(const other of nearbyLines){
     const route=other.path.getSpacedPoints(350)
-    assert(points.every(p=>route.every(q=>p.distanceTo(q)>radius+other.radius)),m.name+' generator clearance')
+    assert(points.every(p=>route.every(q=>p.distanceTo(q)>radius+other.radius)),m.name+' adjacent hose clearance')
    }
   }
  }
@@ -2936,10 +2939,28 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   assert(ray.intersectObject(web).length,'intact web above bore')
  }
  const line=boat.getObjectByName('AftBilgeDischarge').geometry.parameters.path
- assert(line.getPoint(1).z>.44)
+ const outlet=berthBox('AftBilgeOutlet')
+ assert(outlet.containsPoint(line.getPoint(1)))
+ assert(outlet.max.x<berthBox('OnanDischargePort').min.x)
+ assert(berthBox('OnanDischargePort').containsPoint(onanHose.getPoint(1)))
+ assert(boat.getObjectByName('AftBilgeDischarge').userData.estimatedAfterLimber)
+ // Check the actual surfaces of the drive, powertrain, hull and hoses.
+ const samples=line.getSpacedPoints(1100)
+ const tri=new Triangle(),closest=new Vector3()
+ for(const i of [0,18,21,22,23,37,42,48])boat.children[i].traverse(m=>{
+  if(!m.isMesh||m.name==='AftBilgeOutlet')return
+  const bounds=new Box3().setFromObject(m,true)
+  const near=samples.filter(v=>bounds.distanceToPoint(v)<.018)
+  if(!near.length)return
+  const p=m.geometry.attributes.position,ix=m.geometry.index
+  for(let k=0;k<(ix?.count??p.count);k+=3){
+   ;[tri.a,tri.b,tri.c].forEach((v,j)=>v.fromBufferAttribute(p,ix?ix.getX(k+j):k+j).applyMatrix4(m.matrixWorld))
+   for(const v of near)assert(tri.closestPointToPoint(v,closest).distanceTo(v)>.016,'Aft discharge vs '+m.name)
+  }
+ })
  for(const v of line.getSpacedPoints(400)){
-  if(v.z>.34&&v.z<.454)assert(Math.hypot(v.x-cx,v.y-cy)+.015<.031)
+  if(v.z>.34&&v.z<.454&&v.y<cy+.06)assert(Math.hypot(v.x-cx,v.y-cy)+.015<.031)
   assert(v.x>.205*(.37-v.y)+.015 && v.y>-.61+.265*v.z/.922+.015)
  }
- console.log('Generator clearance (mm)',Math.round(gap*1000),'and aft pump discharge through starboard limber verified')
+ console.log('Generator clearance (mm)',Math.round(gap*1000),'and aft discharge through starboard limber to estimated smaller outlet verified')
 }
