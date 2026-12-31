@@ -2585,10 +2585,14 @@ console.log('Oiled teak shared by seven treads with grain along the span')
  for(const z of [-.417,-.139,.139,.417])assert.equal(ray(-.339,1,z,0,-1,0).object.name,'FenderPan')
  assert(ray(-.36,.613,-.545,0,0,1).distance>1.11)
  for(const s of [-1,1]){
-  assert(!ray(-.65,.526,.474*s,1,0,0))
-  assert(ray(-.65,.54,.474*s,1,0,0).object.name.endsWith('WeepWall'))
+  assert(ray(-.65,.526,.474*s,1,0,0).distance<.15)
+  for(const dx of [-.006,0,.006]){
+   const down=new Raycaster(new Vector3(-.476+dx,.55,.494*s),new Vector3(0,-1,0))
+   assert(!down.intersectObject(scene).some(h=>h.point.y>.48))
+  }
+  for(const dx of [-.012,.012])assert.equal(ray(-.476+dx,.55,.494*s,0,-1,0).object.name,'FenderPan')
  }
- console.log('Open cross-rack cavity and both aft weep bores verified')
+ console.log('Open fender cavity, solid aft walls and both bottom drains verified')
 }
 for(const side of ['Port','Starboard']){
  const badge=scene.getObjectByName(side+'30Santego')

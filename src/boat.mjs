@@ -645,11 +645,26 @@ const band=perimeter.map(([x,z],i)=>{
 })
 for(let i=0;i<7;i++)grid(band.map(row=>row.slice(i,i+2)),i===3?C:B)
 // Two boarding steps with a recessed center channel and a sloping upper transom.
+// Shared bore centers keep the pan and the step skin underneath aligned.
+function weep(s){
+ const hole=new T.Path()
+ hole.absarc(-.476,s*.494,.008,0,2*P,true)
+ return hole
+}
 for(let s of S){
- const span=(a,b)=>s<0?[-b,-a]:[a,b]
- mould([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502],[-.014,railY],[.002,railY],[sternX(stripeY)+.002,stripeY],[sternX(.207)+.002,.207]],...span(.247,1.383)).name='SternStep'
- // Both sides of the step end inside the solid cheek.
- 
+ const [lo,hi]=s<0?[-1.383,-.247]:[.247,1.383]
+ const step=mould([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502],[-.014,railY],[.002,railY],[sternX(stripeY)+.002,stripeY],[sternX(.207)+.002,.207]],lo,hi)
+ step.name='SternStep'
+ // Replace only the flat tread triangles with a pierced top skin.
+ const pos=step.geometry.attributes.position,keep=[]
+ for(let i=0;i<pos.count;i+=3){
+  if([0,1,2].every(j=>Math.abs(pos.getY(i+j)-.502)<1e-6))continue
+  keep.push(i,i+1,i+2)
+ }
+ step.geometry.setIndex(keep)
+ const tread=new T.Shape([[-.54,lo],[-.296,lo],[-.296,hi],[-.54,hi]].map(p=>new T.Vector2(...p)))
+ tread.holes.push(weep(s))
+ add(new T.ShapeGeometry(tread,24),W,0,.502,0,'SternStep').rotation.x=P/2
  rod([-.54,.493,s*.248],[-.54,.493,s*1.341],.009,W)
 }
 mould([[-.427,.207],[-.416,.502],[-.296,.502],[-.014,railY],[.002,railY],[sternX(stripeY)+.002,stripeY],[sternX(.207)+.002,.207]],-.247,.247)
@@ -692,46 +707,17 @@ for(let z of [-.417,-.139,.139,.417]){
  if(outline[0].equals(outline.at(-1)))outline.pop()
  // Stop the floor where it meets the incline under the openings.
  const pan=new T.Shape(outline.map(p=>new T.Vector2(Math.min(p.x,-.282),p.y)))
+ for(const s of S)pan.holes.push(weep(s))
  slab(pan,floor,floor-bottom,'d6d2c5',.001)
  root.children.at(-1).name='FenderPan'
- // Sweep a continuous liner round the scallops. Both faces of each
- // drain and the bore are made by the same pierced extrusion.
+ // Continuous unpierced liner around the scallops.
  const outer=outline.map(p=>new T.Vector2(p.x-Math.max(0,-p.x-.04)*.01,p.y*(.585/.584)))
  const inset=outer.map((p,i)=>{
   const tangent=outer[Math.min(i+1,outer.length-1)].clone().sub(outer[Math.max(0,i-1)]).normalize()
   return new T.Vector2(p.x+tangent.y*.012,p.y-tangent.x*.012)
  })
- const shell=[],inside=[]
- for(let i=0;i<outer.length-1;i++){
-  const a=outer[i],b=outer[i+1],length=a.distanceTo(b)
-  if(length<.00001||a.x>-.04&&b.x>-.04)continue
-  const drain=Math.abs(a.y)>.25&&Math.abs(b.y)>.25&&Math.abs(b.y-a.y)>.24
-  if(!drain){
-   for(const [edge,rows] of [[outer,shell],[inset,inside]]){
-    const pair=k=>[[edge[k].x,bottom,edge[k].y],[edge[k].x,top,edge[k].y]]
-    if(!rows.length)rows.push(pair(i))
-    rows.push(pair(i+1))
-   }
-   continue
-  }
-  grid(shell.splice(0),W)
-  grid(inside.splice(0),'d6d2c5')
-  const wall=new T.Shape([[0,bottom],[length,bottom],[length,top],[0,top]].map(v=>new T.Vector2(...v)))
-  const hole=new T.Path()
-  hole.absarc(a.y<0?.046:length-.046,floor+.008,.008,0,2*P,true)
-  wall.holes.push(hole)
-  const g=new T.ExtrudeGeometry(wall,{depth:1,bevelEnabled:false,curveSegments:16})
-  const pos=g.attributes.position
-  for(let k=0;k<pos.count;k++){
-   const edge=pos.getZ(k)?inset:outer,t=pos.getX(k)/length
-   const p=edge[i].clone().lerp(edge[i+1],t)
-   pos.setXYZ(k,p.x,pos.getY(k),p.y)
-  }
-  g.computeVertexNormals()
-  add(g,W,0,0,0,a.y<0?'PortWeepWall':'StarboardWeepWall')
- }
- grid(shell,W)
- grid(inside,'d6d2c5')
+ for(const [edge,color] of [[outer,W],[inset,'d6d2c5']])
+  grid(edge.map(p=>[[p.x,bottom,p.y],[p.x,top,p.y]]),color)
  root=parent
 }
 // The snap hook hangs from the rack and catches an eye on the lower tread.
