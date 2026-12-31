@@ -295,7 +295,7 @@ Views 190–191 show the lidless Raritan Crown Head and its exposed starboard di
 
 Views 192–193 show the Crown Head freshwater inlet behind the bowl and the below-floor supply. View 196 shows the cold line tee in the sump compartment. The compartment, cold supply and rear drop are owner-confirmed. Exact tee placement, fittings and hose bends are estimated. Toggle Domestic plumbing under Water and sanitation to show the supply routes together.
 
-Views 194–195 isolate estimated domestic plumbing. The pressure pump supplies both mixers and the cold heater port. The hot line returns to both mixers. The handheld shower is shown on a diverter from the vanity mixer. The existing sink drains retain their separate port and starboard outlets. The shower pan drains by gravity to the sump, with an assumed PAR discharge on the port side. The unused starboard intake stays unconnected.
+Views 194–195 isolate estimated domestic plumbing. The pressure pump supplies both mixers and the cold heater port. The hot line returns to both mixers. The handheld shower is shown on a diverter from the vanity mixer. The existing sink drains retain their separate port and starboard outlets. The shower pan drains by gravity to the sump, with the PAR discharge traced only to the apparent port bend. The unused starboard intake stays unconnected.
 
 The lines cross above the frames below the fixed floor and share the sump bay. No additional limber holes are modeled. Two small service penetrations in the removable equipment platform align with the existing heater tails. Supply colors identify circuit function. These are illustrative routes, not a verified installation schematic.
 
@@ -337,3 +337,6 @@ Salon (#100), head (#224) and berth (#99) mirrors update on each visible draw. E
 
 ### Alpha One Gen I transom assemblies (views 229–230)
 The fixed shield follows the transom rake. The steering yoke surrounds the bellows and meets the separate bell housing at the side pivots. Static visual reconstruction, dimensions estimated. References include [Gen I housing drawing](https://www.marinepartsplus.com/catalog/mercruiser/serial/R-MR-ALPHA_ONE_Transom_Assembly_1983-1990/%2B99964/2203-30), 94992S ring photos and [37-13682A90 graphics](https://mercstuff.com/decals.htm). Side, rear and trim ram artwork is canvas-printed on curved surfaces.
+
+### Sump connections (247–249)
+The shower enters forward. AC condensate enters on starboard near the forward corner. The external PAR draws from the aft starboard corner and is controlled by a float inside the container. The discharge appears to loop toward port. Its destination is unknown. Hose bends, wire routing, switch position and bracket dimensions are estimates. The port AC intake has a vertical Ron-Vik 5733390 with a 305 µm screen.

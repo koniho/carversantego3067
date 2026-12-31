@@ -4684,10 +4684,63 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
 }
 group('Midships • sump and pumps')
 box(4.49,-.433,0,.927,.039,.569,K)
-let olive='acac88',brass='b18a42'
-box(4.58,-.399,.031,.239,.019,.327,olive)
-for(let s of S){box(4.58+s*.119,-.34,.031,.009,.132,.333,olive);box(4.58,-.34,.031+.162*s,.245,.132,.009,olive)}
-box(4.58,-.266,.088,.256,.009,.013,B);box(4.584,-.357,.051,.077,.061,.116,brass)
+const brass='b18a42'
+{
+ // Rounded open tub. Sweep the inside and outside together around the lip.
+ const resin='898971',rim='b3b59d'
+ function profile(levels,color){
+  const rings=[]
+  for(let i=0;i<4;i++)for(let j=0;j<=8;j++){
+   const a=i*P/2+j*P/16
+   rings.push(levels.map(([r,y])=>[4.58+(i===0||i===3?.094:-.094)+r*Math.cos(a),y,
+    .031+(i<2?.137:-.137)+r*Math.sin(a)]))
+  }
+  return grid([...rings,rings[0]],color)
+ }
+ box(4.58,-.402,.031,.237,.023,.323,resin,.011).name='SumpBase'
+ profile([[.026,-.402],[.029,-.276],[.022,-.276],[.018,-.399]],resin).name='SumpWalls'
+ profile([[.029,-.282],[.032,-.28],[.032,-.273],[.03,-.27],[.021,-.27],[.019,-.273],[.022,-.281]],rim)
+ for(const s of S){
+  const x=4.58+s*.128
+  box(x,-.34,.089,.005,.145,.016,B,.002)
+  box(x+s*.012,-.411,.089,.028,.005,.019,B)
+  rod([x+s*.018,-.41,.089],[x+s*.018,-.406,.089],.005,C)
+ }
+ box(4.58,-.266,.089,.26,.006,.016,B,.002)
+ box(4.623,-.261,.089,.026,.009,.021,K,.002)
+ box(4.623,-.256,.089,.013,.002,.011,B)
+ // Rule-A-Matic style paddle extends to port from its hinge.
+ const x=4.58,z=.051
+ box(x,-.386,z,.078,.009,.044,W,.004).name='FloatFoot'
+ for(const s of S){
+  box(x+s*.027,-.364,z,.014,.042,.034,W,.006)
+  rod([x+s*.027,-.364,z],[x+s*.039,-.364,z],.009,H)
+ }
+ rod([x-.026,-.364,z],[x+.026,-.364,z],.017,W)
+ const paddle=box(x,-.37,-.009,.045,.022,.117,W,.007)
+ paddle.rotation.x=-.124
+ paddle.name='RuleFloat'
+ const label=add(new T.PlaneGeometry(.038,.081),W,x,-.3598,-.016)
+ label.rotation.x=-P/2-.124
+ helmPrint(label,160,340,(c,text)=>{
+  c.fillStyle='#fffef4';c.fillRect(0,0,160,340)
+  c.translate(80,170);c.rotate(-P/2)
+  text('RULE-A-MATIC',0,-28,40,306,'#162d54')
+  text('SWITCH',0,14,36,235,'#162d54')
+  text('FLOAT SWITCH',0,51,16,210,'#162d54')
+ })
+ // Estimated switched lead follows the starboard rim to the external PAR motor.
+ pipe([[4.547,-.367,.059],[4.531,-.373,.102],[4.49,-.359,.158],
+  [4.475,-.3,.168],[4.466,-.259,.17],[4.44,-.258,.172],[4.42,-.33,.18],
+  [4.39,-.384,.207],[4.31,-.395,.223],[4.253,-.37,.22],[4.237,-.33,.192]],.0036,'191719').name='FloatToPAR'
+ for(const [x,z,r,side,name] of [[4.702,-.06,.016,1,'ShowerInlet'],[4.458,.136,.014,-1,'PARPickup'],[4.645,.196,.011,0,'CondensateInlet']]){
+  const p=d=>[x+side*d,side===-1?-.365:-.301,z+(side?0:d)]
+  rod(p(-.018),p(.031),r+.002,H).name=name
+  rod(p(-.016),p(-.009),r+.007,'cfbf99')
+  rod(p(-.019),p(-.018),r-.003,'454037')
+  rod(p(.019),p(.026),r+.004,C)
+ }
+}
 // Both motors run across the boat. Wrap the plates and lettering around each barrel.
 function motorPlate(x,y,r,z,width,arc,color,words,step,ink){
  const p=(a,u,h=0)=>[x+(r+h)*Math.sin(a),y+(r+h)*Math.cos(a),u]
@@ -4780,12 +4833,50 @@ function pumpMount(x,z,w,l){
  rod([x+.019,y,-.054],[x,-.336,-.017],.009,C)
  pipe([[x,y,.19],[x,-.346,.218],[4.27,-.388,.232],[4.408,-.392,.257],[4.57,-.365,.277],[4.785,-.327,.247],[4.898,-.306,.277]],.004,B)
  rod([x+.042,-.375,-.017],[x+.084,-.375,-.017],.018,H)
- pipe([[x+.073,-.375,-.017],[4.374,-.375,-.016],[4.428,-.363,.011],[4.47,-.354,.011]],.014,'e0d9c7')
+ pipe([[x+.073,-.375,-.017],[4.342,-.375,-.017],[4.363,-.371,.012],
+  [4.381,-.368,.105],[4.4,-.365,.134],[4.434,-.365,.136]],.014,'e0d9c7').name='SumpSuction'
+ // Last visible bend only. The final discharge location is unknown.
+ rod([x-.04,-.375,-.017],[x-.079,-.375,-.017],.017,H)
+ pipe([[x-.075,-.375,-.017],[4.13,-.37,-.02],[4.111,-.356,-.066],
+  [4.127,-.346,-.117],[4.19,-.35,-.151],[4.258,-.369,-.154],[4.302,-.38,-.183],[4.312,-.387,-.236]],.014,'d5c8a8').name='PARDischargeLoop'
+ rod([4.145,-.374,-.018],[4.153,-.375,-.017],.018,C)
  for(const u of [4.31,4.324])rod([u,-.375,-.017],[u+.008,-.375,-.017],.0165,C)
 }
-rod([4.25,-.332,-.211],[4.742,-.332,-.211],.019,B)
-rod([4.511,-.332,-.211],[4.623,-.332,-.211],.038,W)
-for(let x of [4.466,4.483,4.642,4.66,4.712,4.729])rod([x,-.332,-.211],[x+.009,-.332,-.211],.022,C)
+// Ron-Vik 5733390. Overall 5 3/8 in high, 3 5/8 in across the ports.
+{
+ const x=4.405,z=-.211,y=-.298,nylon='e4eee4'
+ const axis=(a,b,r,c,r2=r)=>rod([x,a,z],[x,b,z],r,c,r2)
+ const top=-.272,base=top-5.375*.0254,R=3.5625*.0254/2
+ const bowl=axis(base,-.318,.038,'99bec3',.043)
+ bowl.name='RonVikBowl'
+ bowl.material=bowl.material.clone()
+ Object.assign(bowl.material,{transparent:true,opacity:.32,depthWrite:false,roughness:.18,side:T.FrontSide})
+ axis(base,base+.005,.038,'819899')
+ axis(base+.007,-.313,.019,'667477').name='RonVikScreen'
+ for(let i=0;i<32;i++){
+  const a=i*P/16,u=x+.019*Math.cos(a),v=z+.019*Math.sin(a)
+  rod([u,base+.007,v],[u,-.316,v],.00064,C)
+ }
+ for(let i=0;i<15;i++)axis(base+.008+i*.005,base+.009+i*.005,.0197,C)
+ axis(-.329,-.321,R,'b2c6c5')
+ axis(-.321,-.318,.043,K)
+ axis(-.318,-.303,R,nylon)
+ axis(-.303,top,.038,nylon,.034).name='RonVikHead'
+ rod([x-.0460375,y,z],[x+.0460375,y,z],.021,nylon)
+ for(const s of S){
+  const p=d=>[x+s*d,y,z]
+  rod(p(.045),p(.072),.016,H)
+  for(const t of S)box(x+s*.052,-.374,z+t*.046,.004,.079,.01,'443f3d')
+  const end=s<0?4.25:4.742
+  pipe([p(.066),p(.098),[x+s*.135,-.33,z],[end,-.332,z]],.017,'222932')
+  for(const d of [.07,.084]){
+   rod(p(d),p(d+.008),.0195,C)
+   box(x+s*(d+.004),y+.019,z,.009,.007,.017,C,.002)
+  }
+  box(x+s*.052,-.333,z,.004,.013,.097,'443f3d')
+  box(x,-.333,z+s*.049,.108,.013,.004,'443f3d')
+ }
+}
 // Each skin fitting is centered on the vertical valve. Tilt its seat to
 // the local bottom tangent in both axes and recess the screen inside the lip.
 function skinIntake(name,x,z){
@@ -6433,14 +6524,14 @@ group('Berth equipment • water heater and AC')
  // Only the cooling supply and the gravity drain use the shared notch.
  rod(at(.085,.121,half-.005),at(.085,.121,half+.032),.014,H).name='ACPanDrainFitting'
  rod(at(.085,.121,half+.003),at(.085,.121,half+.008),.017,C)
- rod([4.692,-.301,.148],[4.732,-.301,.148],.015,H)
+
  line('ACCondensateDrain',[at(.085,.121,half+.021),at(.085,.12,half+.038),
   [6.608,.133,.608],[6.564,.131,.57],[6.532,.129,.49],
   [6.522,.126,.397],[6.531,.115,.354],[6.531,.076,.345],
   [6.497,.009,.343],[6.302,-.048,.336],[6.173,-.086,.318],
   [6.093,-.096,.302],[6.036,-.102,.302],[5.916,-.115,.302],[5.103,-.179,.302],
-  [5.003,-.186,.302],[4.948,-.192,.287],[4.892,-.206,.205],[4.813,-.245,.154],
-  [4.771,-.29,.148],[4.727,-.301,.148]],.011,'f1e6c5')
+  [5.003,-.186,.302],[4.948,-.192,.287],[4.855,-.214,.254],[4.71,-.26,.26],
+  [4.658,-.29,.247],[4.645,-.301,.219]],.011,'f1e6c5')
 }
 
 // Each sink drains athwartships at its own basin station.
@@ -6922,19 +7013,9 @@ root.add(boat.getObjectByName('HousePressureLine'),boat.getObjectByName('CrownRe
   box(dx,.1065,dz+i*.008,w,.002,.004,C,.001)
  }
  hose('ShowerToSump',[[dx,.086,dz],[dx,.02,dz],[4.893,-.035,dz],[4.762,-.067,-.58],
-  [4.608,-.093,-.444],[4.58,-.109,-.342],[4.58,-.156,-.241],
-  [4.58,-.244,-.198],[4.58,-.291,-.165],[4.58,-.301,-.121]],'e6ddc0',.016)
- rod([4.58,-.3,-.151],[4.58,-.3,-.119],.02,H)
- // Estimated pumped discharge independent of the unused submerged intake.
- const x=4.227,skin=new T.Raycaster(V(x,.238,0),V(0,0,-1))
- const edge=skin.intersectObjects(boat.children[0].children,false)[0].point.z
- rod([x,-.375,-.017],[x-.079,-.375,-.017],.017,H)
- hose('SumpOverboard',[[x-.075,-.375,-.017],[4.128,-.355,-.017],[4.128,-.256,-.048],
-  [4.128,-.141,-.153],[4.128,-.083,-.343],[4.144,-.063,-.55],[4.167,-.04,-.698],
-  [x,.014,-.893],[x,.11,-1.154],[x,.221,-1.343],[x,.238,edge+.04]],'d5c8a8',.014)
- rod([x,.238,edge+.058],[x,.238,edge-.009],.019,brass)
- rod([x,.238,edge+.003],[x,.238,edge-.012],.03,C).name='SumpOutlet'
- rod([x,.238,edge-.012],[x,.238,edge-.014],.015,B)
+  [4.721,-.093,-.444],[4.704,-.109,-.342],[4.694,-.156,-.248],
+  [4.702,-.201,-.156],[4.742,-.258,-.099],[4.746,-.291,-.067],
+  [4.722,-.301,-.06]],'e6ddc0',.016)
 }
 
 // Alpha One Gen I water tube and seawater-cooled GM V8, Design I style.
