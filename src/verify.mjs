@@ -484,7 +484,17 @@ for(const side of ['Outer','Inner']){
   const socket=railBounds(side+type+'Socket')
   assert(socket.containsPoint(bend.getPoint(1)))
   assert(Math.abs(socket.min.y-railBounds('HelmBenchBase').max.y)<.00001)
-  assert(!socket.expandByScalar(.04).intersectsBox(railBounds('HelmLandingGripPad')))
+  // A rectangular bound covers the scallops. Check the actual triangles.
+  const grip=scene.getObjectByName('HelmLandingGripPad'),g=grip.geometry
+  const center=socket.getCenter(new Vector3()),tri=new Triangle(),near=new Vector3()
+  center.y=socket.min.y+.00045
+  const vertex=i=>new Vector3().fromBufferAttribute(g.attributes.position,g.index?g.index.getX(i):i).applyMatrix4(grip.matrixWorld)
+  let closest=Infinity
+  for(let i=0;i<(g.index?.count??g.attributes.position.count);i+=3){
+   tri.set(vertex(i),vertex(i+1),vertex(i+2))
+   closest=Math.min(closest,tri.closestPointToPoint(center,near).distanceTo(center))
+  }
+  assert(closest>.067 && closest<.069,side+type+' socket clearance '+closest)
  }
 }
 console.log('Four ladder rails meet their returns and reach the bridge deck')
@@ -3305,6 +3315,12 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  assert(hits.length===2 && hits[0].point.z< -1.30 && hits[1].point.z>1.30)
  assert(Math.abs(tread.min.y-bench.max.y)<1e-5 && bounds.min.x-edge>.044)
  assert(tread.min.x-bench.min.x>.044 && edge-tread.max.x>.044)
- assert(scene.getObjectByName('HelmLandingGripPad').material===pad.material)
+ const landing=scene.getObjectByName('HelmLandingGripPad')
+ assert(landing.material===pad.material)
+ const textured=(x,z)=>new Raycaster(new Vector3(x,2.36,z),new Vector3(0,-1,0),0,.03).intersectObject(landing).length>0
+ for(const x of [2.08,2.172,2.25]){
+  assert(textured(x,-.66) && textured(x,-1.04) && !textured(x,-.64))
+ }
+ assert(textured(2.172,-.801) && !textured(2.096,-.801) && !textured(2.248,-.801))
  console.log('Helm sole finish, ladder landing, seat rings and console margins verified')
 }

@@ -8000,7 +8000,44 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
  root=boat.children[4]
  {
   const border=.045,benchEdge=benchFront+border
-  pad('HelmLanding',ceilingAft+border,landingEdge-border,-1.19,-.876,plinthTop,.033)
+  // Trace the landing between the sockets. Tangent fillets blend the
+  // straight margins into circular reliefs around the four mounting feet.
+  {
+   const landing=new T.Shape(),aft=ceilingAft+border,fore=landingEdge-border
+   const inboard=benchPort-border,corner=.028,relief=socketRadius+.041,fillet=.015
+   const center=name=>boat.getObjectByName(name+'Socket').position
+   const left=center('OuterShort'),right=center('OuterGrab')
+   const mid=(left.x+right.x)/2,join=.025
+   const dip=left.z+Math.sqrt((relief+join)**2-(mid-left.x)**2)
+   // Travel from the bench toward the wing on the aft side, returning forward.
+   function sideArc(name,edge,sign){
+    const {x,z}=center(name),cx=edge+sign*fillet
+    const dy=Math.sqrt((relief+fillet)**2-(cx-x)**2)
+    const a=Math.atan2(dy,cx-x)
+    const inner=name.startsWith('Inner')
+    const start=inner||sign===1?sign*a:Math.atan2(dip-z,mid-x)
+    const end=inner||sign===-1?-sign*a:Math.atan2(dip-z,mid-x)
+    if(inner||sign===1){
+     landing.lineTo(edge,z+sign*dy)
+     landing.absarc(cx,z+sign*dy,fillet,sign===1?P:0,start+P,false)
+    }
+    landing.absarc(x,z,relief,start,end,true)
+    if(inner||sign===-1)
+     landing.absarc(cx,z-sign*dy,fillet,end+P,sign===1?P:0,false)
+   }
+   landing.moveTo(aft,inboard-corner)
+   sideArc('InnerShort',aft,1)
+   sideArc('OuterShort',aft,1)
+   landing.absarc(mid,dip,join,Math.atan2(left.z-dip,left.x-mid),Math.atan2(right.z-dip,right.x-mid),false)
+   sideArc('OuterGrab',fore,-1)
+   sideArc('InnerGrab',fore,-1)
+   landing.lineTo(fore,inboard-corner)
+   landing.quadraticCurveTo(fore,inboard,fore-corner,inboard)
+   landing.lineTo(aft+corner,inboard)
+   landing.quadraticCurveTo(aft,inboard,aft,inboard-corner)
+   const tread=new T.ExtrudeGeometry(landing,{depth:.0009,curveSegments:16,bevelEnabled:false})
+   finish(add(tread.rotateX(P/2),W,0,plinthTop+.0009,0,'HelmLandingGripPad'))
+  }
   const consoleEdge=lowerHelmX+helmAdvance-border,controlEdge=shifterAft+helmAdvance-border
   const q=new T.Shape()
   const corners=[[landingEdge+border,-1.26],[consoleEdge,-1.26],[consoleEdge,1.082-border],
