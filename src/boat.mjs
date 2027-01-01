@@ -1489,11 +1489,12 @@ grid([hatchSeat,flange,...[[hatchWidth/2,.057,-.035],[.271,.052,-.03],
 // Interior fascia and the aft recess share the hatch's centerline.
 // Use the same vertical offset from the raked deck for the entire face.
 // Panel cutouts leave a continuous bearing surface under each trim flange.
-const berthLampX=hatchX-.358,berthLampLength=.494,lampWidth=.152
+// Keep the complete recessed housing aft of the molded hatch reveal.
+const berthLampX=hatchX-.430,berthLampLength=.494,lampWidth=.152
 function lampOpening(shape,x,z,l,w){
  shape.holes.push(new T.Path([[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>new T.Vector2(x+a*l/2,z+b*w/2))))
 }
-const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=hatchX-.477,panelFore=hatchX+.296
+const panelDrop=.07,berthHalfWidth=lidWidth/2,berthPanelAft=berthLampX-.119,panelFore=hatchX+.296
 {
  const outer=hatchLoop(hatchCut/2,.043,-panelDrop)
  const outline=new T.Shape([[berthPanelAft,-berthHalfWidth],[panelFore,-berthHalfWidth],[panelFore,berthHalfWidth],[berthPanelAft,berthHalfWidth]].map(p=>new T.Vector2(...p)))
@@ -5943,7 +5944,23 @@ for(const side of S){
  tankVent(name,[[x,.451,z],[x,.466,z],...run,at(-.091),at(-.029)],'43525a')
 }
 group('Hatches • cockpit frame')
-for(let x of [1.198,1.792])box(x,.559,0,.042,.067,2.81,C)
+// The transverse bearer meets the longitudinal rails below the hatch seats.
+box(1.198,.55225,0,.042,.0535,2.81,C)
+box(1.792,.559,0,.042,.067,2.81,C)
+// Fixed dark landing strips bridge the reveals while preserving the lid pivots.
+// Match the width of the existing bearers and return along both sole edges.
+function hatchSeatStrip(name,a,b,left,right){
+ box((a+b)/2,.582,(left+right)/2,b-a,.006,right-left,K,0,'CockpitSeat'+name)
+}
+const seatEdge=serviceEdge+.005
+hatchSeatStrip('Aft',.594,.618,-seatEdge,seatEdge)
+hatchSeatStrip('Cross',1.177,1.219,-seatEdge,seatEdge)
+hatchSeatStrip('Forward',1.687,1.711,-seatEdge,seatEdge)
+hatchSeatStrip('Center',1.219,1.687,-.0215,.0215)
+for(const [a,b,id] of [[.618,1.177,'Engine'],[1.219,1.687,'Fuel']]){
+ hatchSeatStrip(id+'Port',a,b,-seatEdge,-serviceEdge+.019)
+ hatchSeatStrip(id+'Starboard',a,b,serviceEdge-.019,seatEdge)
+}
 for(let z of [-1.391,0,1.391])box(.97,.544,z,1.65,.07,.043,C)
 box(.147,.544,0,.042,.067,2.81,C)
 group('Fire bottle')

@@ -3428,3 +3428,42 @@ for(const [s,side] of [[-1,'Port'],[1,'Starboard']]){
   }
  }
 }
+{
+ const recess=scene.getObjectByName('BowHatchRecess')
+ let clearance=Infinity
+ for(const name of ['BerthLightBase','BerthLightBezel']){
+  const mesh=scene.getObjectByName(name),p=mesh.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const v=new Vector3().fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld)
+   const hit=new Raycaster(v,new Vector3(0,1,0)).intersectObject(recess)[0]
+   assert(hit&&hit.distance>.005,name+' breaks through the foredeck')
+   clearance=Math.min(clearance,hit.distance)
+  }
+ }
+ console.log('Minimum vertical berth housing clearance (mm)',clearance*1000)
+ const seats=groups[17].children.filter(m=>m.name.startsWith('CockpitSeat'))
+ assert.equal(seats.length,8)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.13)
+ function backed(x,z){
+  ray.ray.origin.set(x,.7,z)
+  assert(ray.intersectObjects(seats).length,'Unbacked cockpit seam '+[x,z])
+ }
+ for(let i=0;i<=500;i++){
+  const u=i/500
+  for(const x of [.5955,1.204,1.709])backed(x,2.436*u-1.218)
+  for(const z of [-1.218,1.218])backed(.5955+1.1135*u,z)
+  backed(1.204+.505*u,0)
+ }
+ const top=Math.max(...seats.map(m=>new Box3().setFromObject(m,true).max.y))
+ for(const id of ['AftEngine','StarboardFuel','PortFuel']){
+  const a=openings.find(o=>o.g.name===id)
+  for(let i=0;i<=60;i++){
+   if(a.pose)a.pose(i/60)
+   else a.g.rotation.z=a.amount*i/60
+   assert(new Box3().setFromObject(a.g,true).min.y>=top-1e-6,id+' strikes seat')
+  }
+  if(a.pose)a.pose(0)
+  else a.g.rotation.z=0
+ }
+ console.log('Cockpit seam backing and all three hatch sweeps verified')
+}

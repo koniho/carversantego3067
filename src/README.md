@@ -85,7 +85,7 @@ Aft bench, Helm bench and Helm seats show the shared triangular side profile. Pi
 
 Views 290 and 291 show the paired gear lube reservoirs mounted through individual shelf cutouts and their separate runs to the drive braids. The owner confirmed the bottom outlets and destinations. Bottle dimensions, left-to-right assignment, brackets, floor penetrations and concealed paths are estimates. Each reservoir stays visible with its drive when the shelf fades.
 
-Views 300–301 show the cockpit sole and hatch pulls. The fixed boarding area and narrow perimeter strips share the molded diamond finish with the three moving covers. Each cover leaves approximately 40 mm of smooth gelcoat around its edges. Borders are estimated.
+Views 300–301 show the cockpit sole and hatch pulls. The fixed boarding area and narrow perimeter strips share the molded diamond finish with the three moving covers. Fixed seats under the perimeter and shared seams keep the engine room concealed with the covers shut. The 6 mm seat thickness is estimated. Each cover leaves approximately 40 mm of smooth gelcoat around its edges. Borders are estimated.
 
 Views 294–299 show the flybridge sole, the pattern with furniture hidden and the raised landing from the helm and cockpit. The landing and bench base form one molding. The step ends an estimated 50 mm beyond the forward socket rims. View 298 hides the upholstery to expose the rounded setback. Its modeled 332.5 mm rise follows the existing bench height. The depth, tread spacing and rail bends are estimates. Separate patches leave the riser smooth. View 299 shows the landing texture inset 45 mm from the bench and continuing beneath the rail sockets. The pattern also runs under both helm seat bases.
 
@@ -295,7 +295,7 @@ View 153 shows the condensate fitting on the aft starboard pan edge. View 154 sh
 
 View 155 shows the navy stripe continuing across the original hull surfaces to the stem on both sides.
 
-View 98 shows the berth light and hatch on one raked panel. The longitudinal wood trim follows the 560 mm lid width. The molded surround meets the outside of the frame flange. Light size, setback and recess depth are estimates from the cabin photo.
+View 98 shows the berth light and hatch on one raked panel. The longitudinal wood trim follows the 560 mm lid width. The molded surround meets the outside of the frame flange. The fixture center is modeled 430 mm aft of the hatch center to clear the sloped recess. Light size, setback and recess depth are estimates.
 
 View 148 shows the stacked starboard locker with two 275 mm wide doors and matching wood pulls on the aft edges. The case and doors are 25 percent wider. The estimated fit moves the foot, grille and A/C forward another 70 mm and cuts the mattress around the wider return. The port bench and French doors are unchanged.
 
