@@ -1698,18 +1698,29 @@ for(const s of S){
  }
  const elbow=tops[0],start=elbow.clone().lerp(feet[0],.068),end=elbow.clone().lerp(tops[1],.046)
  pipe(new T.QuadraticBezierCurve3(start,elbow,end).getPoints(10).map(v=>v.toArray()))
- // Sweep inward, turn sharply forward, then round the two nose corners.
- // Include the exact post intersections as spline knots on both tubes.
+ // Join the side run to the pulpit with shared tangents. The shoulder
+ // reaches the nose height before the tube straightens at the last post.
  for(const lower of [false,true]){
-  const points=lower?wire:tops,y=lower?wire.at(-1).y:tops.at(-1).y
-  const neck=lower?8.60:8.778,tip=lower?9.568:9.75
-  const at=(x,z)=>V(x,y,s*z)
-  const run=[...(lower?[points[0]]:[end]),...points.slice(1,-1),
-   at(neck-.32,.615),at(neck-.097,.342),at(neck-.017,.239),
-   at(neck,.207),at(neck+.019,.196),at(neck+.096,.196),points.at(-1),at(tip-.19,.196),
-   ...seq(12,t=>at(tip-.136+.136*Math.sin(t*P/2),.06+.136*Math.cos(t*P/2))),at(tip,0)]
-  const path=new T.CatmullRomCurve3(run)
-  add(new T.TubeGeometry(path,(run.length-1)*8,lower?.005:.013,12),C,0,0,0,side+(lower?'BowMidRail':'BowRail'))
+  const points=lower?wire:tops,post=points[4],tip=lower?9.568:9.75
+  const at=(x,z)=>V(x,post.y,s*z)
+  const path=new T.CurvePath()
+  const knots=[lower?points[0]:end,points[1],points[2],points[3],
+   at(lower?8.605:8.785,lower?.398:.386),post]
+  // Derivatives with respect to the fore-aft coordinate.
+  const slopes=[knots[1].clone().sub(knots[0]).divideScalar(knots[1].x-knots[0].x),
+   ...[1,2].map(i=>knots[i+1].clone().sub(knots[i-1]).divideScalar(knots[i+1].x-knots[i-1].x)),
+   V(1,lower?-.024:-.018,-s*.61),V(1,0,-s*1.12),V(1,0,0)]
+  for(let i=0;i<knots.length-1;i++){
+   const a=knots[i],b=knots[i+1],dx=(b.x-a.x)/3
+   path.add(new T.CubicBezierCurve3(a,a.clone().addScaledVector(slopes[i],dx),
+    b.clone().addScaledVector(slopes[i+1],-dx),b))
+  }
+  const r=.136,k=4*(Math.sqrt(2)-1)/3*r
+  const corner=at(tip-r,.196),front=at(tip,.196-r)
+  path.add(new T.LineCurve3(post,corner))
+  path.add(new T.CubicBezierCurve3(corner,at(tip-r+k,.196),at(tip,.196-r+k),front))
+  path.add(new T.LineCurve3(front,at(tip,0)))
+  add(new T.TubeGeometry(path,360,lower?.005:.013,12),C,0,0,0,side+(lower?'BowMidRail':'BowRail'))
  }
  // Follow the changing sheer and bow tangent, clear of the rail shoes.
  for(const [station,x,inset] of [['AftWindow',2.72,.075],['Spring',6.21,.079],['Bow',8.08,.096]]){

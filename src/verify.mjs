@@ -2578,10 +2578,30 @@ for(const side of ['Port','Starboard']){
   const axis=new Vector3(0,1,0).applyQuaternion(m.quaternion)
   assert(axis.x/axis.y>.39&&axis.x/axis.y<.56)
   assert(railBounds(id).intersectsBox(railBounds(id+'Base'))||railBounds(id).min.y-railBounds(id+'Base').max.y<.006)
-  if(i)assert(rail.points.some(p=>p.distanceTo(m.localToWorld(new Vector3(0,m.geometry.parameters.height/2,0)))<1e-5))
-  assert(wire.points.some(p=>p.clone().sub(m.position).cross(axis).length()<1e-5))
+  if(i)assert(rail.curves.map(c=>c.getPoint(0)).some(p=>p.distanceTo(m.localToWorld(new Vector3(0,m.geometry.parameters.height/2,0)))<1e-5))
+  assert(wire.curves.map(c=>c.getPoint(0)).some(p=>p.clone().sub(m.position).cross(axis).length()<1e-5))
  }
- assert(Math.abs(rail.getPoint(1).z)<1e-6)
+ for(const path of [rail,wire]){
+  const sign=side==='Port'?-1:1
+  for(let i=1;i<path.curves.length;i++){
+   const a=path.curves[i-1],b=path.curves[i]
+   assert(a.getPoint(1).distanceTo(b.getPoint(0))<1e-6)
+   assert(a.getTangent(1).angleTo(b.getTangent(0))<.001,side+' rail kink at join '+i)
+  }
+  const nose=path.getPoint(1)
+  assert(Math.abs(nose.z)<1e-6 && Math.abs(path.getTangent(1).z+sign)<1e-6)
+  // Sample the approach at roughly 5 mm intervals. No reversal, dip
+  // below the nose or abrupt turn between the final two stanchions.
+  let last
+  for(const v of path.getSpacedPoints(1100)){
+   if(v.x<8.24||v.x>nose.x-.15)continue
+   if(last){
+    assert(v.x>last.x && sign*(v.z-last.z)<1e-6 && v.y>=nose.y-1e-6)
+    assert(v.y<=last.y+1e-6)
+   }
+   last=v
+  }
+ }
 }
 console.log('Four side deck shoes and one pulpit shoe per side, forward rake and both rail runs verified')
 for(const [id,z] of [['Port',-.713],['Starboard',.713]]){
