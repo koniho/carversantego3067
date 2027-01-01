@@ -7,11 +7,15 @@ global.createImageBitmap=async blob=>loadImage(Buffer.from(await blob.arrayBuffe
 let loaded=(await new GLTFLoader().parseAsync(new Uint8Array(fs.readFileSync('../outputs/Santego3067.glb')).buffer,''))
 let scene=loaded.scene
 scene.updateMatrixWorld(true)
-let box=new Box3().setFromObject(scene.children[0].children[15].children[0])
-console.log(box.getCenter(new Vector3()),box.getSize(new Vector3()).multiplyScalar(1/.0254))
 import assert from 'node:assert/strict'
-const groups=scene.children[0].children
-assert.equal(groups.length,49)
+const rootNode=scene.children[0],folders=rootNode.children
+assert.equal(folders.length,14)
+const groups=folders.flatMap(folder=>folder.children).sort((a,b)=>a.userData.layerId-b.userData.layerId)
+assert.equal(groups.length,64)
+const box=new Box3().setFromObject(groups[15].children[0])
+groups.forEach((g,id)=>{assert.equal(g.userData.layerId,id);assert(g.children.length)})
+assert.equal(Object.keys(rootNode.userData.layerPresets).length,12)
+for(const [id,name] of [[49,'AftBench'],[50,'BerthEquipmentBase'],[53,'ACPrint'],[53,'DCPrint'],[54,'ShorePowerCover'],[55,'DinetteBilgePump'],[56,'AftBilgePump'],[57,'ACWaterPump'],[58,'UnusedBallValve'],[59,'BerthWaterHeater'],[60,'PortLubeBraid'],[61,'StarboardLubeFeed'],[62,'PortTrimPlane'],[63,'StarboardTrimPlane']])assert(groups[id].getObjectByName(name),name)
 for(let [i,dims] of [[15,[33,15.5,22.5]],[24,[37.5,11,18.5]]]){
  const bounds=new Box3().setFromObject(groups[i].children[0])
  const size=bounds.getSize(new Vector3()).multiplyScalar(1/.0254)
@@ -2471,7 +2475,7 @@ console.log('Morse grips, badges and four under-console cable terminations verif
    passes.push(visible)
   }
  }
- const sync=Function('T','boat','camera','renderer','Reflector','innerWidth','let syncMirror;'+code+';return syncMirror')(T,boat,camera,renderer,Probe,500)
+ const sync=Function('T','boat','camera','renderer','Reflector','innerWidth','const owner=boat.children.map((_,i)=>i);let syncMirror;'+code+';return syncMirror')(T,boat,camera,renderer,Probe,500)
  boat.updateMatrixWorld(true)
  const probes=[]
  boat.traverse(o=>{if(o instanceof Probe)probes.push(o)})

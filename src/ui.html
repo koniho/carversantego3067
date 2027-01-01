@@ -98,8 +98,33 @@ p,small{color:#4d6776;line-height:1.5;display:block;margin:6px}
  #catalog,#inspect nav div{grid-template-columns:1fr}
  #picker button{font-size:12px;padding:1px}
 }
+
+#tour{position:fixed;z-index:4;bottom:calc(var(--bottom) + 74px);left:50%;transform:translateX(-50%);width:min(390px,94vw);max-height:calc(100dvh - 164px);overflow:auto;padding:13px 15px;background:#f8fbfc;border:1px solid white;border-radius:18px;box-shadow:var(--shadow)}
+#tour strong{font-size:17px}
+#tour p{line-height:1.4;margin:6px 0 12px}
+#tour .actions,#tour .title{display:flex;align-items:center;gap:7px}
+#tour .actions button{flex:1}
+#tourCount{color:var(--teal);font-weight:700;white-space:nowrap}
+#tourExit{margin-left:auto;border:0;background:transparent;min-width:40px;font-size:19px;padding:0}
+#tourBack:disabled{opacity:.45}
+#tourStart{width:100%;margin:6px 0}
+.tourTarget{outline:3px solid #13b7ae;outline-offset:-2px}
+.tourWalk #hint{display:none}
+.tourWalk #tour{top:75px;bottom:auto}
+@media(max-height:490px) and (orientation:landscape){
+ #tour,.tourWalk #tour{left:8px;top:auto;bottom:12px;transform:none;width:40vw;max-height:calc(100dvh - 24px)}
+}
 </style>
 
+<div id="tour" role="region" aria-label="Boat walkthrough" hidden>
+<div id="tourInvite"><strong>Welcome aboard the Santego 3067</strong>
+<p>Take a one-minute tour of the boat and its controls.</p>
+<div class="actions"><button id="tourSkip">Skip</button><button class="active" id="tourBegin">Start tour</button></div></div>
+<div id="tourSteps" hidden>
+<div aria-live="polite" aria-atomic="true"><div class="title"><span id="tourCount"></span><strong id="tourTitle"></strong><button id="tourExit" aria-label="Exit tour">×</button></div>
+<p id="tourText"></p></div>
+<div class="actions"><button id="tourBack">Back</button><button id="tourPlay">Pause</button><button class="active" id="tourNext">Next</button></div>
+</div></div>
 <div id="bar">
 <button id="home" aria-label="Home, show complete boat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v11h5v-7h4v7h5V10"/></svg></button>
 <button id="currentView" aria-label="Inspect current location"></button>
@@ -117,7 +142,7 @@ p,small{color:#4d6776;line-height:1.5;display:block;margin:6px}
 <div id="picker" role="group" aria-label="Browse views"></div>
 <div id="catalog" hidden></div>
 <div id="inspect" hidden><div class="trail"><button id="backViews"></button><strong id="topic"></strong></div><p id="info"></p><nav aria-label="Camera views"></nav></div>
-<div id="overview"><button id="nearby"></button>
+<div id="overview"><button id="tourStart">Take the one-minute tour</button><button id="nearby"></button>
 <div id="places"></div>
 <details><summary>Doors, windows, hatches &amp; blinds</summary><div id="parts"></div><button id="close">Close all and refit cushions</button></details>
 </div></div></section>
@@ -152,7 +177,7 @@ p,small{color:#4d6776;line-height:1.5;display:block;margin:6px}
 <script type=module>
 import * as T from 'three'
 import {Reflector} from 'reflector'
-import {boat,layerParts,pivot,ladderClip,bellClip,openings} from 'boat'
+import {boat,prepareLayers,pivot,ladderClip,bellClip,openings} from 'boat'
 import {OrbitControls} from 'orbit'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.009,110),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 // Compress only highlights in linear space. A common RGB scale preserves
@@ -521,72 +546,10 @@ views['Aft ridge return']=[[-.75,1.73,2.025],[.46,1.205,1.45],[6,26],'The lower 
 views['Wall step and cap']=[[.375,1.84,-1.873],[1.776,1.434,-1.485],[6,26],'Port cap through the water fill and the shallow setback around the aft wall.',34]
 views['Rounded stern ledge']=[[-.325,1.39,1.91],[.113,1.075,1.451],[6,26],'The lower ledge turns above the shore inlet, leaving a flat face for the grab rail.',47]
 views['Aft locker ledge']=[[.79,1.66,.575],[.839,1.018,1.373],[6,26],'The tread above the acrylic hatch follows the lower side deck. Tap the hatch to open it.',65]
-// Keep the model's stable layer indices independent of sidebar order.
-// Preserve the original 49 camera masks, including isolated views. Additional
-// switches inherit their assembly's original exclusion only on camera changes.
-const owner=boat.children.map((_,i)=>i)
-const extra={}
-layerParts.get('ShorePower').push(boat.getObjectByName('ShorePowerInlet'))
-for(const [key,title] of Object.entries({
- Bench:'Aft bench, seat and hinges',EquipmentBase:'Forward equipment platform',
- SternLight:'Stern navigation light',Searchlight:'Spotlight and antenna',
- Distribution:'Salon AC and DC breaker panels',ShorePower:'Shore power inlet and locker outlet',
- SalonPump:'Salon bilge pump and float switch',AftPump:'Aft bilge pump and discharge',
- ClimateIntake:'AC intake valve, strainer and pump',SpareValve:'Unused sump valve',
- Heater:'Water heater and fittings',PortLube:'Port gear lube reservoir and feed',
- StarboardLube:'Starboard gear lube reservoir and feed',
- PortTrim:'Port trim tab and actuator',StarboardTrim:'Starboard trim tab and actuator'
-})){
- const items=layerParts.get(key),source=boat.children.indexOf(items[0].parent)
- if(source<0||items.some(m=>m.parent!==boat.children[source]))throw Error('Invalid layer '+key)
- const layer=new T.Group()
- layer.name=title
- extra[key]=boat.children.length
- owner.push(source)
- layer.add(...items)
- boat.add(layer)
-}
-// Window sill texture belongs to the deck. The aft cap stays in the cockpit.
-for(const side of ['Port','Starboard']){
- for(const suffix of ['WindowStepGripPad','CapForwardGripPad']){
-  const m=boat.getObjectByName(side+suffix)
-  if(m)boat.children[3].add(m)
- }
-}
-const labels={1:'Cockpit, coamings and hatches',2:'Swim platform, boarding steps and rack',
- 3:'Deck, rails and salon windows',4:'Flybridge, ladder and upper grab rails',
- 7:'Cabin sole, overheads and companionway',8:'Port dinette and microwave cabinet',
- 9:'Starboard settee, speakers and cubbies',12:'Stateroom and forward berth',
- 13:'Stringers, bulkheads and limber holes',14:'Shower sump, float and PAR pump',
- 31:'Port and starboard sidelights',36:'Batteries, selector and cables',
- 37:'Generator intake, cooling and exhaust',38:'Air conditioner and return grille'}
-// Keep all the moving hatch surfaces on their parent. Isolated hose views
-// can now suppress the drive castings and trim planes independently.
-const lubeLayers=[extra.PortLube,extra.StarboardLube]
-const structure=[0,3,13,17,extra.EquipmentBase],interior=[7,8,9,10,11,12,28,29,extra.Distribution]
-const engines=[19,47,21,48],drives=[20,extra.PortLube,22,extra.StarboardLube,43]
-const generator=[23,37,42],fuel=[16,32,33,41]
-const electrical=[extra.Distribution,36,44,extra.ShorePower],lighting=[31,extra.SternLight,extra.Searchlight,27]
-const water=[15,34,extra.Heater,46,40],waste=[28,24,25]
-const drainage=[extra.SalonPump,extra.AftPump,14,extra.SpareValve],climate=[38,extra.ClimateIntake,39,45]
-const trim=[extra.PortTrim,extra.StarboardTrim]
+// Resolve the layer directory after collecting camera exclusion masks.
+const {owner,extra,categories,names:layerNames,presetIds,lubeLayers}=prepareLayers()
 const checks=[], layerGroups=[]
-for(const [title,ids] of [
- ['Hull, decks and structure',[0,3,13,extra.EquipmentBase,...trim]],
- ['Cockpit and stern',[1,17,extra.Bench,35,26,2,30]],
- ['Flybridge',[4,5,6]],
- ['Cabin and furnishings', [7,8,9,10,11,12,29]],
- ['Engines and cooling',engines],
- ['Drives and controls',drives],
- ['Generator',generator],
- ['Fuel tanks and lines',fuel],
- ['Electrical',electrical],
- ['Lighting, horns and safety',[...lighting,18]],
- ['Fresh water and drains',water],
- ['Toilet and holding tank',waste],
- ['Bilge pumps and sump',drainage],
- ['Air conditioning',climate]
-]){
+for(const [title,ids] of categories){
  const section=document.createElement('details'),summary=document.createElement('summary')
  const all=document.createElement('input'),count=document.createElement('span')
  all.type='checkbox'
@@ -602,7 +565,7 @@ for(const [title,ids] of [
   check.type='checkbox'
   check.checked=o.visible
   row.setAttribute('data-category',title)
-  row.append(check,o===pivot?'Swim ladder · recessed hinges':labels[id]||o.name)
+  row.append(check,layerNames[id])
   section.append(row)
   check.onchange=()=>{o.visible=check.checked;syncLayers();draw()}
  }
@@ -671,7 +634,7 @@ for(const [axis,name,ends,initial] of [
  }
  function reset(){sign=axis==='z'?1:-1;slider.value=initial*100;enabled.checked=false;sync()}
  reset()
- cuts.push({row,plane,enabled,slider,flip,reset})
+ cuts.push({row,plane,enabled,slider,flip,reset,sync})
  enabled.onchange=updateCuts
  slider.oninput=()=>{enabled.checked=true;sync();updateCuts()}
  flip.onclick=()=>{sign*=-1;enabled.checked=true;sync();updateCuts()}
@@ -1502,13 +1465,6 @@ function refreshLocation(k){
  document.querySelectorAll('#places button').forEach((b,i)=>b.classList.toggle('active',shortcuts[i]===index))
 }
 $('#nearby').onclick=nearby
-const presetIds={
- 'Complete boat':checks.map((_,i)=>i),Interior:interior,Structure:[...structure,1,2,4],
- Mechanical:[...engines,...drives,...trim,...generator],Electrical:[...electrical,...lighting],
- Plumbing:[...water,...waste,...drainage,...climate,37,47,48],Fuel:[...fuel,42],
- 'Bilge & sump':drainage,'Air conditioning':climate,'Fresh water':water,
- 'Engines & drives':[...engines,...drives,...trim],Generator:generator
-}
 for(const [name,ids] of Object.entries(presetIds)){
  button($('#presets'),name,()=>{
   checks.forEach((c,i)=>c.checked=boat.children[i].visible=ids.includes(i))
@@ -1627,4 +1583,111 @@ walk(false)
 viewport()
 if(entryCut>=0){selectCut(entryCut);panel(2)}
 else panel(-1)
+function setupTour(){
+ const card=$('#tour'),play=$('#tourPlay'),next=$('#tourNext'),back=$('#tourBack')
+ const parts=[...openings,shelfFade]
+ const steps=[
+  ['Exterior','#resetCam','Look around',mobile()?'Drag to orbit and pinch to zoom. The curved arrow resets this view.':'Drag to orbit and scroll to zoom. The curved arrow resets this view.'],
+  ['Salon','#mode','Walk through the salon',mobile()?'Drag to look around. Use the stick to move and Up or Down to change height. Tap Orbit to switch back.':'Drag to look around. W and S move you, A and D turn, and Q and E change height. Choose Orbit to switch back.'],
+  ['Engine room',tabs[0],'Jump to the engines','Explore groups views by area and system. Search for “engine room” to return here, or tap the view name for nearby details.'],
+  ['Bench locker','#currentView','Open the aft bench','The seat lifts to reveal the locker. Tap the wooden slats to see beneath them. You can also open doors, hatches and sliding windows.'],
+  ['Gear lube routing',tabs[1],'Trace both gear lube lines','Follow each reservoir to its drive. Layers lets you isolate a system with a preset or hide individual parts.'],
+  ['Profile',tabs[2],'See inside the hull','This lengthwise cut reveals the cabin. Open Section to slide the cut, flip sides or combine cutting planes.'],
+  ['Exterior',tabs[3],'See the boat at dusk','Settings changes the lighting. Use Home for the whole boat or Explore to replay this tour. Finish returns you to your starting view.']
+ ]
+ let saved,index,timer,playing,marked
+ function autoplay(on){
+  clearTimeout(timer)
+  playing=on&&!document.hidden
+  play.textContent=playing?'Pause':'Play'
+  if(playing)timer=setTimeout(()=>go(index+1),8500)
+ }
+ function finish(keepScene=false){
+  card.hidden=true
+  document.body.classList.remove('tourWalk')
+  marked?.classList.remove('tourTarget')
+  autoplay(false)
+  if(!saved)return
+  const s=saved
+  saved=null
+  if(keepScene===true){cameraOnly.checked=s.keep;multi.checked=s.multi;reflectCuts();return}
+  cameraOnly.checked=true
+  show(s.view)
+  cameraOnly.checked=s.keep
+  walk(s.walking)
+  camera.position.copy(s.p);controls.target.copy(s.t);controls.update()
+  checks.forEach((c,i)=>c.checked=boat.children[i].visible=s.visible[i])
+  syncLayers()
+  parts.forEach((a,i)=>{if(a.target!==s.access[i])toggle(a,s.access[i])})
+  duskControl.checked=s.dusk;nightControl.checked=s.night;setLighting()
+  axisIndex=s.axis;multi.checked=s.multi
+  cuts.forEach((c,i)=>{
+   const [v,on,flip]=s.cuts[i]
+   c.reset()
+   if(flip)c.flip.click()
+   c.slider.value=v;c.enabled.checked=on;c.sync()
+  })
+  updateCuts();draw()
+ }
+ function go(i){
+  if(i===steps.length)return finish()
+  index=i
+  const [view,target,title,detail]=steps[i]
+  marked?.classList.remove('tourTarget')
+  marked=typeof target==='string'?$(target):target
+  marked.classList.add('tourTarget')
+  cuts.forEach(c=>c.reset());updateCuts()
+  duskControl.checked=i===steps.length-1;nightControl.checked=false;setLighting()
+  show(view);walk(view==='Salon')
+  document.body.classList.toggle('tourWalk',walking)
+  if(view==='Profile')selectCut(2)
+  $('#tourCount').textContent=(i+1)+' / '+steps.length
+  $('#tourTitle').textContent=title
+  $('#tourText').textContent=detail
+  back.disabled=!i
+  next.textContent=i===steps.length-1?'Finish':'Next'
+  card.scrollTop=0
+  autoplay(playing)
+ }
+ function start(){
+  panel(-1)
+  saved={view:current,p:camera.position.clone(),t:controls.target.clone(),walking,
+   visible:checks.map(c=>c.checked),access:parts.map(a=>a.target),keep:cameraOnly.checked,
+   dusk:duskControl.checked,night:nightControl.checked,multi:multi.checked,axis:axisIndex,
+   cuts:cuts.map(c=>[c.slider.value,c.enabled.checked,c.flip.classList.contains('active')])}
+  cameraOnly.checked=false;multi.checked=false
+  card.hidden=false;$('#tourInvite').hidden=true;$('#tourSteps').hidden=false
+  playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+  go(0)
+  next.focus({preventScroll:true})
+ }
+ $('#tourStart').onclick=$('#tourBegin').onclick=start
+ $('#tourSkip').onclick=$('#tourExit').onclick=finish
+ back.onclick=()=>go(index-1)
+ next.onclick=()=>go(index+1)
+ play.onclick=()=>autoplay(!playing)
+ function interact(e){
+  if(card.hidden||card.contains(e.target))return
+  if(!saved)finish()
+  else autoplay(false)
+ }
+ for(const type of ['pointerdown','wheel'])document.addEventListener(type,interact,{capture:true,passive:true})
+ for(const el of [$('#dock'),$('#bar')])el.addEventListener('click',()=>{if(!card.hidden)finish(true)},true)
+ window.addEventListener('keydown',e=>{
+  if(card.hidden)return
+  if(e.key==='Escape'){e.stopImmediatePropagation();finish()}
+  else if(e.key==='/')finish(true)
+  else if(/^Key[WASDQE]$/.test(e.code))autoplay(false)
+ },true)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)autoplay(false)})
+ const params=new URLSearchParams(location.search)
+ if(params.get('tour')==='1'||(!location.hash&&!location.search)){
+  const key='santego.tour.seen'
+  let seen=false
+  try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch{}
+  if(params.get('tour')==='1')start()
+  else if(!seen)card.hidden=false
+ }
+}
+setupTour()
 </script>

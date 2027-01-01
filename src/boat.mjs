@@ -6,7 +6,7 @@ const glyph={A:'c315e 68',B:'0cdB7520 67',C:'2139de',D:'0cdB520',E:'20ce 68',F:'
 let root
 // Record complete assemblies while their unnamed fasteners and fittings
 // are still together. The viewer separates them after resolving saved cameras.
-export const layerParts=new Map()
+const layerParts=new Map()
 function captureLayer(key){
  const source=root,start=source.children.length
  return ()=>{
@@ -8391,4 +8391,92 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   return [-w,w]
  },.023)
  root=previous
+}
+
+// Resolve after camera masks or offline textures are ready. Keep the viewer
+// flat for indexed visibility controls and nest only the downloadable model.
+let layout
+export function prepareLayers(){
+ if(layout)return layout
+ // Keep the model's stable layer indices independent of sidebar order.
+ // Preserve the original 49 camera masks, including isolated views. Additional
+ // switches inherit their assembly's original exclusion only on camera changes.
+ const owner=boat.children.map((_,i)=>i)
+ const extra={}
+ // In the offline exporter the panel canvases are printed after construction.
+ for(const name of ['DCPrint','ACPrint']){
+  const m=boat.getObjectByName(name)
+  if(m&&!layerParts.get('Distribution').includes(m))layerParts.get('Distribution').push(m)
+ }
+ layerParts.get('ShorePower').push(boat.getObjectByName('ShorePowerInlet'))
+ for(const [key,title] of Object.entries({
+  Bench:'Aft bench, seat and hinges',EquipmentBase:'Forward equipment platform',
+  SternLight:'Stern navigation light',Searchlight:'Spotlight and antenna',
+  Distribution:'Salon AC and DC breaker panels',ShorePower:'Shore power inlet and locker outlet',
+  SalonPump:'Salon bilge pump and float switch',AftPump:'Aft bilge pump and discharge',
+  ClimateIntake:'AC intake valve, strainer and pump',SpareValve:'Unused sump valve',
+  Heater:'Water heater and fittings',PortLube:'Port gear lube reservoir and feed',
+  StarboardLube:'Starboard gear lube reservoir and feed',
+  PortTrim:'Port trim tab and actuator',StarboardTrim:'Starboard trim tab and actuator'
+ })){
+  const items=layerParts.get(key),source=boat.children.indexOf(items[0].parent)
+  if(source<0||items.some(m=>m.parent!==boat.children[source]))throw Error('Invalid layer '+key)
+  const layer=new T.Group()
+  layer.name=title
+  extra[key]=boat.children.length
+  owner.push(source)
+  layer.add(...items)
+  boat.add(layer)
+ }
+ // Window sill texture belongs to the deck. The aft cap stays in the cockpit.
+ for(const side of ['Port','Starboard']){
+  for(const suffix of ['WindowStepGripPad','CapForwardGripPad']){
+   const m=boat.getObjectByName(side+suffix)
+   if(m)boat.children[3].add(m)
+  }
+ }
+ const labels={30:'Swim ladder · recessed hinges',1:'Cockpit, coamings and hatches',2:'Swim platform, boarding steps and rack',
+  3:'Deck, rails and salon windows',4:'Flybridge, ladder and upper grab rails',
+  7:'Cabin sole, overheads and companionway',8:'Port dinette and microwave cabinet',
+  9:'Starboard settee, speakers and cubbies',12:'Stateroom and forward berth',
+  13:'Stringers, bulkheads and limber holes',14:'Shower sump, float and PAR pump',
+  31:'Port and starboard sidelights',36:'Batteries, selector and cables',
+  37:'Generator intake, cooling and exhaust',38:'Air conditioner and return grille'}
+ // Keep all the moving hatch surfaces on their parent. Isolated hose views
+ // can now suppress the drive castings and trim planes independently.
+ const lubeLayers=[extra.PortLube,extra.StarboardLube]
+ const structure=[0,3,13,17,extra.EquipmentBase],interior=[7,8,9,10,11,12,28,29,extra.Distribution]
+ const engines=[19,47,21,48],drives=[20,extra.PortLube,22,extra.StarboardLube,43]
+ const generator=[23,37,42],fuel=[16,32,33,41]
+ const electrical=[extra.Distribution,36,44,extra.ShorePower],lighting=[31,extra.SternLight,extra.Searchlight,27]
+ const water=[15,34,extra.Heater,46,40],waste=[28,24,25]
+ const drainage=[extra.SalonPump,extra.AftPump,14,extra.SpareValve],climate=[38,extra.ClimateIntake,39,45]
+ const trim=[extra.PortTrim,extra.StarboardTrim]
+ const categories=[
+  ['Hull, decks and structure',[0,3,13,extra.EquipmentBase,...trim]],
+  ['Cockpit and stern',[1,17,extra.Bench,35,26,2,30]],
+  ['Flybridge',[4,5,6]],
+  ['Cabin and furnishings', [7,8,9,10,11,12,29]],
+  ['Engines and cooling',engines],
+  ['Drives and controls',drives],
+  ['Generator',generator],
+  ['Fuel tanks and lines',fuel],
+  ['Electrical',electrical],
+  ['Lighting, horns and safety',[...lighting,18]],
+  ['Fresh water and drains',water],
+  ['Toilet and holding tank',waste],
+  ['Bilge pumps and sump',drainage],
+  ['Air conditioning',climate]
+ ]
+ const presetIds={
+  'Complete boat':owner.map((_,i)=>i),Interior:interior,Structure:[...structure,1,2,4],
+  Mechanical:[...engines,...drives,...trim,...generator],Electrical:[...electrical,...lighting],
+  Plumbing:[...water,...waste,...drainage,...climate,37,47,48],Fuel:[...fuel,42],
+  'Bilge & sump':drainage,'Air conditioning':climate,'Fresh water':water,
+  'Engines & drives':[...engines,...drives,...trim],Generator:generator
+ }
+ const ids=categories.flatMap(([,list])=>list)
+ if(ids.length!==owner.length||new Set(ids).size!==owner.length||ids.some(id=>!boat.children[id]))throw Error('Invalid layer directory')
+ const names=boat.children.map((node,id)=>labels[id]||node.name)
+ return layout={owner,extra,categories,names,presetIds,lubeLayers}
 }

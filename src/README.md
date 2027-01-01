@@ -123,7 +123,9 @@ The carpet ends at the berth. The separate full-width wood platform is modeled 1
 
 Layers has 12 visibility presets and 64 individual switches in 14 groups. Collapse Show only to reach the group controls. Counts show visible and total layers. Each group checkbox switches all of its members.
 
-The downloadable GLB retains its original 49 top-level groups. The viewer resolves camera exclusions against those groups before dividing the assemblies recorded by captureLayer into independent controls. Keep camera definitions in their original order for bookmarks. Assign every new view to one directory topic, and every layer to one group. The gear lube routing view isolates both feeds through their braided connections.
+New visitors can start or skip the one-minute walkthrough. Replay it from Explore → Overview or [share the automatic tour](https://koniho.github.io/carversantego3067/?tour=1). Use Back, Pause, Play and Next to present at your own pace. Interacting with the model pauses playback. Escape, × or Finish restores the original view. Reduced-motion users start in manual mode.
+
+The downloadable GLB groups 64 layers in 14 categories using the same prepareLayers function as the viewer. Layer IDs are in node extras and the root carries the 12 preset definitions as layerPresets. Interactive controls live in the web viewer. The viewer resolves camera exclusions against those groups before dividing the assemblies recorded by captureLayer into independent controls. Keep camera definitions in their original order for bookmarks. Assign every new view to one directory topic, and every layer to one group. The gear lube routing view isolates both feeds through their braided connections.
 
 In the sump compartment, the port intake feeds the AC pump. The starboard through-hull is unconnected.
 
