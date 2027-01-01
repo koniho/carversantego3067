@@ -237,7 +237,7 @@ function servicePanel(name,a,b,z,width,pulls){
    box(b-.092,.657,pull,.012,.003,.041,K)
   }
  })
- cockpitPanels.push({panel:openings.at(-1).g,a,b,z,width,pulls})
+ cockpitPanels.push({panel:openings.at(-1).g,a,b,z,width})
  return openings.at(-1)
 }
 servicePanel('AftEngine',.595,1.201,0,2*serviceEdge,[-halfPanel,halfPanel])
@@ -1654,19 +1654,22 @@ mooringCleat('PulpitCleat',V(8.86,1.304,0),V(1,-.032,0),.89)
   m.rotateX(i%2*P/2)
  }
 }
-// Five deck landings and one pulpit landing per side. Align each
+// Four deck landings and one pulpit landing per side. Align each
 // four-screw shoe with the local deck tangent and pitch.
 for(const s of S){
  const side=s<0?'Port':'Starboard'
  const landing=x=>{
   if(x>8.8)return V(x,1.312-(x-8.594)*.014/.441,s*.196)
   const [,h,b]=hull(x)[4]
-  return V(x,h+.27*b/1.68,s*(b-(x<6.16?.06:.078)))
+  return V(x,h+.27*b/1.68,s*(b-(x<6.16?.074:.09)))
  }
- const stations=[3.72,4.748,5.824,6.855,7.77,8.91]
+ // Register the aft bend just abaft the center mullion and the next
+ // stanchion near the forward light. Rake is measured in side elevation.
+ const stations=[4.55,5.64,6.74,7.83,8.91]
  const feet=stations.map(landing)
- const tops=[[3.934,1.85,1.627],[4.983,1.893,1.64],[6.066,1.936,1.599],
-  [7.125,1.973,1.395],[8.07,1.991,.949],[9.226,1.991,.196]].map(([x,y,z])=>V(x,y,s*z))
+ const tops=[[1.923,1.64,.49],[1.986,1.597,.52],[2.032,1.384,.55],
+  [2.039,.936,.52],[1.991,.196,.405]].map(([y,z,rake],i)=>
+   V(feet[i].x+rake*(y-feet[i].y),y,s*z))
  const wire=[]
  for(const [i,foot] of feet.entries()){
   const id=side+'BowPost'+i,top=tops[i],x=foot.x
@@ -1697,18 +1700,18 @@ for(const s of S){
  // Sweep inward, turn sharply forward, then round the two nose corners.
  // Include the exact post intersections as spline knots on both tubes.
  for(const lower of [false,true]){
-  const points=lower?wire:tops,y=lower?wire[5].y:1.991
+  const points=lower?wire:tops,y=lower?wire.at(-1).y:tops.at(-1).y
   const neck=lower?8.60:8.778,tip=lower?9.568:9.75
   const at=(x,z)=>V(x,y,s*z)
-  const run=[...(lower?[points[0]]:[end]),...points.slice(1,5),
+  const run=[...(lower?[points[0]]:[end]),...points.slice(1,-1),
    at(neck-.32,.615),at(neck-.097,.342),at(neck-.017,.239),
-   at(neck,.207),at(neck+.019,.196),at(neck+.096,.196),points[5],at(tip-.19,.196),
+   at(neck,.207),at(neck+.019,.196),at(neck+.096,.196),points.at(-1),at(tip-.19,.196),
    ...seq(12,t=>at(tip-.136+.136*Math.sin(t*P/2),.06+.136*Math.cos(t*P/2))),at(tip,0)]
   const path=new T.CatmullRomCurve3(run)
   add(new T.TubeGeometry(path,(run.length-1)*8,lower?.005:.013,12),C,0,0,0,side+(lower?'BowMidRail':'BowRail'))
  }
  // Follow the changing sheer and bow tangent, clear of the rail shoes.
- for(const [station,x,inset] of [['AftWindow',2.67,.059],['Spring',4.51,.079],['Bow',7.97,.096]]){
+ for(const [station,x,inset] of [['AftWindow',2.72,.075],['Spring',6.21,.079],['Bow',8.08,.096]]){
   const deckPoint=t=>{
    const [,h,b]=hull(t)[4]
    return V(t,h+.27*b/1.68,s*(b-inset))
@@ -7651,6 +7654,9 @@ group('Controls • twin shift and throttle')
    // Descend at the Morse ferrules, sweep aft at the helm sole,
    // then enter the starboard wing and drop behind the panel.
    const corner=shifterAft+helmAdvance,drop=panelAft-.075+dz
+   // Fan out fore and aft through the 21 mm slot at the window step.
+   // Restore the two pairs below the deck before the bulkhead passage.
+   const lane=panelAft-.075+t*.013+s*.0065
    const h=passY-dz,w=passZ+dy,level=2.041-dz
    const start=rakePoint(V(...socket(s,t)),mountPivot).toArray()
    const trunk=[start,[start[0]+.027,start[1]-.032,start[2]],
@@ -7662,7 +7668,9 @@ group('Controls • twin shift and throttle')
     [3.03,level,1.424+dy],[2.61,level,1.424+dy],
     [drop+.15,level,1.424+dy],[drop+.062,level-.01,1.42+dy],
     [drop+.012,1.993,1.412+dy],[drop,1.874,1.410+dy],[drop,1.608,1.444+dy],
-    [drop,1.39,1.47+dy],[drop,1.31,w],[drop,1.081,w],[drop,.701,w],
+    [lane,1.435,1.463+dy],[lane,1.39,1.482+dy*.55],
+    [lane,1.352,1.4905],[lane,1.31,1.491],[lane,1.202,1.491],
+    [lane,1.164,1.495+dy*.52],[drop,1.081,w],[drop,.701,w],
     [drop-.049,.513-dz,w],[2.047,h+.028,w],[1.91,h,w],[passX,h,w],[1.66,h,w]]
    // Carry the full bundle aft before peeling off at each V8.
    const aft=.123-dy*1.5
@@ -8179,44 +8187,8 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
  root=boat.children[4]
  {
   const border=.045,benchEdge=benchFront+border
-  // Trace the landing between the sockets. Tangent fillets blend the
-  // straight margins into circular reliefs around the four mounting feet.
-  {
-   const landing=new T.Shape(),aft=ceilingAft+border,fore=landingEdge-border
-   const inboard=benchPort-border,corner=.028,relief=socketRadius+.041,fillet=.015
-   const center=name=>boat.getObjectByName(name+'Socket').position
-   const left=center('OuterShort'),right=center('OuterGrab')
-   const mid=(left.x+right.x)/2,join=.025
-   const dip=left.z+Math.sqrt((relief+join)**2-(mid-left.x)**2)
-   // Travel from the bench toward the wing on the aft side, returning forward.
-   function sideArc(name,edge,sign){
-    const {x,z}=center(name),cx=edge+sign*fillet
-    const dy=Math.sqrt((relief+fillet)**2-(cx-x)**2)
-    const a=Math.atan2(dy,cx-x)
-    const inner=name.startsWith('Inner')
-    const start=inner||sign===1?sign*a:Math.atan2(dip-z,mid-x)
-    const end=inner||sign===-1?-sign*a:Math.atan2(dip-z,mid-x)
-    if(inner||sign===1){
-     landing.lineTo(edge,z+sign*dy)
-     landing.absarc(cx,z+sign*dy,fillet,sign===1?P:0,start+P,false)
-    }
-    landing.absarc(x,z,relief,start,end,true)
-    if(inner||sign===-1)
-     landing.absarc(cx,z-sign*dy,fillet,end+P,sign===1?P:0,false)
-   }
-   landing.moveTo(aft,inboard-corner)
-   sideArc('InnerShort',aft,1)
-   sideArc('OuterShort',aft,1)
-   landing.absarc(mid,dip,join,Math.atan2(left.z-dip,left.x-mid),Math.atan2(right.z-dip,right.x-mid),false)
-   sideArc('OuterGrab',fore,-1)
-   sideArc('InnerGrab',fore,-1)
-   landing.lineTo(fore,inboard-corner)
-   landing.quadraticCurveTo(fore,inboard,fore-corner,inboard)
-   landing.lineTo(aft+corner,inboard)
-   landing.quadraticCurveTo(aft,inboard,aft,inboard-corner)
-   const tread=new T.ExtrudeGeometry(landing,{depth:.0009,curveSegments:16,bevelEnabled:false})
-   finish(add(tread.rotateX(P/2),W,0,plinthTop+.0009,0,'HelmLandingGripPad'))
-  }
+  // The mounting sockets sit on the same diamond field as the landing.
+  pad('HelmLanding',ceilingAft+border,landingEdge-border,landingOutboard+.015,benchPort-border,plinthTop,.028)
   const consoleEdge=lowerHelmX+helmAdvance-border,controlEdge=shifterAft+helmAdvance-border
   const q=new T.Shape()
   const corners=[[landingEdge+border,-1.26],[consoleEdge,-1.26],[consoleEdge,1.082-border],
@@ -8232,11 +8204,6 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
    q.quadraticCurveTo(x,z,...toward(corners[(i+1)%n]))
   }
   q.closePath()
-  for(const z of helmSeatZ){
-   const ring=new T.Path()
-   ring.absarc(helmSeatX,z,helmFootRadius+border,0,2*P,true)
-   q.holes.push(ring)
-  }
   const panel=new T.ExtrudeGeometry(q,{depth:.0009,curveSegments:36,bevelEnabled:false})
   finish(add(panel.rotateX(P/2),W,0,salonCeiling.position.y+.091/2+.0009,0,'HelmSoleNonSkid'))
  }
@@ -8253,22 +8220,12 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
  for(const s of S)pad(s<0?'PortSole':'StarboardSole',.624,1.67,s*(serviceEdge+.033),s*(lockerFace-.034),.649,.021)
  pad('BoardingSole',landingEnd+.04,.554,.721,lockerFace-.04,.649,.034)
  pad('BenchSole',benchFace+.021,.594-.021,-1.31,.678,.649,.014)
- // Rounded returns at the circular pulls maintain a smooth finger recess.
- // Project UVs while closed, then carry the field on the moving cover.
- for(const {panel,a,b,z,width,pulls} of cockpitPanels){
+ // Carry the uninterrupted inset field and its pulls on the same lid.
+ for(const {panel,a,b,z,width} of cockpitPanels){
   const q=new T.Shape(),margin=.045,r=.033
   const x0=a+margin,x1=b-margin,z0=z-width/2+margin,z1=z+width/2-margin
   q.moveTo(x0+r,z0)
   q.lineTo(x1-r,z0);q.quadraticCurveTo(x1,z0,x1,z0+r)
-  for(const pull of pulls){
-   const cx=b-.092,relief=.076,fillet=.021,fx=x1-fillet
-   const offset=Math.sqrt((relief+fillet)**2-(fx-cx)**2)
-   const angle=Math.atan2(offset,fx-cx)
-   q.lineTo(x1,pull-offset)
-   q.absarc(fx,pull-offset,fillet,0,P-angle,false)
-   q.absarc(cx,pull,relief,-angle,angle,true)
-   q.absarc(fx,pull+offset,fillet,angle-P,0,false)
-  }
   q.lineTo(x1,z1-r);q.quadraticCurveTo(x1,z1,x1-r,z1)
   q.lineTo(x0+r,z1);q.quadraticCurveTo(x0,z1,x0,z1-r)
   q.lineTo(x0,z0+r);q.quadraticCurveTo(x0,z0,x0+r,z0)
@@ -8305,10 +8262,8 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   const cap=read('CoamingCap'),roll=read('CoamingRoll'),step=read('WindowStep2')
   for(let i=0;i<cap.count;i+=2)rows.push([cap.getX(i),cap.getY(i),cap.getZ(i+1),roll.getZ(i*4+6)])
   for(let i=2;i<step.count;i+=2)rows.push([step.getX(i),step.getY(i),step.getZ(i+1),step.getZ(i)])
-  // The port strip stops before the 98 mm water fill flange.
   strip(side+'Cap',rows,.222,heelX-.02,.015,.015)
-  strip(side+'WindowStep',rows,1.353,side==='Port'?1.585:1.935,.013,.009)
-  if(side==='Port')strip('PortCapForward',rows,1.775,1.935,.015,.015)
+  strip(side+'WindowStep',rows,1.353,1.935,.013,.009)
  }
  // Trim each source triangle in its own plane. Distances to the two
  // sides interpolate with the surface, including across station diagonals.
@@ -8373,31 +8328,11 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
  const deckLines=shoulders.map(([x])=>deckFoot(x,1))
  for(const s of S){
   const side=s<0?'Port':'Starboard'
-  // End each panel outside the full mounting footprint, including
-  // rotated shoes and overhanging cleat horns. Merge adjacent breaks.
-  function clearRuns(start,end,ids){
-   const cuts=ids.map(id=>{
-    const part=boat.getObjectByName(id)
-    part.updateWorldMatrix(true,true)
-    const b=new T.Box3().setFromObject(part,true)
-    return [b.min.x-.045,b.max.x+.045]
-   }).sort((a,b)=>a[0]-b[0])
-   const runs=[]
-   for(const [lo,hi] of cuts){
-    if(lo-start>.085)runs.push([start,lo])
-    start=Math.max(start,hi)
-   }
-   if(end-start>.085)runs.push([start,end])
-   return runs
-  }
-  const fittings=['AftWindowCleat','SpringCleat','BowCleat','SidelightBase',
-   ...seq(4,t=>'BowPost'+Math.round(t*4)+'Base')].map(id=>side+id)
-  if(s<0)fittings.push('WasteDeckFitting')
   patch(side+'SideDeck',[boat.getObjectByName(side+'SideDeck')],s,
-   clearRuns(2.612,8.395,fittings),
+   [[2.612,8.395]],
    x=>{
     const foot=x<6.164?cabinWidth(x,sheer(x)-.002)-.009*sillWiden(x):station(deckLines,x,2)
-    return [foot+.022,halfDeck(x)-.023]
+    return [foot+.012,halfDeck(x)-.012]
    },.015)
   patch(side+'BowFace',field,s,[[6.315,8.078]],
    x=>[.492,station(shoulders,x,2)-.039],.035)
@@ -8410,11 +8345,18 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
    return [mix(a,b,t),mix(b,a,t)]
   },.006)
   patch(side+'Pulpit',[boat.getObjectByName(side+'PulpitDeck')],s,
-   clearRuns(8.251,9.703,s<0?[side+'BowPost5Base','KeeperLanyard']:[side+'BowPost5Base']),
-   x=>[.136,station(nose,x,2)-.026],.009)
+   [[8.251,9.703]],x=>[.076,station(nose,x,2)-.026],.009)
+ }
+ // Carry the texture across the solid pulpit lands, stopping at the
+ // actual chain opening and roller slot. Align UVs to the side fields.
+ for(const [name,start,end] of [['Aft',8.251,8.463],['Forward',8.605,9.295]]){
+  const rows=[start,...nose.map(row=>row[0]).filter(x=>x>start&&x<end),end]
+  const land=grid(rows.map(x=>[.076,-.076].map(z=>[x,station(nose,x,1)+.00085,z])),W)
+  land.name='Pulpit'+name+'NonSkid'
+  finish(land)
  }
  patch('ForedeckCenter',[forwardRoof[0],boat.getObjectByName('BowHatchRecess')],1,
-  [[6.292,hatchX-.377]],()=>[-.226,.226],.032)
+  [[6.292,hatchX-.352]],()=>[-.378,.378],.022)
  patch('BowRamp',[forwardRoof[1]],1,[[8.12,8.2]],x=>{
   const w=station(shoulders,x,2)-.045
   return [-w,w]
@@ -8458,12 +8400,8 @@ export function prepareLayers(){
   boat.add(layer)
  }
  // Window sill texture belongs to the deck. The aft cap stays in the cockpit.
- for(const side of ['Port','Starboard']){
-  for(const suffix of ['WindowStepGripPad','CapForwardGripPad']){
-   const m=boat.getObjectByName(side+suffix)
-   if(m)boat.children[3].add(m)
-  }
- }
+ for(const side of ['Port','Starboard'])
+  boat.children[3].add(boat.getObjectByName(side+'WindowStepGripPad'))
  const labels={30:'Swim ladder · recessed hinges',1:'Cockpit, coamings and hatches',2:'Swim platform, boarding steps and rack',
   3:'Deck, rails and salon windows',4:'Flybridge, ladder and upper grab rails',
   7:'Cabin sole, overheads and companionway',8:'Port dinette and microwave cabinet',

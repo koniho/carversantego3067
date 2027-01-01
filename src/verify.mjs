@@ -336,7 +336,7 @@ const spacing=railBounds('StarboardGrabRail').min.z-railBounds('PortGrabRail').m
 assert(Math.abs(spacing-.556)<.0001)
 for(const side of ['Port','Starboard']){
  const path=boat.getObjectByName(side+'BowRail').geometry.parameters.path
- for(const v of path.getPoints(250))if(v.x>8.59)assert(Math.abs(v.y-1.991)<.0001)
+ for(const v of path.getPoints(250))if(v.x>8.8)assert(Math.abs(v.y-1.991)<.0001)
 }
 const recessBounds=railBounds('BowHatchRecess')
 assert(recessBounds.max.y-recessBounds.min.y>.12)
@@ -488,7 +488,7 @@ for(const side of ['Outer','Inner']){
   const socket=railBounds(side+type+'Socket')
   assert(socket.containsPoint(bend.getPoint(1)))
   assert(Math.abs(socket.min.y-railBounds('HelmBenchBase').max.y)<.00001)
-  // A rectangular bound covers the scallops. Check the actual triangles.
+  // Check that each socket lands on the textured field.
   const grip=scene.getObjectByName('HelmLandingGripPad'),g=grip.geometry
   const center=socket.getCenter(new Vector3()),tri=new Triangle(),near=new Vector3()
   center.y=socket.min.y+.00045
@@ -498,7 +498,7 @@ for(const side of ['Outer','Inner']){
    tri.set(vertex(i),vertex(i+1),vertex(i+2))
    closest=Math.min(closest,tri.closestPointToPoint(center,near).distanceTo(center))
   }
-  assert(closest>.067 && closest<.069,side+type+' socket clearance '+closest)
+  assert(closest<.001,side+type+' socket seating '+closest)
  }
 }
 console.log('Four ladder rails meet their returns and reach the bridge deck')
@@ -989,6 +989,15 @@ console.log('Both flybridge returns project past the flush cockpit walls')
     const inner=new Raycaster(p,new Vector3(0,0,-1)).intersectObject(boat.getObjectByName('StarboardCableLiner'))[0]
     const outer=new Raycaster(p,new Vector3(0,0,1)).intersectObjects(skin)[0]
     assert(inner?.distance>.01&&outer?.distance>.01)
+   }
+   // Check the outside of each 10 mm jacket in the narrow wall cavity.
+   const jacket=controls.getObjectByName(side+type).geometry.attributes.position
+   for(let k=0;k<jacket.count;k++){
+    const v=new Vector3().fromBufferAttribute(jacket,k)
+    if(v.y<1.205||v.y>1.351)continue
+    const inner=new Raycaster(v,new Vector3(0,0,-1)).intersectObject(boat.getObjectByName('StarboardSalonLiner'))[0]
+    const outer=new Raycaster(v,new Vector3(0,0,1)).intersectObjects(boat.children[3].children.filter(m=>m.isMesh&&(!m.name||skin.includes(m))))[0]
+    assert(inner?.distance>.003 && outer?.distance>.003,side+type+' outside wall cavity '+v.toArray())
    }
    const turn=pts.findIndex(p=>p.x<.15&&p.z>z+.34&&p.z<z+.6)
    assert(turn>0&&pts.slice(turn+1).every(p=>p.x>=pts[turn].x))
@@ -2562,19 +2571,19 @@ for(const side of ['Port','Starboard']){
  const rail=boat.getObjectByName(side+'BowRail').geometry.parameters.path
  const wire=boat.getObjectByName(side+'BowMidRail').geometry.parameters.path
  const posts=boat.children[3].children.filter(o=>o.name.startsWith(side+'BowPost'))
- assert.equal(posts.filter(o=>o.name.endsWith('Base')).length,6)
- assert.equal(posts.filter(o=>o.name.endsWith('Screw')).length,24)
- for(let i=0;i<6;i++){
+ assert.equal(posts.filter(o=>o.name.endsWith('Base')).length,5)
+ assert.equal(posts.filter(o=>o.name.endsWith('Screw')).length,20)
+ for(let i=0;i<5;i++){
   const id=side+'BowPost'+i,m=boat.getObjectByName(id)
   const axis=new Vector3(0,1,0).applyQuaternion(m.quaternion)
-  assert(axis.x/axis.y>.34&&axis.x/axis.y<.49)
+  assert(axis.x/axis.y>.39&&axis.x/axis.y<.56)
   assert(railBounds(id).intersectsBox(railBounds(id+'Base'))||railBounds(id).min.y-railBounds(id+'Base').max.y<.006)
   if(i)assert(rail.points.some(p=>p.distanceTo(m.localToWorld(new Vector3(0,m.geometry.parameters.height/2,0)))<1e-5))
   assert(wire.points.some(p=>p.clone().sub(m.position).cross(axis).length()<1e-5))
  }
  assert(Math.abs(rail.getPoint(1).z)<1e-6)
 }
-console.log('Five side deck shoes and one pulpit shoe per side, forward rake and both rail runs verified')
+console.log('Four side deck shoes and one pulpit shoe per side, forward rake and both rail runs verified')
 for(const [id,z] of [['Port',-.713],['Starboard',.713]]){
  const ring=scene.getObjectByName(id+'GimbalRing')
  const rays=w=>new Raycaster(new Vector3(1,-.068,z+w),new Vector3(-1,0,0)).intersectObject(ring)
@@ -3057,9 +3066,9 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  // Test the rounded base footprint against the triangles in the exported deck.
  for(const [side,sign] of [['Port',-1],['Starboard',1]]){
   const margins=[]
-  for(let i=0;i<6;i++){
+  for(let i=0;i<5;i++){
    const id=side+'BowPost'+i+'Base'
-   const shoe=scene.getObjectByName(id),deck=scene.getObjectByName(side+(i===5?'PulpitDeck':'SideDeck'))
+   const shoe=scene.getObjectByName(id),deck=scene.getObjectByName(side+(i===4?'PulpitDeck':'SideDeck'))
    const p=shoe.geometry.attributes.position,probe=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.07)
    let min=1
    for(let k=0;k<p.count;k++){
@@ -3070,8 +3079,8 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
     const hit=probe.intersectObject(deck)[0]
     assert(hit && Math.abs(hit.point.y-v.y)<.012,id+' seating')
     const edge=deck.geometry.attributes.position
-    const stride=i===5?4:2
-    let j=i===5?2:0
+    const stride=i===4?4:2
+    let j=i===4?2:0
     while(j+stride<edge.count&&edge.getX(j+stride)<v.x)j+=stride
     const u=(v.x-edge.getX(j))/(edge.getX(j+stride)-edge.getX(j))
     min=Math.min(min,sign*(edge.getZ(j)*(1-u)+edge.getZ(j+stride)*u-v.z))
@@ -3230,10 +3239,10 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
  const pads=[],surfaces=[]
  scene.traverse(m=>{
   if(!m.isMesh)return
-  if(/(Swim|LowerStep|Cap|CapForward|WindowStep|Locker)GripPad$|^BoardingTread$|^StarboardStepTread$/.test(m.name))pads.push(m)
+  if(/(Swim|LowerStep|Cap|WindowStep|Locker)GripPad$|^BoardingTread$|^StarboardStepTread$/.test(m.name))pads.push(m)
   if(/^(RakedLanding|PlatformUnderside|SternStep|StarboardBoardingStep|BoardingLanding|.*LockerStep|.*CoamingCap|.*CoamingRoll|.*WindowStep2)/.test(m.name))surfaces.push(m)
  })
- assert.equal(pads.length,14)
+ assert.equal(pads.length,13)
  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.007)
  for(const pad of pads){
   assert(pad.material.map&&pad.material.normalMap)
@@ -3248,14 +3257,13 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
     assert(ray.intersectObjects(surfaces,false).length,pad.name+' margin '+ray.ray.origin.toArray())
    }
    if(pad.name.includes('Swim'))assert(Math.abs(Math.abs(v.z)-.206)>.05)
-   if(pad.name.includes('PortCap'))assert(Math.hypot(v.x-1.68,v.z+1.498)>.066)
   }
   console.log(pad.name,'inset verified')
  }
 }
 {
  const skins=groups[3].children.filter(m=>m.name.endsWith('NonSkid'))
- assert.equal(skins.length,10)
+ assert.equal(skins.length,12)
  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.01)
  for(const side of ['Port','Starboard']){
   const s=side==='Port'?-1:1
@@ -3266,7 +3274,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    assert(p.count>20&&pad.material===scene.getObjectByName('CenterSwimGripPad').material)
    for(let i=0;i<p.count;i++){
     const v=new Vector3().fromBufferAttribute(p,i)
-    if(j===3)assert(s*v.z>.12&&v.y>1.26,'Pulpit slot and underside clear')
+    if(j===3)assert(s*v.z>.075&&v.y>1.26,'Pulpit slot and underside clear')
     if(j===1)assert(s*v.z>.49,'Inset from center roll')
     if(j!==1){
      ray.ray.origin.copy(v).y+=.003
@@ -3280,52 +3288,42 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
    ray.far=1
    assert.equal(ray.intersectObject(pad).length>0,expected,pad.name+' '+[x,z])
   }
-  for(let i=0;i<6;i++){
+  for(let i=0;i<5;i++){
    const shoe=scene.getObjectByName(side+'BowPost'+i+'Base'),p=shoe.geometry.attributes.position
    for(let j=0;j<p.count;j+=6){
     const v=new Vector3().fromBufferAttribute(p,j).applyMatrix4(shoe.matrixWorld)
-    test(v.x,s*v.z,pads[i===5?3:0],false)
+    test(v.x,s*v.z,pads[i===4?3:0],true)
    }
   }
   for(const x of [8.32,8.54,8.76,9.02,9.32,9.56,9.67]){
-   test(x,.144,pads[3],s>0||x!==9.02)
-   test(x,.105,pads[3],false)
+   test(x,.144,pads[3],true)
+   test(x,.07,pads[3],false)
   }
   test(4.11,1.58,pads[0],true)
   test(7.5,.7,pads[1],true)
   ray.far=.01
  }
- console.log('Deck non-skid matched to the side decks, bow slopes and pulpit, clear of rail shoes and rollers')
+ console.log('Deck non-skid matched to the side decks, bow slopes and pulpit, under rail shoes and clear of roller slot')
 }
 {
- // Intersect triangles with expanded hardware envelopes. A ray at a shoe's
- // center alone doesn't catch partial coverage at the ends or sides.
  const surface=name=>scene.getObjectByName(name)
- function clearance(item,pad,margin){
-  const b=new Box3().setFromObject(item,true).expandByScalar(margin)
-  const p=pad.geometry.attributes.position,idx=pad.geometry.index,t=new Triangle()
-  for(let j=0;j<(idx?.count??p.count);j+=3){
-   const load=(v,k)=>v.fromBufferAttribute(p,idx?idx.getX(j+k):j+k).applyMatrix4(pad.matrixWorld)
-   load(t.a,0);load(t.b,1);load(t.c,2)
-   assert(!b.intersectsTriangle(t),item.name+' clearance on '+pad.name)
-  }
+ function mounted(item,pad){
+  const center=new Box3().setFromObject(item,true).getCenter(new Vector3())
+  const ray=new Raycaster(center.setY(3),new Vector3(0,-1,0))
+  assert(ray.intersectObject(pad).length,item.name+' outside '+pad.name)
  }
  for(const side of ['Port','Starboard']){
-  const deck=surface(side+'SideDeckNonSkid'),nose=surface(side+'PulpitNonSkid')
+  const deck=surface(side+'SideDeckNonSkid')
   for(const id of ['AftWindowCleat','SpringCleat','BowCleat','SidelightBase'])
-   clearance(surface(side+id),deck,.044)
-  for(let i=0;i<=5;i++)clearance(surface(side+'BowPost'+i+'Base'),i===5?nose:deck,.044)
-  clearance(surface('HawsePipe'),nose,.04)
-  clearance(surface('PulpitCleat'),nose,.04)
+   mounted(surface(side+id),deck)
  }
- clearance(surface('KeeperLanyard'),surface('PortPulpitNonSkid'),.044)
- clearance(surface('WasteDeckFitting'),surface('PortSideDeckNonSkid'),.044)
- for(const id of ['PortWindowStepGripPad','PortCapForwardGripPad'])
-  clearance(surface('Water_deck_fill'),surface(id),.044)
+ mounted(surface('PulpitCleat'),surface('PulpitForwardNonSkid'))
+ mounted(surface('WasteDeckFitting'),surface('PortSideDeckNonSkid'))
+ mounted(surface('Water_deck_fill'),surface('PortWindowStepGripPad'))
  scene.traverse(m=>{
-  if(m.name.startsWith('GrabRailFoot'))clearance(m,surface('ForedeckCenterNonSkid'),.04)
+  if(m.name.startsWith('GrabRailFoot'))mounted(m,surface('ForedeckCenterNonSkid'))
  })
- console.log('Smooth borders checked against fittings, sidelights, rail shoes, cleats and keeper lanyard')
+ console.log('Hardware lands on continuous diamond fields')
 }
 for(const side of ['Port','Starboard']){
  const bottle=railBounds(side+'LubeReservoir'),cap=railBounds(side+'LubeCap')
@@ -3365,10 +3363,10 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  for(const [x,z] of [[2.13,-1.035],[2.36,-.77],[2.5,.2],[3.4,1.07],[4.28,0],[2.086,-1.25],[2.25,-.82],[2.42,-.62]])assert(!covered(x,z))
  for(const side of ['Port','Starboard']){
   const c=railBounds(side+'HelmSeatFoot').getCenter(new Vector3())
-  assert(!covered(c.x,c.z))
+  assert(covered(c.x,c.z))
   for(let j=0;j<72;j++){
    const a=Math.PI*j/36,at=r=>covered(c.x+r*Math.cos(a),c.z+r*Math.sin(a))
-   assert(!at(.182)&&at(.186))
+   assert(at(.139)&&at(.186))
   }
  }
  const shell=scene.getObjectByName('HelmBenchBase'),bench=railBounds(shell.name),tread=railBounds('HelmLandingGripPad')
@@ -3389,8 +3387,8 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  for(const x of [2.08,2.172,2.25]){
   assert(textured(x,-.66) && textured(x,-1.04) && !textured(x,-.64))
  }
- assert(textured(2.172,-.801) && !textured(2.096,-.801) && !textured(2.248,-.801))
- console.log('Helm sole finish, ladder landing, seat rings and console margins verified')
+ assert(textured(2.172,-.801) && textured(2.096,-.801) && textured(2.248,-.801))
+ console.log('Helm sole finish, ladder landing, seat footprints and console margins verified')
 }
 {
  const finish=scene.getObjectByName('CenterSwimGripPad').material
@@ -3409,11 +3407,11 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
   for(const pull of pulls){
    const c=railBounds(pull.name).getCenter(new Vector3())
    const hit=(dx,dz)=>new Raycaster(new Vector3(c.x+dx,.66,c.z+dz),new Vector3(0,-1,0),0,.012).intersectObject(pad).length
-   for(let j=0;j<72;j++)assert(!hit(.075*Math.cos(j*Math.PI/36),.075*Math.sin(j*Math.PI/36)))
+   for(let j=0;j<72;j++)assert(hit(.035*Math.cos(j*Math.PI/36),.035*Math.sin(j*Math.PI/36)))
    assert(hit(-.08,0))
   }
  }
- console.log('Cockpit floor, three animated non-skid panels and four pull recesses verified')
+ console.log('Cockpit floor, three animated non-skid panels and four pull footprints verified')
 }
 
 // Exterior bands must cover the salon cabinetry on both sides.

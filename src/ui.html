@@ -301,7 +301,7 @@ const cabin=[3,4,5,6,26,27,31],open=[1,...cabin,7,8,9,10,11,12,28,29,30],views={
 'Microwave cabinet':[[3.69,1.235,.354],[4.39,.724,-.667],[],'Click the cabinet front to slide the pantry into the aisle.',63],
 'Stern cleat':[[-.752,1.061,2.038],[-.185,.811,1.432],[],'Starboard · Cleat follows the sloping swim platform wing.',34],
 'Bow cleats':[[9.825,2.577,-1.685],[8.397,1.32,0],[],'Bow pair aligned with the deck edges and a centerline pulpit cleat.',52],
-'Spring cleats':[[3.381,2.198,-3.654],[3.565,1.324,-1.562],[],'Port · Aft window and forward spring cleats. Locations estimated from photos.',44],
+'Spring cleats':[[4.2,3,-5.9],[4.45,1.324,-1.5],[],'Port · Aft window and forward spring cleats. Locations estimated from photos.',54],
 'Microwave':[[4.512,1.249,-.439],[4.491,1.127,-1.12],[],'Tap the door or release button to open the microwave. The second image is a reflection.',43],
 'Danforth':[[10.484,1.883,-1.199],[9.318,1.251,0],[],'Stowed Danforth · Slotted pulpit, twin rollers, guides and tethered keeper pin.',46],
 'Chain cover':[[8.77,1.63,-.29],[8.53,1.36,0],[],'Tap the chrome lid to open or close the anchor chain pipe.',42],
@@ -456,7 +456,7 @@ views['Bench hinge']=[[1.45,1.147,.392],[.501,.981,-.764],[26,4,5,6],
  'Recessed cockpit bench · Tap the cushion to fold it forward over the hinge pins.',48]
 views['Head mirror']=[[5.638,1.345,-.713],[4.849,1.298,-.943],[],'Aft vanity mirror · Orbit to inspect the reflection.',59]
 views['Helm pedestal']=[[2.972,2.47,.798],[3.657,2.374,1.197],[],'Starboard console · The cup shelf and sloping controls share a floor-mounted base.',62]
-views['Bow rail nose']=[[5.699,2.999,-.297],[8.69,1.66,0],[],'Five deck posts and one pulpit post per side. The narrow nose and forward rake follow the owner photos.',54]
+views['Bow rail nose']=[[5.699,2.999,-.297],[8.69,1.66,0],[],'Four deck posts and one pulpit post per side. The narrow nose and forward rake follow the owner photos.',54]
 views['Bow rail profile']=[[6.641,1.91,-6.8],[6.656,1.604,0],[],'Forward-raked posts on rounded rectangular shoes. Spacing estimated from photographs.',53]
 views['Helm cable run']=[[3.136,2.242,.498],[3.655,2.219,1.303],boat.children.map((_,i)=>i).filter(i=>![4,43].includes(i)),'Four controls drop to the helm sole before turning aft inside the starboard wing.',58]
 views['Drive decals']=[[-1.01,.12,1.46],[-.31,-.298,.713],boat.children.map((_,i)=>i).filter(i=>i!==22),'Starboard Alpha One Gen I · Upper gear case and trim cylinders.',55]
@@ -500,7 +500,7 @@ views['Starboard limber']=[[.318,-.318,.118],[.2195,-.4426,.395],onlyLayers(0,13
 views['Transom clearance']=[[.58,1.42,-.1],[.58,-.25,0],onlyLayers(0,13,16,23,37),'The opening aft of the generator gives access to the bilge pump. Estimated clearance at the platform is 160 mm.',54]
 views['Aft pump discharge']=[[1.26,1.08,.765],[.18,-.04,.77],onlyLayers(0,13),'Looking aft. Estimated hose route from the starboard limber hole to the smaller hull outlet.',66]
 views['Starboard outlets']=[[.365,.24,2.46],[.377,.19,1.46],onlyLayers(0,13,23,37),'Smaller aft fitting on the left · probable bilge discharge. Larger forward fitting on the right · generator exhaust.',46]
-views['Side deck mounts']=[[4.394,1.86,1.92],[4.748,1.317,1.6],[],'Starboard side deck · The full mounting plate sits inboard of the edge.',41]
+views['Side deck mounts']=[[4.394,1.86,1.92],[4.55,1.317,1.6],[],'Starboard side deck · The full mounting plate sits inboard of the edge.',41]
 views['Exterior window frame']=[[4.78,1.81,-2.64],[5.331,1.48,-1.48],[],'Port side looking forward · Flat metal frame, dark seal and lower drainage slots.',53]
 views['Interior window frame']=[[3.28,1.44,.48],[3.55,1.49,1.49],[],'Starboard salon window · Flat trim and inset shelf. Tap the blind to lower it.',58]
 for(const [side,s] of [['Port',-1],['Starboard',1]]){
@@ -518,27 +518,27 @@ for(const label of ['Cabin carpet','Hatch undersides']){
 }
 views['Swim platform non-skid']=[[-2.53,2.89,.001],[-.5,.28,0],[26],'Inset diamond pattern with smooth gelcoat around the edges and ladder channels.',51]
 views['Step non-skid']=[[-1.077,1.76,1.09],[-.29,.538,.98],[26],'Starboard boarding steps · Smooth borders at the risers and fender rack.',50]
-views['Coaming non-skid']=[[.72,2.72,-1.77],[1.04,1.37,-1.45],[26],'Port cap · The grip strips follow the roll and stop clear of the water fill.',73]
+views['Coaming non-skid']=[[.72,2.72,-1.77],[1.04,1.37,-1.45],[26],'Port cap · The pattern follows the roll beneath the water fill.',73]
 views['Carpet pile']=[[4.75,.303,.23],[4.68,.075,.062],onlyLayers(7,13,14,15,24,25),'Longer gray pile on the cabin floor and hatch tops. Tap the panel to see the plywood underneath.',45]
-views['Side deck non-skid']=[[4.62,2.96,-2.15],[4.73,1.28,-1.575],[26],'Port side · Smooth gelcoat borders around the cleat, stanchion bases and window sill.',65]
+views['Side deck non-skid']=[[4.62,2.96,-2.15],[4.73,1.28,-1.575],[26],'Port side · Rail bases sit directly on the diamond finish.',65]
 views['Bow non-skid']=[[7.22,5.08,-.48],[7.22,1.34,0],[26],'Raised foredeck, sloping bow faces and the short ramp to the pulpit. The hatch surround stays smooth.',55]
-views['Pulpit non-skid']=[[8.994,3.17,.23],[8.994,1.31,0],[26],'Two tapered paths beside the anchor hardware. Smooth borders around the rail feet and roller slot.',53]
+views['Pulpit non-skid']=[[8.994,3.17,.23],[8.994,1.31,0],[26],'The pattern runs beneath the rail feet and stops at the roller opening.',53]
 views['Starboard non-skid']=[[5.12,2.95,2.15],[5.19,1.28,1.56],[26],'Starboard side · The diamond pattern follows the curve of the side deck.',65]
-views['Port light clearance']=[[7.25,2.36,-1.54],[7.25,1.29,-1.22],[26],'Smooth gelcoat around the port navigation light and nearby rail bases.',52]
-views['Starboard light clearance']=[[7.21,2.35,1.55],[7.21,1.29,1.25],[26],'The textured panels stop short of both sides of the starboard light.',52]
-views['Anchor keeper clearance']=[[9.16,2.16,-.135],[9.16,1.29,-.1],[26],'The port panel starts beyond the keeper lanyard. The center strip stays smooth around the roller guides.',56]
+views['Port light mounting']=[[7.25,2.36,-1.54],[7.25,1.29,-1.22],[26],'Port navigation light mounted on the textured deck.',52]
+views['Starboard light mounting']=[[7.21,2.35,1.55],[7.21,1.29,1.25],[26],'The diamond pattern continues beneath the starboard light.',52]
+views['Anchor keeper mounting']=[[9.16,2.16,-.135],[9.16,1.29,-.1],[26],'The keeper sits on the textured pulpit beside the roller slot.',56]
 views['Gear lube reservoirs']=[[.535,1.328,.295],[.192,.966,.26],onlyLayers(1,20,22,35,36),'Looking aft under the cockpit bench. Tap the slats to see the two bottom feeds.',52]
 views['Gear lube routing']=[[1.92,.68,.26],[.04,.415,-.16],onlyLayers(20,22),'Each bottle feeds its own transom union and braided drive line. Interior paths are estimated.',62]
 views['Port upper grab rail']=[[1.95,2.67,-2.01],[2.52,2.31,-1.55],[26],'Port bridge side · Both ends are free. Only the three intermediate supports attach to the cabin side.',44]
 views['Starboard upper grab rail']=[[1.95,2.67,2.01],[2.52,2.31,1.55],[26],'Starboard bridge side · Both ends are free. Only the three intermediate supports attach to the cabin side.',44]
-views['Helm floor non-skid']=[[2.76,2.69,-.28],[3.51,2.015,-.637],[6,26],'Diamond non-skid with a smooth ring around each seat base.',47]
+views['Helm floor non-skid']=[[2.76,2.69,-.28],[3.51,2.015,-.637],[6,26],'Diamond non-skid extends beneath both helm seats.',47]
 views['Helm floor plan']=[[3.16,5.32,.005],[3.16,2.014,0],onlyLayers(4),'Seats and console hidden to show the full pattern from the ladder landing to the helm.',49]
 views['Helm landing']=[[3.075,2.853,-.66],[2.318,2.274,-.962],[6,26],'The molded step ends just beyond the rail sockets, short of the bench front.',64]
 views['Landing from cockpit']=[[.64,2.63,-1.81],[2.148,2.17,-.84],[6,26],'One continuous molding runs from the ladder landing under the bench.',52]
 views['Landing molding']=[[2.58,3.48,-.79],[2.29,2.24,-.78],onlyLayers(4),'Upholstery hidden to show the continuous molding and the rounded setback at the step.',49]
-views['Landing non-skid']=[[2.18,3.19,-.978],[2.17,2.34,-.976],onlyLayers(4),'The diamond pattern extends toward the bench and curves around all four ladder sockets.',49]
+views['Landing non-skid']=[[2.18,3.19,-.978],[2.17,2.34,-.976],onlyLayers(4),'The pattern follows the step beneath all four rail sockets.',49]
 views['Cockpit non-skid']=[[1.12,3.77,.002],[1.06,.646,0],[4,5,6,26,27],'Tap any of the three hatches to open it. The non-skid moves with the cover.',55]
-views['Cockpit hatch pulls']=[[.795,1.246,.86],[1.142,.655,.615],[4,5,6,26,27],'Smooth gelcoat surrounds the recessed pulls and separates the textured panels.',52]
+views['Cockpit hatch pulls']=[[.795,1.246,.86],[1.142,.655,.615],[4,5,6,26,27],'Recessed pulls sit in the textured panels. Smooth borders separate the covers.',52]
 views['Port coaming transition']=[[.65,2.12,-2.15],[1.925,1.48,-1.503],[6,26],'The cap narrows forward of the water fill and meets the aft point of the window.',42]
 views['Starboard coaming profile']=[[1.52,1.92,3.31],[1.887,1.43,1.49],[6,26],'The upper ridge runs level above the window and turns around the aft face.',55]
 views['Aft ridge return']=[[-.75,1.73,2.025],[.46,1.205,1.45],[6,26],'The lower side deck ledge meets the shelf beneath the grab rail.',49]
