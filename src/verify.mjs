@@ -3324,3 +3324,26 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  assert(textured(2.172,-.801) && !textured(2.096,-.801) && !textured(2.248,-.801))
  console.log('Helm sole finish, ladder landing, seat rings and console margins verified')
 }
+{
+ const finish=scene.getObjectByName('CenterSwimGripPad').material
+ for(const id of ['PortSole','StarboardSole','BoardingSole','BenchSole']){
+  const pad=scene.getObjectByName(id+'GripPad'),b=railBounds(pad.name)
+  assert(pad.material===finish && Math.abs(b.min.y-.649)<1e-5)
+  assert(b.max.x<1.68 && b.min.z> -1.32 && b.max.z<1.32)
+ }
+ for(const id of ['AftEngine','PortFuel','StarboardFuel']){
+  const lid=scene.getObjectByName(id),pad=scene.getObjectByName(id+'NonSkid')
+  const b=railBounds(pad.name),face=railBounds(id+'Gelcoat')
+  assert(pad.parent===lid && pad.material===finish && Math.abs(b.min.y-face.max.y)<1e-5)
+  for(const k of ['x','z'])assert(b.min[k]-face.min[k]>.0399 && face.max[k]-b.max[k]>.0399)
+  const pulls=lid.children.filter(m=>m.name.startsWith(id+'Pull'))
+  assert.equal(pulls.length,id==='AftEngine'?2:1)
+  for(const pull of pulls){
+   const c=railBounds(pull.name).getCenter(new Vector3())
+   const hit=(dx,dz)=>new Raycaster(new Vector3(c.x+dx,.66,c.z+dz),new Vector3(0,-1,0),0,.012).intersectObject(pad).length
+   for(let j=0;j<72;j++)assert(!hit(.075*Math.cos(j*Math.PI/36),.075*Math.sin(j*Math.PI/36)))
+   assert(hit(-.08,0))
+  }
+ }
+ console.log('Cockpit floor, three animated non-skid panels and four pull recesses verified')
+}

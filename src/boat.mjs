@@ -215,16 +215,18 @@ for(const s of S){
  const outer=1.4555,inner=serviceEdge+.003
  box(1.195,.615,(outer+inner)*s/2,1.203,.068,outer-inner,W,.003)
 }
+const cockpitPanels=[]
 function servicePanel(name,a,b,z,width,pulls){
  movable(name,[a,.652,z],'rz',1.48,()=>{
   const x=(a+b)/2
   box(x,.615,z,b-a-.004,.06,width,K)
-  box(x,.647,z,b-a-.01,.01,width-.01,F)
+  box(x,.647,z,b-a-.01,.01,width-.01,W,0,name+'Gelcoat')
   for(const pull of pulls){
-   rod([b-.092,.652,pull],[b-.092,.656,pull],.035,C)
+   rod([b-.092,.652,pull],[b-.092,.656,pull],.035,C).name=name+'Pull'+(pull<0?'Port':'Starboard')
    box(b-.092,.657,pull,.012,.003,.041,K)
   }
  })
+ cockpitPanels.push({panel:openings.at(-1).g,a,b,z,width,pulls})
  return openings.at(-1)
 }
 servicePanel('AftEngine',.595,1.201,0,2*serviceEdge,[-halfPanel,halfPanel])
@@ -8070,6 +8072,35 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   pad(side+'LowerStep',-.516,-.324,s*.612,s*1.308,.502,.029)
  }
  root=boat.children[1]
+ // Cockpit sole. Leave the door track, joints and bench plinth smooth.
+ for(const s of S)pad(s<0?'PortSole':'StarboardSole',.624,1.67,s*(serviceEdge+.033),s*(lockerFace-.034),.649,.021)
+ pad('BoardingSole',landingEnd+.04,.554,.721,lockerFace-.04,.649,.034)
+ pad('BenchSole',benchFace+.021,.594-.021,-1.31,.678,.649,.014)
+ // Rounded returns at the circular pulls maintain a smooth finger recess.
+ // Project UVs while closed, then carry the field on the moving cover.
+ for(const {panel,a,b,z,width,pulls} of cockpitPanels){
+  const q=new T.Shape(),margin=.045,r=.033
+  const x0=a+margin,x1=b-margin,z0=z-width/2+margin,z1=z+width/2-margin
+  q.moveTo(x0+r,z0)
+  q.lineTo(x1-r,z0);q.quadraticCurveTo(x1,z0,x1,z0+r)
+  for(const pull of pulls){
+   const cx=b-.092,relief=.076,fillet=.021,fx=x1-fillet
+   const offset=Math.sqrt((relief+fillet)**2-(fx-cx)**2)
+   const angle=Math.atan2(offset,fx-cx)
+   q.lineTo(x1,pull-offset)
+   q.absarc(fx,pull-offset,fillet,0,P-angle,false)
+   q.absarc(cx,pull,relief,-angle,angle,true)
+   q.absarc(fx,pull+offset,fillet,angle-P,0,false)
+  }
+  q.lineTo(x1,z1-r);q.quadraticCurveTo(x1,z1,x1-r,z1)
+  q.lineTo(x0+r,z1);q.quadraticCurveTo(x0,z1,x0,z1-r)
+  q.lineTo(x0,z0+r);q.quadraticCurveTo(x0,z0,x0+r,z0)
+  const g=new T.ExtrudeGeometry(q,{depth:.0009,curveSegments:16,bevelEnabled:false})
+  const mesh=add(g.rotateX(P/2),W,0,.6529,0,panel.name+'NonSkid')
+  finish(mesh)
+  panel.add(mesh)
+  mesh.position.sub(panel.position)
+ }
  // Round the ends of each strip in the local cross-section of the cap.
  // Match every station of the molding instead of bridging its changes in slope.
  function strip(name,rows,start,end,inset,r){

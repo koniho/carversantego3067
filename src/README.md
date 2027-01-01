@@ -85,6 +85,8 @@ Aft bench, Helm bench and Helm seats show the shared triangular side profile. Pi
 
 Views 290 and 291 show the paired gear lube reservoirs mounted through individual shelf cutouts and their separate runs to the drive braids. The owner confirmed the bottom outlets and destinations. Bottle dimensions, left-to-right assignment, brackets, floor penetrations and concealed paths are estimates. Each reservoir stays visible with its drive when the shelf fades.
 
+Views 300–301 show the cockpit sole and hatch pulls. The fixed boarding area and narrow perimeter strips share the molded diamond finish with the three moving covers. Each cover leaves approximately 40 mm of smooth gelcoat around its edges and recessed pulls. Borders are estimated.
+
 Views 294–299 show the flybridge sole, the pattern with furniture hidden and the raised landing from the helm and cockpit. The landing and bench base form one molding. The step ends an estimated 50 mm beyond the forward socket rims. View 298 hides the upholstery to expose the rounded setback. Its modeled 332.5 mm rise follows the existing bench height. The depth, tread spacing and rail bends are estimates. Separate patches leave the riser smooth. View 299 shows the landing texture inset 45 mm from the bench and curved around the four rail sockets with approximately 41 mm of smooth gelcoat beyond each rim. These margins are estimates. The diamond finish matches the exterior decks. Smooth borders around both helm seat bases, the bench and the console are estimated at 45 mm.
 
 Views 292 and 293 show the upper bridge grab rails. The estimated 25.4 mm tubing has 45 mm centerline bends with three intermediate supports per side. Both ends are free with an estimated 31 mm clearance to the sloped side.
