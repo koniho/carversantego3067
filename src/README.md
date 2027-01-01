@@ -10,7 +10,7 @@ Extract into an empty working folder. Use Node 22 or newer and Python 3. From th
     node verify.mjs
     python3 build.py
 
-Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. Settings controls dusk lighting, the camera light and highlighting independently. Enable Keep layers and access to preserve layers and access when changing views. Otherwise view buttons restore preset cutaways and access. Import the GLB into Blender or Three.js for mesh editing.
+Open the resulting HTML in Chrome. Drag to rotate, scroll to zoom, right drag to pan. Settings controls time of day (Day, Dusk or Night), the camera light and highlighting independently. Enable Keep layers and access to preserve layers and access when changing views. Otherwise view buttons restore preset cutaways and access. Import the GLB into Blender or Three.js for mesh editing.
 
 ## Basis
 Owner photos and descriptions. Nominal hull length 30 ft, nominal beam 11 ft excluding trim. Freshwater tank centered under salon, 45 US gal nominal, 33 by 22.5 by 15.5 inches. Long side assumed fore and aft. Tank station, fittings and hose routing estimated. The two 350s flank the Onan. Motors, Alpha drives, trim tabs, generator, aft tanks and sump are schematic exterior representations. Concealed structures, cabin clearances and all unseen details are approximations. No complete wiring, plumbing or internal engine parts. Some surfaces overlap or remain open. Unsuitable for fabrication, hydrostatics or service decisions.
@@ -161,7 +161,7 @@ View #100 looks at the port salon mirror. Live reflections and the angle-depende
 
 View 101 shows the port microwave worktop and one sliding pantry beside the mirror. The estimated 390 mm opening has a 420 mm overlay front and 370 mm shelves. Travel and shelf spacing are estimated from the video. The viewer adds grain over the solid wood tone of the GLB.
 
-Night is available under Settings or with ?night=1 before any view hash. The scene uses direct and diffuse moonlight, red and green sidelights, a white stern light and the adjustable RGBWW interior fixtures. Night temporarily disables the camera lamp and moving-part highlight. The window glow approximates salon light through tinted glass. Lighting effects are viewer-only.
+Night is available under Settings → Time of day or with ?night=1 before any view hash. The scene uses direct and diffuse moonlight, red and green sidelights, a white stern light and the adjustable RGBWW interior fixtures. Night temporarily disables the camera lamp and moving-part highlight. The window glow approximates salon light through tinted glass. Lighting effects are viewer-only.
 
 Views 102–104 cover the raked stern wings, bow and side decks. Cleat spacing, sizes and symmetry are estimates from the owner photos and walkthrough. The chain passes to port of the center cleat.
 

@@ -154,8 +154,7 @@ p,small{color:#4d6776;line-height:1.5;display:block;margin:6px}
 <section hidden id="prefs">
 <label><input id="cameraOnly" type="checkbox">Keep layers and access when changing views</label>
 <div id="effects">
-<label><input id="dusk" type="checkbox">Dusk &amp; navigation lights</label>
-<label title="Moonlight, navigation lights and interior fixtures only"><input id="night" type="checkbox">Night · moonlight &amp; nav lights</label>
+<label>Time of day<select id="timeOfDay"><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
 <label>Salon RGBWW<select id="salonMode"><option value="warm">Warm white</option><option value="cool">Cool white</option><option value="rgb">RGB color</option><option value="off">Off</option></select></label>
 <label>Salon color<input id="salonColor" type="color" value="#478dff"></label>
 <label>Salon brightness<input id="salonLevel" type="range" min="0" max="100" value="70"></label>
@@ -1000,7 +999,7 @@ boat.traverse(m=>{
  m.material=m.material.clone()
  lights.push(m)
 })
-const nightControl=document.querySelector('#night')
+const timeOfDay=document.querySelector('#timeOfDay')
 const moon=new T.DirectionalLight(0xaacaff,0)
 moon.position.set(-.54,.72,-.48)
 scene.add(moon)
@@ -1088,8 +1087,8 @@ function updateSalon(){
  {
    const {color,level}=windowLight||{color:new T.Color(),level:0}
    for(const pane of lights)if(pane.name==='Salon glazing'){
-    if(nightControl.checked)pane.material.emissive.copy(color).multiplyScalar(.46*level)
-    else pane.material.emissive.setHex(document.querySelector('#dusk').checked?0xffca78:0)
+    if(timeOfDay.value==='night')pane.material.emissive.copy(color).multiplyScalar(.46*level)
+    else pane.material.emissive.setHex(timeOfDay.value==='dusk'?0xffca78:0)
    }
  }
  draw()
@@ -1112,13 +1111,12 @@ function useHue(key){
  if(+salonLevel.value===0)salonLevel.value=70
  updateSalon()
 }
-const duskControl=document.querySelector('#dusk')
 const cameraLight=document.querySelector('#lamp')
 const cameraOnly=document.querySelector('#cameraOnly')
 const markControl=document.querySelector('#mark')
-cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked&&!nightControl.checked?.34:0;draw()}
+cameraLight.onchange=()=>{lamp.intensity=cameraLight.checked&&timeOfDay.value!=='night'?.34:0;draw()}
 function setLighting(){
- const night=nightControl.checked,dusk=duskControl.checked
+ const night=timeOfDay.value==='night',dusk=timeOfDay.value==='dusk'
  scene.background=dusk?new T.Color(0x394965):null
  nightSky.visible=!!night
  moon.intensity=night?.64:0
@@ -1140,12 +1138,12 @@ function setLighting(){
  }
  updateSalon()
 }
-nightControl.onchange=()=>{if(nightControl.checked)duskControl.checked=false;setLighting()}
-duskControl.onchange=()=>{if(duskControl.checked)nightControl.checked=false;setLighting()}
+timeOfDay.onchange=setLighting
 const prefKey='santego.preferences.v1'
 const preferences=[...document.querySelectorAll('#prefs input,#prefs select')]
 try{
  const saved=JSON.parse(localStorage.getItem(prefKey)||'{}')
+ if(!['day','dusk','night'].includes(saved.timeOfDay))saved.timeOfDay=saved.night?'night':saved.dusk?'dusk':'day'
  for(const el of preferences)if(el.id in saved)el[el.type==='checkbox'?'checked':'value']=saved[el.id]
 }catch{}
 function remember(){
@@ -1153,8 +1151,8 @@ function remember(){
 }
 document.querySelector('#prefs').onchange=remember
 const nightParam=new URLSearchParams(location.search).get('night')
-if(nightParam!==null)nightControl.checked=nightParam==='1'
-if(nightControl.checked)duskControl.checked=false
+if(nightParam==='1')timeOfDay.value='night'
+else if(nightParam==='0'&&timeOfDay.value==='night')timeOfDay.value='day'
 
 setLighting()
 const keys=new Set()
@@ -1569,7 +1567,7 @@ function search(){
  }
  for(const [i,selector] of ['#parts button,#close','#presets button,#layers label','#planes button,#clearCuts','#prefs label'].entries()){
   for(const el of document.querySelectorAll(selector)){
-   const label=el.textContent.trim().split(/Warm white/)[0]
+   const label=el.querySelector('#timeOfDay')?'Time of day · Day, Dusk, Night':el.textContent.trim().split(/Warm white/)[0]
    if(match(label+' '+tabs[i].textContent+' '+(el.dataset.category||'')))button(results,tabs[i].textContent+' · '+label,()=>{
     query.blur();query.value='';search();panel(i)
     for(let p=el.parentElement;p!==sheet;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
@@ -1614,7 +1612,7 @@ function setupTour(){
   ['Bench locker','#currentView','Open the aft bench','The seat lifts to reveal the locker. Tap the wooden slats to see beneath them. You can also open doors, hatches and sliding windows.'],
   ['Gear lube routing',tabs[1],'Trace both gear lube lines','Follow each reservoir to its drive. Layers lets you isolate a system with a preset or hide individual parts.'],
   ['Profile',tabs[2],'See inside the hull','This lengthwise cut reveals the cabin. Open Section to slide the cut, flip sides or combine cutting planes.'],
-  ['Exterior',tabs[3],'See the boat at dusk','Settings changes the lighting. Use Home for the whole boat or Explore to replay this tour. Finish returns you to your starting view.']
+  ['Exterior',tabs[3],'See the boat at dusk','Choose Day, Dusk or Night under Settings → Time of day. Use Home for the whole boat or Explore to replay this tour. Finish returns you to your starting view.']
  ]
  let saved,index,timer,playing,marked
  function autoplay(on){
@@ -1640,7 +1638,7 @@ function setupTour(){
   checks.forEach((c,i)=>c.checked=boat.children[i].visible=s.visible[i])
   syncLayers()
   parts.forEach((a,i)=>{if(a.target!==s.access[i])toggle(a,s.access[i])})
-  duskControl.checked=s.dusk;nightControl.checked=s.night;setLighting()
+  timeOfDay.value=s.time;setLighting()
   axisIndex=s.axis;multi.checked=s.multi
   cuts.forEach((c,i)=>{
    const [v,on,flip]=s.cuts[i]
@@ -1658,7 +1656,7 @@ function setupTour(){
   marked=typeof target==='string'?$(target):target
   marked.classList.add('tourTarget')
   cuts.forEach(c=>c.reset());updateCuts()
-  duskControl.checked=i===steps.length-1;nightControl.checked=false;setLighting()
+  timeOfDay.value=i===steps.length-1?'dusk':'day';setLighting()
   show(view);walk(view==='Salon')
   document.body.classList.toggle('tourWalk',walking)
   if(view==='Profile')selectCut(2)
@@ -1674,7 +1672,7 @@ function setupTour(){
   panel(-1)
   saved={view:current,p:camera.position.clone(),t:controls.target.clone(),walking,
    visible:checks.map(c=>c.checked),access:parts.map(a=>a.target),keep:cameraOnly.checked,
-   dusk:duskControl.checked,night:nightControl.checked,multi:multi.checked,axis:axisIndex,
+   time:timeOfDay.value,multi:multi.checked,axis:axisIndex,
    cuts:cuts.map(c=>[c.slider.value,c.enabled.checked,c.flip.classList.contains('active')])}
   cameraOnly.checked=false;multi.checked=false
   card.hidden=false;$('#tourInvite').hidden=true;$('#tourSteps').hidden=false
