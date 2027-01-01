@@ -184,7 +184,7 @@ Views 283–286 show the same molded diamond finish on both side decks, the rais
 
 Views 279–281 show the modeled diamond non-skid on the swim platform, molded boarding steps and coaming caps. Smooth gelcoat separates each patch from the edges, ladder recesses and water fill. The pattern and inset distances are estimates. The folding ladder and bridge ladder keep their teak treads.
 
-The starboard four-inch locker ledge meets the upper swim-platform stair in a level L. The molded landing depth and nonskid margin are estimated.
+The locker ledges follow the lower side decks over the hatches and flatten at the aft landing. The molded landing depth and nonskid margin are estimated.
 
 Views 119 and 120 show the aft flybridge wings, wraparound rub strip and faceted cockpit shoulders. The projection and moulding dimensions are estimated from the stern photos.
 The salon glazing and bridge ladder share an estimated 14° forward rake from vertical. The upper and lower cockpit hatches sit flush with the door jamb wall on each side.
@@ -252,14 +252,14 @@ View #136 shows the port quarter. Both coamings have a rolled top edge, inward-s
 
 ### Coaming levels
 
-Views 302–304 follow the three molded edges from the window to the stern. The cap retains room for the water fill, then tapers to a narrow ridge meeting the aft point of the glass surround. Above it, a horizontal ridge projects about 16 mm and turns onto the raked aft face. Below it, the side deck narrows to a 16 mm ledge that widens to 21 mm at the stern shelf. These widths and the forward extent of the upper ridge are photo estimates.
+Views 302–307 show the cockpit molding. The cap stays broad through the water fill before narrowing to the aft window point. The upper wall steps inward 8 mm and turns around the aft face. The lower ledge rounds the transom with a 34 mm outside radius and a tighter 15 mm return above the shelf for the grab rail. The wall radii reach 36 mm below the step. Dimensions are estimated from the owner’s photographs.
 
 View #137 follows the lower molded edge from the 1.059 m seat landing up to the side deck beneath the aft salon window. The upper cap rises separately and tapers into the window surround. Both profiles are mirrored. Heights and bevels are inferred from photographs.
 The upper shoulder narrows at every station into the recessed blue band below the bridge wing. The ceiling edge follows that taper.
 
 ### Stern end faces
 
-The port and starboard returns have nearly plumb inner walls and an 8 mm rolled inner edge. The liner covers part of the four-inch step, leaving a narrower visible tread. The water hose follows the concealed port chase. The shape and routing are inferred from stern and boarding photos.
+The liner flares out at its foot to leave about 99 mm of exposed tread above each lower locker. The inner edge of the cap has an 8 mm roll. The water hose follows the concealed port chase. The shape and routing are inferred from stern and boarding photos.
 
 The aft shoulders and fitting locations are photo estimates. The port water fill sits just aft of the rising shoulder. The paired fuel caps follow the raked transom below the port end of the bench. The shore inlet sits on the lower starboard return below the grab rail.
 

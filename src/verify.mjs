@@ -250,8 +250,8 @@ for(const side of ['Port','Starboard']){
   const pos=scene.getObjectByName(side+'Coaming'+part).geometry.attributes.position
   const width=part==='Roll'?8:2
   const point=j=>new Vector3().fromBufferAttribute(pos,j)
-  if(end)for(let j=0;j<37;j++)assert(point(j*width).equals(end[j]))
-  end=Array.from({length:37},(_,j)=>point((j+1)*width-1))
+  if(end){assert.equal(end.length,pos.count/width);for(let j=0;j<end.length;j++)assert(point(j*width).equals(end[j]))}
+  end=Array.from({length:pos.count/width},(_,j)=>point((j+1)*width-1))
   if(part==='Cap')end=[end.at(-1),point(pos.count-2)]
  }
  for(let i=4;i<=9;i++){
@@ -259,7 +259,7 @@ for(const side of ['Port','Starboard']){
   const point=j=>new Vector3().fromBufferAttribute(pos,i===7?[0,18,8,26][j]:j)
   if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
   assert(Math.abs(point(0).z)>1.378)
-  assert(Math.abs(point(3).z-point(2).z)>.02 && Math.abs(point(3).z)<Math.abs(point(1).z))
+  assert(Math.abs(point(3).z-point(2).z)>.02 && point(3).x>point(1).x)
   end=[point(2),point(3)]
  }
 }
@@ -845,9 +845,22 @@ for(let i=0;i<=100;i++){
  const t=i/100
  const point=new Vector3(.15+Math.max(0,t-.4)*1.71,1.2,.82+Math.min(t,.4)*1.45)
  const hit=new Raycaster(point,new Vector3(0,-1,0)).intersectObjects([landing,lockerLedge])[0]
- assert(hit && Math.abs(hit.point.y-1.059)<1e-5)
+ assert(hit)
+ if(point.x<=.22)assert(Math.abs(hit.point.y-1.059)<1e-5)
+ if(point.x>=.54)for(const side of ['Port','Starboard']){
+  const ray=new Raycaster(new Vector3(point.x,1.4,0),new Vector3(0,0,side==='Port'?-1:1))
+  const deck=scene.getObjectByName(side+'CoamingReveal').geometry.attributes.position
+  let j=2
+  while(deck.getX(j)<point.x)j+=2
+  const u=(point.x-deck.getX(j-2))/(deck.getX(j)-deck.getX(j-2))
+  const y=deck.getY(j-2)*(1-u)+deck.getY(j)*u
+  ray.ray.origin.z=ray.ray.direction.z*1.439
+  ray.ray.direction.set(0,-1,0)
+  const ledge=ray.intersectObject(scene.getObjectByName(side+'LockerStep'))[0]
+  assert(ledge && Math.abs(ledge.point.y-y)<.0001)
+ }
 }
-console.log('Continuous level tread from boarding stair to starboard locker')
+console.log('Locker ledges follow the lower decks above both hatches')
 for(const side of ['Port','Starboard']){
  const wing=berthBox(side+'WingSoffit'),jamb=berthBox(side+'CockpitWall')
  assert(Math.abs(Math.min(Math.abs(jamb.min.z),Math.abs(jamb.max.z))-1.35)<.00001)
@@ -1120,7 +1133,11 @@ for(const part of ['Base','Reveal','Flare','Roll','Cap','Liner']){
 }
 for(const side of ['Port','Starboard']){
  const cap=berthBox(side+'CoamingCap'),base=berthBox(side+'CoamingBase')
- assert(cap.max.y>base.max.y && cap.max.z-cap.min.z>.1)
+ // The flat spans both meshes. Measure at the same station across the molding.
+ const flat=scene.getObjectByName(side+'CoamingCap').geometry.attributes.position
+ const rolled=scene.getObjectByName(side+'CoamingRoll').geometry.attributes.position
+ assert(cap.max.y>base.max.y)
+ for(let i=26;i<flat.count/2;i++)assert(Math.abs(rolled.getZ(i*8+6)-flat.getZ(i*2+1))>.1)
  for(let i=0;i<2;i++)assert(base.intersectsBox(berthBox(side+'LouverFrame'+i)))
 }
 console.log('Mirrored aft coamings and paired vent frames verified')
@@ -1140,7 +1157,14 @@ for(const side of ['Port','Starboard']){
   assert(brow.at(j-9).equals(windowBrow[j]))
   for(let i=j;i<brow.length;i+=9)assert(brow[i].y===brow[j].y)
  }
- assert(wrap[13].x<wrap[9].x+.022)
+ assert(Math.abs(wrap[14].x-wrap[13].x-.004)<1e-5)
+ assert(Math.abs(windowBrow[4].z)-Math.abs(windowBrow[5].z)>.0039)
+ const base=points('CoamingBase')
+ for(let j=0;j<=12;j++)assert(base[2*j+1].equals(lower[2*j]))
+ for(let j=2;j<24;j+=2){
+  const a=lower[j].clone().sub(lower[j-2]),b=lower[j+2].clone().sub(lower[j])
+  assert(a.angleTo(b)<.24)
+ }
  assert(Math.abs(riser.at(-2).y-1.37)<1e-5)
  assert(lower[0].equals(points('GrabShelf')[0]) && lower[1].equals(points('GrabShelf')[2]))
  assert(Math.abs(lower[0].y-berthBox('BoardingLanding').max.y)<1e-5)
@@ -1168,13 +1192,13 @@ for(const side of ['Port','Starboard']){
  }
  // Check the actual roll edge across the mesh boundary, up to the fill.
  const edge=upper.filter((_,i)=>i%2).concat(slope.filter((v,i)=>i>1 && i%2 && v.x<1.75))
- for(let i=2;i<edge.length;i++){
+ for(let i=14;i<edge.length;i++){
   const direction=j=>edge[j].clone().sub(edge[j-1]).normalize()
   assert(direction(i).angleTo(direction(i-1))<.001,side+' cap tangent break')
  }
  const band=points('BlueReturn')
  assert(band[1].equals(points('Return9')[3]))
- assert(Math.abs(band[1].z)<Math.abs(band[0].z))
+ assert(Math.abs(band[25].z)<Math.abs(band[24].z))
 }
 console.log('Seat step, coaming break and window ledge continuity verified')
 for(const side of ['Port','Starboard']){
@@ -1182,13 +1206,15 @@ for(const side of ['Port','Starboard']){
  const liner=scene.getObjectByName(side+'CoamingLiner')
  const sign=side==='Port'?-1:1
  for(const h of [.134,.323])for(const dy of [-.0225,.0225])for(const dz of [-.0225,.0225]){
-  const ray=new Raycaster(new Vector3(-.3,.953+(h+.081+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.429+dz)),new Vector3(1,0,0))
+  const ray=new Raycaster(new Vector3(-.3,.953+(h+.081+dy)*Math.cos(Math.atan(.169/.462)),sign*(1.4195+dz)),new Vector3(1,0,0))
   const hit=ray.intersectObject(end)[0]
   assert(hit,'Incomplete grab pad support on '+side)
   assert(Math.abs(hit.point.x-.169*(hit.point.y-.912)/.462-.0254)<1e-5,side+' grab face setback')
  }
  const v=liner.geometry.attributes.position
- assert(Math.abs(v.getZ(0)-v.getZ(12))<.006)
+ assert(Math.abs(v.getZ(0)-v.getZ(12))<.016)
+ assert(Math.abs(v.getZ(v.count-13))-1.35>.095)
+ assert(Math.abs(berthBox('BoardingLanding').max.x-.22)<1e-5)
  if(sign<0)for(let i=0;i<pts.count;i++){
   const p=new Vector3().fromBufferAttribute(pts,i)
   if(p.y<=1.06)continue
@@ -2384,7 +2410,7 @@ console.log('Morse grips, badges and four under-console cable terminations verif
 }
 {
  const cap=berthBox('PortFillChaseCap'),step=berthBox('PortLockerStep')
- assert(Math.abs(cap.min.z-step.max.z)<1e-6 && Math.abs(cap.max.y-step.max.y)<1e-6)
+ assert(Math.abs(cap.min.z-step.max.z)<1e-6 && Math.abs(cap.max.y-step.min.y-.016)<1e-6)
  for(const x of [.09,.115,.32,.476,.507])for(const z of [-1.34,-1.29,-1.21,-1.19]){
   const hit=new Raycaster(new Vector3(x,1.065,z),new Vector3(0,-1,0)).intersectObject(scene)[0]
   assert(hit && Math.abs(hit.point.y-1.059)<1e-6)
@@ -3180,7 +3206,7 @@ console.log('Three independent valve handles sweep from horizontal to vertical a
   if(/(Swim|LowerStep|Cap|CapForward|WindowStep|Locker)GripPad$|^BoardingTread$|^StarboardStepTread$/.test(m.name))pads.push(m)
   if(/^(RakedLanding|PlatformUnderside|SternStep|StarboardBoardingStep|BoardingLanding|.*LockerStep|.*CoamingCap|.*CoamingRoll|.*WindowStep2)/.test(m.name))surfaces.push(m)
  })
- assert.equal(pads.length,13)
+ assert.equal(pads.length,14)
  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.007)
  for(const pad of pads){
   assert(pad.material.map&&pad.material.normalMap)

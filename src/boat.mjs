@@ -189,16 +189,17 @@ function mould(outline,z0,z1,c=W){
 box(.297,.615,-1.284,.594,.068,.356)
 // Sole ends at the deck wall. The space behind it is open below to
 // the engine room and enclosed above by the starboard handrail plinth.
-const landingSole=new T.Shape([[0,.804],[.22,.804],[.22,.681],[.594,.681],[.594,1.462],[0,1.462]].map(p=>new T.Vector2(...p)))
+const landingEnd=.22, landingHeight=1.059
+const landingSole=new T.Shape([[0,.804],[landingEnd,.804],[landingEnd,.681],[.594,.681],[.594,1.462],[0,1.462]].map(p=>new T.Vector2(...p)))
 slab(landingSole,.649,.068,W,0)
 root.children.at(-1).name='BoardingSole'
-mould([[.012,.581],[.012,.91],[.092,1.047],[.21,1.047],[.21,.581]],.792,.804).name='BoardingWall'
-box(.215,.615,.7365,.01,.068,.111,W)
+mould([[.012,.581],[.012,.91],[.092,1.047],[landingEnd-.01,1.047],[landingEnd-.01,.581]],.792,.804).name='BoardingWall'
+box(landingEnd-.005,.615,.7365,.01,.068,.111,W)
 // The cushion projects over the recessed tub. The sole fills the strip
 // behind the fixed engine hatch, and the pin sits just clear of the wall.
 const benchFace=.521,benchInner=benchFace-.027,benchPin=benchFace+.011
 box((.594+benchFace)/2,.615,-.2125,.594-benchFace,.068,1.787,W,0,'BenchSoleReturn')
-const landingEnd=.22, landingHeight=1.059
+
 // Shared plane from the aft rub rail to the bench and boarding tread.
 const grabSetback=.0254 // Fore-aft inset above the transom fascia, both quarters.
 const stepX=.169*(landingHeight-.912)/.462
@@ -421,40 +422,56 @@ const sheer=x=>{
  const [,h,w]=hull(x)[4], t=T.MathUtils.clamp((x-stepX)/(2.59-stepX),0,1)
  return h+.27*w/1.68-(hull(stepX)[4][1]+.27*hull(stepX)[4][2]/1.68-landingHeight)*(1-t)**2
 }
+// Match the exterior lower deck over the entire locker opening. Blend
+// into the flat landing behind the aft jamb without moving the stair.
+const ledgeHeight=x=>mix(landingHeight,sheer(x),T.MathUtils.smoothstep(x,landingEnd,.54))
+const lockerRun=seq(52,t=>mix(landingEnd,heelX+.04,t))
+const lockerFoot=x=>1.396+.053*T.MathUtils.smoothstep(x,stepX+grabSetback,.518)
 const sillWiden=x=>T.MathUtils.smoothstep(x,1.69,2.14)*(1-T.MathUtils.smoothstep(x,2.94,3.85))
 const stepShoulder=x=>T.MathUtils.smoothstep(x,.32,1.69)*(1-T.MathUtils.smoothstep(x,1.74,2.14))
 // Reduce the tumblehome above the rub rail under the side deck shoes.
 // Fade into the original window step and bow without changing the beam.
 const deckExtension=x=>.034*T.MathUtils.smoothstep(x,2.65,3.62)*(1-T.MathUtils.smoothstep(x,6.05,7.95))
 const halfDeck=x=>deckExtension(x)+.020*stepShoulder(x)+.023*sillWiden(x)+hull(x)[4][2]*(1-.045/1.68)+.022*Math.max(0,(2.59-x)/(2.59-stepX))
+// Rational quadratic turns between the flat end and the side.
+function cornerArc(a,b,c,t){
+ const u=1-t,w=Math.SQRT2*u*t
+ return a.map((v,i)=>(u*u*v+w*b[i]+t*t*c[i])/(u*u+w+t*t))
+}
+const transomRadius=.034,grabRadius=.015,turnSteps=12
+const sternTurn=seq(turnSteps,t=>t)
 const fascia=grid([[-1.49,1.49].map(z=>[0,railY,z]),
- S.map(s=>[stepX,landingHeight,s*halfDeck(stepX)])],W)
+ S.map(s=>[stepX,landingHeight,s*(halfDeck(stepX)-transomRadius)])],W)
 fascia.name='TransomFascia'
 // Narrow continuation of the side deck, widening at the transom return.
 const stepLip=x=>mix(.021,.016,T.MathUtils.smoothstep(x,stepX,heelX))
 const revealRise=.004
-// A level eyebrow above the side glass turns onto the raked aft face.
-// The miter offsets are common to both skins so no lip ends in midair.
-const browSection=[[1.591,0],[1.614,.005],[1.622,.012],[1.626,.015],
- [1.63,.016],[1.633,.014],[1.639,.002],[1.642,0],[1.657,0]]
+// The wall above the horizontal break sits inboard of the lower skin.
+const wallStep=.008
+const browSection=[[1.591,0],[1.621,0],[1.624,0],[1.6255,-.0005],
+ [1.6262,-.002],[1.6262,-.006],[1.6269,-.0075],[1.6284,-wallStep],[1.657,-wallStep]]
 function browStrip(bottom,top,s,wrap=0,lateral=1){
  return browSection.map(([y,d])=>{
   const t=(y-1.591)/.066
   return [mix(bottom[0],top[0],t)-wrap*d,y,mix(bottom[2],top[2],t)+s*lateral*d]
  })
 }
+const wallRadii=[0,.026,.033,.036,.028,.023,0]
+const wallCorner=(p,i,s)=>[p[0]+(i===4?wallStep:0),p[1],p[2]-s*(wallRadii[i]+(i===4?wallStep:0))]
 const cabinWidth=(x,y)=>{
  const fair=1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
  // Tuck the aft corner under the wing, fading into the full window frame.
  const end=y<=1.535?2.59:2.652
  const u=T.MathUtils.clamp((end-x)/(end-heelX),0,1)
- return fair-.053*u*(2-u)
+ // Let the cabin rise from the inside of the cap without a neck at the heel.
+ const relief=.048*(1-T.MathUtils.smoothstep(y,1.405,1.591))
+ return fair-(.053+relief)*u*(2-u)
 }
 const capHeight=x=>1.374+.031*(x-.169)/(heelX-.169)
 // The roll above the vents and the ledge under the fill are one molding.
 const capBreadth=x=>{
  const d=x-.169
- return 1.474+d*(.057+.005*d)
+ return 1.474+d*(.074-.009*d)
 }
 const heelPoint=[heelX,1.405,cabinWidth(heelX,1.405)]
 const rising=shoulderStations.slice(1).map(([x,y])=>[x,y,cabinWidth(x,y)])
@@ -464,17 +481,20 @@ for(let s of S){
   const inner=x=>1.3786+.0374*T.MathUtils.clamp((x-heelX)/.455,0,1)
   const ends=profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner(x)],[x,y,s*w]])
   const rows=i===4?[0,.24,1].map(k=>{
-   const point=pair=>pair[0].map((a,j)=>mix(a,pair[1][j],k))
-   return browStrip(point(ends[0]),point(ends[1]),s,Math.min(1,k/.24),k)
-  }):ends
+   const point=(pair,j)=>pair[0].map((a,n)=>mix(a,pair[1][n]-(n===2?s*(j===4?.036:wallRadii[j]):0),k))
+   return browStrip(point(ends[0],3),point(ends[1],4),s,1,0)
+  }):ends.map(([inner,outer],j)=>{
+   const level=i-1+j
+   return [[inner[0]+(level===4?wallStep:0),inner[1],inner[2]],wallCorner(outer,level,s)]
+  })
   grid(rows,W).name=(s<0?'Port':'Starboard')+'Return'+(i+3)
  }
  // The hatch faces and door jamb share a plane. Only the low bulwark
  // above the boarding tread steps outboard, leaving the shoulder flush.
  const side=s<0?'Port':'Starboard'
  const heel=heelX+.04
- const wall=new T.Shape([[stepX,.648],[stepX,s<0?landingHeight-.016:landingHeight],[heel,s<0?landingHeight-.016:landingHeight],
-   [heel,1.327],[heelX,1.405],...rising,[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
+ const wall=new T.Shape([[stepX,.648],[stepX,landingHeight-.016],...lockerRun.map(x=>[x,ledgeHeight(x)-.016]),
+   [heel,1.327],[heelX,1.405],...rising.slice(0,3),...browStrip(rising[2],rising[3],s,1,0).slice(1).map(([x,y])=>[x,y]),...rising.slice(4),[doorX(1.96)+.035,1.96],[doorX(.653)+.045,.653]].map(([x,y])=>new T.Vector2(x,y)))
  // Flare the bulwark out toward the step, keeping the deck fill inside the cap.
  const footX=stepX+grabSetback
 
@@ -484,8 +504,11 @@ for(let s of S){
  const sternXAt=y=>grabSetback+.169*(y-.912)/.462
  const innerAt=(x,y)=>{
   const t=T.MathUtils.clamp((x-sternXAt(y))/(heelX-sternXAt(y)),0,1)
-  const h=T.MathUtils.clamp((y-landingHeight)/(sideY(x)-landingHeight),0,1)
-  return mix(1.386,1.382,h)+t*mix(.024,-.0114,h)
+  const base=ledgeHeight(x),h=T.MathUtils.clamp((y-base)/(sideY(x)-base),0,1)
+  // Keep a flat landing at the locker. The rail backing needs extra
+  // depth at the transom, then the foot of the liner moves outboard.
+  const foot=lockerFoot(x)
+  return mix(foot,1.382-.0114*t,h)
  }
  // Outside face turns in above the sheer ledge. The aft end follows
  // the inclined stern face, then blends into the cabin at the forward end.
@@ -498,10 +521,18 @@ for(let s of S){
   const p=(v,w)=>[x+grabSetback*(1-t)**2-(1-t)*(y-v)*.169/.462,v,s*w]
   return [[u,edge,s*z],[u+(1-t)*(grabSetback+lift*.169/.462),edge+lift,s*(z-stepLip(u))],
     p(y-radius,width),...seq(5,k=>p(y-radius+radius*Math.sin(k*P/2),width-radius+radius*Math.cos(k*P/2))),
-    p(y,width-radius-(capBreadth(heelX)-radius-heelPoint[2])*t**2),
+    p(y,width-radius-mix(.008,capBreadth(heelX)-radius-heelPoint[2],t)),
     p(y,innerAt(x,y)+.008)]
  }
- const cap=seq(36,capRow)
+ const straight=seq(36,capRow)
+ // Larger outside radius on the lower ledge, tighter above the shelf.
+ // The return dies into the top roll before the non-skid begins.
+ const cap=sternTurn.slice(0,-1).map(t=>straight[0].map((p,j)=>{
+  const radius=j===0?transomRadius:j<10?grabRadius:0
+  const q=straight[1][j]
+  return radius?cornerArc([p[0],p[1],p[2]-s*radius],p,q,t):p.map((v,k)=>mix(v,q[k],t))
+ })).concat(straight.slice(1))
+ const station=i=>i<turnSteps?i/turnSteps/36:(i-turnSteps+1)/36
  for(const [i,j,part] of [[0,2,'Reveal'],[1,3,'Flare'],[2,10,'Roll'],[9,11,'Cap']])
   grid(cap.map(r=>r.slice(i,j)),W).name=side+'Coaming'+part
  const aftEdge=cap[0]
@@ -513,14 +544,15 @@ for(let s of S){
   const radius=.008
   return seq(6,k=>{
    const v=y-radius*(1-Math.cos(k*P/2))
-   const u=x-(y-v)*.169/.462*(1-i/36)
+   const u=x-(y-v)*.169/.462*(1-station(i))
    return [u,v,s*(innerAt(u,v)+radius*(1-Math.sin(k*P/2)))]
   })
  })
  grid(lip,W).name=side+'InnerRoll'
  const liner=lip.map((r,i)=>{
   const [x,y]=r.at(-1)
-  return seq(12,k=>innerPoint(mix(mix(footX,heelX,i/36),x,k),mix(landingHeight,y,k)))
+  const foot=mix(footX,heelX,station(i))
+  return seq(12,k=>innerPoint(mix(foot,x,k),mix(ledgeHeight(foot),y,k)))
  })
  grid(liner,W).name=side+'CoamingLiner'
  // Trace both radii around the flat end, including the actual liner
@@ -541,8 +573,11 @@ for(let s of S){
  grid(corner.map((p,i)=>[p,close[i][0]]),W)
  grid(close,W)
  face([...close.at(-1),[heelX,1.405,s*lockerFace],...lip.at(-1)],W)
- const aft=s>0?landingEnd:stepX
- box((aft+heel)/2,landingHeight-.008,s*(lockerFace+lockerStep/2),heel-aft,.016,lockerStep,W,0,side+'LockerStep')
+ const run=s>0?lockerRun:[stepX,...lockerRun]
+ const section=run.map(x=>[x,ledgeHeight(x)])
+ // Close the inboard face down to the flat fuel chase beside the bench.
+ section.push(...run.slice().reverse().map(x=>[x,x<=benchFace?landingHeight-.016:ledgeHeight(x)-.016]))
+ mould(section,...[s*lockerFace,s*ledgeBack].sort((a,b)=>a-b)).name=side+'LockerStep'
  for(let [x,y,l,h,label] of [[.853,.863,.621,.204,'Lower'],[1.464,1.349,.256,.137,'Upper']]){
   let cut=slot(x,y,l,h)
   wall.holes.push(new T.Path(cut.map(a=>new T.Vector2(...a))))
@@ -615,7 +650,7 @@ for(let s of S){
  parent.add(root)
  root.name='BoardingGrabRail'
  root.rotation.set(0,-P/2,-Math.atan(.169/.462),'ZYX')
- root.position.set(grabSetback+.169*.041/.462,.953,1.411)
+ root.position.set(grabSetback+.169*.041/.462,.953,1.4015)
  const grabX=.018
  for(const y of [.134,.323]){
   const z=.011+(y===.134?0:.024)
@@ -820,16 +855,15 @@ for(const z of swimRails){
  }
  rod([pinX,pinY,z-.024],[pinX,pinY,z+.024],.007,C)
 }
-mould([[stepX,.63],[stepX,landingHeight],[landingEnd,landingHeight],[landingEnd,.649],[.21,.649],[.21,1.047],[stepX+.012,1.047],[stepX+.012,.63]],.681,lockerFace+lockerStep).name='BoardingLanding'
+mould([[stepX,.63],[stepX,landingHeight],[landingEnd,landingHeight],[landingEnd,.649],[landingEnd-.01,.649],[landingEnd-.01,1.047],[stepX+.012,1.047],[stepX+.012,.63]],.681,lockerFace+lockerStep).name='BoardingLanding'
 // Inset nonskid follows the L around the inside corner of the stair.
 const tread=new T.Shape()
 tread.moveTo(.099,.809)
 tread.lineTo(landingEnd-.012,.809)
 tread.lineTo(landingEnd-.012,lockerFace-.023)
 tread.quadraticCurveTo(landingEnd-.012,lockerFace+.012,landingEnd+.023,lockerFace+.012)
-tread.lineTo(heelX-.008,lockerFace+.012)
-tread.lineTo(heelX-.008,1.397)
-tread.lineTo(.099,1.375)
+tread.lineTo(landingEnd+.023,lockerFoot(landingEnd+.023)-.014)
+tread.lineTo(.099,1.381)
 tread.closePath()
 slab(tread,landingHeight+.0008,.0008,'edeadd',0)
 root.children.at(-1).name='BoardingTread'
@@ -1126,6 +1160,12 @@ for(let s of S){
   const [,y,w]=hull(x)[4]
   return [[x,railAt(x),s*w],x===0?[0,railY,s*1.49]:[x,sheer(x),s*halfDeck(x)]]
  })
+ // Keep the bottom on the rub rail while the top follows the reveal.
+ const reveal=boat.getObjectByName((s<0?'Port':'Starboard')+'CoamingReveal').geometry.attributes.position
+ sternSkin.splice(0,3,...sternTurn.map((t,i)=>{
+  const a=sternSkin[0][0],b=sternSkin[2][0]
+  return [a.map((v,j)=>mix(v,b[j],t)),V().fromBufferAttribute(reveal,2*i).toArray()]
+ }))
  grid(sternSkin,W).name=(s<0?'Port':'Starboard')+'CoamingBase'
  grid(rail.map(a=>a.slice(0,2)),W)
  const windowIndex=rail.findIndex(row=>row[0][0]===2.59)
@@ -1149,6 +1189,11 @@ for(let s of S){
    grid([2.652,3.746,4.778,5.74,5.91,6.01,browStart].map(x=>
     browStrip(f(x,1.591),f(x,1.657),s,0,1-T.MathUtils.smoothstep(x,5.74,browStart))),W)
     .name=(s<0?'Port':'Starboard')+'WindowBrow'
+  }else if(i===5){
+   const end=tierSide(.147)
+   const upper=x=>f(x,1.813)
+   const lower=x=>{const p=f(x,1.657);p[2]-=s*wallStep*(1-T.MathUtils.smoothstep(x,5.74,browStart));return p}
+   grid([2.652,3.746,4.778,5.74,5.91,6.01,browStart].map(x=>[lower(x),upper(mix(2.652,end,(x-2.652)/(browStart-2.652)))]),W)
   }else face(a.map(p=>f(...p)),i===panels.length-1?L:W)
  })
  const side=s<0?'Port':'Starboard'
@@ -1215,12 +1260,12 @@ for(let s of S){
   const ease=(a,b)=>T.MathUtils.smoothstep(x,a,b)
   // The fill sits on the full-width cap. Forward of it, reduce the
   // tread to a rolled ridge ending at the clipped point of the glass.
-  const turn=ease(1.76,2.135),spread=ease(1.865,2.275)
+  const turn=ease(1.76,2.24),spread=ease(1.865,2.275)
   const tip=ease(2.48,windowAft)
   const rise=mix(capHeight(x),1.535,ease(1.96,windowAft))
   const top=f(x,rise)
   const inside=mix(heelPoint[2],1.440,ease(heelX,1.62))
-  top[2]=mix(s*inside,top[2],turn)
+  top[2]=mix(s*inside,top[2],turn)-s*.008*ease(2.08,2.24)*(1-ease(2.38,2.52))
   const foot=sillFoot(x,edge[1])
   const lower=[x,mix(edge[1]+revealRise,foot[1],spread),mix(edge[2]-s*stepLip(x),foot[2],spread)]
   const crest=Math.min(Math.abs(top[2])+.020*(1-tip),Math.abs(lower[2])-.002)
@@ -1247,7 +1292,7 @@ for(let s of S){
   const inset=(x,y)=>{
    const p=f(x,y)
    if(y===1.96)return p
-   const fade=T.MathUtils.smoothstep(x,shoulderX(y),1.69+(y-1.467)*.9)*(1-T.MathUtils.smoothstep(x,1.735,2.32))
+   const fade=T.MathUtils.smoothstep(x,shoulderX(y),1.69+(y-1.467)*.9)*(1-T.MathUtils.smoothstep(x,1.765,2.305))
    p[2]=mix(p[2],s*(1.439-.034*(y-1.467)),fade)
    return p
   }
@@ -1259,10 +1304,27 @@ for(let s of S){
   return [base,mid,
    ...shoulderStations.slice(2).map(([x,y])=>inset(mix(x,y===1.535?windowAft:2.652,t),y))]
  })
- // Keep the clipped corner, molded chine and blue stripe distinct.
+ // Curve only the wall corners, leaving the cap and roof seams fixed.
+ // Interpolate the step between two concentric arcs at each elevation.
+ const turns=sternTurn.slice(0,-1).map(t=>cheek[0].map((p,i)=>{
+  const r=wallRadii[i],delta=i===4?wallStep:0
+  const start=wallCorner(p,i,s),control=[p[0]+delta,p[1],p[2]-s*delta]
+  const target=cheek[2][i]
+  if(!r)return p.map((v,j)=>mix(v,target[j],t))
+  return cornerArc(start,control,[target[0],target[1],target[2]-s*delta],t)
+ }))
+ const wall=turns.concat(cheek.slice(2).map((row,i)=>row.map((p,j)=>j===4?
+  [p[0],p[1],p[2]-s*wallStep]:p)))
  for(const [a,b,material,label] of [[0,4,W,'UpperCheek'],[4,6,W,'UpperBand'],[5,7,L,'BlueReturn']])
-  grid(cheek.map(row=>row.slice(a,b)),material).name=(s<0?'Port':'Starboard')+label
- grid(cheek.map((r,i)=>browStrip(r[3],r[4],s,1-T.MathUtils.smoothstep(i,0,5))),W).name=side+'UpperBevel'
+  grid(wall.map(row=>row.slice(a,b)),material).name=side+label
+ grid(wall.map(row=>browSection.map(([y,d])=>{
+  const t=(y-1.591)/.066,k=-d/wallStep
+  const a=row[3],b=row[4]
+  // Recover the local inward direction from the two shoulder profiles.
+  const u=T.MathUtils.clamp((a[0]-1.387)/(cheek[2][3][0]-1.387),0,1)
+  const dz=Math.sqrt(Math.max(0,1-(1-u)**2))
+  return [mix(a[0],b[0],t)+(k-t)*wallStep*(1-u),y,mix(a[2],b[2],t)-(k-t)*s*wallStep*dz]
+ })),W).name=side+'UpperBevel'
  const sill=rail.slice(windowIndex).filter(row=>row[0][0]<6.164).map(([,edge])=>{
   const x=edge[0],base=sillFoot(x,edge[1])
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))
@@ -8159,7 +8221,9 @@ if(typeof document!=='undefined')printJoinery(document.createElement('canvas'))
   panel.name=name+'GripPad'
   finish(panel)
  }
- strip('PortLocker',[[.08,landingHeight,-1.35,-1.386],[heelX,landingHeight,-1.35,-1.410]],.103,heelX-.014,.011,.005)
+ const treadRows=[.08,...lockerRun].map(x=>[x,ledgeHeight(x),lockerFace,lockerFoot(x)])
+ strip('PortLocker',treadRows.map(([x,y,a,b])=>[x,y,-a,-b]),.103,heelX-.014,.011,.005)
+ strip('StarboardLocker',treadRows,landingEnd+.023,heelX-.014,.012,.008)
  for(const side of ['Port','Starboard']){
   const rows=[]
   const read=id=>boat.getObjectByName(side+id).geometry.attributes.position

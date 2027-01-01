@@ -496,6 +496,9 @@ views['Cockpit hatch pulls']=[[.795,1.246,.86],[1.142,.655,.615],[4,5,6,26,27],'
 views['Port coaming transition']=[[.65,2.12,-2.15],[1.925,1.48,-1.503],[6,26],'The cap narrows forward of the water fill and meets the aft point of the window.',42]
 views['Starboard coaming profile']=[[1.52,1.92,3.31],[1.887,1.43,1.49],[6,26],'The upper ridge runs level above the window and turns around the aft face.',55]
 views['Aft ridge return']=[[-.75,1.73,2.025],[.46,1.205,1.45],[6,26],'The lower side deck ledge meets the shelf beneath the grab rail.',49]
+views['Wall step and cap']=[[.375,1.84,-1.873],[1.776,1.434,-1.485],[6,26],'Port cap through the water fill and the shallow setback around the aft wall.',34]
+views['Rounded stern ledge']=[[-.325,1.39,1.91],[.113,1.075,1.451],[6,26],'The lower ledge turns above the shore inlet, leaving a flat face for the grab rail.',47]
+views['Aft locker ledge']=[[.79,1.66,.575],[.839,1.018,1.373],[6,26],'The tread above the acrylic hatch follows the lower side deck. Tap the hatch to open it.',65]
 // Keep the model's stable layer indices independent of sidebar order.
 const checks=[], layerGroups=[]
 for(const [title,ids] of [
@@ -1308,7 +1311,7 @@ const areas=[
  ['Exterior',0,[1,155,138,143,144,145,146,140,135,142,137,141,139,136,3,17,23,38,88,90,91,104]],
  ['Flybridge',14,[299,298,296,297,294,295,241,240,168,233,165,231,178,174,175,176,225,222,228,177,173,169,170,171,172,167,166,2,30,42,46,47,51,78,79,124,125,129]],
  ['Foredeck',59,[292,293,287,288,289,283,286,284,285,266,267,226,227,202,201,179,21,22,36,37,56,57,58,60,61,95,99,103,106,107,108,122,123]],
- ['Cockpit',13,[302,303,304,300,301,290,291,279,280,281,234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
+ ['Cockpit',13,[307,305,306,302,303,304,300,301,290,291,279,280,281,234,235,236,237,238,239,18,19,223,163,162,24,25,26,29,39,40,41,48,200,49,50,52,62,80,81,102,116,117,118,119,120,121]],
  ['Salon',4,[277,278,282,274,275,276,269,270,271,272,273,268,258,254,255,256,257,250,251,252,253,243,189,187,186,188,185,184,15,133,134,131,27,28,31,32,33,34,35,43,164,44,45,54,63,64,69,96,160,161,97,100,101,105,109,110,111,112]],
  ['Stateroom',6,[183,182,181,149,147,148,156,157,158,159,150,151,152,153,154,67,68,70,72,74,94,98]],
  ['Head',5,[247,248,249,224,199,190,192,196,193,194,195,191,180,132,113,16,10,11,12,53,55,71,73,114]],
