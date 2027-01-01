@@ -483,7 +483,7 @@ for(const side of ['Outer','Inner']){
   assert(top.distanceTo(bend.getPoint(0))<.0001)
   const socket=railBounds(side+type+'Socket')
   assert(socket.containsPoint(bend.getPoint(1)))
-  assert(Math.abs(socket.min.y-railBounds('HelmLanding').max.y)<.00001)
+  assert(Math.abs(socket.min.y-railBounds('HelmBenchBase').max.y)<.00001)
   assert(!socket.expandByScalar(.04).intersectsBox(railBounds('HelmLandingGripPad')))
  }
 }
@@ -2636,13 +2636,13 @@ for(const side of ['Port','Starboard']){
 {
  const base=railBounds('HelmBenchBase'),deck=railBounds('SalonCeiling')
  assert(Math.abs(base.min.x-deck.min.x)<.0001)
- assert(Math.abs(base.min.z+.602)<.0001)
+ assert(Math.abs(base.min.z+1.309)<.0001)
  assert(Math.abs(base.min.y-deck.max.y)<.001)
  const wall=scene.getObjectByName('StarboardWingFacet2_3')
  const hit=new Raycaster(new Vector3(base.min.x+.035,2.058,0),new Vector3(0,0,1)).intersectObject(wall)[0]
  assert(hit && hit.distance>=base.max.z && hit.distance-base.max.z<.013)
  assert(railBounds('HelmSideStarboard').max.x<railBounds('StarboardHelmPad').min.x)
- assert(Math.abs(railBounds('HelmBack').getCenter(new Vector3()).z-base.getCenter(new Vector3()).z)<.001)
+ assert(Math.abs(railBounds('HelmBack').getCenter(new Vector3()).z-(base.max.z-.602)/2)<.001)
  console.log('Helm bench meets deck edge and starboard wing',base)
 }
 {
@@ -3283,8 +3283,8 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  const floor=railBounds('SalonCeiling'),bounds=railBounds(pad.name)
  assert(Math.abs(bounds.min.y-floor.max.y)<.00001 && Math.abs(bounds.max.y-floor.max.y-.0009)<.00001)
  const covered=(x,z)=>new Raycaster(new Vector3(x,2.03,z),new Vector3(0,-1,0),0,.03).intersectObject(pad).length>0
- for(const [x,z] of [[2.56,-1.035],[2.84,1.18],[3.55,0],[4.2,-1.2],[4.2,.97]])assert(covered(x,z))
- for(const [x,z] of [[2.13,-1.035],[2.42,-.77],[2.5,.2],[3.4,1.07],[4.28,0],[2.086,-1.25],[2.25,-.82],[2.42,-.62]])assert(!covered(x,z))
+ for(const [x,z] of [[2.42,-.77],[2.56,-1.035],[2.84,1.18],[3.55,0],[4.2,-1.2],[4.2,.97]])assert(covered(x,z))
+ for(const [x,z] of [[2.13,-1.035],[2.36,-.77],[2.5,.2],[3.4,1.07],[4.28,0],[2.086,-1.25],[2.25,-.82],[2.42,-.62]])assert(!covered(x,z))
  for(const side of ['Port','Starboard']){
   const c=railBounds(side+'HelmSeatFoot').getCenter(new Vector3())
   assert(!covered(c.x,c.z))
@@ -3293,11 +3293,18 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
    assert(!at(.182)&&at(.186))
   }
  }
- const step=railBounds('HelmLanding'),bench=railBounds('HelmBenchBase'),tread=railBounds('HelmLandingGripPad')
- assert(Math.abs(step.max.y-bench.max.y)<1e-5 && Math.abs(step.min.y-floor.max.y)<1e-5)
- assert(Math.abs(step.max.x-bench.max.x)<1e-5 && Math.abs(step.max.z-bench.min.z)<1e-5)
- assert(Math.abs(tread.min.y-step.max.y)<1e-5 && bounds.min.x-step.max.x>.044)
- assert(tread.min.x-step.min.x>.044 && step.max.x-tread.max.x>.044)
+ const shell=scene.getObjectByName('HelmBenchBase'),bench=railBounds(shell.name),tread=railBounds('HelmLandingGripPad')
+ assert(shell.isMesh && !scene.getObjectByName('HelmLanding'))
+ const frontAt=z=>new Raycaster(new Vector3(2.8,2.17,z),new Vector3(-1,0,0)).intersectObject(shell)[0].point.x
+ const edge=frontAt(-1.03)
+ assert(frontAt(0)-edge>.16)
+ for(const name of ['OuterGrabSocket','InnerGrabSocket'])
+  assert(Math.abs(edge-railBounds(name).max.x-.05)<.0001)
+ const across=new Raycaster(new Vector3(2.17,2.15,-1.5),new Vector3(0,0,1))
+ const hits=across.intersectObject(shell)
+ assert(hits.length===2 && hits[0].point.z< -1.30 && hits[1].point.z>1.30)
+ assert(Math.abs(tread.min.y-bench.max.y)<1e-5 && bounds.min.x-edge>.044)
+ assert(tread.min.x-bench.min.x>.044 && edge-tread.max.x>.044)
  assert(scene.getObjectByName('HelmLandingGripPad').material===pad.material)
  console.log('Helm sole finish, ladder landing, seat rings and console margins verified')
 }
