@@ -385,3 +385,7 @@ The port dinette has one continuous locker around both returns, accessed through
 The aft port seat opening exposes a second lid in the locker floor. Both lids sit just outboard of the port inner stringer to keep the opening clear. Their lateral position is estimated. The lower lid’s silver flange and four screws lift with the panel, just like the seat lids. Tap it to lift it through the seat opening. Closing the upper lid closes the floor lid first. The cutout continues through the salon sole. View 255 shows the separate bilge pump and float, and view 256 looks aft through the limber hole toward the engine compartment. View 271 shows the full bay between the port stringers with the seat and sole hidden. The hole, pump pad and wiring are visual estimates based on the owner's photo. The pump model and exact dimensions are unknown.
 
 The pump discharges overboard. The forward fitting of the port stern pair is a candidate only. View 257 shows a dashed amber illustration of that possibility. The trace is excluded from the GLB and all other views. The shower sump and its external PAR pump remain separate.
+
+### Swim platform shell
+
+Platform underside isolates the hollow boarding steps, molded landing and ladder channels. The hull carries the transom skin. Two narrow side flanges attach the platform to it. The three bolts per side, laminate thickness and fastener spacing are visual estimates based on the owner's description.

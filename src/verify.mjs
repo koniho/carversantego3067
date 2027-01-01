@@ -564,6 +564,24 @@ import {Raycaster} from 'three'
 const underside=(x,z)=>new Raycaster(new Vector3(x,-.5,z),new Vector3(0,1,0)).intersectObject(groups[2])[0].point.y
 assert(Math.abs(underside(-.5,0)-underside(-.865,0)-.083)<.001)
 assert(underside(-.78,.2)<underside(-.78,.6))
+// From below, the first hit inside each hollow step is the tread liner.
+// Looking aft from the transom must not hit a second transom skin.
+for(const [s,side] of [[-1,'Port'],[1,'Starboard']]){
+ assert(Math.abs(underside(-.46,s*.85)-.49)<.001)
+ for(const z of [.08,.42,.75,1.12])for(const y of [.14,.32,.46]){
+  const ray=new Raycaster(new Vector3(.08,y,s*z),new Vector3(-1,0,0),0,.31)
+  assert(!ray.intersectObject(groups[2]).length,side+' transom reveal '+z+' '+y)
+ }
+ const flange=scene.getObjectByName(side+'SwimMount')
+ for(let j=0;j<3;j++){
+  const head=scene.getObjectByName(side+'SwimHead'+j)
+  const ray=new Raycaster(head.getWorldPosition(new Vector3()),new Vector3(1,.205,0).normalize(),0,.03)
+  assert(ray.intersectObject(flange).length,side+' fastener on flange')
+  assert(ray.intersectObject(groups[0]).length,side+' fastener reaches transom')
+ }
+}
+assert(Math.abs(underside(-.18,.9)-.755)<.001,'open upper boarding tread')
+console.log('Open platform shell and both bolted transom flanges verified')
 const platformVertices=scene.getObjectByName('RakedLanding')
 const rimPoints=Array.from({length:platformVertices.geometry.attributes.position.count},(_,i)=>
  new Vector3().fromBufferAttribute(platformVertices.geometry.attributes.position,i).applyMatrix4(platformVertices.matrixWorld))

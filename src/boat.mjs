@@ -727,24 +727,29 @@ const swimRails=[-.206,.206],pinX=-.798,pinY=.194,channelY=.169
 const slots=swimRails.flatMap(z=>[[-.896,z-.031],[-.565,z-.031],[-.565,z+.031],[-.896,z+.031]])
 const deckEdge=perimeter.slice()
 deckEdge.splice(1+cornerPath(-1).length,0,...slots)
-const landing=new T.Shape(deckEdge.map(([x,z])=>new T.Vector2(x,z)))
-// One continuous molded skirt around an open underside. Leave a broader
-// flange under the ladder feet, with a radiused transition into the recess.
+// Open the U-shaped skirt toward the hull. Retain material locally at
+// the ladder recesses, but leave the space beneath both steps open.
 const recess=new T.Path()
-recess.moveTo(-.041,-1.327)
-recess.quadraticCurveTo(-.041,-1.402,-.116,-1.402)
-recess.lineTo(-.711,-1.402)
-recess.quadraticCurveTo(-.818,-1.402,-.818,-1.295)
-recess.lineTo(-.818,-.416)
-recess.bezierCurveTo(-.818,-.324,-.529,-.34,-.529,-.258)
-recess.lineTo(-.529,.258)
-recess.bezierCurveTo(-.529,.34,-.818,.324,-.818,.416)
-recess.lineTo(-.818,1.295)
-recess.quadraticCurveTo(-.818,1.402,-.711,1.402)
-recess.lineTo(-.116,1.402)
-recess.quadraticCurveTo(-.041,1.402,-.041,1.327)
-recess.closePath()
-landing.holes.push(recess)
+recess.moveTo(.04,-1.416)
+recess.lineTo(-.764,-1.416)
+recess.quadraticCurveTo(-.846,-1.416,-.846,-1.334)
+recess.lineTo(-.846,-.348)
+recess.bezierCurveTo(-.846,-.298,-.529,-.313,-.529,-.253)
+recess.lineTo(-.529,-.159)
+recess.quadraticCurveTo(-.529,-.142,-.553,-.142)
+recess.lineTo(-.822,-.142)
+recess.quadraticCurveTo(-.846,-.142,-.846,-.118)
+recess.lineTo(-.846,.118)
+recess.quadraticCurveTo(-.846,.142,-.822,.142)
+recess.lineTo(-.553,.142)
+recess.quadraticCurveTo(-.529,.142,-.529,.159)
+recess.lineTo(-.529,.253)
+recess.bezierCurveTo(-.529,.313,-.846,.298,-.846,.348)
+recess.lineTo(-.846,1.334)
+recess.quadraticCurveTo(-.846,1.416,-.764,1.416)
+recess.lineTo(.04,1.416)
+const inner=recess.getPoints(16)
+const landing=new T.Shape([...deckEdge.map(([x,z])=>new T.Vector2(x,z)),...inner.slice().reverse()])
 slab(landing,.203,.112,W,.006)
 const landingMesh=root.children.at(-1)
 landingMesh.name='RakedLanding'
@@ -752,10 +757,16 @@ const lp=landingMesh.geometry.attributes.position
 for(let i=0;i<lp.count;i++)if(lp.getX(i)>0)
  lp.setX(i,sternX(.203-lp.getZ(i))+.001)
 landingMesh.geometry.computeVertexNormals()
-slab(new T.Shape(recess.getPoints(24)),.203,.029,W,.006)
+// Terminate the deck laminate at the risers instead of spanning the cavity.
+const skin=new T.Shape(inner.map(p=>new T.Vector2(Math.min(p.x,-.566),p.y)))
+// Clip the two long straight side runs without moving their corner radii.
+skin.lineTo(-.566,.247)
+skin.lineTo(-.417,.247)
+skin.lineTo(-.417,-.247)
+skin.lineTo(-.566,-.247)
+skin.closePath()
+slab(skin,.203,.029,W,.006)
 root.children.at(-1).name='PlatformUnderside'
-const inner=recess.getPoints(24)
-grid(inner.map(p=>[[p.x,.145,p.y],[p.x*.994-.002,.158,p.y*.996],[p.x*.987-.004,.165,p.y*.991],[p.x*.976-.006,.168,p.y*.983]]),'d5d1c6').name='PlatformInnerRadius'
 const band=perimeter.map(([x,z],i)=>{
  const a=perimeter[Math.max(0,i-1)],b=perimeter[Math.min(i+1,perimeter.length-1)]
  const n=V(a[1]-b[1],0,b[0]-a[0]).normalize()
@@ -770,23 +781,23 @@ function weep(s){
  hole.absarc(-.476,s*.494,.008,0,2*P,true)
  return hole
 }
-for(let s of S){
+// Thin skins follow the outside profile, with no transom-facing panel.
+function sternSkin(profile,lo,hi){
+ mould(profile,lo,hi).name='SternStep'
+}
+for(const s of S){
  const [lo,hi]=s<0?[-1.383,-.247]:[.247,1.383]
- const step=mould([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502],[-.014,railY],[.002,railY],[sternX(stripeY)+.002,stripeY],[sternX(.207)+.002,.207]],lo,hi)
- step.name='SternStep'
- // Replace only the flat tread triangles with a pierced top skin.
- const pos=step.geometry.attributes.position,keep=[]
- for(let i=0;i<pos.count;i+=3){
-  if([0,1,2].every(j=>Math.abs(pos.getY(i+j)-.502)<1e-6))continue
-  keep.push(i,i+1,i+2)
- }
- step.geometry.setIndex(keep)
+ sternSkin([[-.569,.207],[-.546,.489],[-.54,.502],[-.532,.49],[-.555,.207]],lo,hi)
  const tread=new T.Shape([[-.54,lo],[-.296,lo],[-.296,hi],[-.54,hi]].map(p=>new T.Vector2(...p)))
  tread.holes.push(weep(s))
- add(new T.ShapeGeometry(tread,24),W,0,.502,0,'SternStep').rotation.x=P/2
+ slab(tread,.502,.012,W,0)
+ root.children.at(-1).name='SternStep'
  rod([-.54,.493,s*.248],[-.54,.493,s*1.341],.009,W)
+ // Short cheeks close only the change in depth beside the folded ladder.
+ sternSkin([[-.569,.207],[-.546,.489],[-.54,.502],[-.416,.502],[-.427,.207]],s<0?-.247:.235,s<0?-.235:.247)
 }
-mould([[-.427,.207],[-.416,.502],[-.296,.502],[-.014,railY],[.002,railY],[sternX(stripeY)+.002,stripeY],[sternX(.207)+.002,.207]],-.247,.247)
+sternSkin([[-.427,.207],[-.416,.502],[-.296,.502],[-.29,.49],[-.403,.49],[-.414,.207]],-.247,.247)
+sternSkin([[-.296,.502],[-.014,railY],[.002,railY],[-.29,.49]],-1.383,.579)
 box(-.422,.354,0,.022,.29,.476,W,.009).rotation.z=-.037
 for(let s of S){
  box(-.437,.355,s*.239,.038,.292,.019,W,.009)
@@ -1006,7 +1017,9 @@ for(const m of root.children){
 // A full-width tread between the starboard fender well and the cleat wing.
 {
  const step=mould([[-.302,.5],[-.292,.514],[-.268,.751],[-.265,.761],[-.257,.767],
-  [-.03,.767],[-.012,.784],[-.012,.5]],.577,1.39)
+  [-.03,.767],[-.012,.784],[-.012,.765],[-.03,.755],[-.256,.755],[-.28,.51],[-.29,.49]],.577,1.39)
+ // Close the exposed cheek against the rack, leaving the underside open.
+ mould([[-.296,.502],[-.268,.751],[-.257,.767],[-.03,.767],[-.014,railY]],.577,.588).name='BoardingCheek'
  step.name='StarboardBoardingStep'
  const p=step.geometry.attributes.position
  for(let i=0;i<p.count;i++)if(p.getZ(i)>0)
@@ -1089,6 +1102,24 @@ for(const s of S){
  const rim=(x,y)=>[x,y,s*wingWidth(x,y)]
  const edge=t=>rim(toeX+t*runX,.203+t*rise)
  const inboard=p=>[p[0],p[1],s*sternInner(p[1])]
+ // Join the skirt to the narrow wing directly under its inner wall.
+ const lip=[[-.568,1.284],[-.568,1.36],[.028,1.418],[.028,1.284]]
+ slab(new T.Shape(lip.map(([x,z])=>new T.Vector2(x,s*z))),.205,.015,W,.001)
+ root.children.at(-1).name=side+'WingReturn'
+ // Each riser crests above the inclined wing. Close just that triangular
+ // exposure on its outboard end, without backing the rest of the step.
+ function cheek(profile){
+  const h=([x,y])=>y-.203-(x-toeX)*rise/runX
+  const rim=[]
+  for(let i=0;i<profile.length;i++){
+   const a=profile[i],b=profile[(i+1)%profile.length]
+   if(h(a)>=0)rim.push(a)
+   if(h(a)*h(b)<0)rim.push(a.map((v,k)=>v+(b[k]-v)*h(a)/(h(a)-h(b))))
+  }
+  face(rim.map(([x,y])=>[x,y,s*(sternInner(y)+.001)]),W).name=side+'TreadReturn'
+ }
+ cheek([[-.569,.207],[-.546,.489],[-.54,.502],[-.296,.502]])
+ if(s>0)cheek([[-.302,.5],[-.292,.514],[-.268,.751],[-.265,.761],[-.257,.767],[-.03,.767]])
  const toe=edge(0),tip=edge(1),joint=rim(sternX(.203),.203)
  const split=edge((stripeY-.203)/rise),seam=aftPoint(stripeY,s*1.481)
  const end=[0,railY,s*1.49]
@@ -1101,6 +1132,28 @@ for(const s of S){
  const center=V(...edge(.77))
  center.z=(center.z+s*sternInner(center.y))/2
  mooringCleat(side+'SternCleat',center,V(runX,rise,s*(.096*runX+.035+.112)/2),1.06,wingNormal)
+}
+// Local returns sit against the transom only at the two shoulders.
+// Fastener count, spacing and laminate thickness are visual estimates.
+for(const s of S){
+ const side=s<0?'Port':'Starboard'
+ const y0=.11,y1=.484
+ const section=y=>[sternX(y),y]
+ const flange=mould([section(y0),section(y1),[sternX(y1)-.016,y1],[sternX(y0)-.016,y0]],s<0?-1.415:1.203,s<0?-1.203:1.415)
+ flange.name=side+'SwimMount'
+ const pos=flange.geometry.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const y=pos.getY(i)
+  if(Math.abs(pos.getZ(i)+flange.position.z)>1.3)pos.setZ(i,s*(sternInner(y)+.008)-flange.position.z)
+ }
+ flange.geometry.computeVertexNormals()
+ for(const [i,y] of [.152,.294,.436].entries()){
+  const at=d=>[sternX(y)-.016-d,y-sternRake*d,s*1.246]
+  rod(at(-.016),at(.008),.006,C).name=side+'SwimBolt'+i
+  rod(at(0),at(.003),.021,C).name=side+'SwimWasher'+i
+  const head=add(new T.CylinderGeometry(.011,.011,.009,6),C,...at(.0075),side+'SwimHead'+i)
+  head.quaternion.setFromUnitVectors(V(0,1,0),V(-1,-sternRake,0).normalize())
+ }
 }
 group('Deck • trunk and window surrounds')
 // The side bands and brow share stations. Rounded corners flatten across the nose.
