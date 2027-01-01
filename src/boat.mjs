@@ -727,46 +727,33 @@ const swimRails=[-.206,.206],pinX=-.798,pinY=.194,channelY=.169
 const slots=swimRails.flatMap(z=>[[-.896,z-.031],[-.565,z-.031],[-.565,z+.031],[-.896,z+.031]])
 const deckEdge=perimeter.slice()
 deckEdge.splice(1+cornerPath(-1).length,0,...slots)
-// Open the U-shaped skirt toward the hull. Retain material locally at
-// the ladder recesses, but leave the space beneath both steps open.
+// A continuous skirt beneath a flat landing. The two ladder troughs
+// stop at the same underside plane instead of forming separate ribs.
+const platformSoffit=.148
 const recess=new T.Path()
 recess.moveTo(.04,-1.416)
 recess.lineTo(-.764,-1.416)
 recess.quadraticCurveTo(-.846,-1.416,-.846,-1.334)
-recess.lineTo(-.846,-.348)
-recess.bezierCurveTo(-.846,-.298,-.529,-.313,-.529,-.253)
-recess.lineTo(-.529,-.159)
-recess.quadraticCurveTo(-.529,-.142,-.553,-.142)
-recess.lineTo(-.822,-.142)
-recess.quadraticCurveTo(-.846,-.142,-.846,-.118)
-recess.lineTo(-.846,.118)
-recess.quadraticCurveTo(-.846,.142,-.822,.142)
-recess.lineTo(-.553,.142)
-recess.quadraticCurveTo(-.529,.142,-.529,.159)
-recess.lineTo(-.529,.253)
-recess.bezierCurveTo(-.529,.313,-.846,.298,-.846,.348)
 recess.lineTo(-.846,1.334)
 recess.quadraticCurveTo(-.846,1.416,-.764,1.416)
 recess.lineTo(.04,1.416)
-const inner=recess.getPoints(16)
-const landing=new T.Shape([...deckEdge.map(([x,z])=>new T.Vector2(x,z)),...inner.slice().reverse()])
-slab(landing,.203,.112,W,.006)
-const landingMesh=root.children.at(-1)
-landingMesh.name='RakedLanding'
-const lp=landingMesh.geometry.attributes.position
-for(let i=0;i<lp.count;i++)if(lp.getX(i)>0)
- lp.setX(i,sternX(.203-lp.getZ(i))+.001)
-landingMesh.geometry.computeVertexNormals()
-// Terminate the deck laminate at the risers instead of spanning the cavity.
-const skin=new T.Shape(inner.map(p=>new T.Vector2(Math.min(p.x,-.566),p.y)))
-// Clip the two long straight side runs without moving their corner radii.
-skin.lineTo(-.566,.247)
-skin.lineTo(-.417,.247)
-skin.lineTo(-.417,-.247)
-skin.lineTo(-.566,-.247)
+const inner=recess.getPoints(10)
+const skirt=new T.Shape([...perimeter.map(([x,z])=>new T.Vector2(x,z)),...inner.slice().reverse()])
+const skin=new T.Shape(deckEdge.map(([x,z])=>new T.Vector2(x,z)))
+for(const [x,z] of [[.04,1.285],[-.56,1.285],[-.56,.241],[-.42,.241],[-.42,-.241],[-.56,-.241],[-.56,-1.285],[.04,-1.285]])skin.lineTo(x,z)
 skin.closePath()
-slab(skin,.203,.029,W,.006)
-root.children.at(-1).name='PlatformUnderside'
+for(const [shape,top,depth,r,name] of [
+ [skirt,platformSoffit-.006,.051,.006,'RakedLanding'],
+ [skin,.203,.203-platformSoffit-.006,.006,'PlatformUnderside']
+]){
+ slab(shape,top,depth,W,r)
+ const panel=root.children.at(-1)
+ panel.name=name
+ const pos=panel.geometry.attributes.position
+ for(let i=0;i<pos.count;i++)if(pos.getX(i)>0)
+  pos.setX(i,sternX(top-pos.getZ(i))+.001)
+ panel.geometry.computeVertexNormals()
+}
 const band=perimeter.map(([x,z],i)=>{
  const a=perimeter[Math.max(0,i-1)],b=perimeter[Math.min(i+1,perimeter.length-1)]
  const n=V(a[1]-b[1],0,b[0]-a[0]).normalize()
@@ -836,7 +823,7 @@ for(let z of [-.417,-.139,.139,.417]){
  const outline=rack.getPoints(24)
  if(outline[0].equals(outline.at(-1)))outline.pop()
  // Stop the floor where it meets the incline under the openings.
- const pan=new T.Shape(outline.map(p=>new T.Vector2(Math.min(p.x,-.282),p.y)))
+ const pan=new T.Shape(outline.map(p=>new T.Vector2(Math.min(p.x,-.296),p.y)))
  for(const s of S)pan.holes.push(weep(s))
  slab(pan,floor,floor-bottom,'d6d2c5',.001)
  root.children.at(-1).name='FenderPan'
@@ -846,8 +833,11 @@ for(let z of [-.417,-.139,.139,.417]){
   const tangent=outer[Math.min(i+1,outer.length-1)].clone().sub(outer[Math.max(0,i-1)]).normalize()
   return new T.Vector2(p.x+tangent.y*.012,p.y-tangent.x*.012)
  })
+ // Trim both liner ends to the sloping face, including the inner skin.
+ // The untrimmed rectangular ends used to poke through as two fins.
+ const rackLimit=y=>-.296+.282*(y-.502)/(railY-.502)
  for(const [edge,color] of [[outer,W],[inset,'d6d2c5']])
-  grid(edge.map(p=>[[p.x,bottom,p.y],[p.x,top,p.y]]),color)
+  grid(edge.map(p=>[bottom,top].map(y=>[Math.min(p.x,rackLimit(y)),y,p.y])),color).name='FenderLiner'
  root=parent
 }
 // The snap hook hangs from the rack and catches an eye on the lower tread.
@@ -872,8 +862,8 @@ rod([-.49,latchY,0],[-.506,latchY,0],.007,C)
 for(const z of swimRails){
  const side=z<0?'Port':'Starboard'
  // Carry each trough through the stern lip over the continuous bumper.
- mould([[-.902,.091],[-.902,.16],[-.899,.166],[-.894,channelY],[-.577,channelY],
-  [-.573,.171],[-.57,.176],[-.57,.091],[-.575,.085],[-.896,.085]],z-.025,z+.025,W).name=side+'LadderChannel'
+ mould([[-.902,platformSoffit],[-.902,.16],[-.899,.166],[-.894,channelY],[-.577,channelY],
+  [-.573,.171],[-.57,.176],[-.57,platformSoffit]],z-.025,z+.025,W).name=side+'LadderChannel'
  box(pinX,.1715,z,.078,.005,.048,C,.002,side+'LadderFoot')
  for(const j of S){
   const cheek=z+j*.020
@@ -998,6 +988,7 @@ for(const m of root.children){
  for(let i=0;i<pos.count;i++){
   const p=V().fromBufferAttribute(pos,i).applyMatrix4(m.matrix)
   const aft=Math.max(0,-p.x-.065)
+  if(m.name==='PlatformUnderside'&&Math.abs(Math.abs(p.z)-1.285)<.008)continue
   if(m.name==='SternStep'&&Math.abs(p.z)>1){
    p.z=Math.sign(p.z)*(sternInner(p.y)+.001)
    p.applyMatrix4(inv)
@@ -1019,7 +1010,7 @@ for(const m of root.children){
  const step=mould([[-.302,.5],[-.292,.514],[-.268,.751],[-.265,.761],[-.257,.767],
   [-.03,.767],[-.012,.784],[-.012,.765],[-.03,.755],[-.256,.755],[-.28,.51],[-.29,.49]],.577,1.39)
  // Close the exposed cheek against the rack, leaving the underside open.
- mould([[-.296,.502],[-.268,.751],[-.257,.767],[-.03,.767],[-.014,railY]],.577,.588).name='BoardingCheek'
+ mould([[-.296,.502],[-.268,.751],[-.257,.767],[-.047,.767]],.577,.588).name='BoardingCheek'
  step.name='StarboardBoardingStep'
  const p=step.geometry.attributes.position
  for(let i=0;i<p.count;i++)if(p.getZ(i)>0)
@@ -1102,10 +1093,6 @@ for(const s of S){
  const rim=(x,y)=>[x,y,s*wingWidth(x,y)]
  const edge=t=>rim(toeX+t*runX,.203+t*rise)
  const inboard=p=>[p[0],p[1],s*sternInner(p[1])]
- // Join the skirt to the narrow wing directly under its inner wall.
- const lip=[[-.568,1.284],[-.568,1.36],[.028,1.418],[.028,1.284]]
- slab(new T.Shape(lip.map(([x,z])=>new T.Vector2(x,s*z))),.205,.015,W,.001)
- root.children.at(-1).name=side+'WingReturn'
  // Each riser crests above the inclined wing. Close just that triangular
  // exposure on its outboard end, without backing the rest of the step.
  function cheek(profile){

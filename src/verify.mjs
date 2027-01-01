@@ -562,8 +562,13 @@ for(const p of genFuel.getSpacedPoints(300)){
 console.log('Aft fittings clear straps and starboard supply reaches MCCK pump')
 import {Raycaster} from 'three'
 const underside=(x,z)=>new Raycaster(new Vector3(x,-.5,z),new Vector3(0,1,0)).intersectObject(groups[2])[0].point.y
-assert(Math.abs(underside(-.5,0)-underside(-.865,0)-.083)<.001)
-assert(underside(-.78,.2)<underside(-.78,.6))
+assert(Math.abs(underside(-.865,0)-.085)<.001)
+for(const x of [-.79,-.68,-.60])for(const z of [-1,-.47,-.206,0,.206,.47,1])
+ assert(Math.abs(underside(x,z)-.148)<.001,'flat landing '+x+' '+z)
+for(const side of [-1,1])for(const y of [.54,.61,.70]){
+ const probe=new Raycaster(new Vector3(-.296+.282*(y-.502)/.30+.02,y,side*.62),new Vector3(0,0,-side),0,.09)
+ assert(!probe.intersectObject(scene.getObjectByName('FenderRack')).length,'liner clear of incline')
+}
 // From below, the first hit inside each hollow step is the tread liner.
 // Looking aft from the transom must not hit a second transom skin.
 for(const [s,side] of [[-1,'Port'],[1,'Starboard']]){
