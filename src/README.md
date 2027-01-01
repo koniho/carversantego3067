@@ -69,7 +69,7 @@ View #174 shows the estimated 80 mm horizontal step spanning the entire white ba
 The upper tier projects beyond the salon stripe on both sides and across the curved brow. The 94 mm projection and 58 mm edge height are estimates from the owner photographs.
 
 ## Controls panel
-Explore has eight destinations. Tap the current view name to inspect nearby details. Press / to search all views and controls, Enter for the first result, or Escape to clear search. Tap the active tab again to dismiss its panel, or swipe down on the panel header. Home restores the exterior and clears cuts. Settings remembers lighting, highlighting and camera preferences in this browser.
+Explore opens with eight overview shortcuts. Areas groups 200 cameras by location, and Systems groups 108 by equipment. Tap the view name to open the current topic with its related cameras first. Search by topic, view title or number such as #307. Press / to search all views and controls, Enter for the first result, or Escape to clear search. Tap the active tab again to dismiss its panel, or swipe down on the panel header. Home restores the exterior and clears cuts. Settings remembers lighting, highlighting and camera preferences in this browser.
 
 ## Transom update
 The landing has a curved rub rail, a recessed center panel, sloping returns and flat steps. Use Swim ladder and click the ladder itself. Trim tabs shows the port blade with the platform hidden. Both hinge strips follow the local hull slope. Tab width, chord, ram position and platform dimensions are photo estimates.
@@ -121,7 +121,9 @@ View #69 shows the forward port couch return and worktop aligned 4 inches outboa
 
 The carpet ends at the berth. The separate full-width wood platform is modeled 1½ inches above the carpet. View #70 traces the tan AC cooling hose from the sump-bay pump and the cream pan drain back to the sump along the starboard side of the holding tank. View #71 isolates the galley and head drains running directly outboard to their respective starboard and port outlets. Platform height and concealed hose paths are estimates.
 
-Choose a preset in Layers or expand Advanced layers for nine groups. Each group checkbox controls all its layers. Counts show the visible and total layers.
+Layers has 12 visibility presets and 64 individual switches in 14 groups. Collapse Show only to reach the group controls. Counts show visible and total layers. Each group checkbox switches all of its members.
+
+The downloadable GLB retains its original 49 top-level groups. The viewer resolves camera exclusions against those groups before dividing the assemblies recorded by captureLayer into independent controls. Keep camera definitions in their original order for bookmarks. Assign every new view to one directory topic, and every layer to one group. The gear lube routing view isolates both feeds through their braided connections.
 
 In the sump compartment, the port intake feeds the AC pump. The starboard through-hull is unconnected.
 

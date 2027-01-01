@@ -4,6 +4,16 @@ export const boat=new T.Group();boat.name='1988 Carver 3067'
 const V=(...a)=>new T.Vector3(...a),P=Math.PI,S=[-1,1],W='f8f5e9',N='111e41',B='18202a',K='303944',C='bacad0',L='85aed3',G='22374c',A='759ab6',D='905631',H='bebcb1',R='ae3831',F='565965',Y='edb646',glass='355268',M={}
 const glyph={A:'c315e 68',B:'0cdB7520 67',C:'2139de',D:'0cdB520',E:'20ce 68',F:'20c 68',G:'2139deb87',H:'0c 2e 68',I:'02 1d ce',J:'2bd9',K:'0c 26e',L:'0ce',M:'c072e',N:'c0e2',O:'139db51',P:'c02576',Q:'139db51 7e',R:'c02576 7e',S:'2137bdc',T:'02 1d',U:'09db2',V:'0d2',W:'0c7e2',X:'0e 2c',Y:'072 7d',Z:'02ce',0:'139db51',1:'31d ce',2:'3158ce',3:'0157bdc',4:'068 2e',5:'2067bdc',6:'1369db76',7:'02d',8:'137bd973 751',9:'b51378bd','/':'c2','.':'ad','-':'68'}
 let root
+// Record complete assemblies while their unnamed fasteners and fittings
+// are still together. The viewer separates them after resolving saved cameras.
+export const layerParts=new Map()
+function captureLayer(key){
+ const source=root,start=source.children.length
+ return ()=>{
+  if(!layerParts.has(key))layerParts.set(key,[])
+  layerParts.get(key).push(...source.children.slice(start))
+ }
+}
 function group(name){root=new T.Group();root.name=name;boat.add(root)}
 function add(g,c,x=0,y=0,z=0,name=''){let m=new T.Mesh(g,M[c]??=new T.MeshStandardMaterial({color:'#'+c,metalness:c==C?.57:.035,roughness:c==C?.24:c==W?.34:.57,side:T.DoubleSide,transparent:c==glass,opacity:c==glass?.51:1}));m.position.set(x,y,z);m.name=name;root.add(m);return m}
 function box(x,y,z,l,h,w,c=W,r=0,n){return add(r?new RoundedBoxGeometry(l,h,w,2,r):new T.BoxGeometry(l,h,w),c,x,y,z,n)}
@@ -304,11 +314,13 @@ for(let z of [-1.069,.644]){
  for(let x of [.171,.465])rod([x,.875,z],[x,.875,z+(z<0?.017:-.017)],.004,C)
 }
 const hingeStations=[-1.05,-.32,.505]
+const finishBenchHinges=captureLayer('Bench')
 for(const [i,z] of hingeStations.entries()){
  rod([benchPin,rimY+.01,z-.064],[benchPin,rimY+.01,z+.064],.008,C).name='BenchPin'+i
  box(benchFace+.0015,rimY-.011,z,.003,.036,.104,C,.001)
  box(benchPin-.005,rimY+.005,z,.013,.004,.104,C,.001)
 }
+finishBenchHinges()
 
 mould([[0,.634],[stepX,.914],[.161,.927],[.218,.661]],1.28,1.45)
 // Common marine upholstery. Derive the welting and pleat surfaces from
@@ -395,10 +407,13 @@ box((.086+benchInner)/2,rimY-.01,(chaseEdge+tubEdge)/2,
  benchInner-.086,.02,tubEdge-chaseEdge,W,0,'PortBenchSeatLand')
 box((.122+benchInner)/2,1.048,.623,benchInner-.122,.02,.109,W,.004)
 box(.136,1.048,(tubEdge+.608)/2,.102,.02,.608-tubEdge,W)
+const finishBench=captureLayer('Bench')
 bench(.337,rimY+.094,-.287,1.892,true)
+finishBench()
 // Aft-facing stern lamp, fixed to the centerline below the cushion.
 {
  const at=(d,z=0)=>fasciaPoint(1.001,z,d)
+ const finishSternLight=captureLayer('SternLight')
  rod(at(-.004),at(.014),.046,W).name='SternLightBase'
  rod(at(.014),at(.021),.038,C)
  rod(at(.021),at(.023),.028,K)
@@ -406,6 +421,7 @@ bench(.337,rimY+.094,-.287,1.892,true)
  lens.rotation.z=-fasciaAngle
  lens.scale.x=.61
  for(const s of S)rod(at(.021,.033*s),at(.023,.033*s),.0025,F)
+ finishSternLight()
 }
 // The stern return, cockpit cap and rising cabin edge share one profile.
 // Short, steep heel, then a second facet into the long cabin rake.
@@ -605,6 +621,7 @@ for(let s of S){
 // Looking into the port locker, forward is right. Receptacle style estimated.
 {
  const x=1.005,y=.863
+ const finishShorePower=captureLayer('ShorePower')
  box(x,y,-1.453,.092,.142,.012,K,.006,'PortLockerOutlet')
  box(x,y,-1.445,.084,.133,.008,W,.003)
  for(const a of S){
@@ -614,6 +631,7 @@ for(let s of S){
   rod([x,h-.011,-1.436],[x,h-.011,-1.434],.0035,K)
   rod([x,y+a*.06,-1.442],[x,y+a*.06,-1.439],.003,C)
  }
+ finishShorePower()
 }
 // Local +Z points aft and up, normal to the sloped starboard return.
 {
@@ -2758,6 +2776,7 @@ for(const side of S){
 }
 // Searchlight shoe aligned with the raked bridge face.
 {
+ const finishSearchlight=captureLayer('Searchlight')
  const mount=bridgeFace(40,.39)
  const tangent=bridgeFace(40,.391).sub(bridgeFace(40,.389))
  const n=V(tangent.y,-tangent.x,0).normalize()
@@ -2794,6 +2813,7 @@ for(const side of S){
  socket.y-=.005
  socket.sub(V(5.033,2.438,0))
  for(const m of root.children.slice(socketStart))m.position.add(socket)
+ finishSearchlight()
 }
 
 group('Canvas • navy bimini')
@@ -3974,9 +3994,11 @@ function distribution(dc){
   add(g,i?black:ivory)
  })
 }
+const finishDistribution=captureLayer('Distribution')
 distribution(true);distribution(false)
 panelPrinters.push(printToggle)
 if(typeof document!=='undefined')printToggle(document.createElement('canvas'))
+finishDistribution()
 // Teak cabinet above the angled settee. Local +X points toward the galley.
 {
  const cabinet=new T.Group()
@@ -5255,6 +5277,7 @@ for(const s of S)for(const axis of [innerAxis,outerAxis]){
 // Aft pump to the smaller starboard outlet. The portion beyond the
 // inner stringer and the outlet assignment are inferred from the photos.
 {
+ const finishAftPump=captureLayer('AftPump')
  const x=.252,z=.043,dark='1e2225',pump='edece6'
  const pad=box(x+.008,-.563,z,.112,.02,.132,'3a4041',0,'AftBilgePad')
  const p=pad.geometry.attributes.position
@@ -5299,10 +5322,12 @@ for(const s of S)for(const axis of [innerAxis,outerAxis]){
  for(const d of [.009,.022])
   rod(path.getPointAt(1-(d+.006)/length).toArray(),path.getPointAt(1-d/length).toArray(),.016,C)
  rod([x,-.505,.112],[x,-.505,.12],.017,C)
+ finishAftPump()
  const sleeve=add(new T.CylinderGeometry(.031,.031,stringerWidth+.002,40,1,true),'505657',aftDrainX,aftDrainY,innerAxis,'AftBilgeLimber')
  sleeve.rotation.x=P/2
  for(const s of S)add(new T.TorusGeometry(aftDrainR,lipRadius-aftDrainR,8,40),'484e50',aftDrainX,aftDrainY,innerAxis+s*stringerWidth/2)
  // Corrugated loom follows the transom beside the visible pump leads.
+ const finishAftWiring=captureLayer('AftPump')
  const loom=pipe([[.205,-.48,.141],[.195,-.445,.105],[.188,-.418,.017],
   [.172,-.362,-.102],[.153,-.263,-.226],[.131,-.16,-.32]],.014,dark)
  loom.name='AftBilgeLoom'
@@ -5317,6 +5342,7 @@ for(const s of S)for(const axis of [innerAxis,outerAxis]){
   pipe([[x+d,-.468,.015],[.228+d,-.443,-.012],[.199+d,-.395,-.044],
    [.183+d,-.349,-.119],[.163+d,-.277,-.208],[.146+d,-.197,-.29]],.0024,c).name='AftBilgeLead'+j
  }
+ finishAftWiring()
 }
 function waterPass(){
  const slot=new T.Path()
@@ -5379,6 +5405,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
   pos.setY(i,pos.getY(i)>0?top:hull(u)[0][1]+Math.abs(w)*.265/.922+.003)
  }
  shoe.geometry.computeVertexNormals()
+ const finishSalonPump=captureLayer('SalonPump')
  const equipmentStart=root.children.length
  box(x,-.37,z,.106,.012,.109,'c6af8b',.003,'DinettePumpPad')
  box(2.407,-.368,z,.057,.017,.111,W,.003)
@@ -5428,6 +5455,7 @@ for(let x of [2.06,2.47,3.967,5.003,6.036])for(let s of S){
  for(const s of S)pipe([[x+s*.008,-.324,-.479],[2.341+s*.006,-.33,-.45],
   [2.398,-.34,-.456+s*.005],[2.445,-.322,-.454+s*.004],[2.462,-.249,-.452+s*.004]],.0024,s<0?black:'696263')
  for(const part of root.children.slice(equipmentStart))part.position.y+=top+.376
+ finishSalonPump()
 }
 group('Midships • sump and pumps')
 bilgePly('SumpMountPlywood',4.115,4.967,waterDeck,.346)
@@ -5528,6 +5556,7 @@ function pumpMount(x,z,w,l){
  const barrel=(a,b,r,c)=>rod([x,y,a],[x,y,b],r,c)
  // Forward bulkhead and vertical motor foot. Keep the discharge above the pump.
  box(4.96,-.305,0,.014,.217,.566,K,.003).name='SumpForwardWall'
+ const finishClimateIntake=captureLayer('ClimateIntake')
  box(4.947,-.302,.006,.012,.173,.138,'eff2ee',.006).name='ACWallMount'
  box(4.929,y,.022,.034,.072,.084,head,.005).name='ACMotorFoot'
  for(const s of S)for(const t of S){
@@ -5575,6 +5604,7 @@ function pumpMount(x,z,w,l){
  for(const [a,z] of [[4.84,-.052],[4.844,-.036]])
   box(a,-.229,z,.019,.008,.008,C,.002)
 
+ finishClimateIntake()
 }
 {
  const x=4.227,y=-.323,gold='d3ab58',black='312b28'
@@ -5623,6 +5653,7 @@ function pumpMount(x,z,w,l){
  const axis=(a,b,r,c,r2=r)=>rod([x,a,z],[x,b,z],r,c,r2)
  const top=-.272,base=top-5.375*.0254,R=3.5625*.0254/2
  box(x,-.33975,-.289,.34,.1475,.012,K,.003).name='PortSumpLining'
+ const finishStrainer=captureLayer('ClimateIntake')
  box(x,-.328,-.281,.158,.063,.006,'443f3d',.002).name='RonVikWallPlate'
  const bowl=axis(base,-.318,.038,'99bec3',.043)
  bowl.name='RonVikBowl'
@@ -5658,6 +5689,7 @@ function pumpMount(x,z,w,l){
   box(x+s*.052,-.333,z,.004,.013,.097,'443f3d')
   box(x,-.333,z+s*.049,.108,.013,.004,'443f3d')
  }
+ finishStrainer()
 }
 // Lift the mounted assemblies as a set. Preserve world coordinates for
 // the hose paths used by the viewer, with the valve stems still on the hull.
@@ -5745,10 +5777,14 @@ function ballValve(id,x,z,bottom,y,connected){
  for(const part of root.children.slice(start))if(part.isMesh)part.userData.valveHandle=a.g.name
 }
 for(let z of [-.212,.171]){
+ const finishValve=captureLayer(z<0?'ClimateIntake':'SpareValve')
  const id=z<0?'AC':'Unused',bottom=skinIntake(id,4.058,z)
  ballValve(id,4.058,z,bottom,-.352+sumpLift,z<0)
+ finishValve()
 }
+const finishIntakeHose=captureLayer('ClimateIntake')
 pipe([[4.058,-.252,-.212],[4.058,-.232,-.212],[4.083,-.219,-.212],[4.138,-.239,-.212],[4.181,-.31,-.212],[4.209,-.332,-.211],[4.26,-.332,-.211]].map(([x,y,z])=>[x,y+sumpLift,z]),.017,'dedbd0')
+finishIntakeHose()
 group('Fresh water • 45 US gal')
 const tl=33*inch,tw=22.5*inch
 const tankX=2.978,tankAft=tankX-tl/2,tankFore=tankX+tl/2
@@ -6207,6 +6243,7 @@ for(const t of S){
  const y=.035,u=z-.19,seat=sternX(y)-sternX(-.132)
  const n=V(-1,-sternRake,0).normalize()
  const at=d=>V(seat,y,u).addScaledVector(n,d).toArray()
+ const finishBraid=captureLayer(leg+'Lube')
  rod(at(-.003),at(.004),.025,'b9b4a4',.023).name=leg+'LubeFlange'
  rod(at(.003),at(.015),.011,steel)
  for(let i=0;i<4;i++)rod(at(.014+.004*i),at(.018+.004*i),i%2?.008:.009,C)
@@ -6229,6 +6266,7 @@ for(const t of S){
    c.restore()
   }
  })
+ finishBraid()
 }
 // Conform the printed bands to the same facets and axial stations as the casting.
 function driveBand(name,first,label){
@@ -6326,8 +6364,9 @@ for(const m of root.children.slice(0,rakeCount)){
  rakeMount(m)
 }
 root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
-// Fixed monitor, hose and transom union share the matching drive layer.
+// The fixed monitor, hose and union go with the matching braided line.
 {
+ const finishLube=captureLayer(leg+'Lube')
  const v=monitorStations[s<0?0:1],x=.174,poly='dad9c9',black='181819'
  box(.126,.914,v,.008,.13,.165,'999e98',.003,leg+'LubeBracket')
  for(const k of S){
@@ -6360,10 +6399,12 @@ root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
   [.032,y,u-s*.071],[.037,y-.013,u-s*.018],[.045,y-.06,u],[.083,.237,u],[.115,.121,u],
   [.144,.077,u],tap(.083),tap(.049)]
  add(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>V(...p))),220,.0064,12),'353536',0,0,0,leg+'LubeFeed')
+ finishLube()
 }
 // The hinge follows the actual bottom panel, rising outboard on each side.
 {
  const [,keel]=hull(0)[0], [,chine,beam]=hull(0)[1]
+ const finishTrim=captureLayer(leg+'Trim')
  const slope=(chine-keel)/beam,center=1.119,base=keel+slope*center+.008
  const metal='a6aaab',edge='7c858d',start=root.children.length
  const plate=new T.Shape()
@@ -6410,6 +6451,7 @@ root.children[0].name=(s<0?'Port':'Starboard')+'Shield'
  rod(along(.75),along(.82),.031,K)
  rod(along(.82),along(.86),.026,edge,.022)
  rod(along(.85),along(1),.012,'535a5b')
+ finishTrim()
  if(s<0){
   const disk=(u,v,r,x,c)=>rod([0,-.126+u,-1.031+v],[x,-.126+u,-1.031+v],r,c)
   disk(0,0,.041,-.008,H);disk(0,0,.03,-.011,C)
@@ -7228,6 +7270,7 @@ group('Berth equipment • water heater and AC')
  pad.splice(pad.length/2,0,[aft,-.112],...round(aft+.122,-.082,-P/2),
   ...round(aft+.122,.377,0),[aft,.407])
  const board=new T.Shape(pad.map(p=>new T.Vector2(...p)))
+ const finishEquipmentBase=captureLayer('EquipmentBase')
  const holes=[[7.774,.456,.022],...[hz-.138,hz+.138].map(z=>[hx-.27,z,.015])]
  for(const [x,z,r] of holes){
   const cut=new T.Path()
@@ -7238,9 +7281,11 @@ group('Berth equipment • water heater and AC')
  }
  const geo=new T.ExtrudeGeometry(board,{depth:thick,bevelEnabled:false,curveSegments:24})
  add(geo,blackPly,0,base,0,'BerthEquipmentBase').rotation.x=P/2
+ finishEquipmentBase()
  panelPrinters.push(printPlywood)
  if(typeof document!=='undefined')printPlywood(document.createElement('canvas'))
  // Upright tank with black caps, service panel and plumbing on the aft face.
+ const finishHeater=captureLayer('Heater')
  const heater=(a,b,r,c)=>rod([hx,a,hz],[hx,b,hz],r,c)
  heater(base,.111,.207,dark)
  heater(.111,.449,.204,enamel).name='BerthWaterHeater'
@@ -7256,6 +7301,7 @@ group('Berth equipment • water heater and AC')
   pipe([[hx-.202,.258,u],[hx-.243,.258,u],[hx-.27,.19,u],[hx-.27,base,u]],.009,side>0?R:blue).name=side>0?'HeaterHotPort':'HeaterColdPort'
  }
  pipe([[hx-.197,.378,.184],[hx-.233,.398,.269],[hx-.23,.406,.47],[hx,.412,.518],[hx+.22,.376,.478],[hx+.224,.087,.456]],.013,B)
+ finishHeater()
  const acStart=root.children.length
  // Marine Air Vector Compact drawing M1020036L, standard VCP/M16K.
  // Local X is depth from intake, +Z is the blower end of the pan.
