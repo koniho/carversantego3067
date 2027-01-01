@@ -1231,30 +1231,19 @@ for(let s of S){
  let f=(x,y)=>[x,y,s*cabinWidth(x,y)]
  // Raked three-light surround with a clipped aft corner and slim lower sill.
  const outline=[[windowAft+.23,1.37],[windowAft,1.535],[windowAft+.062,1.591],[berthWall-windowRun,1.591],[berthWall,1.37]]
- const panels=[
-
-  [[2.59,1.37],[browStart,1.37],[browStart,1.34]],
-  [[2.59,1.37],outline[1],outline[0]],
-
-  [[2.652,1.591],[2.652,1.657],[browStart,1.657],[browStart,1.591]],
-  [outline[3],[browStart,1.591],[browStart,1.37],outline[4]],
-  [[2.652,1.657],[2.652,1.813],[tierSide(.147),1.813],[browStart,1.657]],
-  [[2.652,1.813],[2.652,1.96],[roofTurn,1.96],[tierSide(.147),1.813]]]
-
- panels.forEach((a,i)=>{
-  if(i===3){
-   // Continue the same section across the windows, easing out near the bow.
-   grid([2.652,3.746,4.778,5.74,5.91,6.01,browStart].map(x=>
-    browStrip(f(x,1.591),f(x,1.657),s,0,1-T.MathUtils.smoothstep(x,5.74,browStart))),W)
-    .name=(s<0?'Port':'Starboard')+'WindowBrow'
-  }else if(i===5){
-   const end=tierSide(.147)
-   const upper=x=>f(x,1.813)
-   const lower=x=>{const p=f(x,1.657);p[2]-=s*wallStep*(1-T.MathUtils.smoothstep(x,5.74,browStart));return p}
-   grid([2.652,3.746,4.778,5.74,5.91,6.01,browStart].map(x=>[lower(x),upper(mix(2.652,end,(x-2.652)/(browStart-2.652)))]),W)
-  }else face(a.map(p=>f(...p)),i===panels.length-1?L:W)
- })
  const side=s<0?'Port':'Starboard'
+ // Keep the sill and both window ends independent of the molded bands.
+ face([f(2.59,1.37),f(browStart,1.37),f(browStart,1.34)],W)
+ face([f(2.59,1.37),f(...outline[1]),f(...outline[0])],W)
+ face([f(...outline[3]),f(browStart,1.591),f(browStart,1.37),f(...outline[4])],W)
+ // Share the edge vertices between the brow, white wall and blue stripe.
+ const stations=[2.652,3.746,4.778,5.74,5.91,6.01,browStart]
+ const browRows=stations.map(x=>browStrip(f(x,1.591),f(x,1.657),s,0,1-T.MathUtils.smoothstep(x,5.74,browStart)))
+ const edgeAt=y=>stations.map(x=>f(mix(2.652,tierSide(1.96-y),(x-2.652)/(browStart-2.652)),y))
+ const seam=edgeAt(1.813),top=edgeAt(1.96)
+ grid(browRows,W).name=side+'WindowBrow'
+ grid(browRows.map((row,i)=>[row.at(-1),seam[i]]),W).name=side+'WindowUpperWall'
+ grid(seam.map((p,i)=>[p,top[i]]),L).name=side+'SalonBlueBand'
  const pts=outline.map(([x,y])=>new T.Vector2(x,y))
  const at=(p,d)=>[p.x,p.y,s*(1.49+.113*(1.96-p.y)-taper(p.x)+d)]
  const alloy=windowSilver,seal='262c31'

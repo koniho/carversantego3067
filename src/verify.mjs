@@ -3415,3 +3415,18 @@ console.log('Twin shelf openings, lid clearance, feed endpoints, locker penetrat
  }
  console.log('Cockpit floor, three animated non-skid panels and four pull recesses verified')
 }
+
+// Exterior bands must cover the salon cabinetry on both sides.
+for(const [s,side] of [[-1,'Port'],[1,'Starboard']]){
+ const band=scene.getObjectByName(side+'SalonBlueBand')
+ assert(band,side)
+ const shell=band.parent
+ for(const [y,name,color] of [[1.61,'WindowBrow',0xf8f5e9],[1.73,'WindowUpperWall',0xf8f5e9],[1.86,'SalonBlueBand',0x85aed3]]){
+  for(const x of [2.66,3.25,4.1,4.95,5.47]){
+   const ray=new Raycaster(new Vector3(x,y,1.51*s),new Vector3(0,0,-s),0,.15)
+   const hit=ray.intersectObject(shell)[0]
+   assert.equal(hit?.object.name,side+name,side+' at '+x+', '+y)
+   assert.equal(hit.object.material.color.getHex(),color)
+  }
+ }
+}
