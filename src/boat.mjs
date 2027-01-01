@@ -430,7 +430,19 @@ const halfDeck=x=>deckExtension(x)+.020*stepShoulder(x)+.023*sillWiden(x)+hull(x
 const fascia=grid([[-1.49,1.49].map(z=>[0,railY,z]),
  S.map(s=>[stepX,landingHeight,s*halfDeck(stepX)])],W)
 fascia.name='TransomFascia'
-const stepLip=x=>.011*Math.min(1,Math.max(0,(2.59-x)/.68))
+// Narrow continuation of the side deck, widening at the transom return.
+const stepLip=x=>mix(.021,.016,T.MathUtils.smoothstep(x,stepX,heelX))
+const revealRise=.004
+// A level eyebrow above the side glass turns onto the raked aft face.
+// The miter offsets are common to both skins so no lip ends in midair.
+const browSection=[[1.591,0],[1.614,.005],[1.622,.012],[1.626,.015],
+ [1.63,.016],[1.633,.014],[1.639,.002],[1.642,0],[1.657,0]]
+function browStrip(bottom,top,s,wrap=0,lateral=1){
+ return browSection.map(([y,d])=>{
+  const t=(y-1.591)/.066
+  return [mix(bottom[0],top[0],t)-wrap*d,y,mix(bottom[2],top[2],t)+s*lateral*d]
+ })
+}
 const cabinWidth=(x,y)=>{
  const fair=1.49+.113*(1.96-y)-taper(x)*(1-.47*Math.max(0,(y-1.657)/.303))
  // Tuck the aft corner under the wing, fading into the full window frame.
@@ -450,7 +462,12 @@ for(let s of S){
  const profile=[heelPoint,...rising]
  for(let i=1;i<profile.length;i++){
   const inner=x=>1.3786+.0374*T.MathUtils.clamp((x-heelX)/.455,0,1)
-  grid(profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner(x)],[x,y,s*w]]),W).name=(s<0?'Port':'Starboard')+'Return'+(i+3)
+  const ends=profile.slice(i-1,i+1).map(([x,y,w])=>[[x,y,s*inner(x)],[x,y,s*w]])
+  const rows=i===4?[0,.24,1].map(k=>{
+   const point=pair=>pair[0].map((a,j)=>mix(a,pair[1][j],k))
+   return browStrip(point(ends[0]),point(ends[1]),s,Math.min(1,k/.24),k)
+  }):ends
+  grid(rows,W).name=(s<0?'Port':'Starboard')+'Return'+(i+3)
  }
  // The hatch faces and door jamb share a plane. Only the low bulwark
  // above the boarding tread steps outboard, leaving the shoulder flush.
@@ -476,9 +493,10 @@ for(let s of S){
   const x=mix(.169,heelX,t),y=sideY(x),u=mix(stepX,heelX,t)
   const edge=sheer(u),z=halfDeck(u)
   const width=capBreadth(x)
+  const lift=revealRise*T.MathUtils.smoothstep(t,0,.14)
   const radius=.014
   const p=(v,w)=>[x+grabSetback*(1-t)**2-(1-t)*(y-v)*.169/.462,v,s*w]
-  return [[u,edge,s*z],[u+(1-t)*(grabSetback+.006*.169/.462),edge+.006,s*(z-stepLip(u))],
+  return [[u,edge,s*z],[u+(1-t)*(grabSetback+lift*.169/.462),edge+lift,s*(z-stepLip(u))],
     p(y-radius,width),...seq(5,k=>p(y-radius+radius*Math.sin(k*P/2),width-radius+radius*Math.cos(k*P/2))),
     p(y,width-radius-(capBreadth(heelX)-radius-heelPoint[2])*t**2),
     p(y,innerAt(x,y)+.008)]
@@ -509,11 +527,10 @@ for(let s of S){
  // boundary. A straight chord across the lip would leave a thin fin.
  // Leave a flat shelf above the inlet and fills. Its outer edge
  // meets the reveal and its inner edge meets the existing landing.
- const toe=[footX,landingHeight,s*(halfDeck(stepX)-stepLip(stepX))]
+ const toe=aftEdge[1]
  grid([[aftEdge[0],[stepX,landingHeight,s*ledgeBack]],
        [toe,[footX,landingHeight,s*ledgeBack]]],W).name=side+'GrabShelf'
- face([toe,aftEdge[0],aftEdge[1]],W)
- const endLoop=[toe,...aftEdge.slice(1,-1),...lip[0],...liner[0].slice(0,-1).reverse()]
+ const endLoop=[...aftEdge.slice(1,-1),...lip[0],...liner[0].slice(0,-1).reverse()]
  const hub=[sternXAt(1.21),1.21,s*1.426]
  grid([...endLoop,endLoop[0]].map(p=>[p,hub]),W).name=side+'GrabFace'
  const corner=liner.at(-1)
@@ -1126,7 +1143,14 @@ for(let s of S){
   [[2.652,1.657],[2.652,1.813],[tierSide(.147),1.813],[browStart,1.657]],
   [[2.652,1.813],[2.652,1.96],[roofTurn,1.96],[tierSide(.147),1.813]]]
 
- panels.forEach((a,i)=>face(a.map(p=>f(...p)),i===panels.length-1?L:W))
+ panels.forEach((a,i)=>{
+  if(i===3){
+   // Continue the same section across the windows, easing out near the bow.
+   grid([2.652,3.746,4.778,5.74,5.91,6.01,browStart].map(x=>
+    browStrip(f(x,1.591),f(x,1.657),s,0,1-T.MathUtils.smoothstep(x,5.74,browStart))),W)
+    .name=(s<0?'Port':'Starboard')+'WindowBrow'
+  }else face(a.map(p=>f(...p)),i===panels.length-1?L:W)
+ })
  const side=s<0?'Port':'Starboard'
  const pts=outline.map(([x,y])=>new T.Vector2(x,y))
  const at=(p,d)=>[p.x,p.y,s*(1.49+.113*(1.96-p.y)-taper(p.x)+d)]
@@ -1189,23 +1213,33 @@ for(let s of S){
  const shoulder=rail.slice(0,windowIndex+1).map(([,edge])=>{
   const x=edge[0]
   const ease=(a,b)=>T.MathUtils.smoothstep(x,a,b)
-  const turn=ease(1.75,2.11),spread=ease(1.91,2.31)
-  // The high tread passes the cabin corner before rolling into the sill.
-  // Let the cap disappear into the wall before the window sill descends.
-  const rise=mix(capHeight(x),1.37,ease(2.11,windowAft))
+  // The fill sits on the full-width cap. Forward of it, reduce the
+  // tread to a rolled ridge ending at the clipped point of the glass.
+  const turn=ease(1.76,2.135),spread=ease(1.865,2.275)
+  const tip=ease(2.48,windowAft)
+  const rise=mix(capHeight(x),1.535,ease(1.96,windowAft))
   const top=f(x,rise)
-  const inside=mix(heelPoint[2],1.444,ease(heelX,1.62))
+  const inside=mix(heelPoint[2],1.440,ease(heelX,1.62))
   top[2]=mix(s*inside,top[2],turn)
   const foot=sillFoot(x,edge[1])
-  const lower=[x,mix(edge[1]+.006,foot[1],spread),mix(edge[2]-s*.011,foot[2],spread)]
-  const width=mix(capBreadth(x),cabinWidth(x,rise),turn)
-  const radius=.014*(1-turn)
+  const lower=[x,mix(edge[1]+revealRise,foot[1],spread),mix(edge[2]-s*stepLip(x),foot[2],spread)]
+  const crest=Math.min(Math.abs(top[2])+.020*(1-tip),Math.abs(lower[2])-.002)
+  const width=mix(capBreadth(x),crest,turn)
+  const radius=mix(.014,.006,turn)*(1-tip)
   const roll=seq(5,k=>[x,rise-radius+radius*Math.sin(k*P/2),
     s*(width-radius+radius*Math.cos(k*P/2))])
   return [edge,lower,...roll,top]
  })
  for(const [i,j,id] of [[0,2,'0'],[1,3,'1'],[2,8,'Roll'],[7,9,'2']])
-  grid(shoulder.map(r=>r.slice(i,j)),W).name=side+'WindowStep'+id
+  grid(shoulder.map(r=>{
+   if(id!=='1')return r.slice(i,j)
+   // Split at the sill elevation. At the window point this vertex is
+   // shared with the lower clipped surround and the longitudinal sill.
+   const a=r[1],b=r[2],t=(1.37-a[1])/(b[1]-a[1])
+   const sill=f(a[0],1.37),w=mix(a[2],b[2],t)
+   sill[2]=mix(w,sill[2],T.MathUtils.smoothstep(a[0],2.34,windowAft))
+   return [a,sill,b]
+  }),W).name=side+'WindowStep'+id
  // Carry the diagonal edge into the clipped end of the glazing.
  const cheek=shoulder.map(r=>{
   const t=(r.at(-1)[0]-heelX)/(windowAft-heelX)
@@ -1217,12 +1251,18 @@ for(let s of S){
    p[2]=mix(p[2],s*(1.439-.034*(y-1.467)),fade)
    return p
   }
-  return [r.at(-1),inset(mix(shoulderX(1.467),windowAft,t),1.467),
+  const base=r.at(-1),mid=inset(mix(shoulderX(1.467),windowAft,t),1.467)
+  // Keep the cheek stations ordered as the lower ridge climbs to the point.
+  const lift=T.MathUtils.smoothstep(base[0],1.96,windowAft)
+  mid[1]=mix(1.467,1.535,lift)
+  mid[2]=mix(mid[2],f(mid[0],mid[1])[2],lift)
+  return [base,mid,
    ...shoulderStations.slice(2).map(([x,y])=>inset(mix(x,y===1.535?windowAft:2.652,t),y))]
  })
  // Keep the clipped corner, molded chine and blue stripe distinct.
- for(const [a,b,material,label] of [[0,4,W,'UpperCheek'],[3,5,W,'UpperBevel'],[4,6,W,'UpperBand'],[5,7,L,'BlueReturn']])
+ for(const [a,b,material,label] of [[0,4,W,'UpperCheek'],[4,6,W,'UpperBand'],[5,7,L,'BlueReturn']])
   grid(cheek.map(row=>row.slice(a,b)),material).name=(s<0?'Port':'Starboard')+label
+ grid(cheek.map((r,i)=>browStrip(r[3],r[4],s,1-T.MathUtils.smoothstep(i,0,5))),W).name=side+'UpperBevel'
  const sill=rail.slice(windowIndex).filter(row=>row[0][0]<6.164).map(([,edge])=>{
   const x=edge[0],base=sillFoot(x,edge[1])
   base[2]=s*Math.min(Math.abs(edge[2]),Math.abs(base[2]))

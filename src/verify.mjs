@@ -256,7 +256,7 @@ for(const side of ['Port','Starboard']){
  }
  for(let i=4;i<=9;i++){
   const pos=scene.getObjectByName(side+'Return'+i).geometry.attributes.position
-  const point=j=>new Vector3().fromBufferAttribute(pos,j)
+  const point=j=>new Vector3().fromBufferAttribute(pos,i===7?[0,18,8,26][j]:j)
   if(end) assert(point(0).equals(end[0]) && point(1).equals(end[1]))
   assert(Math.abs(point(0).z)>1.378)
   assert(Math.abs(point(3).z-point(2).z)>.02 && Math.abs(point(3).z)<Math.abs(point(1).z))
@@ -1132,7 +1132,17 @@ for(const side of ['Port','Starboard']){
   return Array.from({length:a.count},(_,i)=>new Vector3().fromBufferAttribute(a,i))
  }
  const lower=points('CoamingReveal'),upper=points('CoamingFlare')
- const step=points('WindowStep0'),slope=points('WindowStep1')
+ const step=points('WindowStep0'),riser=points('WindowStep1')
+ const slope=riser.filter((_,i)=>i%3!==1)
+ const wrap=points('Return7'),brow=points('UpperBevel'),windowBrow=points('WindowBrow')
+ for(let j=0;j<9;j++){
+  assert(wrap[18+j].equals(brow[j]))
+  assert(brow.at(j-9).equals(windowBrow[j]))
+  for(let i=j;i<brow.length;i+=9)assert(brow[i].y===brow[j].y)
+ }
+ assert(wrap[13].x<wrap[9].x+.022)
+ assert(Math.abs(riser.at(-2).y-1.37)<1e-5)
+ assert(lower[0].equals(points('GrabShelf')[0]) && lower[1].equals(points('GrabShelf')[2]))
  assert(Math.abs(lower[0].y-berthBox('BoardingLanding').max.y)<1e-5)
  assert(lower[0].equals(pointsForFascia(side==='Port'?2:3)))
  assert(lower.at(-2).equals(step[0]) && lower.at(-1).equals(step[1]))
@@ -1140,10 +1150,15 @@ for(const side of ['Port','Starboard']){
  for(let i=2;i<lower.length;i+=2)assert(lower[i].y>lower[i-2].y)
  for(let i=2;i<step.length;i+=2)assert(step[i].y>step[i-2].y)
  const span=i=>Math.abs(step.at(i).z-step.at(i+1).z)
- assert(span(-2)>.078 && span(0)<.012)
+ assert(span(-2)>.078 && Math.abs(span(0)-.016)<.00001)
  const roll=points('WindowStepRoll'),capRoll=points('CoamingRoll'),top=points('WindowStep2')
  for(let i=0;i<6;i++)assert(roll[i].equals(capRoll.at(i-7)))
  assert(top[1].equals(capRoll.at(-1)))
+ assert(top.at(-1).distanceTo(points('UpperCheek').at(-2))<.00001)
+ assert(Math.abs(top.at(-1).y-1.535)<.00001)
+ assert(Math.abs(top.at(-1).x-2.59)<.00001)
+ const flatWidth=i=>Math.abs(top[i].z-top[i+1].z)
+ assert(flatWidth(40)>.11 && flatWidth(96)>.009 && flatWidth(96)<.02)
  for(let i=0;i<step.length;i+=2){
   assert(step[i+1].equals(slope[i]))
   assert(slope[i+1].equals(roll[3*i]))

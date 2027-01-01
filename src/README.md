@@ -248,9 +248,11 @@ View #135 looks straight down with the bow up. The topsides taper an additional 
 
 ### Aft coaming
 
-View #136 shows the port quarter. Both coamings have a rolled top edge, inward-sloping upper face and a narrow molded break above the twin louver frames. The cap radius (14 mm) and reveal (about 9 mm at the stern) are estimated from the owner's stern, dockside and quarter photos. The four-inch locker step and boarding landing remain level.
+View #136 shows the port quarter. Both coamings have a rolled top edge, inward-sloping upper face and a narrow molded break above the twin louver frames. The cap radius (14 mm) and reveal (about 21 mm at the stern) are estimated from the owner's stern, dockside and quarter photos. The four-inch locker step and boarding landing remain level.
 
 ### Coaming levels
+
+Views 302–304 follow the three molded edges from the window to the stern. The cap retains room for the water fill, then tapers to a narrow ridge meeting the aft point of the glass surround. Above it, a horizontal ridge projects about 16 mm and turns onto the raked aft face. Below it, the side deck narrows to a 16 mm ledge that widens to 21 mm at the stern shelf. These widths and the forward extent of the upper ridge are photo estimates.
 
 View #137 follows the lower molded edge from the 1.059 m seat landing up to the side deck beneath the aft salon window. The upper cap rises separately and tapers into the window surround. Both profiles are mirrored. Heights and bevels are inferred from photographs.
 The upper shoulder narrows at every station into the recessed blue band below the bridge wing. The ceiling edge follows that taper.
@@ -265,9 +267,9 @@ The stern rub rail center is 29 mm above the nominal fender rack top. Its lower 
 
 The cockpit cap rolls into a diagonal return above the widening window step. Photo-based estimates are mirrored port and starboard. View 141 shows the transition by the port water fill.
 
-The circled port fill lies on the raised shoulder alongside the cabin before the diagonal drop. View 139 centers the cap. The fore-and-aft position and hose bends are inferred from the owner photos.
+The circled port fill lies on the raised shoulder alongside the cabin before the taper. View 139 centers the cap. The fore-and-aft position and hose bends are inferred from the owner photos.
 
-View 142 follows the shared coaming roll on both sides from the stern to the fill station. The upper ledge merges into the cabin ahead of the port fitting.
+View 142 follows the shared coaming roll on both sides from the stern to the fill station. The ledge rises to the aft window point ahead of the port fitting.
 
 View 143 shows the fuel fills, stern light and shore inlet on a continuous transom face. Its rake follows the existing rub rail and boarding step.
 
